@@ -223,6 +223,12 @@ npx vite preview --host <この PC の Tailscale の番地> --port 4173 --strict
   サーバー（`Program.cs`）が元に戻す。前は、日本語の ID を作ると、その後の通信が全部ブラウザの中で失敗していた。確認は `npx playwright test japanese-account`。
   自動テストなど API から作る場合は `password` を省略でき、その ID は照合なしで動く（画面からは必ずパスワードを付ける）。
 
+## 旅の途中の感想（2026-12-28）
+
+- Share でも `GET /api/v1/catalog/party` が `feedbackEnabled: true` を返す。通常の本人確認で `POST /api/v1/feedback` に `{ text, build, screen, room }` を送る。管理・デバッグ API は引き続き 404。
+- 本文は前後の空白を除いて 1〜1000 字、版の印は 64 字以内。画面名は `map`・`battle`・`event`・`reward`・`merchant`・`rest`・`relic` のいずれか。`room` はルームの旅なら true。成功は 200 `{ "ok": true }`、入力違反は 400、同じアカウントで直近 1 時間に 10 件を超えると 429。理由は ProblemDetails の `title`。
+- 保存先直下の `feedback.jsonl` に、送信内容と UTC の `at`、本人の `accountId`、進行中の `runId`（特定できなければ null）を 1 件 1 行で追記する。外部サービスへは送らない。
+
 ## スマホで開いた時の向き（2026-12-05）
 
 スマホを縦に持ったまま開いても、ゲーム画面は 90 度回って「横向き」で画面いっぱいに出る（端末の上を左にして持つと正しい向き）。

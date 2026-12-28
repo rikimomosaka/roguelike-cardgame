@@ -35,7 +35,7 @@
 | `POST /rooms/current/start` | 開始（ホストだけ） |
 | `POST /rooms/current/leave` | ロビーから出る |
 
-`GET /api/v1/catalog/party` の `roomsEnabled` で、ルームが使えるサーバーかが分かる。
+`GET /api/v1/catalog/party` の `roomsEnabled` でルームの利用可否、`summonCarryEnabled` でサモンカードの持ち込み可否が分かる。
 
 キャラ選択に任意の `summonCardId`、応答に `seats[].summonCardId` を追加。各自の席に1枚、開始時に再検査して移動する。[持ち込み契約](current-summon-card-spec.md#持ち込みのapi契約3-4)を参照。
 
@@ -116,6 +116,7 @@
 - **操作するキャラは自分の席に固定。** 左の参加者の一覧は、操作の切り替えには使わない（§7.1）。「全員 READY」は無い。
   このターンの残りを CPU に進めさせる「AUTO」ボタンは自分のキャラにだけ出る。
 - 味方の足元の名前は、それぞれの席の名前（アカウント ID）。
+- [戦闘の見込み](current-ui-v2-spec.md#5-戦闘)（`outlook`）の味方の被弾先は全席で共通。敵の `attackTotal` は再生時も `intent` と同じく自席の主人公に対する予告。
 - 自分のキャラがダウン・CPU 中の時も、ほかのキャラへは替わらない。手札は操作できず、「ダウン中」「CPU が操作中」と出る。
 - 命令に「この版の続き」（`expectedRevision`）は付けない（ほかの人の操作で版が進むため）。同時に届いた命令は、サーバーが 1 本に並べて順に実行する。
 - **ほかの人の行動を見る。** `BattleChanged` が届いたら、見た最後の番号より後の行動の記録（`GET /runs/current/battle/replay?afterSequence=`）を取り、
