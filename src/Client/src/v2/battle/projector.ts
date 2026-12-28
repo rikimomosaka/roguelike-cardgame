@@ -2,6 +2,7 @@
 // 行動の記録を、戦場で見せ直す進行役。記録にある、確定済みの前と後の状態だけを使う。
 // サーバーには何も送らず、今の戦い（BattleDirector が持つ状態）にも触れない。state が null の間は何も見せていない（画面は、今の戦いを映す）。
 import type { BattleReplayEntryDto, BattleStateDto } from '../../api/types'
+import { projectStateForParticipant } from '../../screens/battleScreen/partyControl'
 import { BattleDirector, type DirectorDeps } from './director'
 import { armedTraps } from './keeps'
 
@@ -22,7 +23,17 @@ export class Projector extends BattleDirector {
   }
 
   /** 誰の目線で見せるか（主人公が何人もいる時の、手札や、保存した攻撃など）。 */
-  sitAs(participantId: string | null) { this.seat = participantId }
+  private viewer: string | null = null
+
+  sitAs(participantId: string | null, viewer = participantId) {
+    this.seat = participantId
+    this.viewer = viewer
+  }
+
+  protected override view(state: BattleStateDto): BattleStateDto {
+    // 他の人の手札を見ても、敵の予告は操作中の主人公に対する威力。
+    return projectStateForParticipant(state, this.seat, this.viewer)
+  }
 
   /** ある時点の戦場を、動かさずに出す。 */
   still(state: BattleStateDto) {

@@ -69,11 +69,20 @@ export function findControlledParticipant(
 export function projectStateForParticipant(
   state: BattleStateDto,
   participantId: string | null | undefined,
+  viewerId = participantId,
 ): BattleStateDto {
-  return projectFor(state, participantId)
+  return projectFor(state, participantId, viewerId)
 }
 
-function projectFor(state: BattleStateDto, participantId: string | null | undefined): BattleStateDto {
+function projectFor(state: BattleStateDto, participantId: string | null | undefined, viewerId = participantId): BattleStateDto {
+  // 視点を切り替えた直後にも、サーバーがその時点で求めた値を使う。
+  // 再生途中で消した予告が復活しないよう、表示用の写しには候補を残さない。
+  if (viewerId && state.enemies.some(enemy => enemy.intentByMember)) {
+    const enemies = state.enemies.map(enemy => enemy.intentByMember
+      ? { ...enemy, intent: enemy.intentByMember[viewerId] ?? enemy.intent, intentByMember: undefined }
+      : enemy)
+    state = { ...state, enemies }
+  }
   const heroes = heroParticipants(state)
   if (heroes.length < 2) return state
   const participant = heroes.find(hero => hero.participantId === participantId)

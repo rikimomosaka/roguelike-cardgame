@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as api from '../../api/battle'
 import { Projector } from './projector'
-import { actor, card, entryOf, state, usedCard } from './testBattle'
+import { actor, card, crew, entryOf, intent, state, usedCard } from './testBattle'
 
 vi.mock('../../api/battle', () => ({
   advanceBattle: vi.fn(), autoPlayBattle: vi.fn(), createBattleCommandId: vi.fn(), editBattleBackpack: vi.fn(), endTurn: vi.fn(),
@@ -30,6 +30,22 @@ beforeEach(() => { vi.useFakeTimers() })
 afterEach(() => { vi.useRealTimers() })
 
 describe('行動を見せ直す', () => {
+  it('仲間の手札と敵の行動を見直す間も、敵の威力は自席の記録から選ぶ', async () => {
+    const { projector } = made()
+    const scene = (n: number) => crew({ a: { hand: ['a1'] }, b: {} }, {
+      enemies: [actor('e1', { intent: intent(7), intentByMember: { a: intent(7), b: intent(n) } })],
+    })
+    const power = () => projector.getSnapshot().state?.enemies[0].intent?.attackSingle
+    projector.sitAs('a', 'b')
+    projector.still(scene(10))
+    expect(projector.getSnapshot().state?.hand[0].instanceId).toBe('a1')
+    expect(power()).toBe(10)
+    projector.sitAs('b')
+    void projector.run([entryOf(1, { actorInstanceId: 'e1', stateBefore: scene(10), stateAfter: scene(20) })])
+    await wait(12000)
+    expect(power()).toBe(20)
+  })
+
   it('前の状態から始まり、使った人の体から札が出て、後の状態で終わる。何も送らない', async () => {
     const { projector } = made()
     expect(projector.getSnapshot().state).toBeNull()

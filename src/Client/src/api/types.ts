@@ -470,6 +470,8 @@ export type CombatActorDto = {
   remainingLifetimeTurns: number | null
   associatedSummonHeldInstanceId: string | null
   intent: IntentDto | null
+  /** 操作する主人公によって異なる場合だけ、サーバーで計算した敵の予告。 */
+  intentByMember?: Record<string, IntentDto>
 }
 
 export type PackPosition = { x: number; y: number; rotation?: number }
@@ -701,7 +703,7 @@ export type FinisherRecordCardDto = {
 export type FinisherRecordDto = {
   afterimageStacks: number
   cards: FinisherRecordCardDto[]
-  /** Attacker-side planned values; target mitigation and random outcomes are excluded. */
+  /** Planned values against the selected enemy; target mitigation and random outcomes are excluded. */
   plannedAfterimageIntent: IntentDto | null
   /** null when 残光 is inactive; false when Core cannot determine an exact preview. */
   isPlannedAfterimageIntentAvailable: boolean | null

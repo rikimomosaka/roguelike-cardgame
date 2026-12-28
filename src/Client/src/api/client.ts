@@ -58,9 +58,9 @@ export function setBattleRunSlot(slot: string | null): void {
 }
 
 /**
- * 戦闘の外で「今操作しているメンバー」（複数キャラのラン。ホスト・1 人のランは null）。
+ * 「今操作しているメンバー」（複数キャラのラン。ホスト・1 人のランは null）。
  * メンバーごとの API（報酬・ポーション・商人・イベント・休憩・層の最初のレリック選び）に `?memberId=` を付ける。
- * サーバーは、付いていなければホストの操作として扱う。
+ * 戦闘の取得・開始・再生では敵の予告の視点。操作の命令は従来どおり本文の participantId で指定する。
  */
 let activeRunMember: string | null = null
 export function setActiveRunMember(memberId: string | null): void {
@@ -96,7 +96,9 @@ const MEMBER_SCOPED_PATHS = [
 ]
 
 function withActiveMember(path: string): string {
-  if (!activeRunMember || !MEMBER_SCOPED_PATHS.some(prefix => path.startsWith(prefix))) return path
+  if (!activeRunMember) return path
+  const battleView = !runSlot && !battleRunSlot && /^\/runs\/current\/battle(?:\/(?:start|replay))?(?:\?|$)/.test(path)
+  if (!battleView && !MEMBER_SCOPED_PATHS.some(prefix => path.startsWith(prefix))) return path
   return `${path}${path.includes('?') ? '&' : '?'}memberId=${encodeURIComponent(activeRunMember)}`
 }
 

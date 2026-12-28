@@ -144,7 +144,7 @@ function LogWindow({ state: { turn }, scene, names: { accountId }, people, doer,
 
   // 人を替えた時と閉じた時は、見せている物を片付ける。
   useEffect(() => {
-    projector.sitAs(heroId ? participantId : seat)
+    projector.sitAs(heroId ? participantId : seat, seat)
     return projector.clear
   }, [heroId, participantId, projector, seat])
 

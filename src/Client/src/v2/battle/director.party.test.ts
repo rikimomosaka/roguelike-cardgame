@@ -6,7 +6,7 @@ import { getCurrentRun } from '../../api/runs'
 import type { BattleParticipantDto, BattleReplayCardDto, BattleReplayDto, BattleReplayEffectDto, BattleReplayEntryDto, BattleStateDto, RunSnapshotDto } from '../../api/types'
 import { hpChanges, type TurnRecord } from './chronicle'
 import { BattleDirector, type DirectorDeps } from './director'
-import { crew as battle, response, step, type Seat } from './testBattle'
+import { actor, crew as battle, intent, response, step, type Seat } from './testBattle'
 
 vi.mock('../../api/battle', () => ({
   advanceBattle: vi.fn(), autoPlayBattle: vi.fn(), createBattleCommandId: vi.fn(), editBattleBackpack: vi.fn(), endTurn: vi.fn(),
@@ -51,6 +51,18 @@ afterEach(() => { vi.useRealTimers() })
 
 describe('1 人で何人も動かす戦闘', () => {
   const two = (a: Seat = {}, b: Seat = {}, over: Partial<BattleStateDto> = {}) => battle({ a: { hand: ['a1', 'a2'], ...a }, b: { hand: ['b1'], hp: 33, ...b } }, over)
+
+  it('操作を替えると通信なしで敵の予告が切り替わり、戻しても元の記録が残る', async () => {
+    const enemy = actor('e1', { intent: intent(10), intentByMember: { a: intent(7), b: intent(10) } })
+    const { director } = await opened(two({}, {}, { enemies: [enemy] }), { first: 'b' })
+    const power = () => director.getSnapshot().state?.enemies[0].intent?.attackSingle
+    expect(power()).toBe(10)
+    director.control('a')
+    expect(power()).toBe(7)
+    director.control('b')
+    expect(power()).toBe(10)
+    expect(mocked.getBattle).toHaveBeenCalledTimes(1)
+  })
 
   it('はじめは、地図で見ていた人を操作する。いなければ先頭の人', async () => {
     const { deps, director } = await opened(two(), { first: 'b' })

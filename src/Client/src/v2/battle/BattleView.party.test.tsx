@@ -7,7 +7,7 @@ import type { BattleReplayDto, BattleReplayEntryDto, BattleStateDto, RunSnapshot
 import { TooltipHost } from '../../components/Tooltip'
 import { BattleView } from './BattleView'
 import type { BattleCompany, BattleRoom } from './seats'
-import { actor, crew, response, type Seat } from './testBattle'
+import { actor, crew, intent, response, type Seat } from './testBattle'
 
 vi.mock('../../api/battle', () => ({
   advanceBattle: vi.fn(), autoPlayBattle: vi.fn(), createBattleCommandId: (kind: string) => `id-${kind}`, editBattleBackpack: vi.fn(), endTurn: vi.fn(),
@@ -69,6 +69,36 @@ afterEach(() => {
 })
 
 describe('1 人で何人も動かす', () => {
+  it('敵の選択で味方の3種類の威力が、操作する人の切替で敵の威力が変わる', async () => {
+    const scene = (index: number) => {
+      const current = two({ targetEnemyIndex: index }, {}, { targetEnemyIndex: index })
+      const [single, random, all] = index === 0 ? [11, 13, 16] : [8, 9, 11]
+      current.allies[0].intent = {
+        ...intent(single), attackRandom: random, attackAll: all,
+        attackSingleHits: 2, attackRandomHits: 2, attackAllHits: 1, attackHits: 5,
+      }
+      current.allies[1].statuses = { vulnerable: 2 }
+      current.enemies[0] = actor('e1', {
+        statuses: { vulnerable: 1, weak: 1 }, intent: intent(7), intentByMember: { a: intent(7), b: intent(10) },
+      })
+      return current
+    }
+    const numbers = (id: string) => [...document.querySelectorAll('[data-actor-id="' + id + '"] .kv-intent__line .kv-digits')]
+      .map(digit => digit.getAttribute('aria-label'))
+    await open(scene(0))
+    expect(numbers('h-a')).toEqual(['11', '13', '16'])
+    expect(numbers('e1')).toEqual(['7'])
+    mocked.setBattleTarget.mockResolvedValue(scene(1))
+    fireEvent.click(document.querySelector('[data-actor-id="e2"] .kv-actor__hit')!)
+    await pass(400)
+    expect(numbers('h-a')).toEqual(['8', '9', '11'])
+    expect(numbers('e1')).toEqual(['7'])
+    fireEvent.click(button(/^カイン を操作する/))
+    await pass(400)
+    expect(numbers('h-a')).toEqual(['8', '9', '11'])
+    expect(numbers('e1')).toEqual(['10'])
+  })
+
   it.each([['player', false], ['TeSt', true]] as const)('共有版での AUTO 表示 %s', async (id, shown) => {
     vi.stubEnv('PROD', true)
     await open(two(), undefined, id)
