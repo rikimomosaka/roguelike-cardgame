@@ -34,5 +34,7 @@
       "cardId": "enemy_common_prepare",
       "count": 1
     }
-  ]
+  ],
+  "description": "茶釜を傾け、味方全体に再生を配る。連撃も侮れない。",
+  "summonRole": "味方全体に再生を配り、主人公も支える。"
 }

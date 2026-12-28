@@ -2,11 +2,11 @@
   "id": "acorn_drummer",
   "name": "団栗の拍子取り",
   "imageId": "acorn_drummer",
-  "hp": 22,
+  "hp": 31,
   "act": 1,
   "heightTier": 3,
   "tier": "Weak",
-  "attack": 4,
+  "attack": 6,
   "defense": 2,
   "initialEnergy": 0,
   "energyPerTurn": 1,
@@ -30,5 +30,7 @@
       "cardId": "enemy_common_defend",
       "count": 1
     }
-  ]
+  ],
+  "description": "太鼓を打つたび仲間全員の攻勢が上がる。自身の連撃も鋭くなる。",
+  "summonRole": "味方全体に攻勢を配り、自身の全体二連撃にも乗せる。"
 }

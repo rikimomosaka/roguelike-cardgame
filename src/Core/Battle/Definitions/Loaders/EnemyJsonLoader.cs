@@ -105,7 +105,8 @@ public static class EnemyJsonLoader
                     Attack: ParseOptionalIntInRange(root, "attack", 0, 0, int.MaxValue, id),
                     Defense: ParseOptionalIntInRange(root, "defense", 0, 0, int.MaxValue, id),
                     OpeningActions: ParseOpeningActions(root, id),
-                    Description: ParseOptionalDescription(root, id))
+                    Description: ParseOptionalDescription(root, id),
+                    SummonRole: ParseOptionalDescription(root, id, "summonRole"))
                 {
                     SummonDropPercent = root.TryGetProperty("summonDropPercent", out var dropEl)
                         && dropEl.ValueKind == JsonValueKind.Number
@@ -123,12 +124,12 @@ public static class EnemyJsonLoader
     }
 
     /// <summary>図鑑用のキャラクター説明（任意）。</summary>
-    private static string? ParseOptionalDescription(JsonElement root, string? id)
+    private static string? ParseOptionalDescription(JsonElement root, string? id, string key = "description")
     {
-        if (!root.TryGetProperty("description", out var el) || el.ValueKind == JsonValueKind.Null)
+        if (!root.TryGetProperty(key, out var el) || el.ValueKind == JsonValueKind.Null)
             return null;
         if (el.ValueKind != JsonValueKind.String)
-            throw new EnemyJsonException($"description は文字列である必要があります (enemy id={id})。");
+            throw new EnemyJsonException($"{key} は文字列である必要があります (enemy id={id})。");
         var text = el.GetString();
         return string.IsNullOrWhiteSpace(text) ? null : text;
     }

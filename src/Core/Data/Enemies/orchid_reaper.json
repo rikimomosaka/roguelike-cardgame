@@ -2,11 +2,11 @@
   "id": "orchid_reaper",
   "name": "白蘭の刈り手",
   "imageId": "orchid_reaper",
-  "hp": 34,
+  "hp": 38,
   "act": 1,
   "heightTier": 5,
   "tier": "Strong",
-  "attack": 7,
+  "attack": 8,
   "defense": 3,
   "initialEnergy": 0,
   "energyPerTurn": 1,
@@ -34,5 +34,7 @@
       "cardId": "enemy_common_prepare",
       "count": 1
     }
-  ]
+  ],
+  "description": "白い花びらに二枚の刃を隠す。攻勢を高めて一体を二度刈る。",
+  "summonRole": "単体を二度斬る。攻勢の加算は両方に乗る。"
 }

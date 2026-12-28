@@ -2,11 +2,11 @@
   "id": "harp_hart",
   "name": "弦角の白面鹿",
   "imageId": "harp_hart",
-  "hp": 120,
+  "hp": 114,
   "act": 1,
   "heightTier": 8,
   "tier": "Elite",
-  "attack": 7,
+  "attack": 6,
   "defense": 4,
   "initialEnergy": 0,
   "energyPerTurn": 2,
@@ -37,5 +37,7 @@
   ],
   "openingActions": [
     "enemy_harp_hart_tune"
-  ]
+  ],
+  "description": "登場時に弦を張り、追撃とブロックを得る。撥ね弦は一体を強く打つ。",
+  "summonRole": "全体への追撃と単体への撥ね弦を使い分ける。"
 }

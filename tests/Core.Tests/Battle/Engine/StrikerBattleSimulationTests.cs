@@ -216,7 +216,8 @@ public sealed partial class StrikerBattleSimulationTests
     private static Result Simulate(
         string characterId, string encounterId, ulong seed, IReadOnlyList<string>? extraCards = null,
         bool extraCardsUpgraded = false, SimCpu? cpu = null,
-        int? heroHp = null, int enemyHpScale = 1, int maxTurns = MaxTurns, CpuSearchLimits? limits = null)
+        int? heroHp = null, int enemyHpScale = 1, int maxTurns = MaxTurns, CpuSearchLimits? limits = null,
+        RunState? prepared = null)
     {
         var mode = cpu ?? CpuMode;
         // 敵の計画も同じ上限を使う（貪欲法で比べる時は、敵も貪欲法）。
@@ -225,7 +226,7 @@ public sealed partial class StrikerBattleSimulationTests
         using var weightScope = SimulationWeights is null ? null : CpuEvaluationWeights.Use(SimulationWeights);
 
         var rng = new SequentialRng(seed);
-        var run = NewRun(characterId, seed);
+        var run = prepared ?? NewRun(characterId, seed);
         if (extraCards is { Count: > 0 })
             run = run with
             {

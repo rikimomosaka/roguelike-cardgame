@@ -2,7 +2,7 @@
   "id": "night_wolf",
   "name": "月旗の刃狼",
   "imageId": "night_wolf",
-  "hp": 62,
+  "hp": 64,
   "act": 1,
   "heightTier": 6,
   "tier": "Elite",
@@ -34,5 +34,7 @@
       "cardId": "enemy_common_double_attack",
       "count": 1
     }
-  ]
+  ],
+  "description": "旗を掲げて攻勢を高め、ブロックを得る。月の欠け牙は一体を二度狙う。",
+  "summonRole": "攻勢を積み、単体二連撃と全体攻撃に乗せる。"
 }

@@ -34,5 +34,7 @@
       "cardId": "enemy_common_prepare",
       "count": 1
     }
-  ]
+  ],
+  "description": "折れた鍵で一体の戦技と奥義を封じながら攻撃する。",
+  "summonRole": "鍵折りで単体を攻撃する。戦技や奥義を持たない敵に封印の効果はない。"
 }

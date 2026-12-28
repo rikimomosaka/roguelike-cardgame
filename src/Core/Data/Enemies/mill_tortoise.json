@@ -2,11 +2,11 @@
   "id": "mill_tortoise",
   "name": "願挽きの臼亀",
   "imageId": "mill_tortoise",
-  "hp": 24,
+  "hp": 34,
   "act": 1,
   "heightTier": 3,
   "tier": "Weak",
-  "attack": 4,
+  "attack": 7,
   "defense": 5,
   "initialEnergy": 0,
   "energyPerTurn": 1,
@@ -33,5 +33,7 @@
   ],
   "openingActions": [
     "enemy_mill_tortoise_grind"
-  ]
+  ],
+  "description": "登場時から堅牢でブロックを残す。石臼を回し終えると全体を攻撃する。",
+  "summonRole": "登場時に堅牢とブロックを得て、全体攻撃を耐えしのぐ。"
 }

@@ -37,5 +37,7 @@
   ],
   "openingActions": [
     "enemy_amethyst_stag_molt"
-  ]
+  ],
+  "description": "登場時にバリアを一つ張る。晶の脱ぎ殻を使えば再び身を守れる。",
+  "summonRole": "登場時のバリアで、HPに届く一撃を防ぐ。"
 }

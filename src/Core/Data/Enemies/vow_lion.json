@@ -2,7 +2,7 @@
   "id": "vow_lion",
   "name": "三誓の輪獅子",
   "imageId": "vow_lion",
-  "hp": 210,
+  "hp": 209,
   "act": 1,
   "heightTier": 10,
   "tier": "Boss",
@@ -37,5 +37,7 @@
   ],
   "openingActions": [
     "enemy_vow_lion_oath"
-  ]
+  ],
+  "description": "登場時から守勢を高める。裁きの一牙は一体に、赦しの三声は全体に三度届く。",
+  "summonRole": "守勢で防御を固め、単体の大技と全体三連撃で攻める。"
 }

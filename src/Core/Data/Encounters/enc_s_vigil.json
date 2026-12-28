@@ -4,7 +4,6 @@
   "firstActPool": "wa-forest-shrine",
   "tier": "Strong",
   "enemyIds": [
-    "amethyst_stag",
     "key_pilgrim",
     "vane_chick"
   ]

@@ -117,6 +117,8 @@ public class SummonBattleTests
         foreach (var id in sources)
         {
             var enemy = Catalog.Enemies[id];
+            Assert.False(string.IsNullOrWhiteSpace(enemy.Description));
+            Assert.False(string.IsNullOrWhiteSpace(enemy.SummonRole));
             var rewarded = PartyNodeFlow.GenerateBattleRewards(
                 SoloRun() with { SummonDropPercentOverride = 100 }, enemy.Pool, Catalog.RewardTables["act1"],
                 Catalog, new SequentialRng(5), [id]);
