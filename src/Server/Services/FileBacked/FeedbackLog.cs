@@ -1,65 +1,109 @@
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
 
 namespace RoguelikeCardGame.Server.Services.FileBacked;
 
-/// <summary>1データルート1サーバー。上限判定と追記を同じ順番待ちに入れる。</summary>
+internal readonly record struct FeedbackAttempt(DateTime At, string AccountId, string IpHash, string? Reason);
+
+/// <summary>1データルート1サーバー。試行の計数と書き込みは分離し、本文を待つ間に他の人を止めない。</summary>
 public sealed class FeedbackLog(IOptions<DataStorageOptions> options, TimeProvider clock)
 {
+    private const string Accepted = "feedback.jsonl";
+    private const string Rejected = "feedback-rejected.jsonl";
+    internal const int AcceptedBytes = 8 * 1024 * 1024;
+    internal const int RejectedBytes = 1024 * 1024;
     private readonly string _root = options.Value.RootDirectory;
-    private readonly SemaphoreSlim _gate = new(1, 1);
-    private readonly Dictionary<string, Queue<DateTime>> _recent = new(StringComparer.OrdinalIgnoreCase);
+    private readonly SemaphoreSlim _writer = new(1, 1);
+    private readonly FeedbackThrottle _throttle = new();
+    private readonly byte[] _ipKey = RandomNumberGenerator.GetBytes(32);
     private bool _loaded;
+    private long _sampleMinute;
+    private int _samples;
 
-    public async Task<bool> TryAppendAsync(string accountId, string text, string? build, string screen,
-        bool room, string? runId, CancellationToken ct)
+    internal FeedbackAttempt Begin(string accountId, IPAddress? ip)
     {
-        await _gate.WaitAsync(ct);
-        try
+        var ipHash = Convert.ToHexString(HMACSHA256.HashData(_ipKey, ip?.GetAddressBytes() ?? []));
+        lock (_throttle)
         {
             var at = clock.GetUtcNow().UtcDateTime;
-            var cutoff = at.AddHours(-1);
-            var path = Path.Combine(_root, "feedback.jsonl");
             if (!_loaded)
             {
                 Directory.CreateDirectory(_root);
-                if (File.Exists(path))
-                    LoadRecent(path, cutoff);
+                RestoreAccounts(at);
                 _loaded = true;
             }
-
-            var times = TimesFor(accountId);
-            while (times.TryPeek(out var oldest) && oldest <= cutoff)
-                times.Dequeue();
-            if (times.Count >= 10) return false;
-
-            var line = JsonSerializer.Serialize(new { at, accountId, text, build, screen, room, runId });
-            // 追記を始めたら通信切断で行の途中で打ち切らない。
-            await File.AppendAllTextAsync(path, line + "\n", CancellationToken.None);
-            times.Enqueue(at);
-            return true;
+            return new(at, accountId, ipHash, _throttle.Count(accountId, ipHash, at));
         }
-        finally { _gate.Release(); }
     }
 
-    private Queue<DateTime> TimesFor(string id) =>
-        _recent.TryGetValue(id, out var times) ? times : _recent[id] = new();
+    internal Task RejectAsync(FeedbackAttempt attempt, string reason, long? requestBytes, int? length)
+    {
+        lock (_throttle)
+        {
+            long minute = clock.GetUtcNow().Ticks / TimeSpan.TicksPerMinute;
+            if (minute != _sampleMinute)
+            {
+                _samples = 0;
+                _sampleMinute = minute;
+            }
+            if (_samples >= 120) return Task.CompletedTask;
+            _samples++;
+        }
+
+        // 入力・リクエスト・例外は受け取らず、固定の理由コードとメタデータだけを出す。
+        return AppendAsync(Rejected, RejectedBytes, new
+        {
+            at = attempt.At, accountId = attempt.AccountId, ipHash = attempt.IpHash, requestBytes, length, reason
+        });
+    }
+
+    internal Task AcceptAsync(FeedbackAttempt attempt, FeedbackSubmission entry, string? runId) =>
+        AppendAsync(Accepted, AcceptedBytes, new
+        {
+            at = attempt.At, accountId = attempt.AccountId, text = entry.Text, build = entry.Build,
+            screen = entry.Screen, room = entry.Room, runId
+        });
+
+    private async Task AppendAsync(string name, int limit, object record)
+    {
+        // 既定の JSON エスケープを維持し、追記開始後は通信切断でも行を途中で切らない。
+        string line = JsonSerializer.Serialize(record) + "\n";
+        var file = new FileInfo(Path.Combine(_root, name));
+        await _writer.WaitAsync();
+        try
+        {
+            if (file.Exists && file.Length + Encoding.UTF8.GetByteCount(line) > limit)
+                File.Move(file.FullName, file.FullName + ".1", overwrite: true);
+            await File.AppendAllTextAsync(file.FullName, line, CancellationToken.None);
+        }
+        finally { _writer.Release(); }
+    }
 
     private sealed record Stamp(DateTime At, string AccountId);
 
-    private void LoadRecent(string path, DateTime cutoff)
+    private void RestoreAccounts(DateTime now)
     {
-        // 再起動直後の最初の投稿時だけ、本文を保持せず直近1時間の時刻を読み戻す。
-        _recent.Clear();
-        foreach (var line in File.ReadLines(path))
+        // 旧版と同じく再起動時も時間枠を保つ。保存できた試行だけを時刻順に戻す。
+        var stamps = new List<Stamp>();
+        foreach (string name in new[] { Accepted, Accepted + ".1", Rejected, Rejected + ".1" })
         {
-            try
+            var path = Path.Combine(_root, name);
+            if (!File.Exists(path)) continue;
+            foreach (string line in File.ReadLines(path))
             {
-                var stamp = JsonSerializer.Deserialize<Stamp>(line, JsonSerializerOptions.Web);
-                if (stamp is { AccountId: not null } && stamp.At > cutoff)
-                    TimesFor(stamp.AccountId).Enqueue(stamp.At);
+                try
+                {
+                    var stamp = JsonSerializer.Deserialize<Stamp>(line, JsonSerializerOptions.Web);
+                    if (stamp is { AccountId: not null } && stamp.At > now.AddHours(-1) && stamp.At <= now)
+                        stamps.Add(stamp);
+                }
+                catch (JsonException) { /* 過去の壊れた行は数えない。 */ }
             }
-            catch (JsonException) { /* 過去の壊れた行は数えない。 */ }
         }
+        foreach (var stamp in stamps.OrderBy(s => s.At))
+            _throttle.RestoreAccount(stamp.AccountId, stamp.At);
     }
 }

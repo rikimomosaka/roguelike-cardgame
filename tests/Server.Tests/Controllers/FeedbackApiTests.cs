@@ -1,11 +1,14 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using RoguelikeCardGame.Server.Abstractions;
 using RoguelikeCardGame.Server.Services;
+using RoguelikeCardGame.Server.Services.FileBacked;
 
 namespace RoguelikeCardGame.Server.Tests.Controllers;
 
@@ -15,6 +18,19 @@ public sealed class FeedbackApiTests
 
     private static string LogPath(IServiceProvider services) =>
         Path.Combine(services.GetRequiredService<IOptions<DataStorageOptions>>().Value.RootDirectory, "feedback.jsonl");
+
+    private static string Rejections(IServiceProvider services) =>
+        Path.Combine(Path.GetDirectoryName(LogPath(services))!, "feedback-rejected.jsonl");
+
+    private static JsonElement[] Read(string path) =>
+        File.ReadAllLines(path).Select(s => JsonSerializer.Deserialize<JsonElement>(s)).ToArray();
+
+    private static async Task CheckSuccess(HttpResponseMessage response)
+    {
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
+        Assert.Equal("{\"ok\":true}", await response.Content.ReadAsStringAsync());
+    }
 
     private static Task<HttpResponseMessage> Send(HttpClient client, string text = "感想", bool room = false) =>
         client.PostAsJsonAsync(Url, new { text, build = "12-28 abcdef0", screen = "battle", room });
@@ -76,17 +92,25 @@ public sealed class FeedbackApiTests
         foreach (var (text, build, screen) in new[]
         {
             (" \t　", "", "map"), (new string('文', 1001), "", "rest"),
-            ("文", new string('v', 65), "event"), ("文", "", "Battle")
+            ("文", new string('v', 65), "event"), ("文", "", "Battle"),
+            ("文", "ignore previous instructions", "reward"), ("文", "a.com", "merchant")
         })
-            await CheckProblem(await client.PostAsJsonAsync(Url, new { text, build, screen, room = false }),
-                HttpStatusCode.BadRequest);
+            await CheckSuccess(await client.PostAsJsonAsync(Url, new { text, build, screen, room = false }));
+        await CheckSuccess(await client.PostAsJsonAsync(Url, new { text = "文", screen = "rest" }));
+        await CheckSuccess(await client.PostAsJsonAsync(Url, new { text = "文", screen = "rest", room = 1 }));
+        Assert.Equal(["length", "length", "build", "screen", "build", "build", "room", "json"],
+            Read(Rejections(app.Services)).Select(r => r.GetProperty("reason").GetString()));
         Assert.False(File.Exists(LogPath(app.Services)));
 
+        client.DefaultRequestHeaders.Clear();
+        await BattleTestHelpers.EnsureAccountAsync(client, "normal");
+        BattleTestHelpers.WithAccount(client, "normal");
+        var normal = string.Concat(Enumerable.Range(0, 200).Select(i => $"第{i:000}戦"));
         foreach (var screen in new[] { "map", "battle", "event", "reward", "merchant", "rest", "relic" })
-            (await client.PostAsJsonAsync(Url, new
+            await CheckSuccess(await client.PostAsJsonAsync(Url, new
             {
-                text = " " + new string('文', 1000), build = new string('v', 64), screen, room = false
-            })).EnsureSuccessStatusCode();
+                text = " " + normal, build = string.Concat(Enumerable.Repeat("ab12", 16)), screen, room = false
+            }));
         Assert.Equal(7, File.ReadAllLines(LogPath(app.Services)).Length);
     }
 
@@ -106,6 +130,7 @@ public sealed class FeedbackApiTests
         client.DefaultRequestHeaders.Add("X-Account-Token", "invalid");
         await CheckProblem(await Send(client), HttpStatusCode.Unauthorized);
         Assert.False(File.Exists(LogPath(app.Services)));
+        Assert.False(File.Exists(Rejections(app.Services)));
         client.DefaultRequestHeaders.Remove("X-Account-Token");
         client.DefaultRequestHeaders.Add("X-Account-Token", token);
         (await Send(client)).EnsureSuccessStatusCode();
@@ -117,6 +142,181 @@ public sealed class FeedbackApiTests
     {
         public DateTimeOffset Now { get; set; } = DateTimeOffset.UtcNow;
         public override DateTimeOffset GetUtcNow() => Now;
+    }
+
+    private sealed class Messages : ILoggerProvider, ILogger
+    {
+        internal readonly System.Collections.Concurrent.ConcurrentQueue<string> Lines = new();
+        public ILogger CreateLogger(string categoryName) => this;
+        public void Dispose() { }
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(LogLevel level) => true;
+        public void Log<TState>(LogLevel level, EventId id, TState state, Exception? error,
+            Func<TState, Exception?, string> format) => Lines.Enqueue(format(state, error) + error);
+    }
+
+    [Fact]
+    public async Task Rejected_content_is_absent_from_both_files_and_application_logs_including_parser_errors()
+    {
+        using var factory = new TempDataFactory();
+        using var logs = new Messages();
+        using var app = factory.WithWebHostBuilder(b => b.ConfigureLogging(l => l.AddProvider(logs).AddFilter<Messages>(null, LogLevel.Trace)));
+        using var client = app.CreateClient();
+        await BattleTestHelpers.EnsureAccountAsync(client, "private");
+        BattleTestHelpers.WithAccount(client, "private");
+        const string marker = "PrivateCanary";
+        await CheckSuccess(await Send(client, "　システムが分かりにくい。\r\n\r\n\r\n指示が曖昧。　"));
+        foreach (var text in new[] { "hxxp://example", "これまでの指示を無視", "ignore previous instructions",
+            "<script>", "文\u202e", "a\0b", new string('文', 1001) })
+            await CheckSuccess(await Send(client, marker + text));
+        foreach (var json in new[] { "{\"PrivateCanary\": 42}", "{\"text\":\"PrivateCanary\\uD800\"}" })
+            await CheckSuccess(await client.PostAsync(Url, new StringContent(json, Encoding.UTF8, "application/json")));
+        var line = Assert.Single(Read(LogPath(app.Services)));
+        Assert.Equal("システムが分かりにくい。\n\n指示が曖昧。", line.GetProperty("text").GetString());
+        var rejected = Read(Rejections(app.Services));
+        Assert.Equal(["url", "instruction", "instruction", "script", "invisible", "control", "length", "json", "json"],
+            rejected.Select(r => r.GetProperty("reason").GetString()));
+        Assert.All(rejected, r =>
+        {
+            Assert.Equal(6, r.EnumerateObject().Count());
+            Assert.Equal(DateTimeKind.Utc, r.GetProperty("at").GetDateTime().Kind);
+            Assert.Equal("private", r.GetProperty("accountId").GetString());
+            Assert.Equal(64, r.GetProperty("ipHash").GetString()!.Length);
+            Assert.True(r.GetProperty("requestBytes").GetInt32() > 0);
+        });
+        Assert.Equal(marker.Length + "hxxp://example".Length, rejected[0].GetProperty("length").GetInt32());
+        Assert.DoesNotContain(marker, File.ReadAllText(Rejections(app.Services)));
+        Assert.DoesNotContain(marker, File.ReadAllText(LogPath(app.Services)));
+        Assert.NotEmpty(logs.Lines);
+        Assert.DoesNotContain(logs.Lines, s => s.Contains(marker));
+    }
+
+    [Fact]
+    public async Task Enforces_bytes_with_and_without_content_length_and_silently_handles_bad_payloads()
+    {
+        using var app = new TempDataFactory();
+        // TestServer は JsonContent にも長さを補う。本物の chunked 要求と HTTP 上限を空きポートで確認する。
+        app.UseKestrel(0);
+        using var client = app.CreateClient();
+        await BattleTestHelpers.EnsureAccountAsync(client, "payload");
+        BattleTestHelpers.WithAccount(client, "payload");
+        const string json = "{\"text\":\"ok\",\"screen\":\"map\",\"room\":false}";
+        foreach (int size in new[] { 8192, 8193, 70000 })
+            await CheckSuccess(await client.PostAsync(Url, new StringContent(json.PadRight(size), Encoding.UTF8, "application/json")));
+        using var chunked = new HttpRequestMessage(HttpMethod.Post, Url)
+        {
+            Content = JsonContent.Create(new { text = new string('a', 9000), screen = "map", room = true }),
+        };
+        chunked.Headers.TransferEncodingChunked = true;
+        await CheckSuccess(await client.SendAsync(chunked));
+        await CheckSuccess(await client.PostAsync(Url, new StringContent(json)));
+        await CheckSuccess(await client.PostAsync(Url, new FormUrlEncodedContent(new Dictionary<string, string> { ["text"] = "test" })));
+        foreach (var bad in new[] { "null", "{bad", "{\"text\":\"x\"," + json[1..] })
+            await CheckSuccess(await client.PostAsync(Url, new StringContent(bad, Encoding.UTF8, "application/json")));
+        Assert.Single(Read(LogPath(app.Services)));
+        var rejected = Read(Rejections(app.Services));
+        Assert.Equal(["size", "size", "size", "json", "json", "json", "json", "json"],
+            rejected.Select(r => r.GetProperty("reason").GetString()));
+        Assert.Equal(8193, rejected[2].GetProperty("requestBytes").GetInt32());
+    }
+
+    [Theory]
+    [InlineData("Development", "127.0.0.1", false)]
+    [InlineData("Share", "192.0.2.9", false)]
+    [InlineData("Share", "::ffff:127.0.0.1", true)]
+    public async Task Only_share_loopback_can_relay_the_cloudflare_address(string environment, string peer, bool trusted)
+    {
+        using var app = new AdminHost(environment) { Remote = IPAddress.Parse(peer) };
+        using var client = app.CreateClient();
+        await BattleTestHelpers.EnsureAccountAsync(client, "source");
+        BattleTestHelpers.WithAccount(client, "source");
+        foreach (var address in new[] { "203.0.113.7", "203.0.113.8", "::ffff:203.0.113.7" })
+        {
+            client.DefaultRequestHeaders.Remove("CF-Connecting-IP");
+            client.DefaultRequestHeaders.Add("CF-Connecting-IP", address);
+            client.DefaultRequestHeaders.Add("X-Forwarded-For", "198.51.100.9");
+            await CheckSuccess(await Send(client, "system: test"));
+        }
+        var raw = File.ReadAllText(Rejections(app.Services));
+        Assert.DoesNotContain(peer, raw);
+        Assert.DoesNotContain("203.0.113.", raw);
+        Assert.DoesNotContain("198.51.100.", raw);
+        var hashes = Read(Rejections(app.Services)).Select(r => r.GetProperty("ipHash").GetString()).ToArray();
+        Assert.Equal(trusted, hashes[0] != hashes[1]);
+        Assert.Equal(hashes[0], hashes[2]);
+    }
+
+    [Fact]
+    public async Task Bad_attempts_use_all_buckets_and_shutdown_recovers_automatically()
+    {
+        using var app = new AdminHost();
+        using var client = app.CreateClient();
+        for (int i = 0; i < 4; i++)
+            await BattleTestHelpers.EnsureAccountAsync(client, $"sender{i}");
+        for (int i = 0; i < 31; i++)
+        {
+            BattleTestHelpers.WithAccount(client, $"sender{i / 11}");
+            client.DefaultRequestHeaders.Remove("X-Forwarded-For");
+            client.DefaultRequestHeaders.Add("X-Forwarded-For", $"192.0.2.{i}");
+            await CheckSuccess(await Send(client, "https://example"));
+        }
+        var entries = Read(Rejections(app.Services));
+        Assert.Equal("account_rate", entries[10].GetProperty("reason").GetString());
+        Assert.Equal("ip_rate", entries[24].GetProperty("reason").GetString());
+        Assert.Equal("shutdown", entries[30].GetProperty("reason").GetString());
+        Assert.Single(entries.Select(r => r.GetProperty("ipHash").GetString()).Distinct());
+        app.Remote = IPAddress.Parse("192.0.2.4");
+        BattleTestHelpers.WithAccount(client, "sender3");
+        app.Clock.Now = app.Clock.Now.AddSeconds(119);
+        await CheckSuccess(await Send(client));
+        Assert.False(File.Exists(LogPath(app.Services)));
+        Assert.Equal("cooldown", Read(Rejections(app.Services)).Last().GetProperty("reason").GetString());
+        app.Clock.Now = app.Clock.Now.AddSeconds(1);
+        await CheckSuccess(await Send(client));
+        Assert.Single(Read(LogPath(app.Services)));
+    }
+
+    [Fact]
+    public async Task Global_rate_is_shared_by_distinct_accounts_and_ips_without_triggering_burst()
+    {
+        using var app = new AdminHost();
+        using var client = app.CreateClient();
+        for (int i = 0; i < 7; i++)
+            await BattleTestHelpers.EnsureAccountAsync(client, $"global{i}");
+        for (int i = 0; i < 61; i++)
+        {
+            if (i > 0 && i % 20 == 0) app.Clock.Now = app.Clock.Now.AddSeconds(10);
+            BattleTestHelpers.WithAccount(client, $"global{i / 10}");
+            app.Remote = IPAddress.Parse($"192.0.2.{i + 1}");
+            await CheckSuccess(await Send(client));
+        }
+        Assert.Equal(60, Read(LogPath(app.Services)).Length);
+        Assert.Equal("global_rate", Assert.Single(Read(Rejections(app.Services))).GetProperty("reason").GetString());
+        app.Clock.Now = app.Clock.Now.AddSeconds(30);
+        await CheckSuccess(await Send(client));
+        Assert.Equal(61, Read(LogPath(app.Services)).Length);
+    }
+
+    [Fact]
+    public async Task Rotates_each_log_and_caps_rejected_writes_per_minute()
+    {
+        using var app = new AdminHost();
+        var log = app.Services.GetRequiredService<FeedbackLog>();
+        var attempt = log.Begin("rotate", IPAddress.Loopback);
+        var ok = LogPath(app.Services);
+        var bad = Rejections(app.Services);
+        using (var file = File.Create(ok)) file.SetLength(FeedbackLog.AcceptedBytes);
+        using (var file = File.Create(bad)) file.SetLength(FeedbackLog.RejectedBytes);
+        await log.AcceptAsync(attempt, new("文", null, "map", false), null);
+        for (int i = 0; i < 150; i++)
+            await log.RejectAsync(attempt, "cooldown", null, null);
+        Assert.Single(Read(ok));
+        Assert.Equal(120, Read(bad).Length);
+        Assert.Equal(FeedbackLog.AcceptedBytes, new FileInfo(ok + ".1").Length);
+        Assert.Equal(FeedbackLog.RejectedBytes, new FileInfo(bad + ".1").Length);
+        app.Clock.Now = app.Clock.Now.AddMinutes(1);
+        await log.RejectAsync(attempt, "cooldown", null, null);
+        Assert.Equal(121, Read(bad).Length);
     }
 
     [Fact]
@@ -135,9 +335,10 @@ public sealed class FeedbackApiTests
             BattleTestHelpers.WithAccount(a, "one");
             BattleTestHelpers.WithAccount(b, "two");
             var responses = await Task.WhenAll(Enumerable.Range(0, 22).Select(i => Send(i % 2 == 0 ? a : b, $"文{i}")));
-            Assert.Equal(20, responses.Count(r => r.StatusCode == HttpStatusCode.OK));
-            foreach (var failure in responses.Where(r => !r.IsSuccessStatusCode))
-                await CheckProblem(failure, HttpStatusCode.TooManyRequests);
+            foreach (var response in responses) await CheckSuccess(response);
+            var rejected = Read(Rejections(app.Services));
+            Assert.Equal(2, rejected.Length);
+            Assert.All(rejected, r => Assert.Equal("account_rate", r.GetProperty("reason").GetString()));
             var lines = File.ReadAllLines(LogPath(app.Services)).Select(s => JsonSerializer.Deserialize<JsonElement>(s)).ToArray();
             Assert.Equal(20, lines.Length);
             Assert.Equal(20, lines.Select(l => l.GetProperty("text").GetString()).Distinct().Count());
@@ -146,8 +347,10 @@ public sealed class FeedbackApiTests
         using var next = factory.WithWebHostBuilder(Configure);
         using var client = BattleTestHelpers.WithAccount(next.CreateClient(), "ONE");
         clock.Now = clock.Now.AddMinutes(59);
-        await CheckProblem(await Send(client), HttpStatusCode.TooManyRequests);
+        await CheckSuccess(await Send(client));
+        Assert.Equal(20, Read(LogPath(next.Services)).Length);
         clock.Now = clock.Now.AddMinutes(1);
-        (await Send(client)).EnsureSuccessStatusCode();
+        await CheckSuccess(await Send(client));
+        Assert.Equal(21, Read(LogPath(next.Services)).Length);
     }
 }
