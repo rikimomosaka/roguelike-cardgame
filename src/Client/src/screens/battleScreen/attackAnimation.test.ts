@@ -537,4 +537,15 @@ describe('防いだ結果の読み取り（エンジンの blockImpact）', () =
     expect(change).toMatchObject({ targetId: 'hero', hpDelta: -2, consumesBlock: true })
     expect(change.blockDelta).toBeCloseTo(0)
   })
+
+  it('反射をブロックで防いだ分も、表示のブロックから引く（consumesBlock）', () => {
+    const reflected = step('DealDamage', 'hero', 1, 0, 4)
+    reflected.event.casterInstanceId = 'enemy-a'
+    reflected.event.actualHpLoss = 1
+    reflected.event.damageType = 'Reflected'
+    reflected.event.blockImpact = impact(null, 5, 6, 4)
+    const hit = readAttackAnimationHit([step('AttackFire', 'enemy-a', 5, 0), step('DealDamage', 'enemy-a', 5, 0, 0), reflected], 0)
+    const [change] = hit?.stateChanges ?? []
+    expect(change).toMatchObject({ targetId: 'hero', hpDelta: -1, blockDelta: -4, consumesBlock: true })
+  })
 })

@@ -8,7 +8,7 @@ import { cardDescPlainText } from '../../../components/CardDesc'
 import { cardDisplay } from '../../../components/cardDisplay'
 import type { ActorMetrics } from '../../../presentation/assets'
 import { bestiaryCardEntries, cardCodeOwners, isBasicCard, isInCharacterPool, isUnpooledCard } from '../../../screens/bestiaryCardList'
-import { foeLayer, layerOrder, type FoeLayer } from './foeLayers'
+import { foeLayers, layerOrder, type FoeLayer } from './foeLayers'
 
 export type CodexTab = 'people' | 'cards' | 'relics' | 'potions' | 'enemies' | 'terms' | 'collection' | 'history'
 
@@ -193,7 +193,7 @@ export const TIER_ORDER: readonly EnemyTier[] = ['Weak', 'Strong', 'Elite', 'Bos
 /** 敵タイプの分からない相手（カタログに無い）の棚の名前。 */
 export const UNKNOWN_TIER = '分類の分からないもの'
 
-export type Foe = { id: string; known: boolean; enemy: EnemyCatalogEntryDto | null; /** 出る層（分からなければ null）。 */ layer: FoeLayer | null }
+export type Foe = { id: string; known: boolean; enemy: EnemyCatalogEntryDto | null; /** 出る層（複数あり得る。分からなければ空）。 */ layers: FoeLayer[] }
 export type FoeShelf = { tier: EnemyTier | null; foes: Foe[] }
 
 /**
@@ -204,12 +204,12 @@ export function foeShelves(allIds: readonly string[], encountered: readonly stri
   const known = new Set(encountered)
   const foes = allIds.map((id): Foe => {
     const enemy = catalog?.[id] ?? null
-    return { id, known: known.has(id), enemy, layer: foeLayer(enemy) }
+    return { id, known: known.has(id), enemy, layers: foeLayers(enemy) }
   })
   return [...TIER_ORDER, null]
     .map((tier): FoeShelf => ({
       tier,
-      foes: foes.filter(foe => (foe.enemy?.tier ?? null) === tier).sort((a, b) => layerOrder(a.layer) - layerOrder(b.layer) || a.id.localeCompare(b.id)),
+      foes: foes.filter(foe => (foe.enemy?.tier ?? null) === tier).sort((a, b) => layerOrder(a.layers) - layerOrder(b.layers) || a.id.localeCompare(b.id)),
     }))
     .filter(shelf => shelf.foes.length > 0)
 }

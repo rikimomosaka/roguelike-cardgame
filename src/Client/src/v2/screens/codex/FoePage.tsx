@@ -12,7 +12,7 @@ import { PixelHero } from '../../ui/PixelHero'
 import { StatLine } from '../../ui/StatLine'
 import { NO_FIND, TIER_NAME, UNKNOWN_TIER, countCards, deckIds, foeShelves, foeWords, matches, nicheSprite } from './codexModel'
 import { Exhibit } from './Exhibit'
-import { FOE_LAYERS, layerName, type FoeLayer } from './foeLayers'
+import { FOE_LAYERS, layerNames, type FoeLayer } from './foeLayers'
 import { Finder, NoneFound, Shelf } from './Shelf'
 
 /** これより幅のある体は、2 倍で出す（隣の窓に掛からないように）。 */
@@ -34,12 +34,12 @@ export function FoePage({ bestiary }: { bestiary: BestiaryDto }) {
   const [layer, setLayer] = useState<FoeLayer | null>(null)
   const everyone = useMemo(() => whole.flatMap(shelf => shelf.foes), [whole])
   // 絞り込みに出すのは、相手のいる層だけ。
-  const layers = FOE_LAYERS.filter(({ id }) => everyone.some(foe => foe.layer === id))
+  const layers = FOE_LAYERS.filter(({ id }) => everyone.some(foe => foe.layers.includes(id)))
   // 層で絞った後も、棚は敵タイプごと。
   const shelves = useMemo(() => whole
     .map(({ tier, foes }) => ({
       tier,
-      foes: foes.filter(foe => (!layer || foe.layer === layer) && matches({ known: foe.known, search: foe.enemy ? foeWords(foe.enemy, cards, names) : '' }, find)),
+      foes: foes.filter(foe => (!layer || foe.layers.includes(layer)) && matches({ known: foe.known, search: foe.enemy ? foeWords(foe.enemy, cards, names) : '' }, find)),
     }))
     .filter(shelf => shelf.foes.length > 0), [cards, find, layer, names, whole])
   const met = everyone.filter(foe => foe.known && foe.enemy)
@@ -87,7 +87,7 @@ export function FoePage({ bestiary }: { bestiary: BestiaryDto }) {
           <section className="kv-win kv-codexpage kv-foe" aria-live="polite">
             <header className="kv-select__head">
               <h2 className="kv-select__name">{enemy.name}</h2>
-              <span className="kv-select__class">{layerName(selected?.layer ?? null)}</span>
+              <span className="kv-select__class">{layerNames(selected?.layers ?? [])}</span>
               {enemy.tier && <span className="kv-chip" data-tier={enemy.tier}>{TIER_NAME[enemy.tier]}</span>}
             </header>
             <p className="kv-select__desc">{enemy.description?.trim() || '説明はまだありません。'}</p>

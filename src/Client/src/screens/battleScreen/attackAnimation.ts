@@ -357,7 +357,7 @@ export function readAttackAnimationHit(
           targetId,
           hpDelta: -Math.max(0, event.actualHpLoss ?? event.amount ?? 0),
           blockDelta: -Math.max(0, event.blockImpact?.consumed ?? event.blockedAmount ?? 0),
-          ...(event.damageType === 'Attack' ? { consumesBlock: true } : {}),
+          ...(event.damageType === 'Attack' || event.damageType === 'Reflected' ? { consumesBlock: true } : {}),
         })
       }
       index++

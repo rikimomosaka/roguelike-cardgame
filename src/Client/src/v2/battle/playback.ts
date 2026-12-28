@@ -475,7 +475,9 @@ export function buildBeats(steps: readonly BattleEventStepDto[], context: BeatCo
           beat.changes.push({ kind: 'gainBlock', actorId: change.targetId, amount: change.blockDelta })
           if (change.blockDelta > 0) beat.floats.push({ actorId: change.targetId, tone: 'block', text: `盾 +${change.blockDelta}` })
         } else if (change.consumesBlock) {
-          beat.changes.push({ kind: 'spendBlock', actorId: change.targetId, amount: Math.max(0, -change.blockDelta) })
+          const spent = Math.max(0, -change.blockDelta)
+          beat.changes.push({ kind: 'spendBlock', actorId: change.targetId, amount: spent })
+          if (spent > 0) beat.floats.push({ actorId: change.targetId, tone: 'block', text: `盾 −${spent}` })
         }
         if (change.statusId) {
           const id = resolveFeedbackStatusId(change.statusId)
@@ -575,7 +577,8 @@ export function buildBeats(steps: readonly BattleEventStepDto[], context: BeatCo
       case 'DealDamage': {
         if (!target) break
         const loss = Math.max(0, event.actualHpLoss ?? amount)
-        const blocked = Math.max(0, event.blockedAmount ?? 0)
+        // 表示の盾から引くのは実際に消費した分（反射もブロックで防げる。2026-12-29〜）。
+        const blocked = Math.max(0, event.blockImpact?.consumed ?? event.blockedAmount ?? 0)
         const poison = event.kind === 'PoisonTick' || event.damageType === 'Poison'
         const burn = event.note === 'burn'
         const beat = effect(event, target, poison || burn ? MS.poison : MS.effect)
@@ -586,7 +589,7 @@ export function buildBeats(steps: readonly BattleEventStepDto[], context: BeatCo
           addCue(beat, poison ? 'poison' : 'hit')
         }
         if (blocked > 0) {
-          if (event.damageType === 'Attack') beat.changes.push({ kind: 'spendBlock', actorId: target, amount: blocked })
+          if (event.damageType === 'Attack' || event.damageType === 'Reflected') beat.changes.push({ kind: 'spendBlock', actorId: target, amount: blocked })
           beat.floats.push({ actorId: target, tone: 'block', text: `盾 −${blocked}` })
           addCue(beat, 'blocked')
         }

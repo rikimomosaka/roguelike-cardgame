@@ -4561,7 +4561,8 @@ function BattleScreenInner({
 
         if (ev.kind === 'DealDamage' && ev.targetInstanceId) {
           const hpLoss = Math.max(0, ev.actualHpLoss ?? ev.amount ?? 0)
-          const blocked = Math.max(0, ev.blockedAmount ?? 0)
+          // 反射もブロックで防げる（2026-12-29〜）。表示から引くのは実際に消費した分。
+          const blocked = Math.max(0, ev.blockImpact?.consumed ?? ev.blockedAmount ?? 0)
           if (blocked > 0) {
             pushCombatFeedback(ev.targetInstanceId, 'block', `BLOCK -${blocked}`)
           }
@@ -4574,14 +4575,14 @@ function BattleScreenInner({
             showSlotAura(ev.targetInstanceId, 'burn')
           } else if (hpLoss > 0) {
             pushCombatFeedback(ev.targetInstanceId, 'damage', `-${hpLoss}`)
-          } else if (blocked > 0) {
+          } else if (blocked > 0 && ev.damageType === 'Attack') {
             pushCombatFeedback(ev.targetInstanceId, 'guard', '完全防御')
           }
           dmg[ev.targetInstanceId] = (dmg[ev.targetInstanceId] ?? 0) + hpLoss
-          if (ev.damageType === 'Attack') {
+          if (ev.damageType === 'Attack' || ev.damageType === 'Reflected') {
             blockStateByActor[ev.targetInstanceId] = consumeAnimatedBlock(
               currentBlockState(ev.targetInstanceId),
-              Math.max(0, ev.blockedAmount ?? 0),
+              blocked,
             )
             commitBlockOverlay(ev.targetInstanceId)
           }

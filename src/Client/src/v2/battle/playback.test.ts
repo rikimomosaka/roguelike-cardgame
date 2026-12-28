@@ -47,6 +47,23 @@ describe('buildBeats: 攻撃', () => {
     ])
     expect(findActor(shown, 'hero')).toMatchObject({ currentHp: 40, blockDisplay: 3 })
   })
+
+  it('反射をブロックで防いだ分も、表示の盾から引く（一撃の中でも単独でも）', () => {
+    const before = state({ allies: [actor('hero', { definitionId: 'hero', blockDisplay: 9, blockRawSum: 9, blockAddCount: 1 })] })
+    const inside = play(before, before, [
+      step('AttackFire', { casterInstanceId: 'hero', targetInstanceId: 'e1', amount: 5, hitIndex: 0 }),
+      step('DealDamage', { casterInstanceId: 'hero', targetInstanceId: 'e1', amount: 5, actualHpLoss: 5, blockedAmount: 0, hitIndex: 0, damageType: 'Attack' }),
+      step('DealDamage', { casterInstanceId: 'e1', targetInstanceId: 'hero', amount: 1, actualHpLoss: 1, blockedAmount: 4, hitIndex: 0, damageType: 'Reflected',
+        blockImpact: { damage: 5, block: 9, consumed: 4, kind: null } }),
+    ])
+    expect(findActor(inside.shown, 'hero')).toMatchObject({ currentHp: 39, blockDisplay: 5 })
+    const alone = play(before, before, [
+      step('DealDamage', { casterInstanceId: 'e1', targetInstanceId: 'hero', amount: 0, actualHpLoss: 0, blockedAmount: 5, damageType: 'Reflected',
+        blockImpact: { damage: 5, block: 9, consumed: 5, kind: null } }),
+    ])
+    expect(findActor(alone.shown, 'hero')).toMatchObject({ currentHp: 40, blockDisplay: 4 })
+    expect(alone.beats.flatMap(beat => beat.floats.map(float => float.text))).toContain('盾 −5')
+  })
 })
 
 describe('buildBeats: 効果', () => {

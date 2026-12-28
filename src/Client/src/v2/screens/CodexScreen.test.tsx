@@ -29,8 +29,10 @@ vi.mock('../../hooks/useRelicCatalog', () => {
 })
 vi.mock('../../hooks/useEnemyCatalog', () => {
   const foe = (id: string, name: string, tier: EnemyCatalogEntryDto['tier'], deck: string[] = [], act = 1) =>
-    [id, { id, name, imageId: id, hp: 10, initialMoveId: '', heightTier: 1, act, tier, deck: deck.map(cardId => ({ cardId, count: 1, upgraded: false, priority: 0 })) }] as const
-  // vow_lion は、森の祠に出る相手（codex/foeLayers.ts）。ほかの第1層の相手は、従来の第1層。
+    [id, { id, name, imageId: id, hp: 10, initialMoveId: '', heightTier: 1, act, tier,
+      layers: [act], patterns: act === 1 ? [id === 'vow_lion' ? 'wa-forest-shrine' : 'legacy'] : [],
+      deck: deck.map(cardId => ({ cardId, count: 1, upgraded: false, priority: 0 })) }] as const
+  // vow_lion は、森の祠に出る相手（patterns が wa-forest-shrine）。ほかの第1層の相手は、従来の第1層。
   const catalog = Object.fromEntries([
     foe('bat', '蝙蝠', 'Weak', ['bite']), foe('ogre', '鬼', 'Elite'), foe('ghost', '亡霊', 'Elite'), foe('vow_lion', '獅子', 'Boss'), foe('knight', '騎士', 'Elite', [], 2),
   ])
