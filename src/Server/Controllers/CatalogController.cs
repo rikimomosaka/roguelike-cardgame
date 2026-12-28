@@ -98,7 +98,12 @@ public sealed class CatalogController : ControllerBase
         // 図鑑表示用: 生息地（幕）・ポジション（Weak/Strong/Elite/Boss）・説明。
         int Act = 0,
         string Tier = "Weak",
-        string? Description = null);
+        string? Description = null)
+    {
+        // Act は敵定義の生息地。絞り込みには実際に編成に含まれる層と第1層のパターンを使う。
+        public IReadOnlyList<int> Layers { get; init; } = [];
+        public IReadOnlyList<string> Patterns { get; init; } = [];
+    }
 
     public sealed record UnitCatalogEntryDto(
         string Id,
@@ -270,9 +275,13 @@ public sealed class CatalogController : ControllerBase
     [HttpGet("enemies")]
     public IActionResult GetEnemies()
     {
+        var encountersByEnemy = _data.Encounters.Values
+            .SelectMany(encounter => encounter.EnemyIds, (encounter, id) => (id, encounter))
+            .ToLookup(pair => pair.id, pair => pair.encounter, StringComparer.Ordinal);
         var result = new Dictionary<string, EnemyCatalogEntryDto>(_data.Enemies.Count);
         foreach (var (id, def) in _data.Enemies)
         {
+            var encounters = encountersByEnemy[id];
             result[id] = new EnemyCatalogEntryDto(
                 def.Id, def.Name, def.ImageId, def.Hp, def.InitialMoveId, def.HeightTier,
                 Attack: def.Attack,
@@ -288,7 +297,13 @@ public sealed class CatalogController : ControllerBase
                 OpeningActions: def.EffectiveOpeningActions.ToArray(),
                 Act: def.Pool.Act,
                 Tier: def.Pool.Tier.ToString(),
-                Description: def.Description);
+                Description: def.Description)
+            {
+                Layers = encounters.Select(e => e.Pool.Act).Distinct().Order().ToArray(),
+                // 第2層以降の FirstActPool は読み込み時の既定値なので集計しない。
+                Patterns = encounters.Where(e => e.Pool.Act == 1).Select(e => e.FirstActPool)
+                    .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray(),
+            };
         }
         return Ok(result);
     }
