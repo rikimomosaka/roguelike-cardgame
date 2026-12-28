@@ -37,6 +37,8 @@ export type TutorView = {
     reply: boolean
     /** 返した一言の声のステップ ID。 */
     voice: string | null
+    /** 一言返した後に、元の案内へ戻った所（返した一言の声は、帯が出ている間、言い終わるまで止めない）。 */
+    afterReply: boolean
   } | null
 }
 
@@ -120,7 +122,9 @@ export class Tutor {
     this.quiet()
     const ask = this.asking?.ask
     if (!ask) return
-    this.patch({ ask: { key: ++this.sequence, text: ask.text, face: 'normal', shout: false, at: ask.at ?? null, canRepeat: !!ask.lines?.length, reply: false, voice: null } })
+    const shown = this.view.ask
+    const afterReply = shown !== null && (shown.reply || shown.afterReply)
+    this.patch({ ask: { key: ++this.sequence, text: ask.text, face: 'normal', shout: false, at: ask.at ?? null, canRepeat: !!ask.lines?.length, reply: false, voice: null, afterReply } })
   }
 
   /** 待っていた操作が始まった: 案内を引っこめる。 */
@@ -141,7 +145,7 @@ export class Tutor {
   react(text: string, { face = 'surprise', shout = false, voice = null }: { face?: Face; shout?: boolean; voice?: string | null } = {}) {
     if (!this.asking || !this.listening) return
     this.quiet()
-    this.patch({ ask: { key: ++this.sequence, text, face, shout, at: this.asking.ask.at ?? null, canRepeat: false, reply: true, voice } })
+    this.patch({ ask: { key: ++this.sequence, text, face, shout, at: this.asking.ask.at ?? null, canRepeat: false, reply: true, voice, afterReply: false } })
     this.reaction = setTimeout(this.again, REACTION_MS)
   }
 

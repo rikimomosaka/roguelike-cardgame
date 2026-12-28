@@ -4,6 +4,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { applyStaticCache, guardPrivateApi, fromThisPc } from './previewCache'
 import { separateSkins } from './skinBundles'
+import { leaveOutDevOnlyPublic } from './devOnlyPublic'
 import { makeBuildStamp, readCommit } from './buildStamp'
 
 // 版の印（例 `12-28 a1b2c3d`）。画面は src/buildStamp.ts から読む。決め方は buildStamp.ts。
@@ -31,6 +32,8 @@ export default defineConfig({
     react(),
     // 本番ビルドで、従来の画面とドットファンタジーの画面の束を完全に分ける（skinBundles.ts）。
     separateSkins(),
+    // 録った声（チュートリアルの台詞）は開発版だけ。本番ビルドには、ファイルを写さない（devOnlyPublic.ts）。
+    leaveOutDevOnlyPublic(),
     // 共有の URL から開いた時だけ、絵・音・プログラムを「確認なしで使ってよい」と伝える。
     // 開発用の API は、配信している PC の外からは使えなくする（どちらも previewCache.ts）。
     { name: 'rcg-share-static-cache', configureServer(server) {

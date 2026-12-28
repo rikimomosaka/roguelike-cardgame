@@ -3,7 +3,7 @@ import { StrictMode } from 'react'
 import { renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { voiceWith } from '../audio/voice'
-import { useSpokenVoice, type Spoken } from './useSpokenVoice'
+import { KEEP_VOICE, useSpokenVoice, type Spoken } from './useSpokenVoice'
 
 const port = { playVoice: vi.fn<(cue: { src: string }) => Promise<boolean>>(async () => true), stopVoice: vi.fn(), preloadVoice: vi.fn<(src: string) => void>() }
 const said = () => port.playVoice.mock.calls.map(([cue]) => cue.src)
@@ -17,7 +17,8 @@ beforeEach(() => {
 })
 afterEach(() => voiceWith(null))
 
-const speak = (first: Spoken | null) => renderHook(({ spoken }: { spoken: Spoken | null }) => useSpokenVoice(spoken), { initialProps: { spoken: first } })
+type Said = Spoken | typeof KEEP_VOICE | null
+const speak = (first: Said) => renderHook(({ spoken }: { spoken: Said }) => useSpokenVoice(spoken), { initialProps: { spoken: first } })
 
 describe('話している台詞の声', () => {
   it('台詞が出たら、その声を鳴らす。同じ台詞を描き直しても、鳴らし直さない', () => {
@@ -57,17 +58,47 @@ describe('話している台詞の声', () => {
     expect(readied()).toEqual(['/audio/tutorial/004.mp3', '/audio/tutorial/031.mp3'])
   })
 
-  it('台詞が引っこんで操作を待つ間は、止めない', () => {
+  it('台詞が引っこんだ（話す窓が閉じた）ら、言い終わっていなくても止める。先読みもしない', () => {
     const { rerender } = speak({ key: 1, voice: '1-5' })
+    expect(readied()).toHaveLength(1)
     rerender({ spoken: null })
-    expect(port.stopVoice).not.toHaveBeenCalled()
+    expect(port.stopVoice).toHaveBeenCalledTimes(1)
+    expect(port.stopVoice).toHaveBeenLastCalledWith(undefined)
     expect(said()).toHaveLength(1)
+    expect(readied()).toHaveLength(1)
+    // 引っこんだまま描き直しても、止め直さない。次の台詞が出たら、また鳴らす。
+    rerender({ spoken: null })
+    expect(port.stopVoice).toHaveBeenCalledTimes(1)
+    rerender({ spoken: { key: 2, voice: '1-6' } })
+    expect(said()).toEqual(['/audio/tutorial/018.mp3', '/audio/tutorial/019.mp3'])
   })
 
-  it('画面を離れたら、止める', () => {
+  it('一言返した後、案内の帯が元の文に戻った間（KEEP_VOICE）は、鳴らしも止めもしない。帯が引っこんだら止める', () => {
+    const { rerender } = speak({ key: 1, voice: 'react-auto' })
+    rerender({ spoken: KEEP_VOICE })
+    rerender({ spoken: KEEP_VOICE })
+    expect(port.stopVoice).not.toHaveBeenCalled()
+    expect(said()).toHaveLength(1)
+    // もう一度、一言返した: 前の声は、鳴らす口が止めて、新しい声が鳴る。
+    rerender({ spoken: { key: 2, voice: 'react-pack' } })
+    expect(said()).toEqual(['/audio/tutorial/074.mp3', '/audio/tutorial/075.mp3'])
+    rerender({ spoken: KEEP_VOICE })
+    rerender({ spoken: null })
+    expect(port.stopVoice).toHaveBeenCalledTimes(1)
+  })
+
+  it('画面を離れたら、すぐ止めて、読んでいる途中の声もやめる', () => {
     const { unmount } = speak({ key: 1, voice: '4-5' })
     unmount()
     expect(port.stopVoice).toHaveBeenCalledTimes(1)
+    expect(port.stopVoice).toHaveBeenCalledWith(0, true)
+  })
+
+  it('台詞が出ていない画面を離れた時も、止める（前の窓の声が残っていても、続かない）', () => {
+    const { unmount } = speak(null)
+    port.stopVoice.mockClear()
+    unmount()
+    expect(port.stopVoice).toHaveBeenCalledWith(0, true)
   })
 
   it('開発時の二度描き（StrictMode）でも、最後に鳴っているのは今の台詞', () => {

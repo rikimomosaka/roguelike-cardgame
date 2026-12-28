@@ -247,8 +247,8 @@ class Sequencer {
 export type PixelAudioOptions = {
   /** テストで差し替える。null を返すと音を出さない。 */
   createContext?: () => AudioContext | null
-  /** 声のファイルの読み方（テストで差し替える）。 */
-  fetchAudio?: (src: string) => Promise<Response>
+  /** 声のファイルの読み方（テストで差し替える）。signal = 途中でやめる合図。 */
+  fetchAudio?: (src: string, signal?: AbortSignal) => Promise<Response>
 }
 
 type Settings = Pick<AudioSettingsDto, 'master' | 'bgm' | 'se' | 'voice'>
@@ -293,8 +293,9 @@ export class PixelAudioEngine implements AudioEngine, VoicePort {
     } else if (this.unlocked && this.requested && (!before.master || !before.bgm || !this.sequencer)) {
       this.startRequested(400)
     }
-    // 消音・声の音量 0 にしたら、鳴っている声も止める（後で戻しても、古い台詞の続きは鳴らさない）。
-    if (!this.voiceAudible()) this.stopVoice()
+    // 消音・声の音量 0 にしたら、鳴っている声も、読んでいる途中の声も止める（後で戻しても、古い台詞の続きは鳴らさない）。
+    // 消音の時は、すぐ後で音の出口を止めるので、音を消す間を取らずに切る（消している途中で出口が止まると、戻した時に残りが鳴る）。
+    if (!this.voiceAudible()) this.stopVoice(this.settings.master ? undefined : 0, true)
     if (!this.settings.master && this.desk?.ctx.state === 'running') void this.desk.ctx.suspend().catch(() => undefined)
   }
 
@@ -360,8 +361,9 @@ export class PixelAudioEngine implements AudioEngine, VoicePort {
     return this.voices.say(desk.ctx, desk.voice, cue.src)
   }
 
-  stopVoice(fadeMs?: number): void {
-    this.voices.hush(this.desk?.ctx ?? null, fadeMs)
+  /** 声を止める（止める所は VoiceDeck.stop の 1 か所）。drop = 読んでいる途中のファイルもやめる。 */
+  stopVoice(fadeMs?: number, drop = false): void {
+    this.voices.stop(this.desk?.ctx ?? null, fadeMs, drop)
   }
 
   /** 次に鳴らす声を、先に読んでおく。鳴らせない間は、読まない。 */
@@ -390,7 +392,7 @@ export class PixelAudioEngine implements AudioEngine, VoicePort {
   destroy(): void {
     this.destroyed = true
     this.stopSequencer(0)
-    this.stopVoice(0)
+    this.stopVoice(0, true)
     if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', this.onVisibility)
     const ctx = this.desk?.ctx
     this.desk = null

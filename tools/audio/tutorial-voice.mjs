@@ -2,6 +2,7 @@
 // チュートリアルの声（歌言つかさ）を、配る形（MP3）にする（2026-12-28。試し実装）。
 //   node tools/audio/tutorial-voice.mjs --ffmpeg <ffmpeg の実行ファイル> --from <001.wav〜078.wav のあるフォルダー> [--only 004,017] [--quality 4]
 // 出力は src/Client/public/audio/tutorial/ の同じ番号の .mp3（番号とステップの対応は src/Client/src/v2/lesson/voiceLines.ts）。
+// このフォルダーは開発版だけの物: 開発サーバーは出すが、本番ビルド（共有・公開）には写さない（src/Client/devOnlyPublic.ts。2026-12-28〜）。
 // 1 件だけ録り直した時は、その番号の wav を置き換えて --only で作り直す（同じ名前で上書きするだけ。プログラムは直さない）。
 //
 // 形式: MP3（libmp3lame の VBR）・モノラル・標本化周波数は元のまま（44.1 kHz）。--quality は LAME の -q:a（小さいほど高音質。既定 4 = 平均 65 kbps 前後）。

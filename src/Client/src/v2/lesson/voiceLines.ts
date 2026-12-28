@@ -1,6 +1,7 @@
 // src/Client/src/v2/lesson/voiceLines.ts
 // チュートリアルの声（歌言つかさ）: 台詞のステップ ID → 声のファイルの番号。対応は、ここ 1 か所だけに書く。
 // ファイルは public/audio/tutorial/<番号>.mp3（作り方は tools/audio/tutorial-voice.mjs）。
+// 声を入れてあるのは開発版だけ。配る版（本番ビルド）には、ファイルを入れず（src/Client/devOnlyPublic.ts）、この表も空にする（どの台詞も、声なしで出る）。
 // 録り直した時は、同じ番号のファイルを上書きするだけでよい（ここは直さない）。台詞を足した・消した時だけ、ここを直す。
 // ステップ ID は、戦闘の台本（dialogue/scripts/tutorialBattle.ts）の行の id と、この画面で書いた台詞（lessonScript.ts・coach.ts・LessonOffer.tsx）の名前。
 // ここに無い台詞（1-17b と、カードの名前が入る一言）は、声なしで出る。
@@ -41,11 +42,13 @@ const NUMBERS = {
 /** 声のある台詞のステップ ID。 */
 export type VoiceStep = keyof typeof NUMBERS
 
-/** ステップ ID → 番号（番号の順）。 */
-export const VOICE_LINES: ReadonlyMap<string, string> = new Map(Object.entries(NUMBERS))
+/** ステップ ID → 番号（番号の順）。配る版では空（import.meta.env.DEV は、本番ビルドで false に置き換わり、上の表ごと束から消える）。 */
+export const VOICE_LINES: ReadonlyMap<string, string> = new Map<string, string>(import.meta.env.DEV ? Object.entries(NUMBERS) : [])
 
 /** その台詞の声のファイル（無い台詞は null = 声なし）。 */
 export function voiceSrc(step: string | null | undefined): string | null {
+  // 配る版には、声のファイルが無い（置き場所の名前も、束に残さない）。
+  if (!import.meta.env.DEV) return null
   const number = step ? VOICE_LINES.get(step) : undefined
   return number ? `${VOICE_DIR}/${number}.mp3` : null
 }

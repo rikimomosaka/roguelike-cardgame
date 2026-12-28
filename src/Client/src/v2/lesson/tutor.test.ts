@@ -78,6 +78,23 @@ describe('操作を待つ', () => {
     expect(tutor.getSnapshot().ask).toMatchObject({ text: ASK.text, shout: false, canRepeat: true, reply: false, voice: null })
   })
 
+  it('一言返した後に戻った案内には、その印が付く（返した一言の声を、帯が出ている間は止めないため）。最初の案内・引っこめた後の案内には付かない', async () => {
+    const tutor = new Tutor()
+    void tutor.ask(ASK)
+    expect(tutor.getSnapshot().ask).toMatchObject({ reply: false, afterReply: false })
+    tutor.react('それは、あとで！')
+    expect(tutor.getSnapshot().ask).toMatchObject({ reply: true, afterReply: false })
+    await vi.advanceTimersByTimeAsync(REACTION_MS)
+    expect(tutor.getSnapshot().ask).toMatchObject({ reply: false, afterReply: true })
+    // 出し直しても、印は付いたまま。
+    tutor.again()
+    expect(tutor.getSnapshot().ask).toMatchObject({ reply: false, afterReply: true })
+    // 操作が始まって引っこめた後（うまくいかずに、もう一度出した時）は、付かない。
+    tutor.hush()
+    tutor.again()
+    expect(tutor.getSnapshot().ask).toMatchObject({ reply: false, afterReply: false })
+  })
+
   it('操作が始まったら案内を引っこめ、一言返すこともしない。うまくいかなければ、もう一度出す', async () => {
     const tutor = new Tutor()
     const ask = follow(tutor.ask(ASK))
