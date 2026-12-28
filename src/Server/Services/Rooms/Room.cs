@@ -9,7 +9,7 @@ public enum RoomPhase { Lobby, InRun, Closed }
 /// <summary>
 /// ルームの席。1 アカウント = 1 席 = パーティの 1 メンバー（<c>player:0</c>〜<c>player:3</c>）。
 /// </summary>
-public sealed record RoomSeat(string MemberId, string AccountId, string? CharacterId, bool Ready);
+public sealed record RoomSeat(string MemberId, string AccountId, string? CharacterId, bool Ready, string? SummonCardId = null);
 
 /// <summary>
 /// 一緒に遊ぶ人の集まり（2026-12-07〜）。席の順がパーティのスロット順で、先頭（<c>player:0</c>）がホスト。

@@ -37,6 +37,28 @@ public class SummonBattleTests
         return run with { Deck = run.Deck.AddRange(extraCards.Select(id => new CardInstance(id))) };
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Carry_is_one_per_run_and_protection_distinguishes_identical_drops(bool lose)
+    {
+        var rules = new SummonCarryRules(LoseOnDefeat: lose);
+        var book = BestiaryState.Empty with { SummonCollection = [Worm, Worm] };
+        var (run, remaining) = rules.Take(SoloRun(), book, "player:0", Worm, Catalog, false);
+        Assert.Single(remaining.SummonCollection);
+        var loaded = RunStateSerializer.Deserialize(RunStateSerializer.Serialize(run));
+        Assert.Single(loaded.Deck.Where(c => c.Carried));
+        Assert.Throws<InvalidOperationException>(() => rules.Take(loaded, remaining, "player:0", Worm, Catalog, false));
+        Assert.Single(SummonCarryRules.Returns(loaded, null, RunProgress.Returned));
+        Assert.Empty(SummonCarryRules.Returns(loaded, null, RunProgress.Abandoned));
+        Assert.Equal(lose ? 0 : 1, SummonCarryRules.Returns(loaded, null, RunProgress.GameOver).Length);
+        var lost = loaded with { Deck = loaded.Deck.RemoveAt(loaded.Deck.Length - 1).Add(new CardInstance(Worm)) };
+        Assert.Equal(lose ? 1 : 2, SummonCarryRules.Returns(lost, null, RunProgress.Cleared).Length);
+        var old = System.Text.Json.Nodes.JsonNode.Parse(RunStateSerializer.Serialize(SoloRun()))!.AsObject();
+        old.Remove("carriedSummons");
+        Assert.Empty(RunStateSerializer.Deserialize(old.ToJsonString()).CarriedSummons);
+    }
+
     private static BattleState Start(RunState run) =>
         BattleEngine.Start(run, Encounter, new SequentialRng(7UL), Catalog).Item1;
 

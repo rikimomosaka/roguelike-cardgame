@@ -104,6 +104,9 @@ builder.Services.AddSingleton<RunStartService>(sp =>
 });
 builder.Services.AddSingleton<BattleSessionStore>();
 builder.Services.AddSingleton<RunFinisher>();
+builder.Services.AddSingleton(sp => sp.GetRequiredService<IConfiguration>().GetSection("SummonCarry")
+    .Get<RoguelikeCardGame.Core.Summons.SummonCarryRules>() ?? new RoguelikeCardGame.Core.Summons.SummonCarryRules());
+builder.Services.AddSingleton<SummonTransfers>();
 builder.Services.AddSignalR();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<RoomPresence>(sp => new RoomPresence(sp.GetRequiredService<TimeProvider>()));
@@ -122,7 +125,7 @@ builder.Services.AddSingleton<RoomService>(sp =>
         sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<DataStorageOptions>>().Value.RootDirectory,
         () => sp.GetRequiredService<AdminWorkspace>().Current,
         CharacterAvailability.FromConfiguration(sp.GetRequiredService<IConfiguration>()),
-        sp.GetRequiredService<RunStartService>());
+        sp.GetRequiredService<RunStartService>(), sp.GetRequiredService<SummonTransfers>());
 });
 
 const string CorsPolicyName = "ClientCors";
@@ -155,6 +158,17 @@ builder.Services.Configure<GzipCompressionProviderOptions>(options =>
     options.Level = System.IO.Compression.CompressionLevel.Optimal);
 
 var app = builder.Build();
+var transfers = app.Services.GetRequiredService<SummonTransfers>();
+if (transfers.Pending) await transfers.RecoverAsync(app.Services.GetRequiredService<RoomService>());
+app.Use(async (context, next) =>
+{
+    if (transfers.NeedsRecovery)
+    {
+        await Results.Problem(statusCode: 503, title: "保存に失敗しました。サーバーの再起動で復旧します。").ExecuteAsync(context);
+        return;
+    }
+    await next();
+});
 
 static bool IsAdminStorageError(Exception ex) => ex is IOException or UnauthorizedAccessException
     or InvalidDataException or System.Text.Json.JsonException or ArgumentException;

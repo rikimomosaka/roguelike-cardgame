@@ -78,6 +78,14 @@ public sealed class RunStartService
         IReadOnlyList<string>? startingDeck,
         CancellationToken ct)
     {
+        var (state, map) = Prepare(characterIds, startingDeck);
+        await _saves.SaveAsync(accountId, state, ct);
+        return (state, map);
+    }
+
+    internal (RunState State, DungeonMap Map) Prepare(IReadOnlyList<string> characterIds,
+        IReadOnlyList<string>? startingDeck = null)
+    {
         ArgumentNullException.ThrowIfNull(characterIds);
         if (characterIds.Count is < 1 or > 4)
             throw new ArgumentException("Between 1 and 4 characters are required.", nameof(characterIds));
@@ -158,7 +166,6 @@ public sealed class RunStartService
         // Phase 7: 層開始レリック選択はスタートマスを踏んだ時のイベントとして発動する。
         // ここでは生成せず、ActStartController.Enter が生成を担当する。
         PinVersion?.Invoke(state, catalog);
-        await _saves.SaveAsync(accountId, state, ct);
         return (state, map);
     }
 

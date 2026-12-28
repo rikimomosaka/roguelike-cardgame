@@ -5,7 +5,7 @@ using RoguelikeCardGame.Server.Services.Rooms;
 
 namespace RoguelikeCardGame.Server.Dtos;
 
-public sealed record RoomSeatDto(string MemberId, string AccountId, string? CharacterId, bool Ready, bool Connected);
+public sealed record RoomSeatDto(string MemberId, string AccountId, string? CharacterId, bool Ready, bool Connected, string? SummonCardId = null);
 
 /// <summary>ルームの状態。<c>MyMemberId</c> は、問い合わせた人の席。</summary>
 public sealed record RoomDto(
@@ -18,6 +18,6 @@ public sealed record RoomDto(
         room.Seats.First(seat => string.Equals(seat.AccountId, accountId, StringComparison.OrdinalIgnoreCase)).MemberId,
         room.Seats
             .Select(seat => new RoomSeatDto(
-                seat.MemberId, seat.AccountId, seat.CharacterId, seat.Ready, isConnected?.Invoke(seat.AccountId) ?? true))
+                seat.MemberId, seat.AccountId, seat.CharacterId, seat.Ready, isConnected?.Invoke(seat.AccountId) ?? true, seat.SummonCardId))
             .ToList());
 }

@@ -30,7 +30,7 @@ public sealed class RoomsController : ControllerBase
     private RoomDto Dto(Room room, string accountId) => RoomDto.From(room, accountId, _presence.IsConnected);
 
     public sealed record JoinRequest(string? Code);
-    public sealed record CharacterRequest(string? CharacterId);
+    public sealed record CharacterRequest(string? CharacterId, string? SummonCardId = null);
     public sealed record ReadyRequest(bool Ready);
 
     [HttpPost("")]
@@ -49,9 +49,17 @@ public sealed class RoomsController : ControllerBase
     }
 
     [HttpPost("current/character")]
-    public IActionResult SetCharacter([FromBody] CharacterRequest body) =>
-        Run(accountId => _rooms.SetCharacter(
-            accountId, string.IsNullOrWhiteSpace(body.CharacterId) ? null : body.CharacterId));
+    public async Task<IActionResult> SetCharacter([FromBody] CharacterRequest body, CancellationToken ct)
+    {
+        if (!TryEnter(out var accountId, out var error)) return error!;
+        try
+        {
+            var room = await _rooms.SelectAsync(accountId,
+                string.IsNullOrWhiteSpace(body.CharacterId) ? null : body.CharacterId, body.SummonCardId, ct);
+            return Ok(Dto(room, accountId));
+        }
+        catch (RoomException ex) { return Problem(statusCode: ex.StatusCode, title: ex.Message); }
+    }
 
     [HttpPost("current/ready")]
     public IActionResult SetReady([FromBody] ReadyRequest body) =>

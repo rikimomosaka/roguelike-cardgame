@@ -84,6 +84,7 @@ public sealed record RunState(
     /// テストプレイで始めたランにだけ付く（サーバーの設定 <c>Playtest:SummonDropPercent</c>）。
     /// </summary>
     public double? SummonDropPercentOverride { get; init; }
+    public ImmutableArray<Summons.CarriedSummon> CarriedSummons { get; init; } = [];
 
     /// <summary>次の戦闘に持ち越す効果（戦闘開始時に適用し、戦闘終了ごとに残り回数を減らす）。</summary>
     public ImmutableArray<PendingBattleEffect> PendingBattleEffects { get; init; } =

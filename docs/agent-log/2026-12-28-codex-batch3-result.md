@@ -172,3 +172,17 @@
 |全144ラン|126/144（87.5%）|105/144（72.9%）|58/144（40.3%）|
 
 初回にセレス・Highest・7919の `enc_s_act2_mixed` が150ターン未決で計測中断。既存の戦闘比較と同じ40ターン限度で全組を再実行し、未決着は打切（層順に4・3・1件、敗北と区別）とした。クリア58・敗北78・打切8。第1層で当たったボスは門と妃に偏るため、3-1の全ボス均等比較とは分けて読む。強敵回避を含むこの標本では全方針で目標超過。経路テストと計測2件合格、12分6秒。出力の144組の一意性・層間の連続性と108行を確認。
+
+## 3-4　持ち込みと画面側への申し送り
+
+### 持ち込みのAPI契約（3-4）
+
+- `GET /api/v1/bestiary` の従来の `summonCollection` と同順・同枚数の `summonCarryOptions: [{cardId, canCarry, reason}]` を返す。可なら reason は null。同じIDは等価で、先頭の1枚だけを引く。
+- ソロの `POST /api/v1/runs/new` に任意の `summonCardId` と `summonMemberId` を追加。例は `{"characterIds":["default","striker_shion"],"summonCardId":"summon.jaw_worm.r2.c1.hf.own_strength_1","summonMemberId":"player:1"}`。省略時は札なし、行き先省略時は先頭。複数キャラでも1枚。通常の応答のデッキ末尾に入る。
+- ルームは各自の `POST /api/v1/rooms/current/character` で `{"characterId":"default","summonCardId":"…"}`。再選択で省略・nullなら解除、準備も解除。応答 `seats[].summonCardId`。席・所有者をサーバーで決める。選択時は予約しない。`POST /api/v1/rooms/current/start` で全員分を再検査してから一括移動する。
+- 失敗は ProblemDetails の title。ID不正・上限超過・宛先不正は400、未所持・消費済み・開始競合は409。409なら図鑑と席を再取得する。既存の開始権限・人数制限は維持。
+- `SummonCarry` の設定は `MaxRarity=2`（レアまで）、`MaxCost=2`、`LoseOnDefeat=true`。基本コストは弱1・中2・強敵3・ボス3。通常敵は両段階を選べ、強敵はコスト減のレアだけ、ボスは最低エピックなので対象外。
+- クリア・途中帰還は `SummonCards.BroughtBack` で生存札を満タンにして返す。倒れた札と敗北時は既定で失う。false で出発した時はその持ち込み札だけ、倒れてデッキから消えても終了時に返す。敗北時も同様。放棄（ホスト猶予切れ・上書きを含む）は設定によらず失う。中断・再開では返却・再消費ともなし。
+- 保存v12の任意項目 `carriedSummons`（席・原ID・出発時の保護設定）とデッキ札の `carried` 印。旧保存は空・false。1データルート1サーバーを前提に、移動を直列化し、更新後の図鑑・セーブまたは履歴・部屋情報を `summon-transfer.json` に同期書き込み、改名してから反映する。改名前に中断なら変更なし、改名後は起動時に同じ内容を再適用。履歴はRunIdで重複を除く。確定後のI/O障害では503にして再起動で復旧する。未反映の記録を手で消さない。
+
+確認は Core サモン・旧保存・履歴等308件と Server ルーム・サモン・図鑑・保存失敗等111件合格。同一札・非ホスト指定・同時開始・再開・部屋全員の再検査と帰還・保存と削除の故障注入後の再適用を含む。物理的な電断とブラウザーは未確認。Windows EventLog に書けないため障害テストは `Logging__EventLog__LogLevel__Default=None` で実行。放棄の削除再試行時に履歴の終了時刻を取り直す退行を修正し再確認した。
