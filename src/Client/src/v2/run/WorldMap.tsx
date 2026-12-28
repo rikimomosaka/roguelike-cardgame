@@ -295,7 +295,7 @@ export function WorldMap({ snapshot, locked, travelling, losesReward, onMove, on
       )}
       {shownPins && <Pins pins={shownPins} />}
       <header className="kv-map__where">
-        <h1 className="kv-ribbon">第{run.currentAct}層{scenery && <>　{run.firstAct?.name}</>}</h1>
+        <h1 className="kv-ribbon">第{run.currentAct}層{scenery && <>&#x3000;{run.firstAct?.name}</>}</h1>
         <p>{left > 0 ? <>ボスまで あと <b className="kv-num">{left}</b> マス</> : 'ここがボスの間'}</p>
       </header>
       <footer className="kv-map__foot">
