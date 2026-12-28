@@ -8,6 +8,7 @@ import { TSUKASA_UNKNOWN, TUTORIAL_LATER_SCENE, TUTORIAL_OFFER_SCENE } from '../
 import { SoundAsk } from './SoundAsk'
 import type { Face } from './tutor'
 import { TalkWindow } from './TalkWindow'
+import { useSpokenVoice } from './useSpokenVoice'
 import '../styles/lesson.css'
 
 /** この起動の間に、もう確かめたアカウント。 */
@@ -28,6 +29,8 @@ export function LessonOffer({ accountId, onStart }: { accountId: string; onStart
     }, () => undefined) // 確かめられなかった時は聞かない（次にメニューを開いた時に、また確かめる）。
     return () => { gone = true }
   }, [accountId])
+  // 声は、音の設定の窓を閉じた後の台詞から（声のステップ ID は、step と同じ名前）。
+  useSpokenVoice(step === 'offer' || step === 'later' ? { key: step, voice: step } : null)
 
   if (!step) return null
   if (step === 'sound') return <SoundAsk onDone={() => setStep('offer')} />

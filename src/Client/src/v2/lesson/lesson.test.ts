@@ -2,10 +2,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { BattleOutcomeKind, RunSnapshotDto, TileKind } from '../../api/types'
 import type { GuideAction } from '../battle/guide'
+import { voiceWith } from '../audio/voice'
 import { actor, state } from '../battle/testBattle'
 import { Lesson, type LessonView } from './lesson'
 import { HELLO, MAP_TASKS, NOT_NOW, battleSteps } from './lessonScript'
 import { LENS, LESSON_REWARD } from './practice'
+import { REACTION_MS } from './tutor'
 
 const server = vi.hoisted(() => ({ startTutorial: vi.fn(), finishTutorial: vi.fn(), slots: [] as (string | null)[] }))
 vi.mock('../../api/tutorial', () => ({ startTutorial: server.startTutorial, finishTutorial: server.finishTutorial }))
@@ -21,6 +23,9 @@ const started = {
   },
   map: { startNodeId: 1, bossNodeId: 9, nodes: [node(1, 'Start', 0, [2, 3, 4]), node(2, 'Enemy', 0, []), node(3, 'Enemy', 1, []), node(4, 'Event', 2, [])] },
 } as unknown as RunSnapshotDto
+
+/** 声を鳴らす口（進行が使うのは、止める方だけ）。 */
+const port = { playVoice: vi.fn(async () => true), stopVoice: vi.fn(), preloadVoice: vi.fn() }
 
 const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms)
 
@@ -98,8 +103,13 @@ beforeEach(() => {
   server.slots.length = 0
   server.startTutorial.mockReset().mockResolvedValue(started)
   server.finishTutorial.mockReset().mockResolvedValue(undefined)
+  port.stopVoice.mockClear()
+  voiceWith(port)
 })
-afterEach(() => { vi.useRealTimers() })
+afterEach(() => {
+  vi.useRealTimers()
+  voiceWith(null)
+})
 
 describe('練習の流れ', () => {
   it('大写しは、初めて名乗る 1 行だけ。続きはいつもの窓で話し、別れにも出さない', async () => {
@@ -160,6 +170,8 @@ describe('練習の流れ', () => {
     expect(curtains).toEqual(['cover', 'leave'])
     expect(server.finishTutorial).toHaveBeenCalledExactlyOnceWith('alice', true)
     expect(onExit).toHaveBeenCalledTimes(1)
+    // 最後まで終えた時だけ、話している声を少しかけて消す。それまでは、進行が声を止めることは無い。
+    expect(port.stopVoice).toHaveBeenCalledExactlyOnceWith(300)
     expect(lesson.getSnapshot().trip?.run.gold).toBe(1300)
   })
 
@@ -319,5 +331,47 @@ describe('途中でやめる・つながらない', () => {
 
   it('練習のたびに、別の名前が付く（カードの配り直し・宝箱の演出が、2 度目もはじめから出る）', () => {
     expect(open().lesson.visit).not.toBe(open().lesson.visit)
+  })
+})
+
+describe('声', () => {
+  it('行と、違う物を押した時の一言は、声のステップ ID を持つ', async () => {
+    const { lesson } = open()
+    lesson.attach()
+    await until(() => lesson.tutor.getSnapshot().line !== null)
+    expect(lesson.tutor.getSnapshot().line).toMatchObject({ text: HELLO[0].text, voice: '0-1' })
+    await listen(lesson)
+    await toTask(lesson)
+    expect(lesson.tutor.getSnapshot().ask).toMatchObject({ reply: false, voice: null })
+    lesson.notNow('pack')
+    expect(lesson.tutor.getSnapshot().ask).toMatchObject({ text: NOT_NOW.pack, reply: true, voice: 'notnow-pack' })
+    lesson.depart()
+    await toTask(lesson)
+    lesson.takeRelic('practice_other')
+    expect(lesson.tutor.getSnapshot().ask).toMatchObject({ text: NOT_NOW.relic, reply: true, voice: 'notnow-relic' })
+    // 少しすると元の案内に戻る（声は付かない）。
+    await wait(REACTION_MS)
+    expect(lesson.tutor.getSnapshot().ask).toMatchObject({ reply: false, voice: null })
+    // 話している間・操作を待っている間に、進行が声を止めることは無い（止めるのは、次の台詞と、やめた時だけ）。
+    expect(port.stopVoice).not.toHaveBeenCalled()
+  })
+
+  it('とばすと、片付けの通信を待たずに、すぐ声を止める', async () => {
+    server.finishTutorial.mockReturnValue(new Promise(() => undefined))
+    const { lesson, onExit } = open()
+    lesson.attach()
+    await until(() => lesson.tutor.getSnapshot().line !== null)
+    lesson.quit()
+    expect(port.stopVoice).toHaveBeenCalledExactlyOnceWith(undefined)
+    expect(onExit).not.toHaveBeenCalled()
+  })
+
+  it('画面を離れた時も、声を止める', async () => {
+    const { lesson } = open()
+    lesson.attach()
+    await until(() => lesson.tutor.getSnapshot().line !== null)
+    lesson.detach()
+    await wait(0)
+    expect(port.stopVoice).toHaveBeenCalledTimes(1)
   })
 })

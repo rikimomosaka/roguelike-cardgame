@@ -158,6 +158,8 @@ const ANGRY_REACTIONS: readonly ((label: string) => string)[] = [
 /** 間違いがこの回数を超えたら（5 回目から）、大きな「こら～！！！」を混ぜる（2 種類の怒る台詞と合わせて 3 種類で回す）。 */
 const SHOUT_FROM_TOTAL = 4
 export const TUTORIAL_SHOUT = 'こら～！！！'
+/** 後で使わせる戦技・奥義を、先に押した時の一言。 */
+export const TUTORIAL_LATER_SKILL = 'それはまたあとでねっ！'
 
 export type TutorialAttempt = 'card' | 'ready' | 'tactical' | 'ultimate' | 'potion' | 'discard-potion'
 
@@ -200,7 +202,7 @@ export function tutorialReaction(
   }
   if (attempted === 'tactical' || attempted === 'ultimate') {
     return skillLater
-      ? { text: 'それはまたあとでねっ！' }
+      ? { text: TUTORIAL_LATER_SKILL }
       : { text: `今回は${SKILL_NAMES[attempted]}の出番はもう終わり！ 今は「${wait.label}」を${verb}。` }
   }
   if (attempted === 'ready') return { text: `まだ終わらないで〜！ 先に「${wait.label}」を使おう。` }

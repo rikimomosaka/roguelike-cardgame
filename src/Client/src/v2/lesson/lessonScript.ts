@@ -59,7 +59,8 @@ export function spotOf(focus: string | null): { at: string; high?: boolean } | n
   return spot
 }
 
-const lineOf = (row: TutorialRow): Line => ({ face: row.expression, text: REWORDED[row.id] ?? row.text, shout: row.shout, ...spotOf(row.focus) })
+/** 声のステップ ID は、台本の行の id（番号との対応は voiceLines.ts）。 */
+const lineOf = (row: TutorialRow): Line => ({ face: row.expression, text: REWORDED[row.id] ?? row.text, shout: row.shout, voice: row.id, ...spotOf(row.focus) })
 
 /** 台本の行（id の範囲）を、話す行にする。 */
 export function linesOf(fromId: string, toId: string = fromId): Line[] {
@@ -99,7 +100,7 @@ export type Task = { lines: readonly Line[]; band: string; at: string }
 
 export const HELLO = linesOf('0-1', '0-3')
 /** 主人公選びは、この練習ではとばす（つかさが主人公になる）。 */
-export const TODAY: Line = { face: 'talk', text: '冒険の前には、まずキャラクターを選ぶよ。得意なことも戦い方も、みんなぜんぜん違うんだ～！\n今日はわたし、「歌言つかさ」が主人公！' }
+export const TODAY: Line = { face: 'talk', voice: 'today', text: '冒険の前には、まずキャラクターを選ぶよ。得意なことも戦い方も、みんなぜんぜん違うんだ～！\n今日はわたし、「歌言つかさ」が主人公！' }
 
 const START = '.kv-node[data-state="here"]'
 const LENS = '.kv-offering__row > li:nth-child(2) .kv-stand'
@@ -109,22 +110,22 @@ const LENS_SHOWN = ['air', 'name', 'desc'].map(part => `${LENS} .kv-stand__${par
 export const MAP_TASKS = {
   depart: {
     lines: [
-      { face: 'normal', text: 'これが地図、マップだよ！\n左から右へ進んで、いちばん右のボスを目指すの。どの道で行くか、計画しようね！' },
-      { face: 'smile', text: 'マスには、いろんな種類があるよ。\n印にカーソルを合わせると、何が起こるか分かるの。指なら長押ししてね。', at: '.kv-map__legend', high: true },
-      { face: 'talk', text: 'まずは出発点！ 光っているマスを押してみて。', at: START },
+      { face: 'normal', voice: 'map-depart-1', text: 'これが地図、マップだよ！\n左から右へ進んで、いちばん右のボスを目指すの。どの道で行くか、計画しようね！' },
+      { face: 'smile', voice: 'map-depart-2', text: 'マスには、いろんな種類があるよ。\n印にカーソルを合わせると、何が起こるか分かるの。指なら長押ししてね。', at: '.kv-map__legend', high: true },
+      { face: 'talk', voice: 'map-depart-3', text: 'まずは出発点！ 光っているマスを押してみて。', at: START },
     ],
     band: '光っている出発点を押してみよう', at: START,
   },
   relic: {
     lines: [
-      { face: 'gentle', text: '旅の始まりには、力を貸してくれる「レリック」を１つ選べるよ。\n今回は、真ん中の「賢者のレンズ」にしよう！', at: LENS_SHOWN },
+      { face: 'gentle', voice: 'map-relic', text: '旅の始まりには、力を貸してくれる「レリック」を１つ選べるよ。\n今回は、真ん中の「賢者のレンズ」にしよう！', at: LENS_SHOWN },
     ],
     band: '「賢者のレンズ」を選んで「これを持っていく」を押そう',
     at: `.kv-offering:has(li:nth-child(2) .kv-stand[aria-pressed="true"]) .kv-offering__take, ${LENS}`,
   },
   move: {
     lines: [
-      { face: 'talk', text: '次は、好きな道を選んで先に進めるよ～！\nでも今回は、「強敵」のマスを押そう！' },
+      { face: 'talk', voice: 'map-move', text: '次は、好きな道を選んで先に進めるよ～！\nでも今回は、「強敵」のマスを押そう！' },
     ],
     band: '「強敵」のマスを押してみよう', at: '.kv-node[data-state="next"][data-kind="Elite"]',
   },
@@ -138,6 +139,10 @@ export const NOT_NOW = {
   toPack: '持ち歩いて、好きな時に使うこともできるよ。\n今回は「デッキに加える」を押してみて！',
   leave: 'まだ受け取っていない物があるよ～！',
 } as const
+/** その一言の声（voiceLines.ts のステップ ID）。 */
+export const NOT_NOW_VOICE: Readonly<Record<keyof typeof NOT_NOW, string>> = {
+  relic: 'notnow-relic', road: 'notnow-road', pack: 'notnow-pack', toPack: 'notnow-topack', leave: 'notnow-leave',
+}
 
 export const SET_OUT = linesOf('0-4')
 export const VICTORY = linesOf('4-1', '4-2a')
@@ -149,39 +154,39 @@ export type RewardTask = 'loot' | 'pack' | 'card' | 'summon' | 'answer'
 export const REWARD_TASKS: Readonly<Record<RewardTask, Task>> = {
   loot: {
     lines: [
-      { face: 'smile', text: '運がいいことに、今回はサモンカードも落ちたね～！', high: true },
-      { face: 'talk', text: '左にあるのが、受け取る物。まずは「まとめて受け取る」を押してみて！\n練習で手に入れた物は、保存されないよ。', at: '.kv-reward__all', high: true },
+      { face: 'smile', voice: 'reward-loot-1', text: '運がいいことに、今回はサモンカードも落ちたね～！', high: true },
+      { face: 'talk', voice: 'reward-loot-2', text: '左にあるのが、受け取る物。まずは「まとめて受け取る」を押してみて！\n練習で手に入れた物は、保存されないよ。', at: '.kv-reward__all', high: true },
     ],
     band: '「まとめて受け取る」を押してみよう', at: '.kv-reward__all, .kv-loot:not([data-claimed]):not([data-loot="summon"]) .kv-btn',
   },
   pack: {
     lines: [
-      { face: 'smile', text: '右はカードの報酬！ カードパックを押すと、開けられるよ。\n端から横になぞって、自分の手で破るのも楽しいんだ～！', at: '.kv-pack' },
-      { face: 'talk', text: '中のカードは、裏向きで出てくるの。押すか、なぞって、表にしてね。\n待ちきれない時は「まとめてめくる」！', at: '.kv-reward__take .kv-btn', high: true },
+      { face: 'smile', voice: 'reward-pack-1', text: '右はカードの報酬！ カードパックを押すと、開けられるよ。\n端から横になぞって、自分の手で破るのも楽しいんだ～！', at: '.kv-pack' },
+      { face: 'talk', voice: 'reward-pack-2', text: '中のカードは、裏向きで出てくるの。押すか、なぞって、表にしてね。\n待ちきれない時は「まとめてめくる」！', at: '.kv-reward__take .kv-btn', high: true },
     ],
     band: 'カードパックを開けて、カードを全部表にしよう', at: '.kv-pack, .kv-reward__fan',
   },
   card: {
     lines: [
-      { face: 'proud', text: '「賢者のレンズ」のおかげで、候補が４枚もあるよ！\n好きな１枚を選んで、「デッキに加える」を押そう。', at: '.kv-deal' },
+      { face: 'proud', voice: 'reward-card', text: '「賢者のレンズ」のおかげで、候補が４枚もあるよ！\n好きな１枚を選んで、「デッキに加える」を押そう。', at: '.kv-deal' },
     ],
     band: '好きなカードを選んで、デッキに加えよう', at: '.kv-reward__take .kv-btn--key:enabled, .kv-reward__fan',
   },
   summon: {
     lines: [
-      { face: 'wink', text: '最後はサモンカード！ 「めくる」を押すと、\n敵、レアリティ、コスト、追加効果の順に、中身が分かるよ。', at: '.kv-loot[data-loot="summon"]', high: true },
+      { face: 'wink', voice: 'reward-summon', text: '最後はサモンカード！ 「めくる」を押すと、\n敵、レアリティ、コスト、追加効果の順に、中身が分かるよ。', at: '.kv-loot[data-loot="summon"]', high: true },
     ],
     band: 'サモンカードをめくってみよう', at: '.kv-loot[data-loot="summon"] .kv-btn',
   },
   // めくり終えた時。
   answer: {
     lines: [
-      { face: 'smile', text: '「手に入れる」か「見送る」のどちらかを選ぼう！\n手に入れたらデッキに入って、バトル中に味方として召喚できるようになるんだ～！', at: '.kv-summon__foot .kv-btn', high: true },
-      { face: 'proud', text: '注意点として、召喚したキャラクターの体力が０になると、カードは消えちゃうから気を付けてねっ。\nそれと、ゲームクリア時にデッキに入っていたサモンカードは、コレクションとして持ち帰れるんだよ～！' },
+      { face: 'smile', voice: 'reward-answer-1', text: '「手に入れる」か「見送る」のどちらかを選ぼう！\n手に入れたらデッキに入って、バトル中に味方として召喚できるようになるんだ～！', at: '.kv-summon__foot .kv-btn', high: true },
+      { face: 'proud', voice: 'reward-answer-2', text: '注意点として、召喚したキャラクターの体力が０になると、カードは消えちゃうから気を付けてねっ。\nそれと、ゲームクリア時にデッキに入っていたサモンカードは、コレクションとして持ち帰れるんだよ～！' },
     ],
     band: '「手に入れる」か「見送る」を選ぼう', at: '.kv-summon__foot .kv-btn',
   },
 }
 
-export const PASSED: Line = { face: 'talk', text: '見送っても、次のマスへ進むまでは、同じ中身をもう一度見られるよ。' }
-export const REWARD_END: Line = { face: 'normal', text: '本番では、次のマスへ進む前に、忘れずに受け取ってね。' }
+export const PASSED: Line = { face: 'talk', voice: 'reward-passed', text: '見送っても、次のマスへ進むまでは、同じ中身をもう一度見られるよ。' }
+export const REWARD_END: Line = { face: 'normal', voice: 'reward-end', text: '本番では、次のマスへ進む前に、忘れずに受け取ってね。' }

@@ -7,6 +7,7 @@ import { CardStatProvider } from '../../components/CardStatRefs'
 import { useAccount } from '../../context/AccountContext'
 import { usePresentationSettings } from '../../presentation'
 import { BattleView } from '../battle/BattleView'
+import { readyVoice } from '../audio/voice'
 import { FxCanvas } from '../fx/FxCanvas'
 import { BlockWipe } from '../run/BlockWipe'
 import { DeckViewer } from '../run/DeckViewer'
@@ -36,6 +37,9 @@ import { LESSON_RELICS } from './practice'
 import { Spotlight } from './Spotlight'
 import { TalkWindow } from './TalkWindow'
 import { TutorBand } from './TutorBand'
+import { useSpokenVoice } from './useSpokenVoice'
+import { FIRST_VOICE } from './voiceAhead'
+import { voiceSrc } from './voiceLines'
 import '../styles/run.css'
 import '../styles/lesson.css'
 
@@ -74,6 +78,12 @@ export function LessonScreen({ onExit }: { onExit: () => void }) {
     return () => lesson.detach()
   }, [lesson])
   useEffect(preloadFaces, [])
+  // 話している台詞の声（話す窓の行と、案内の帯で返す一言）。最初の台詞の声は、練習の用意を待つ間に読んでおく。
+  useSpokenVoice(line ?? (ask?.reply ? ask : null))
+  useEffect(() => {
+    const first = voiceSrc(FIRST_VOICE)
+    if (first) readyVoice(first)
+  }, [])
   useEffect(() => sound.bgm(song, 900), [song, sound])
 
   useKit(trip?.run.characterId)

@@ -6,13 +6,14 @@ import { setBattleRunSlot } from '../../api/client'
 import { finishTutorial, startTutorial } from '../../api/tutorial'
 import type { RewardStateDto, RunSnapshotDto } from '../../api/types'
 import type { KvTrack } from '../audio/songs'
+import { hushVoice } from '../audio/voice'
 import { GLORY_MS } from '../run/gloryBeats'
 import { WALK_MS } from '../run/roads'
 import { battleWipe, WIPE_MS, type WipeLook, type WipePhase } from '../run/wipes'
 import type { KvSound } from '../ui/kvHooks'
 import { BattleCoach } from './coach'
 import {
-  FAREWELL, HELLO, MAP_TASKS, NOT_NOW, PASSED, REWARD_END, REWARD_TASKS, SET_OUT, TODAY, VICTORY, battleSteps, type RewardTask, type Task,
+  FAREWELL, HELLO, MAP_TASKS, NOT_NOW, NOT_NOW_VOICE, PASSED, REWARD_END, REWARD_TASKS, SET_OUT, TODAY, VICTORY, battleSteps, type RewardTask, type Task,
 } from './lessonScript'
 import { LENS, LESSON_REWARD, afterBattle, atElite, eliteOf, receive, setOut, withLens, type Prize } from './practice'
 import { LessonStopped, Tutor } from './tutor'
@@ -48,6 +49,8 @@ export const FIGURE_MS = 900
 const ARRIVE_MS = 800
 /** 受け取った物が、上の帯へ飛んで行く間。 */
 const FLIGHT_MS = 560
+/** 最後まで終えた時に、話している声を消すまで（途中でやめた時は、すぐ止める）。 */
+const VOICE_OUT_MS = 300
 
 const EMPTY: LessonView = {
   scene: 'arrive', song: 'shop', trip: null, reward: LESSON_REWARD, figure: null, walking: false, wipe: null, failed: false,
@@ -108,6 +111,7 @@ export class Lesson {
     this.detaching = setTimeout(() => {
       this.over = true
       this.tutor.stop()
+      hushVoice()
       setBattleRunSlot(null)
     })
   }
@@ -124,6 +128,8 @@ export class Lesson {
     if (this.over) return
     this.over = true
     this.tutor.stop()
+    // 片付けの通信を待たずに、声を止める。
+    hushVoice(completed ? VOICE_OUT_MS : undefined)
     try {
       await finishTutorial(this.deps.accountId, completed)
     } catch {
@@ -283,7 +289,7 @@ export class Lesson {
   readonly takeRelic = (id: string): boolean => {
     if (!this.tutor.listening) return false
     if (id !== LENS) {
-      this.tutor.react(NOT_NOW.relic, { face: 'cheer' })
+      this.tutor.react(NOT_NOW.relic, { face: 'cheer', voice: NOT_NOW_VOICE.relic })
       return false
     }
     this.deps.sound.se('relic')
@@ -294,7 +300,7 @@ export class Lesson {
   readonly move = (nodeId: number) => {
     if (!this.tutor.listening) return
     if (nodeId === eliteOf(this.trip)) this.tutor.done()
-    else this.tutor.react(NOT_NOW.road, { face: 'cheer' })
+    else this.tutor.react(NOT_NOW.road, { face: 'cheer', voice: NOT_NOW_VOICE.road })
   }
 
   /** 報酬を 1 つ受け取った。話している間は受け取れない（まとめて受け取る時は、続けて来る）。 */
@@ -316,5 +322,5 @@ export class Lesson {
   }
 
   /** 今は触らない物を押した時の一言。 */
-  readonly notNow = (what: keyof typeof NOT_NOW) => { this.tutor.react(NOT_NOW[what], { face: 'smile' }) }
+  readonly notNow = (what: keyof typeof NOT_NOW) => { this.tutor.react(NOT_NOW[what], { face: 'smile', voice: NOT_NOW_VOICE[what] }) }
 }
