@@ -67,14 +67,15 @@ describe('操作を待つ', () => {
     const tutor = new Tutor()
     void tutor.ask(ASK)
     tutor.react('それは、あとで！', { face: 'pout', shout: true })
-    expect(tutor.getSnapshot().ask).toMatchObject({ text: 'それは、あとで！', face: 'pout', shout: true, at: ASK.at, canRepeat: false })
+    expect(tutor.getSnapshot().ask).toMatchObject({ text: 'それは、あとで！', face: 'pout', shout: true, at: ASK.at, canRepeat: false, reply: true, voice: null })
     await vi.advanceTimersByTimeAsync(REACTION_MS - 100)
     // 続けて違う操作をしたら、そこから数え直す。
-    tutor.react('もう一回！')
+    tutor.react('もう一回！', { voice: 'react-pack' })
     await vi.advanceTimersByTimeAsync(REACTION_MS - 100)
-    expect(tutor.getSnapshot().ask).toMatchObject({ text: 'もう一回！', shout: false })
+    expect(tutor.getSnapshot().ask).toMatchObject({ text: 'もう一回！', shout: false, reply: true, voice: 'react-pack' })
     await vi.advanceTimersByTimeAsync(100)
-    expect(tutor.getSnapshot().ask).toMatchObject({ text: ASK.text, shout: false, canRepeat: true })
+    // 元の案内は、話している台詞ではない（声は付かない）。
+    expect(tutor.getSnapshot().ask).toMatchObject({ text: ASK.text, shout: false, canRepeat: true, reply: false, voice: null })
   })
 
   it('操作が始まったら案内を引っこめ、一言返すこともしない。うまくいかなければ、もう一度出す', async () => {

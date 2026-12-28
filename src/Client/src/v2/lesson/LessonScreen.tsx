@@ -36,6 +36,7 @@ import { LESSON_RELICS } from './practice'
 import { Spotlight } from './Spotlight'
 import { TalkWindow } from './TalkWindow'
 import { TutorBand } from './TutorBand'
+import { useSpokenVoice } from './useSpokenVoice'
 import '../styles/run.css'
 import '../styles/lesson.css'
 
@@ -74,6 +75,8 @@ export function LessonScreen({ onExit }: { onExit: () => void }) {
     return () => lesson.detach()
   }, [lesson])
   useEffect(preloadFaces, [])
+  // 話している台詞の声（話す窓の行と、案内の帯で返す一言）。
+  useSpokenVoice(line ?? (ask?.reply ? ask : null))
   useEffect(() => sound.bgm(song, 900), [song, sound])
 
   useKit(trip?.run.characterId)

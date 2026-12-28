@@ -2,7 +2,7 @@
 // 練習の戦闘での案内役。台本どおりの操作だけを通し、違う操作には一言返す。
 // 操作の結果を見せ終わる（または決着する）まで待ってから、次の説明へ進む。
 import type { BattleStateDto } from '../../api/types'
-import { tutorialReaction, usedLaterInScript, type TutorialWait } from '../../dialogue/scripts/tutorialBattle'
+import { TUTORIAL_LATER_SKILL, tutorialReaction, usedLaterInScript, type TutorialWait } from '../../dialogue/scripts/tutorialBattle'
 import type { BattleGuide, GuideAction } from '../battle/guide'
 import type { BattleStep } from './lessonScript'
 import type { Face, Tutor } from './tutor'
@@ -100,11 +100,12 @@ export class BattleCoach implements BattleGuide {
 
   private correct(waiting: Waiting, action: GuideAction) {
     if (action.kind === 'auto') {
-      this.tutor.react('AUTO は、このターンの残りをおまかせするボタンだよ。\n今は、自分でやってみよう！', { face: 'wink' })
+      this.tutor.react('AUTO は、このターンの残りをおまかせするボタンだよ。\n今は、自分でやってみよう！', { face: 'wink', voice: 'react-auto' })
       return
     }
     if (action.kind === 'pack') {
-      this.tutor.react(waiting.wait.kind === 'potion' ? POTION_HINT : '荷物の整理は、またあとでねっ！', { face: 'smile' })
+      const hint = waiting.wait.kind === 'potion'
+      this.tutor.react(hint ? POTION_HINT : '荷物の整理は、またあとでねっ！', { face: 'smile', voice: hint ? POTION_VOICE : 'react-pack' })
       return
     }
     const attempted = action.kind === 'play-card' ? 'card' : action.kind
@@ -115,10 +116,14 @@ export class BattleCoach implements BattleGuide {
     })
     const face: Face = said.shout ? 'angry' : waiting.mistakes > 0 || this.mistakes >= PATIENCE ? 'pout' : 'surprise'
     // この画面では、ポーションはバックパックを開かずに、左下に並ぶ瓶を直接使う。
-    this.tutor.react(said.text.includes('バックパック') ? POTION_HINT : said.text, { face, shout: said.shout })
+    const hint = said.text.includes('バックパック')
+    // 声があるのは、言葉が決まっている一言だけ（カードの名前が入る一言は、声なしで出す）。
+    const voice = hint ? POTION_VOICE : said.shout ? 'react-shout' : said.text === TUTORIAL_LATER_SKILL ? 'react-later-skill' : null
+    this.tutor.react(hint ? POTION_HINT : said.text, { face, shout: said.shout, voice })
     if (attempted === 'card') waiting.mistakes += 1
     this.mistakes += 1
   }
 }
 
 const POTION_HINT = 'その前に「ヘルスポーション」！ 左下の瓶を、わたしの所まで引っぱってきて。'
+const POTION_VOICE = 'react-potion-hint'

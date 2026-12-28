@@ -60,6 +60,7 @@ function silentContext() {
       return { getChannelData: () => data, duration: length / rate }
     },
     suspend: vi.fn(async () => { context.state = 'suspended' }), resume: vi.fn(async () => { context.state = 'running' }), close: vi.fn(async () => undefined),
+    decodeAudioData: vi.fn(async () => ({ duration: 2 })),
   }
   return { context, starts, gains, filters }
 }
@@ -67,7 +68,13 @@ function silentContext() {
 function engine(settings: Partial<AudioSettingsDto> = {}) {
   const { context, starts, gains, filters } = silentContext()
   const createContext = vi.fn(() => context as unknown as AudioContext)
-  const made = new PixelAudioEngine({ createContext })
+  /** 声のファイルを読みに行った先。 */
+  const fetched: string[] = []
+  const fetchAudio = async (src: string) => {
+    fetched.push(src)
+    return { ok: !src.includes('missing'), status: 200, arrayBuffer: async () => new ArrayBuffer(8) } as unknown as Response
+  }
+  const made = new PixelAudioEngine({ createContext, fetchAudio })
   made.setSettings({ ...ON, ...settings })
   /** 曲の時計と、先の拍を仕込む時計を、いっしょに進める。 */
   const pass = (seconds: number) => {
@@ -76,7 +83,7 @@ function engine(settings: Partial<AudioSettingsDto> = {}) {
       vi.advanceTimersByTime(100)
     }
   }
-  return { audio: made, context, createContext, starts, gains, filters, pass }
+  return { audio: made, context, createContext, starts, gains, filters, pass, fetched }
 }
 
 beforeEach(() => { vi.useFakeTimers(); setMood(USUAL); hearWith(null); timeWith(null) })
@@ -126,6 +133,84 @@ describe('鳴らさない時', () => {
     audio.destroy()
     expect(context.close).toHaveBeenCalledTimes(1)
     expect(await audio.playSe(kvCue('tap'))).toBe(false)
+  })
+})
+
+describe('声', () => {
+  const HELLO = { src: '/audio/tutorial/003.mp3' }
+  const VOICED = { voice: 80 }
+
+  it.each([
+    ['全体の音量が 0（音のスイッチがオフ）', { master: 0, voice: 80 }],
+    ['声の音量が 0', { voice: 0 }],
+  ])('%s なら、ファイルを読みにも行かない', async (_name, settings) => {
+    const { audio, fetched } = engine({ bgm: 0, se: 0, ...settings })
+    await audio.unlock()
+    expect(await audio.playVoice(HELLO)).toBe(false)
+    expect(fetched).toEqual([])
+    expect(audio.hasContext).toBe(false)
+  })
+
+  it('最初の操作までは、鳴らさない（読みにも行かない）。操作の後は鳴る', async () => {
+    const { audio, fetched, starts } = engine(VOICED)
+    expect(await audio.playVoice(HELLO)).toBe(false)
+    expect(fetched).toEqual([])
+    await audio.unlock()
+    expect(await audio.playVoice(HELLO)).toBe(true)
+    expect(fetched).toEqual([HELLO.src])
+    expect(starts).toHaveLength(1)
+    expect(audio.speaking).toBe(true)
+  })
+
+  it('曲も効果音も 0 でも、声だけは鳴らせる（音の出口は、声を頼まれた時に作る）', async () => {
+    const { audio, createContext } = engine({ bgm: 0, se: 0, ...VOICED })
+    await audio.unlock()
+    expect(createContext).not.toHaveBeenCalled()
+    expect(await audio.playVoice(HELLO)).toBe(true)
+    expect(createContext).toHaveBeenCalledTimes(1)
+  })
+
+  it('声の音量は、鳴っている間に変えても効く', async () => {
+    const { audio, gains } = engine(VOICED)
+    await audio.unlock()
+    await audio.playVoice(HELLO)
+    audio.setSettings({ ...ON, voice: 30 })
+    expect(gains.some(gain => gain.gain.targets.at(-1)?.[0] === volumeToGain(30))).toBe(true)
+    expect(audio.speaking).toBe(true)
+  })
+
+  it.each([
+    ['消音にする', { master: 0, voice: 80 }],
+    ['声の音量を 0 にする', { voice: 0 }],
+  ])('話している間に%sと、声が止まる。戻しても、続きは鳴らない', async (_name, settings) => {
+    const { audio, starts } = engine(VOICED)
+    await audio.unlock()
+    await audio.playVoice(HELLO)
+    audio.setSettings({ ...ON, ...settings })
+    expect(audio.speaking).toBe(false)
+    audio.setSettings({ ...ON, ...VOICED })
+    expect(audio.speaking).toBe(false)
+    expect(starts).toHaveLength(1)
+  })
+
+  it('次の声を頼むと前の声は止まり、止めると鳴っていない', async () => {
+    const { audio, starts } = engine(VOICED)
+    await audio.unlock()
+    await audio.playVoice(HELLO)
+    await audio.playVoice({ src: '/audio/tutorial/004.mp3' })
+    expect(starts).toHaveLength(2)
+    audio.stopVoice()
+    expect(audio.speaking).toBe(false)
+  })
+
+  it('ファイルが無くても、投げずに false を返す。片付けた後は鳴らない', async () => {
+    const { audio } = engine(VOICED)
+    await audio.unlock()
+    expect(await audio.playVoice({ src: '/audio/tutorial/missing.mp3' })).toBe(false)
+    expect(await audio.playVoice(HELLO)).toBe(true)
+    audio.destroy()
+    expect(audio.speaking).toBe(false)
+    expect(await audio.playVoice(HELLO)).toBe(false)
   })
 })
 

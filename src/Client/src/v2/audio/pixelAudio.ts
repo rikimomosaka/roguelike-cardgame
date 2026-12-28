@@ -7,6 +7,7 @@
 // - 音がオフ・音量 0 の間は AudioContext を作らない（通信も Worker も使わない）。
 // - 操作（pointerdown / keydown）で unlock されるまで鳴らさない。
 // - 音が鳴り終わるのを待つ処理は作らない（呼び出し側は結果を待たずに進む）。
+// 録った声（チュートリアルの台詞）だけは、ファイルを読んで鳴らす（voice.ts）。声も、同じ決まりに従う。
 import type { AudioSettingsDto } from '../../api/types'
 import type {
   AudioCue,
@@ -22,6 +23,7 @@ import { hearWith, timeWith } from './pulse'
 import { barAt, isSongId, levelIn, songOf, type Song, type SongId } from './songs'
 import { Synth, hallData } from './synth'
 import { dbToGain, seededRandom, volumeToGain } from './tones'
+import { VoiceDeck, type VoicePort } from './voice'
 
 /** これより大きい山は来ないとみなす高さ（1 = 出せる最大）。 */
 const CEILING = 2
@@ -245,14 +247,16 @@ class Sequencer {
 export type PixelAudioOptions = {
   /** テストで差し替える。null を返すと音を出さない。 */
   createContext?: () => AudioContext | null
+  /** 声のファイルの読み方（テストで差し替える）。 */
+  fetchAudio?: (src: string) => Promise<Response>
 }
 
 type Settings = Pick<AudioSettingsDto, 'master' | 'bgm' | 'se' | 'voice'>
 
-/** 曲と効果音を、出口までつないだ所。song は曲の入口（音量を掛ける前）。 */
-type Desk = { ctx: AudioContext; synth: Synth; master: GainNode; song: GainNode; bgm: GainNode; duck: GainNode; se: GainNode }
+/** 曲と効果音と声を、出口までつないだ所。song は曲の入口（音量を掛ける前）。 */
+type Desk = { ctx: AudioContext; synth: Synth; master: GainNode; song: GainNode; bgm: GainNode; duck: GainNode; se: GainNode; voice: GainNode }
 
-export class PixelAudioEngine implements AudioEngine {
+export class PixelAudioEngine implements AudioEngine, VoicePort {
   private desk: Desk | null = null
   private settings: Settings = { master: 0, bgm: 0, se: 0, voice: 0 }
   private unlocked = false
@@ -261,8 +265,10 @@ export class PixelAudioEngine implements AudioEngine {
   private sequencer: Sequencer | null = null
   private readonly recent = new Map<string, number>()
   private readonly createContextImpl: () => AudioContext | null
+  private readonly voices: VoiceDeck
 
   constructor(options: PixelAudioOptions = {}) {
+    this.voices = new VoiceDeck(options.fetchAudio)
     this.createContextImpl = options.createContext ?? (() => {
       const Ctor = typeof window !== 'undefined'
         ? (window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext)
@@ -275,6 +281,8 @@ export class PixelAudioEngine implements AudioEngine {
   get hasContext(): boolean { return this.desk !== null }
   /** 鳴らしている曲（テスト用）。 */
   get playingTrack(): SongId | null { return this.sequencer?.id ?? null }
+  /** 今、声が鳴っているか（テスト用）。 */
+  get speaking(): boolean { return this.voices.speaking }
 
   setSettings(settings: AudioSettingsDto): void {
     const before = this.settings
@@ -285,6 +293,8 @@ export class PixelAudioEngine implements AudioEngine {
     } else if (this.unlocked && this.requested && (!before.master || !before.bgm || !this.sequencer)) {
       this.startRequested(400)
     }
+    // 消音・声の音量 0 にしたら、鳴っている声も止める（後で戻しても、古い台詞の続きは鳴らさない）。
+    if (!this.voiceAudible()) this.stopVoice()
     if (!this.settings.master && this.desk?.ctx.state === 'running') void this.desk.ctx.suspend().catch(() => undefined)
   }
 
@@ -342,8 +352,16 @@ export class PixelAudioEngine implements AudioEngine {
     return played
   }
 
-  async playVoice(): Promise<boolean> {
-    return false
+  /** 声を鳴らす（1 度に 1 つ。鳴っている声は止まる）。消音・声の音量 0・最初の操作の前は、読みもしない。 */
+  async playVoice(cue: Pick<AudioCue, 'src' | 'isCancelled'>): Promise<boolean> {
+    if (!this.canPlayVoice() || cue.isCancelled?.()) return false
+    const desk = this.openDesk()
+    if (!desk) return false
+    return this.voices.say(desk.ctx, desk.voice, cue.src)
+  }
+
+  stopVoice(fadeMs?: number): void {
+    this.voices.hush(this.desk?.ctx ?? null, fadeMs)
   }
 
   playComboTone(combo: number): boolean {
@@ -354,7 +372,8 @@ export class PixelAudioEngine implements AudioEngine {
     if (this.destroyed) return
     this.unlocked = true
     if (!this.settings.master) return
-    if (!(this.requested && this.bgmAudible()) && !this.settings.se) return
+    // 曲も効果音も鳴らさない時は、音の出口を作らない。声のために作ってある時は、止まっていたら動かす。
+    if (!(this.requested && this.bgmAudible()) && !this.settings.se && !this.desk) return
     const desk = this.openDesk()
     if (!desk) return
     if (desk.ctx.state === 'suspended' && !document.hidden) await desk.ctx.resume().catch(() => undefined)
@@ -364,6 +383,7 @@ export class PixelAudioEngine implements AudioEngine {
   destroy(): void {
     this.destroyed = true
     this.stopSequencer(0)
+    this.stopVoice(0)
     if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', this.onVisibility)
     const ctx = this.desk?.ctx
     this.desk = null
@@ -377,6 +397,14 @@ export class PixelAudioEngine implements AudioEngine {
 
   private bgmAudible(): boolean {
     return this.settings.master > 0 && this.settings.bgm > 0
+  }
+
+  private voiceAudible(): boolean {
+    return this.settings.master > 0 && this.settings.voice > 0
+  }
+
+  private canPlayVoice(): boolean {
+    return this.unlocked && !this.destroyed && this.voiceAudible()
   }
 
   private canPlaySe(): boolean {
@@ -433,6 +461,9 @@ export class PixelAudioEngine implements AudioEngine {
     this.listenTo(ctx, song)
     const se = ctx.createGain()
     se.connect(press)
+    // 声は、響きを付けずにそのまま出す（言葉が聞き取りやすいように）。
+    const voice = ctx.createGain()
+    voice.connect(press)
     // 石の広間の響き。低い音は送らない（太鼓が濁るため）。
     const hall = ctx.createConvolver()
     const random = seededRandom(31)
@@ -452,7 +483,7 @@ export class PixelAudioEngine implements AudioEngine {
       wet.gain.value = amount
       bus.connect(wet).connect(send)
     }
-    this.desk = { ctx, synth: new Synth(ctx), master, song, bgm, duck, se }
+    this.desk = { ctx, synth: new Synth(ctx), master, song, bgm, duck, se, voice }
     this.applyGains()
     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', this.onVisibility)
     return this.desk
@@ -483,10 +514,11 @@ export class PixelAudioEngine implements AudioEngine {
 
   private applyGains() {
     if (!this.desk) return
-    const { ctx, master, bgm, se } = this.desk
+    const { ctx, master, bgm, se, voice } = this.desk
     master.gain.setTargetAtTime(volumeToGain(this.settings.master) * 0.9, ctx.currentTime, 0.03)
     bgm.gain.setTargetAtTime(volumeToGain(this.settings.bgm) * 0.75, ctx.currentTime, 0.03)
     se.gain.setTargetAtTime(volumeToGain(this.settings.se), ctx.currentTime, 0.03)
+    voice.gain.setTargetAtTime(volumeToGain(this.settings.voice), ctx.currentTime, 0.03)
   }
 
   private startRequested(fadeMs: number) {

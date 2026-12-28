@@ -14,6 +14,8 @@ export type Line = {
   high?: boolean
   /** 大きな字で叫ぶ。 */
   shout?: boolean
+  /** 声のステップ ID（voiceLines.ts）。無い行・表に無い行は、声なしで出る。 */
+  voice?: string
 }
 
 export type Ask = {
@@ -29,7 +31,13 @@ export type TutorView = {
   /** 話している行。key は行ごとに替わる（同じ文が続いても、出し直す）。 */
   line: (Line & { key: number; last: boolean }) | null
   /** 操作を待っている間の案内（一言返している間は、その言葉）。 */
-  ask: { key: number; text: string; face: Face; shout: boolean; at: string | null; canRepeat: boolean } | null
+  ask: {
+    key: number; text: string; face: Face; shout: boolean; at: string | null; canRepeat: boolean
+    /** 一言返している間（その言葉を話している）。 */
+    reply: boolean
+    /** 返した一言の声のステップ ID。 */
+    voice: string | null
+  } | null
 }
 
 /** 途中でやめた（とばした・画面を離れた）。待っている物は、全部これで終わる。 */
@@ -112,7 +120,7 @@ export class Tutor {
     this.quiet()
     const ask = this.asking?.ask
     if (!ask) return
-    this.patch({ ask: { key: ++this.sequence, text: ask.text, face: 'normal', shout: false, at: ask.at ?? null, canRepeat: !!ask.lines?.length } })
+    this.patch({ ask: { key: ++this.sequence, text: ask.text, face: 'normal', shout: false, at: ask.at ?? null, canRepeat: !!ask.lines?.length, reply: false, voice: null } })
   }
 
   /** 待っていた操作が始まった: 案内を引っこめる。 */
@@ -130,10 +138,10 @@ export class Tutor {
   }
 
   /** 違う操作には、一言返して、少しすると元の案内に戻る。 */
-  react(text: string, { face = 'surprise', shout = false }: { face?: Face; shout?: boolean } = {}) {
+  react(text: string, { face = 'surprise', shout = false, voice = null }: { face?: Face; shout?: boolean; voice?: string | null } = {}) {
     if (!this.asking || !this.listening) return
     this.quiet()
-    this.patch({ ask: { key: ++this.sequence, text, face, shout, at: this.asking.ask.at ?? null, canRepeat: false } })
+    this.patch({ ask: { key: ++this.sequence, text, face, shout, at: this.asking.ask.at ?? null, canRepeat: false, reply: true, voice } })
     this.reaction = setTimeout(this.again, REACTION_MS)
   }
 

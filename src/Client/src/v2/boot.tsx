@@ -16,6 +16,7 @@ import { PortraitShell } from '../PortraitShell'
 import { shouldUsePortraitShell } from '../portraitShellLayout'
 import { CrashBoundary } from '../CrashBoundary'
 import { PixelAudioEngine } from './audio/pixelAudio'
+import { voiceWith } from './audio/voice'
 import { holdWindowsForFont } from './ui/fontGate'
 import { installPixelKit } from './ui/pixelKit'
 import { isCompact } from './ui/useStageSize'
@@ -58,6 +59,8 @@ const usePortraitShell = shouldUsePortraitShell({
 })
 
 const engine = new PixelAudioEngine()
+// 録った声（チュートリアルの台詞）も、同じエンジンで鳴らす（音のスイッチと音量が、そのまま効く）。
+voiceWith(engine)
 
 // いちばん外側の CrashBoundary は、画面が落ちた時の受け皿（「もう一度読み込む」と版の印を出す）。
 createRoot(document.getElementById('root')!).render(
