@@ -271,24 +271,25 @@
 @keyframes kv-gauge-spend { 0%, 100% { opacity: 0.94; } 50% { opacity: 0.4; } }
 html[data-motion='reduced'] .kv-stage .kv-gauge__bar i[data-spend]::before { animation: none; }
 
-/* ---------------------------------------------------------- 右: READY と AUTO */
+/* ---------------------------------------------------------- 右: AUTO（上）と READY（下） */
 
+/* READY は、いつも下の段。AUTO が出ないアカウントでも、上の段を空けたまま同じ場所に置く（2026-12-29〜）。 */
 .kv-turnbox { position: absolute; z-index: 12; width: 0; height: 0; }
 .kv-ready, .kv-auto { --kv-plate: var(--kv-plate-rest); position: absolute; left: 0; width: 148px; padding: 0 0 2px; }
 :is(.kv-ready, .kv-auto):hover { --kv-plate: var(--kv-plate-on); }
-.kv-ready { --kv-plate-rest: var(--kv-ready); --kv-plate-on: var(--kv-ready-on); top: 0; height: 54px; font-size: 24px; line-height: 1; letter-spacing: 0.06em; color: #fff; text-shadow: 2px 0 0 var(--kv-key-ink), -2px 0 0 var(--kv-key-ink), 0 2px 0 var(--kv-key-ink), 0 -2px 0 var(--kv-key-ink), 2px 2px 0 var(--kv-key-ink), -2px 2px 0 var(--kv-key-ink), 2px -2px 0 var(--kv-key-ink), -2px -2px 0 var(--kv-key-ink); }
+.kv-ready { --kv-plate-rest: var(--kv-ready); --kv-plate-on: var(--kv-ready-on); top: 38px; height: 54px; font-size: 24px; line-height: 1; letter-spacing: 0.06em; color: #fff; text-shadow: 2px 0 0 var(--kv-key-ink), -2px 0 0 var(--kv-key-ink), 0 2px 0 var(--kv-key-ink), 0 -2px 0 var(--kv-key-ink), 2px 2px 0 var(--kv-key-ink), -2px 2px 0 var(--kv-key-ink), 2px -2px 0 var(--kv-key-ink), -2px -2px 0 var(--kv-key-ink); }
 .kv-ready:active { translate: 0 2px; }
 .kv-ready[data-ready] { --kv-plate-rest: var(--kv-ready-set); --kv-plate-on: var(--kv-ready-set-on); }
 .kv-ready[aria-disabled] { --kv-plate: var(--kv-ready-off); color: var(--kv-text-off); text-shadow: none; translate: none; }
 .kv-ready[aria-disabled] .kv-digits { opacity: 0.4; }
 .kv-ready[data-calling]:not([aria-disabled]) { animation: kv-call 900ms steps(1) infinite; }
 @keyframes kv-call { 0%, 100% { filter: none; } 50% { filter: brightness(1.14); } }
-.kv-auto { --kv-plate-rest: var(--kv-auto); --kv-plate-on: var(--kv-auto-on); --kv-plate-gold: var(--kv-auto-gold); --kv-plate-off: var(--kv-auto-off); top: 58px; height: 34px; font-size: 16px; line-height: 1; letter-spacing: 0.04em; color: var(--kv-text); text-shadow: var(--kv-outline); }
+.kv-auto { --kv-plate-rest: var(--kv-auto); --kv-plate-on: var(--kv-auto-on); --kv-plate-gold: var(--kv-auto-gold); --kv-plate-off: var(--kv-auto-off); top: 0; height: 34px; font-size: 16px; line-height: 1; letter-spacing: 0.04em; color: var(--kv-text); text-shadow: var(--kv-outline); }
 .kv-auto[aria-pressed='true'] { --kv-plate: var(--kv-plate-gold); color: #fff; }
 .kv-auto[aria-disabled] { --kv-plate: var(--kv-plate-off); color: var(--kv-text-off); text-shadow: none; }
 :is(.kv-ready, .kv-auto):focus-visible { outline: 2px solid var(--kv-crystal); outline-offset: 2px; }
-.kv-turnbox__call { left: -30px; top: 13px; }
-.kv-turnbox__skip { position: absolute; left: -118px; top: 9px; width: 110px; padding: 2px 0 4px; animation: kv-late 700ms steps(1) both; }
+.kv-turnbox__call { left: -30px; top: 51px; }
+.kv-turnbox__skip { position: absolute; left: -118px; top: 47px; width: 110px; padding: 2px 0 4px; animation: kv-late 700ms steps(1) both; }
 @keyframes kv-late { from { visibility: hidden; } to { visibility: visible; } }
 .kv-takeback { position: absolute; z-index: 24; right: 12px; bottom: 168px; }
 /* かばわれている人の頭の真上に出す印: かばっているガーディアンの顔（何人もいれば横に並ぶ）と、小さな盾。どちらも半透明（CoverMarks.tsx）。
@@ -683,7 +684,8 @@ html[data-compact] .kv-skill { height: 52px; }
 html[data-compact] .kv-skill[data-skill='tactical'] { --kv-plate-rest: var(--kv-tactic-tall); --kv-plate-on: var(--kv-tactic-tall-on); --kv-plate-off: var(--kv-tactic-tall-off); }
 html[data-compact] .kv-skill[data-skill='ultimate'] { --kv-plate-rest: var(--kv-ultimate-tall); --kv-plate-on: var(--kv-ultimate-tall-on); --kv-plate-off: var(--kv-ultimate-tall-off); }
 html[data-compact] .kv-gauge { top: 102px; }
-html[data-compact] .kv-auto { --kv-plate-rest: var(--kv-auto-tall); --kv-plate-on: var(--kv-auto-tall-on); --kv-plate-gold: var(--kv-auto-tall-gold); --kv-plate-off: var(--kv-auto-tall-off); top: 60px; height: 44px; }
+html[data-compact] .kv-auto { --kv-plate-rest: var(--kv-auto-tall); --kv-plate-on: var(--kv-auto-tall-on); --kv-plate-gold: var(--kv-auto-tall-gold); --kv-plate-off: var(--kv-auto-tall-off); height: 44px; }
+html[data-compact] .kv-ready { top: 50px; }
 /* 「演出を省略」は、READY・AUTO と押し間違えないように、右上へ離す。 */
 html[data-compact] .kv-turnbox__skip { left: 0; top: calc((326px - var(--stage-height, 720px)) / var(--kv-ui)); width: 148px; }
 html[data-compact] .kv-takeback { bottom: 246px; }

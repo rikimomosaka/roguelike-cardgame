@@ -155,6 +155,11 @@ export function TurnControls({ stage, ready, playing, disabled, calling, autoRes
       {playing && <button type="button" className="kv-btn kv-btn--small kv-turnbox__skip" onClick={onSkip}>演出を省略</button>}
       {calling && <i className="kv-spear kv-turnbox__call" aria-hidden="true" />}
 
+      {/* 上の段が AUTO、下の段が READY。AUTO を出さないアカウントでも、READY は下の段のまま（上の段を空ける。場所は battle.css）。 */}
+      {onAuto && <button type="button" className="kv-auto" {...autoTip} onClick={onAuto} aria-keyshortcuts="a" aria-pressed={autoReserved || autoRunning}
+        aria-disabled={(disabled || ready) && !playing ? true : undefined}>
+        {autoReserved ? 'AUTO 予約' : autoRunning ? 'AUTO 中' : 'AUTO'}
+      </button>}
       {advance ? (
         <button type="button" className="kv-ready" {...advanceTip} onClick={onReady} aria-keyshortcuts="e" aria-disabled={advance.now ? undefined : true}>進める</button>
       ) : (
@@ -163,10 +168,6 @@ export function TurnControls({ stage, ready, playing, disabled, calling, autoRes
           {ready ? '解除' : <PixelNumber value="READY" />}
         </button>
       )}
-      {onAuto && <button type="button" className="kv-auto" {...autoTip} onClick={onAuto} aria-keyshortcuts="a" aria-pressed={autoReserved || autoRunning}
-        aria-disabled={(disabled || ready) && !playing ? true : undefined}>
-        {autoReserved ? 'AUTO 予約' : autoRunning ? 'AUTO 中' : 'AUTO'}
-      </button>}
     </div>
   )
 }
