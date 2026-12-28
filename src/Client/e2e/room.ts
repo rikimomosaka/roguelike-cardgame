@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 import type { Browser, BrowserContext, Page } from '@playwright/test'
-import { declineTutorialOffer } from './account'
+import { declineTutorialOffer, openStartRelic } from './account'
 import { presetMotionLevel } from './motion'
 
 /**
@@ -115,7 +115,8 @@ export async function startRoomRun(browser: Browser, tag: string): Promise<{ hos
 /** 開始のマスを踏んで、各自が最初のレリックを選ぶ。 */
 export async function chooseStartRelics(host: Seat, guest: Seat) {
   // ホストが開始のマスを踏むと、全員にレリックの選択が出る（ゲストの画面にも自動で開く）。
-  await host.page.locator('[data-start-entry="true"]').click({ force: true })
+  // マップが出た直後は開始マスを押しても届かないことがあるので、開くまで押し直す（account.ts）。
+  await openStartRelic(host.page)
   await chooseRelic(host.page)
   await chooseRelic(guest.page)
 }
