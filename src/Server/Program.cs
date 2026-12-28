@@ -11,6 +11,13 @@ using RoguelikeCardGame.Server.Services;
 using RoguelikeCardGame.Server.Services.FileBacked;
 using RoguelikeCardGame.Server.Services.Rooms;
 
+// 共有前の写しの検査だけなら、Web ホスト・書き込みを伴うサービスを立ち上げない。
+if (args is ["--check-share-saves", ..])
+{
+    Environment.ExitCode = args.Length == 2 ? ShareSaveCheck.Run(args[1], Console.Out) : 1;
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSingleton<AdminAccess>();

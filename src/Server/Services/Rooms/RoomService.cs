@@ -470,6 +470,8 @@ public sealed class RoomService
         if (File.Exists(path)) File.Delete(path);
     }
 
+    internal static Room? DeserializeRoom(string json) => JsonSerializer.Deserialize<Room>(json, Json);
+
     private void LoadAll()
     {
         if (!Directory.Exists(_dir)) return;
@@ -477,7 +479,7 @@ public sealed class RoomService
         {
             try
             {
-                var room = JsonSerializer.Deserialize<Room>(File.ReadAllText(path), Json);
+                var room = DeserializeRoom(File.ReadAllText(path));
                 if (room is null || room.Phase == RoomPhase.Closed || room.Seats.IsDefaultOrEmpty) continue;
                 _rooms[room.Code] = room;
             }

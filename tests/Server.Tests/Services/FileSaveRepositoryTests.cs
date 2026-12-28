@@ -44,6 +44,75 @@ public class FileSaveRepositoryTests : IDisposable
             nowUtc: FixedNow);
 
     [Fact]
+    public async Task ShareCheck_ReadsOldSoloAndRoomWithoutRestoringOrMigratingFiles()
+    {
+        await _repo.SaveAsync("solo", FreshRun(), CancellationToken.None);
+        var path = Path.Combine(_tempRoot, "saves", "solo.json");
+        var old = System.Text.Json.Nodes.JsonNode.Parse(await File.ReadAllTextAsync(path))!;
+        old["schemaVersion"] = 11;
+        var json = old.ToJsonString();
+        await File.WriteAllTextAsync(path, json);
+        File.Copy(path, path + ".bak");
+        File.Copy(path, Path.Combine(_tempRoot, "saves", "host~room.json"));
+        var output = new StringWriter();
+
+        Assert.Equal(0, ShareSaveCheck.Run(_tempRoot, output));
+        Assert.Contains("saves: 2", output.ToString());
+        Assert.Contains("saves.bak: 1", output.ToString());
+        Assert.Equal(json, await File.ReadAllTextAsync(path));
+        Assert.Equal(json, await File.ReadAllTextAsync(path + ".bak"));
+
+        await File.WriteAllTextAsync(path + ".bak", "null");
+        output = new StringWriter();
+        Assert.NotEqual(0, ShareSaveCheck.Run(_tempRoot, output));
+        Assert.Contains("saves.bak: 1 (failed: 1)", output.ToString());
+        Assert.Equal(json, await File.ReadAllTextAsync(path));
+    }
+
+    [Fact]
+    public async Task ShareCheck_ReportsAllFailuresByKindWithoutLeakingNamesOrHealingFromBackup()
+    {
+        await _repo.SaveAsync("private-name", FreshRun(), CancellationToken.None);
+        var path = Path.Combine(_tempRoot, "saves", "private-name.json");
+        File.Copy(path, path + ".bak");
+        await File.WriteAllTextAsync(path, "private-contents");
+        foreach (var kind in new[] { "accounts", "bestiary", "history/private-name", "rooms", "audio_settings", "tutorial" })
+        {
+            var directory = Directory.CreateDirectory(Path.Combine(_tempRoot, kind));
+            await File.WriteAllTextAsync(Path.Combine(directory.FullName, "private-name.json"), "null");
+        }
+        var output = new StringWriter();
+        Assert.NotEqual(0, ShareSaveCheck.Run(_tempRoot, output));
+        foreach (var kind in new[] { "saves", "accounts", "bestiary", "history", "rooms", "audio_settings", "tutorial" })
+            Assert.Contains($"{kind}: 1 (failed: 1)", output.ToString());
+        Assert.DoesNotContain("private", output.ToString());
+        Assert.Equal("private-contents", await File.ReadAllTextAsync(path));
+    }
+
+    [Fact]
+    public void ShareCheck_ReadsLegacyHistoryAndRejectsUnsupportedRecordsInsteadOfSkippingThem()
+    {
+        var history = Directory.CreateDirectory(Path.Combine(_tempRoot, "history", "owner"));
+        var path = Path.Combine(history.FullName, "old.json");
+        const string legacy = """{"schemaVersion":1,"runId":"old"}""";
+        File.WriteAllText(path, legacy);
+        Assert.Equal(0, ShareSaveCheck.Run(_tempRoot, TextWriter.Null));
+        Assert.Equal(legacy, File.ReadAllText(path));
+
+        File.WriteAllText(Path.Combine(history.FullName, "new.json"), """{"schemaVersion":999}""");
+        var output = new StringWriter();
+        Assert.NotEqual(0, ShareSaveCheck.Run(_tempRoot, output));
+        Assert.Contains("history: 2 (failed: 1)", output.ToString());
+    }
+
+    [Fact]
+    public void ShareCheck_RejectsMissingDirectoryButAcceptsNewEmptyStorage()
+    {
+        Assert.NotEqual(0, ShareSaveCheck.Run(Path.Combine(_tempRoot, "missing"), TextWriter.Null));
+        Assert.Equal(0, ShareSaveCheck.Run(_tempRoot, TextWriter.Null));
+    }
+
+    [Fact]
     public async Task Save_CreatesFileUnderSavesSubdir()
     {
         await _repo.SaveAsync("player-001", FreshRun(), CancellationToken.None);

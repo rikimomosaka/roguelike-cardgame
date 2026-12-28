@@ -168,7 +168,7 @@ public sealed class FileHistoryRepository : IHistoryRepository
         return list;
     }
 
-    private static RunHistoryRecord? DeserializeRecord(string json)
+    internal static RunHistoryRecord? DeserializeRecord(string json)
     {
         JsonNode? node = JsonNode.Parse(json);
         if (node is not JsonObject obj) return null;
