@@ -219,6 +219,9 @@ html[data-motion='reduced'] .kv-stage [data-kv-motion='decor'] {
 
 /* 小さな宝石の印。 */
 .kv-gem { display: inline-block; flex: none; width: 14px; height: 14px; background: var(--kv-gem) center / 14px 14px no-repeat; image-rendering: pixelated; }
+/* 色を決めた宝石は、見ている主人公が替わっても同じ色（クラスの印・能力の種類）。色の指定が無い宝石だけ、その主人公の色になる。
+   crystal の行が無かった間は、ガーディアンの印と戦技の印だけが主人公の色に変わり、セラ・カインの画面でストライカーと同じ赤になっていた（2026-12-28）。 */
+.kv-gem[data-tone='crystal'] { background-image: var(--kv-gem-crystal); }
 .kv-gem[data-tone='gold'] { background-image: var(--kv-gem-gold); }
 .kv-gem[data-tone='ruby'] { background-image: var(--kv-gem-ruby); }
 .kv-gem[data-tone='leaf'] { background-image: var(--kv-gem-leaf); }
