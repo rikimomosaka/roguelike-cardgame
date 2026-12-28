@@ -147,6 +147,20 @@ describe('棚のある頁', () => {
 
 })
 
+describe('用語', () => {
+  const kinds = () => within(screen.getByRole('region', { name: '用語の一覧' })).getAllByRole('heading', { level: 2 }).map(node => node.firstChild?.textContent)
+
+  it('キーワード・位相・状態の種類が並び、タブに数が出る。名前や説明で探せる', async () => {
+    await open('用語')
+    expect(screen.getByRole('tab', { name: /^用語/ }).textContent).toMatch(/^用語\d+$/)
+    expect(kinds()).toEqual(['キーワード', '位相', '状態'])
+    search('用語を探す', '手薄')
+    expect(kinds()).toEqual(['状態'])
+    search('用語を探す', 'どこにも無い言葉')
+    expect(screen.getByText('当てはまる物はありません。')).toBeInTheDocument()
+  })
+})
+
 describe('ユニット', () => {
   const tiles = () => within(screen.getByRole('navigation', { name: 'ユニット' })).getAllByRole('button').map(node => node.getAttribute('aria-label') ?? node.textContent)
   const page = () => document.querySelector<HTMLElement>('.kv-people__page')!

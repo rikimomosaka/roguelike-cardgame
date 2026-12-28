@@ -58,6 +58,30 @@ describe('持ち物', () => {
   })
 })
 
+describe('旅の振り返り', () => {
+  const recap = () => screen.getByRole('region', { name: '旅の振り返り' })
+
+  it('踏んだマスの内訳と、出会った敵・手に入れたレリック・強化したカードの数を出す', () => {
+    render(<ResultScreen result={record({ encounteredEnemyIds: ['a', 'b'], acquiredRelicIds: ['lens'], finalDeck: [{ id: 'jab', upgraded: true }] })} onBack={onBack} />)
+    const text = recap().textContent
+    for (const part of ['戦闘2', '強敵1', 'ボス1', 'イベント1', '休憩所1', '商人1', '出会った敵2種', '手に入れたレリック1個', '強化したカード1枚']) expect(text).toContain(part)
+    // 越えた旅では、最後のマスを書かない。点数は、どの旅でも出さない。
+    expect(text).not.toMatch(/倒れた所|引き返した所|点|スコア/)
+  })
+
+  it('倒れた旅・あきらめた旅は、最後にいたマスも出す', () => {
+    const { rerender } = render(<ResultScreen result={record({ outcome: 'GameOver' })} onBack={onBack} />)
+    expect(recap().textContent).toContain('倒れた所第2層・戦闘')
+    rerender(<ResultScreen result={record({ outcome: 'Abandoned' })} onBack={onBack} />)
+    expect(recap().textContent).toContain('引き返した所第2層・戦闘')
+  })
+
+  it('歩いた道も、出会った敵も無い古い記録では、欄を出さない', () => {
+    render(<ResultScreen result={record({ journeyLog: [] })} onBack={onBack} />)
+    expect(screen.queryByRole('region', { name: '旅の振り返り' })).toBeNull()
+  })
+})
+
 describe('旅を終えたばかりの時', () => {
   it('短い曲の後に、歩いた道の曲が自分から始まり、曲に合わせてマスが 1 つずつ灯る', () => {
     render(<ResultScreen result={record()} onBack={onBack} />)

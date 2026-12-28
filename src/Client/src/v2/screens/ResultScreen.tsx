@@ -20,6 +20,7 @@ import { Ground } from '../world/Ground'
 import type { PlaceId } from '../world/places'
 import { usePlace } from '../world/world'
 import { Journey } from './Journey'
+import { recapOf, type Recap as RecapFacts } from './recap'
 import { useRoadSong } from './useRoadSong'
 
 type Ending = { place: PlaceId; light: string }
@@ -31,6 +32,32 @@ const ENDINGS: Readonly<Record<string, Ending>> = {
 const FALLEN: Ending = { place: 'fallen', light: 'rgba(196, 160, 255, 0.85)' }
 /** カードの大きさの上限（窓の幅に 5 枚が並ぶので、ふだんはこれより小さい）。 */
 const CARD_SCALE = [1.2, 1.6] as const
+
+/** 途中で終わった旅の、最後にいたマスの呼び方。 */
+const LAST_LABEL: Readonly<Record<string, string>> = { GameOver: '倒れた所', Abandoned: '引き返した所' }
+
+/**
+ * 旅の振り返り（screens/recap.ts）。踏んだマスの内訳と、出会った敵・手に入れたレリック・強化したカードの数。
+ * 途中で終わった旅は、最後にいたマスも。記録に載っている物を数えるだけで、点数は出さない。
+ */
+function Recap({ recap, outcome }: { recap: RecapFacts; outcome: string }) {
+  if (recap.tiles.length === 0 && recap.foes === 0) return null
+  return (
+    <section className="kv-recap" aria-label="旅の振り返り">
+      {recap.last && <p className="kv-recap__last"><span>{LAST_LABEL[outcome] ?? '最後のマス'}</span>第{recap.last.act}層・{recap.last.name}</p>}
+      {recap.tiles.length > 0 && (
+        <p className="kv-recap__tiles">
+          {recap.tiles.map(tile => <span key={tile.kind} className="kv-recap__fact">{tile.name}<b>{tile.count}</b></span>)}
+        </p>
+      )}
+      <p className="kv-recap__facts">
+        <span className="kv-recap__fact">出会った敵<b>{recap.foes}</b><small>種</small></span>
+        <span className="kv-recap__fact">手に入れたレリック<b>{recap.relics}</b><small>個</small></span>
+        <span className="kv-recap__fact">強化したカード<b>{recap.upgraded}</b><small>枚</small></span>
+      </p>
+    </section>
+  )
+}
 
 type Props = {
   result: RunResultDto
@@ -54,6 +81,7 @@ export function ResultScreen({ result, heroes, past = false, onBack }: Props) {
   const song = useRoadSong(result, past)
   const walked = song.times.length > 0
   // 持ち帰れるのは、越えた旅と、途中で帰った旅だけ。
+  const recap = useMemo(() => recapOf(result), [result])
   const brought = useMemo(() => verdict.dark ? [] : result.broughtBackSummonCardIds ?? [], [result, verdict])
   const band = useMemo(() => heroes ?? [result.characterId], [heroes, result])
   const line = useMemo(
@@ -83,6 +111,7 @@ export function ResultScreen({ result, heroes, past = false, onBack }: Props) {
         </dl>
         {walked && <Journey log={result.journeyLog} fallen={verdict.dark} song={song} whole={past} onEnd={song.stop} />}
         <div className="kv-result__deck kv-scroll">
+          <Recap recap={recap} outcome={result.outcome} />
           <div className="kv-result__items">
             {result.finalRelics.length > 0 && (
               <>

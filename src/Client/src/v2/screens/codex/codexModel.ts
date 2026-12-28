@@ -9,7 +9,7 @@ import { cardDisplay } from '../../../components/cardDisplay'
 import type { ActorMetrics } from '../../../presentation/assets'
 import { bestiaryCardEntries, cardCodeOwners, isBasicCard, isInCharacterPool, isUnpooledCard } from '../../../screens/bestiaryCardList'
 
-export type CodexTab = 'people' | 'cards' | 'relics' | 'potions' | 'enemies' | 'collection' | 'history'
+export type CodexTab = 'people' | 'cards' | 'relics' | 'potions' | 'enemies' | 'terms' | 'collection' | 'history'
 
 /** 内側の ID（people）は、そのまま。表示の名前だけ「ユニット」（2026-12-27 に「人物」から変更）。 */
 export const CODEX_TABS: readonly { id: CodexTab; label: string }[] = [
@@ -18,6 +18,8 @@ export const CODEX_TABS: readonly { id: CodexTab; label: string }[] = [
   { id: 'relics', label: 'レリック' },
   { id: 'potions', label: '消耗品' },
   { id: 'enemies', label: 'モンスター' },
+  // 用語（2026-12-28〜）: 出会う・出会わないが無いので、数は全部の数だけ（中身は codex/terms.ts）。
+  { id: 'terms', label: '用語' },
   { id: 'collection', label: 'コレクション' },
   { id: 'history', label: '旅の記録' },
 ]
@@ -37,7 +39,7 @@ export type Tally = { known: number; total: number }
  */
 export const isUnitMet = (unit: Pick<BestiaryCharacterDto, 'isDiscovered'>): boolean => unit.isDiscovered
 
-/** 種類ごとの「出会った数 ／ 全部の数」。コレクションと旅の記録は、増えていくだけなので全部の数が無い。 */
+/** 種類ごとの「出会った数 ／ 全部の数」。コレクションと旅の記録は、増えていくだけなので全部の数が無い。用語は、初めから全部読める。 */
 export function tallyOf(bestiary: BestiaryDto, cards: readonly CodexCard[]): Partial<Record<CodexTab, Tally>> {
   const count = (all: readonly string[], known: readonly string[]): Tally => {
     const seen = new Set(known)

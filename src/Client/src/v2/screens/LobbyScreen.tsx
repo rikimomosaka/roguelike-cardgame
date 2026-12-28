@@ -3,6 +3,7 @@
 // 画面の作りはキャラクター選択と同じで、輪の上に番号と席が並ぶ。席の様子は RoomContext が持つ（サーバーの知らせで取り直す）。
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { leaveRoom, setRoomCharacter, setRoomReady, startRoom } from '../../api/rooms'
+import { carriedOf, setRoomSummonCarry } from '../../api/summonCarry'
 import type { RoomDto } from '../../api/types'
 import { FitText } from '../../components/FitText'
 import { useAccount } from '../../context/AccountContext'
@@ -12,9 +13,11 @@ import { useKvSound } from '../ui/kvHooks'
 import { SeatFace } from '../ui/SeatFace'
 import { useStageSize } from '../ui/useStageSize'
 import { usePlace } from '../world/world'
+import { CarrySheet, CarrySlot } from './CarrySlot'
 import { HeroRing, HeroShelf, HeroWindow, StartDeck, type TileTag } from './HeroPick'
 import { ROOM_SEATS, isHostSeat, readLobby, seatState } from './lobby'
 import { useRoster } from './useRoster'
+import { useSummonCarry } from './useSummonCarry'
 
 type Props = {
   /** ランが始まった（自分が開始した・ホストが開始した）。 */
@@ -44,6 +47,10 @@ export function LobbyScreen({ onStarted, onLeft }: Props) {
   /** 番号と席の窓の下の端（舞台の px）。立ち姿は、その下に収める（窓の縁で頭を切らない）。 */
   const roomRef = useRef<HTMLElement>(null)
   const [roomFoot, setRoomFoot] = useState<number | null>(null)
+  /** 持ち込むサモンカード（各自 1 枚まで。api/summonCarry.ts）。 */
+  const carry = useSummonCarry(accountId)
+  const [carried, setCarried] = useState<string | null>(null)
+  const [carryOpen, setCarryOpen] = useState(false)
   usePlace('lobby')
 
   useLayoutEffect(() => {
@@ -112,6 +119,13 @@ export function LobbyScreen({ onStarted, onLeft }: Props) {
     void choose(mine.characterId === id && shown === id && !busyRef.current ? null : id)
   }
 
+  /** 持ち込む 1 枚。つながっている時は席に載せ（サーバーが持つ）、画面だけの時は、この画面の中だけで持つ。 */
+  const picked = carry?.link === 'connected' ? carriedOf(mine) : carried
+  function pickCarry(cardId: string | null) {
+    if (carry?.link === 'connected') void send(account => setRoomSummonCarry(account, cardId))
+    else setCarried(cardId)
+  }
+
   async function copy() {
     if (!room) return
     try {
@@ -163,9 +177,13 @@ export function LobbyScreen({ onStarted, onLeft }: Props) {
         {host && <span>出るとルームは解散します。</span>}
       </div>
 
-      <HeroWindow roster={roster} hero={hero} onDeck={() => setDeckOpen(true)}>
+      <HeroWindow roster={roster} hero={hero} onDeck={() => setDeckOpen(true)} guide>
         <footer className="kv-select__go kv-lobby__go">
-          <div className="kv-select__say">{error ? <p className="kv-alert" role="alert">{error}</p> : <p role="status">{tag?.taken ? `${tag.label}です。` : hint}</p>}</div>
+          {/* 各自が 1 枚。準備を済ませたら変えられない。 */}
+          {mine && <CarrySlot offer={carry} picked={picked} onOpen={() => setCarryOpen(true)} disabled={busy || mine.ready} />}
+          <div className="kv-select__say">
+            {error ? <p className="kv-alert" role="alert">{error}</p> : <p role="status">{tag?.taken ? `${tag.label}です。` : hint}</p>}
+          </div>
           <button type="button" className={mine?.ready ? 'kv-btn' : 'kv-btn kv-btn--key kv-btn--large'} data-kv-sound="off" disabled={busy || !mine?.characterId}
             onClick={() => {
               sound.se(mine?.ready ? 'back' : 'ready')
@@ -178,6 +196,7 @@ export function LobbyScreen({ onStarted, onLeft }: Props) {
       </HeroWindow>
 
       {deckOpen && hero && <StartDeck hero={hero} onClose={() => setDeckOpen(false)} />}
+      {carryOpen && carry && <CarrySheet offer={carry} picked={picked} onClose={() => setCarryOpen(false)} onPick={(cardId) => { pickCarry(cardId); setCarryOpen(false) }} />}
     </main>
   )
 }

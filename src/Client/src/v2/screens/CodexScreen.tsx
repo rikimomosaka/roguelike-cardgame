@@ -16,10 +16,14 @@ import { FoePage } from './codex/FoePage'
 import { GoodsPage } from './codex/GoodsPage'
 import { CollectionPage, HistoryPage } from './codex/HistoryPage'
 import { PeoplePage } from './codex/PeoplePage'
+import { glossary, termCount } from './codex/terms'
+import { TermsPage } from './codex/TermsPage'
 import { ResultScreen } from './ResultScreen'
 import '../styles/codex.css'
 
 type Records = { bestiary: BestiaryDto; history: RunResultDto[] }
+/** 用語の数（タブに出す。用語の表は、動いている間に変わらない）。 */
+const TERM_COUNT = termCount(glossary())
 
 export function CodexScreen({ onBack }: { onBack: () => void }) {
   const { accountId } = useAccount()
@@ -68,7 +72,7 @@ export function CodexScreen({ onBack }: { onBack: () => void }) {
       <div className="kv-codex__tabs kv-toggle" role="tablist" aria-label="図鑑の種類">
         {CODEX_TABS.map(({ id, label }) => {
           const count = tally[id]
-          const plain = id === 'collection' ? bestiary?.summonCollection?.length ?? 0 : records?.history.length ?? 0
+          const plain = id === 'collection' ? bestiary?.summonCollection?.length ?? 0 : id === 'terms' ? TERM_COUNT : records?.history.length ?? 0
           return (
             <button key={id} type="button" role="tab" className="kv-codex__tab" aria-selected={tab === id} onClick={() => setTab(id)}>
               {label}
@@ -92,6 +96,7 @@ export function CodexScreen({ onBack }: { onBack: () => void }) {
           {tab === 'relics' && <GoodsPage kind="relics" allIds={bestiary.allKnownRelicIds} discovered={bestiary.discoveredRelicIds} />}
           {tab === 'potions' && <GoodsPage kind="potions" allIds={bestiary.allKnownPotionIds} discovered={bestiary.discoveredPotionIds} />}
           {tab === 'enemies' && <FoePage bestiary={bestiary} />}
+          {tab === 'terms' && <TermsPage />}
           {tab === 'collection' && <CollectionPage cardIds={bestiary.summonCollection ?? []} />}
           {tab === 'history' && <HistoryPage runs={records.history} onOpen={setPast} />}
         </div>

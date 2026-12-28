@@ -4,13 +4,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { fetchPartyLimit } from '../../api/party'
 import { startNewRun } from '../../api/runs'
+import { startRunCarrying } from '../../api/summonCarry'
 import type { RunSnapshotDto } from '../../api/types'
 import { useAccount } from '../../context/AccountContext'
 import { useBackKey } from '../ui/useBackKey'
 import { usePlace } from '../world/world'
+import { CarrySheet, CarrySlot } from './CarrySlot'
 import { HeroRing, HeroShelf, HeroWindow, StartDeck } from './HeroPick'
 import { TeamRow } from './TeamRow'
 import { useRoster } from './useRoster'
+import { useSummonCarry } from './useSummonCarry'
 
 type Props = {
   force: boolean
@@ -29,6 +32,10 @@ export function SelectScreen({ force, onStarted, onBack }: Props) {
   const [starting, setStarting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const startingRef = useRef(false)
+  /** 持ち込むサモンカード（1 枚まで。api/summonCarry.ts。サーバーとつながるまでは、開発サーバーでだけ画面が出る）。 */
+  const carry = useSummonCarry(accountId)
+  const [carried, setCarried] = useState<string | null>(null)
+  const [carryOpen, setCarryOpen] = useState(false)
   usePlace('select')
   useBackKey(starting ? null : onBack)
   useEffect(() => {
@@ -48,7 +55,11 @@ export function SelectScreen({ force, onStarted, onBack }: Props) {
     setStarting(true)
     setError(null)
     try {
-      onStarted(await startNewRun(accountId, force, team.length > 0 ? [...team] : [hero.id]))
+      const members = team.length > 0 ? [...team] : [hero.id]
+      // 持ち込む 1 枚を送るのは、サーバーが受け付ける時だけ（選んでいなければ、今までどおりの頼み方）。
+      onStarted(carry?.link === 'connected' && carried
+        ? await startRunCarrying(accountId, force, members, carried)
+        : await startNewRun(accountId, force, members))
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'ランを開始できませんでした。')
     } finally {
@@ -82,11 +93,12 @@ export function SelectScreen({ force, onStarted, onBack }: Props) {
         </section>
       )}
 
-      <HeroWindow roster={roster} hero={hero} onDeck={() => setDeckOpen(true)}>
+      <HeroWindow roster={roster} hero={hero} onDeck={() => setDeckOpen(true)} guide>
         <footer className="kv-select__go">
           <div className="kv-select__say">
             {error ? <p className="kv-alert" role="alert">{error}</p>
               : force ? <p className="kv-select__overwrite">進行中のランを上書きします</p> : null}
+            <CarrySlot offer={carry} picked={carried} onOpen={() => setCarryOpen(true)} disabled={starting} />
           </div>
           <button type="button" className="kv-btn kv-btn--key kv-btn--large" onClick={() => void start()} disabled={(!playable && team.length === 0) || starting}>
             {starting ? '開始しています…' : 'ゲームを開始する'}
@@ -95,6 +107,7 @@ export function SelectScreen({ force, onStarted, onBack }: Props) {
       </HeroWindow>
 
       {deckOpen && hero && <StartDeck hero={hero} onClose={() => setDeckOpen(false)} />}
+      {carryOpen && carry && <CarrySheet offer={carry} picked={carried} onClose={() => setCarryOpen(false)} onPick={(cardId) => { setCarried(cardId); setCarryOpen(false) }} />}
     </main>
   )
 }

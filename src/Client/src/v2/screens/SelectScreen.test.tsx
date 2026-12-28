@@ -4,8 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TooltipHost } from '../../components/Tooltip'
 import { SelectScreen } from './SelectScreen'
 
-const { api } = vi.hoisted(() => ({ api: { fetchPartyLimit: vi.fn(), startNewRun: vi.fn() } }))
+const { api } = vi.hoisted(() => ({ api: { fetchPartyLimit: vi.fn(), startNewRun: vi.fn(), fetchSummonCarry: vi.fn(), startRunCarrying: vi.fn() } }))
 vi.mock('../../api/party', () => ({ fetchPartyLimit: api.fetchPartyLimit }))
+vi.mock('../../api/summonCarry', async original => ({ ...await original<typeof import('../../api/summonCarry')>(), fetchSummonCarry: api.fetchSummonCarry, startRunCarrying: api.startRunCarrying }))
 vi.mock('../../api/runs', async original => ({ ...await original<typeof import('../../api/runs')>(), startNewRun: api.startNewRun }))
 vi.mock('../../context/AccountContext', () => ({ useAccount: () => ({ accountId: 'aki' }) }))
 vi.mock('../../presentation', async original => ({ ...await original<typeof import('../../presentation')>(), usePresentationSettings: () => ({ effectiveMotionLevel: 'off' }) }))
@@ -51,6 +52,8 @@ function drag(name: RegExp, dx: number) {
 beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
   api.startNewRun.mockReset().mockResolvedValue('ラン')
+  api.startRunCarrying.mockReset().mockResolvedValue('持ち込んだラン')
+  api.fetchSummonCarry.mockReset().mockResolvedValue({ link: 'hidden', options: [] })
 })
 afterEach(() => {
   cleanup()
@@ -58,6 +61,18 @@ afterEach(() => {
 })
 
 describe('キャラクター選択', () => {
+  it('見ている人の「遊び方」を 3 行で出す（特性・戦技・奥義とは別の欄）。文の無い人では、欄を出さない', async () => {
+    await open(1)
+    const guide = screen.getByRole('region', { name: '遊び方' })
+    expect(within(guide).getAllByRole('listitem')).toHaveLength(3)
+    expect(guide.textContent).toContain('残光')
+    expect(guide.closest('.kv-select__abilities')).toBeNull()
+    await press('シオン')
+    expect(screen.getByRole('region', { name: '遊び方' }).textContent).toContain('位相')
+    await press('だれか（準備中）')
+    expect(screen.queryByRole('region', { name: '遊び方' })).toBeNull()
+  })
+
   it('1 人だけのサーバーでは、チームの欄を出さず、見ている人で始める。準備中の人では始められない', async () => {
     const { onStarted } = await open(1)
     expect(screen.queryByRole('region', { name: /^チーム/ })).toBeNull()
@@ -67,6 +82,67 @@ describe('キャラクター選択', () => {
     await press('ゲームを開始する')
     expect(api.startNewRun).toHaveBeenCalledExactlyOnceWith('aki', false, ['striker_shion'])
     expect(onStarted).toHaveBeenCalledExactlyOnceWith('ラン')
+  })
+
+  describe('サモンカードの持ち込み', () => {
+    const WOLF = 'summon.wolf.r1.c1.hf'
+    const DRAKE = 'summon.drake.r3.c2.hf'
+    const slot = () => screen.queryByRole('region', { name: 'サモンカードの持ち込み' })
+    async function pick(cardId: string) {
+      await press('選ぶ')
+      await press(cardId)
+      await press('この札を持ち込む')
+    }
+
+    it('サーバーが受け付けない配る版では、枠を出さず、今までどおりに始める', async () => {
+      const { onStarted } = await open(1)
+      expect(slot()).toBeNull()
+      await press('ゲームを開始する')
+      expect(api.startNewRun).toHaveBeenCalledExactlyOnceWith('aki', false, ['default'])
+      expect(api.startRunCarrying).not.toHaveBeenCalled()
+      expect(onStarted).toHaveBeenCalledExactlyOnceWith('ラン')
+    })
+
+    it('つながっている時は、選んだ 1 枚を添えて始める。選ばなければ、今までどおり。持ち込めない札は選べない', async () => {
+      api.fetchSummonCarry.mockResolvedValue({ link: 'connected', options: [{ cardId: WOLF, allowed: true }, { cardId: DRAKE, allowed: false, reason: 'レアリティが高すぎます。' }] })
+      const { onStarted } = await open(1)
+      expect(slot()!.textContent).toContain('なし')
+      expect(slot()!.textContent).not.toContain('準備中')
+      await press('選ぶ')
+      expect(screen.getByRole('dialog').textContent).toContain('レアリティが高すぎます。')
+      expect(button(`${DRAKE}（選べません）`)).toHaveAttribute('aria-disabled', 'true')
+      expect(button('この札を持ち込む')).toBeDisabled()
+      await press(WOLF)
+      await press('この札を持ち込む')
+      expect(screen.queryByRole('dialog')).toBeNull()
+      await press('ゲームを開始する')
+      expect(api.startRunCarrying).toHaveBeenCalledExactlyOnceWith('aki', false, ['default'], WOLF)
+      expect(api.startNewRun).not.toHaveBeenCalled()
+      expect(onStarted).toHaveBeenCalledExactlyOnceWith('持ち込んだラン')
+    })
+
+    it('外せば、今までどおりの頼み方に戻る', async () => {
+      api.fetchSummonCarry.mockResolvedValue({ link: 'connected', options: [{ cardId: WOLF, allowed: true }] })
+      await open(1)
+      await pick(WOLF)
+      await press('替える')
+      await press('持ち込まない')
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(slot()!.textContent).toContain('なし')
+      await press('ゲームを開始する')
+      expect(api.startNewRun).toHaveBeenCalledExactlyOnceWith('aki', false, ['default'])
+      expect(api.startRunCarrying).not.toHaveBeenCalled()
+    })
+
+    it('画面だけの確認（開発サーバー）では「準備中」と書き、選んでも送らない', async () => {
+      api.fetchSummonCarry.mockResolvedValue({ link: 'preview', options: [{ cardId: WOLF, allowed: true }] })
+      await open(1)
+      expect(slot()!.textContent).toContain('準備中')
+      await pick(WOLF)
+      await press('ゲームを開始する')
+      expect(api.startNewRun).toHaveBeenCalledExactlyOnceWith('aki', false, ['default'])
+      expect(api.startRunCarrying).not.toHaveBeenCalled()
+    })
   })
 
   it('チームに加えた順に並んで始める。外せば、番号が詰まる', async () => {

@@ -302,6 +302,12 @@ button.kv-bandslot:is(:hover, :focus-visible) { outline: none; box-shadow: 0 0 0
 .kv-statline dt { font-size: var(--kv-fs-xs); line-height: 1.3; color: var(--kv-text-faint); white-space: nowrap; }
 .kv-statline dd { display: grid; place-items: center; min-height: 22px; margin: 0; }
 
+/* 遊び方（1 人 3 行。文は screens/playTips.ts）: 能力値の下の、特性・戦技・奥義とは別の欄。左に見出し、右に 3 行（1 行に入る長さで書いてある）。 */
+.kv-select__page[data-guided] { grid-template-rows: auto auto auto auto minmax(0, 1fr); }
+.kv-select__guide { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 0 10px; padding: 3px 11px 4px; background: rgba(7, 10, 28, 0.38); box-shadow: inset 0 0 0 2px rgba(110, 231, 162, 0.3); }
+.kv-select__guide h3 { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: var(--kv-fs-xs); font-weight: 400; line-height: 1.4; color: var(--kv-text); white-space: nowrap; }
+.kv-select__guide ol { margin: 0; padding: 0; list-style: none; font-size: var(--kv-fs-xs); line-height: 1.4; color: var(--kv-text-soft); }
+
 /* 特性・クラス特性・戦技・奥義は、1 つずつ別の欄に分ける。一番上の段が、種類の色の見出しになる。 */
 .kv-select__abilities { --kv-kindrow: 25px; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 8px 10px; padding: 1px 4px 1px 0; }
 .kv-ability {
@@ -333,8 +339,30 @@ button.kv-bandslot:is(:hover, :focus-visible) { outline: none; box-shadow: 0 0 0
 .kv-ability__cost { flex: 0 1 auto; min-width: 0; font-size: var(--kv-fs-xs); line-height: 1.35; color: #5ce1ff; white-space: nowrap; }
 .kv-ability__desc { font-size: var(--kv-fs-sm); line-height: 1.55; }
 
+/* サモンカードの持ち込みの枠（screens/CarrySlot.tsx）: 開始のボタンの左に 1 行（特性・戦技・奥義の欄を狭めない）。「準備中」の注意は、その下に小さく。 */
+.kv-carry { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 8px; padding: 3px 4px 3px 11px; background: rgba(7, 10, 28, 0.38); box-shadow: inset 0 0 0 2px rgba(188, 148, 255, 0.3); color: var(--kv-text-soft); }
+.kv-carry h3 { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: var(--kv-fs-xs); font-weight: 400; color: var(--kv-text); white-space: nowrap; }
+.kv-carry__now { overflow: hidden; font-size: var(--kv-fs-sm); white-space: nowrap; text-overflow: ellipsis; color: var(--kv-gold-hi); }
+.kv-carry__now[data-none] { color: var(--kv-text-faint); }
+.kv-carry__note { grid-column: 1 / -1; margin: 0; font-size: var(--kv-fs-xs); line-height: 1.4; color: var(--kv-text-faint); }
+.kv-carrysheet { grid-template-rows: auto minmax(0, 1fr) auto; height: 672px; }
+.kv-carrysheet__none { align-self: center; justify-self: center; max-width: 620px; line-height: 1.7; text-align: center; }
+.kv-carrysheet__foot { align-items: center; padding-top: 12px; }
+.kv-carrysheet__say { flex: 1; min-width: 0; margin: 0; font-size: var(--kv-fs-sm); line-height: 1.4; color: var(--kv-text-soft); }
+/* 選ぶ札の見え方は、旅の画面の .kv-pick（styles/run.css）と同じ。あちらは旅が始まるまで読み込まれないので、この窓の分だけここに書く。 */
+.kv-carrysheet .kv-pick { position: relative; transition: translate 90ms steps(3); }
+.kv-carrysheet .kv-pick:hover:not([aria-disabled]) { translate: 0 -4px; }
+.kv-carrysheet .kv-pick[aria-pressed='true'] {
+  z-index: 1;
+  translate: 0 -10px;
+  filter: drop-shadow(2px 0 0 var(--kv-night)) drop-shadow(-2px 0 0 var(--kv-night)) drop-shadow(0 2px 0 var(--kv-night)) drop-shadow(0 -2px 0 var(--kv-night))
+    drop-shadow(3px 0 0 var(--kv-gold)) drop-shadow(-3px 0 0 var(--kv-gold)) drop-shadow(0 3px 0 var(--kv-gold)) drop-shadow(0 -3px 0 var(--kv-gold));
+}
+.kv-carrysheet .kv-pick:focus-visible { outline: 2px solid var(--kv-crystal); outline-offset: 8px; }
+.kv-carrysheet .kv-pick[data-locked] { filter: saturate(0.2) brightness(0.55); }
+
 .kv-select__go { display: flex; align-items: center; gap: 12px; }
-.kv-select__say { flex: 1; min-width: 0; }
+.kv-select__say { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .kv-select__say p { margin: 0; line-height: 1.4; }
 .kv-select__overwrite { font-size: var(--kv-fs-sm); color: var(--kv-ruby-hi); }
 
@@ -359,6 +387,9 @@ button.kv-bandslot:is(:hover, :focus-visible) { outline: none; box-shadow: 0 0 0
 .kv-lobby__seat[data-empty] > .kv-lobby__state { align-self: center; color: var(--kv-text-off); }
 .kv-lobby__leave { position: absolute; left: 24px; bottom: 22px; display: flex; align-items: center; gap: 14px; font-size: var(--kv-fs-sm); color: var(--kv-text-soft); text-shadow: var(--kv-outline); }
 .kv-lobby__go > .kv-select__say { color: var(--kv-gold-hi); }
+/* 待合は、ボタンが 2 つ並ぶ分だけ左の欄が狭い。持ち込みの枠は、案内とボタンの上に、窓の幅いっぱいの 1 行で置く（札の名前が切れない）。 */
+.kv-lobby__go { flex-wrap: wrap; row-gap: 6px; }
+.kv-lobby__go > .kv-carry { flex: 0 0 100%; }
 
 /* ---------------------------------------------------------- デッキの一覧（共通） */
 
@@ -535,6 +566,14 @@ button.kv-bandslot:is(:hover, :focus-visible) { outline: none; box-shadow: 0 0 0
 .kv-journey__act { flex: none; width: var(--kv-act); font-size: var(--kv-fs-sm); white-space: nowrap; color: var(--kv-text-soft); }
 
 .kv-result__deck { min-height: 0; margin-left: -8px; padding: 2px 8px 8px 12px; }
+/* 旅の振り返り（screens/recap.ts）: カードの上に、マスの内訳と数を小さく並べる。 */
+.kv-recap { display: grid; gap: 4px; margin-bottom: 8px; padding: 5px 10px 7px; background: rgba(7, 10, 28, 0.38); box-shadow: inset 0 0 0 2px var(--kv-line); font-size: var(--kv-fs-xs); line-height: 1.5; color: var(--kv-text-soft); }
+.kv-recap p { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 0; }
+.kv-recap__fact { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+.kv-recap b { font-size: var(--kv-fs-md); font-weight: 400; color: var(--kv-text); }
+.kv-recap small { margin-left: -3px; font-size: var(--kv-fs-xs); color: var(--kv-text-faint); }
+.kv-recap__last { gap: 0 8px; font-size: var(--kv-fs-sm); color: var(--kv-text); }
+.kv-recap__last > span { color: var(--kv-ruby-hi); }
 .kv-result__deck h2 { margin: 8px 0 2px; font-size: var(--kv-fs-md); font-weight: 400; color: var(--kv-gold-hi); }
 .kv-result__items { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 14px; margin-bottom: 4px; font-size: var(--kv-fs-xs); color: var(--kv-text-soft); }
 .kv-result__items:empty { display: none; }

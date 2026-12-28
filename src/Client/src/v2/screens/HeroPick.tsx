@@ -18,6 +18,7 @@ import { heightUnder, heightWithin } from '../ui/standing'
 import { useKit, useKitWarmup } from '../ui/useKit'
 import { Ground } from '../world/Ground'
 import { world } from '../world/world'
+import { playTipOf } from './playTips'
 import { classOf, type Hero, type HeroGroup, type Roster } from './useRoster'
 
 /** 光る茸の輪の光。 */
@@ -107,8 +108,8 @@ export function HeroRing({ id, height: wish = 440, ceiling }: { id: string | nul
   )
 }
 
-/** 右の窓: 説明と能力。children は、下の段（始めるボタンなど）。 */
-export function HeroWindow({ roster, hero, onDeck, children }: { roster: Roster; hero: Hero | null; onDeck: () => void; children: ReactNode }) {
+/** 右の窓: 説明と能力。children は、下の段（始めるボタンなど）。guide = 「遊び方」の欄を出す（キャラクター選択と、ルームの待合）。 */
+export function HeroWindow({ roster, hero, onDeck, guide, children }: { roster: Roster; hero: Hero | null; onDeck: () => void; guide?: boolean; children: ReactNode }) {
   return (
     <section className="kv-win kv-select__detail" aria-live="polite">
       {roster.failed ? (
@@ -116,19 +117,23 @@ export function HeroWindow({ roster, hero, onDeck, children }: { roster: Roster;
           <p className="kv-alert" role="alert">キャラクターデータを読み込めませんでした。</p>
           <button type="button" className="kv-btn" onClick={roster.retry}>もう一度読み込む</button>
         </div>
-      ) : hero ? <HeroPage key={hero.id} hero={hero} names={roster.names} onDeck={onDeck} /> : <p className="kv-muted">キャラクターを読み込んでいます…</p>}
+      ) : hero ? <HeroPage key={hero.id} hero={hero} names={roster.names} onDeck={onDeck} guide={guide} /> : <p className="kv-muted">キャラクターを読み込んでいます…</p>}
       {children}
     </section>
   )
 }
 
-/** 1 人分の頁（名前・説明・能力値・特性・戦技・奥義）。onDeck = 右上に、初期デッキを見るボタンを出す（準備中の人は非公開）。 */
-export function HeroPage({ hero, names, onDeck }: { hero: Hero; names: Roster['names']; onDeck?: () => void }) {
+/**
+ * 1 人分の頁（名前・説明・能力値・特性・戦技・奥義）。onDeck = 右上に、初期デッキを見るボタンを出す（準備中の人は非公開）。
+ * guide = 能力値の下に「遊び方」の欄（3 行。screens/playTips.ts）を出す。特性・戦技・奥義の自動の説明とは別の欄で、文の無いキャラでは出さない。
+ */
+export function HeroPage({ hero, names, onDeck, guide = false }: { hero: Hero; names: Roster['names']; onDeck?: () => void; guide?: boolean }) {
   const tactical = hero.skills?.find(skill => skill.id === 'tactical')
   const ultimate = hero.skills?.find(skill => skill.id === 'ultimate')
   const klass = classOf(hero)
+  const tip = guide ? playTipOf(hero.id) : null
   return (
-    <div className="kv-select__page">
+    <div className="kv-select__page" data-guided={tip ? 'true' : undefined}>
       <header className="kv-select__head">
         <h2 className="kv-select__name">{hero.name}</h2>
         <span className="kv-select__class"><i className="kv-gem" data-tone={CLASS_GEM[klass]} aria-hidden="true" />{CLASS_NAME[klass]}</span>
@@ -140,6 +145,12 @@ export function HeroPage({ hero, names, onDeck }: { hero: Hero; names: Roster['n
       </header>
       <p className="kv-select__desc">{hero.description?.trim() || 'キャラクター説明は未設定です。'}</p>
       <StatLine hp={hero.maxHp} attack={hero.attack} defense={hero.defense} energy={hero.energyPerTurn} draw={hero.drawPerTurn} />
+      {tip && (
+        <section className="kv-select__guide" aria-label="遊び方">
+          <h3><i className="kv-gem" data-tone="leaf" aria-hidden="true" />遊び方</h3>
+          <ol>{tip.map((line, index) => <li key={index}>{line}</li>)}</ol>
+        </section>
+      )}
       <div className="kv-select__abilities kv-scroll">
         {(hero.traitName || hero.traitEffects || hero.traitDescription) && (
           <Ability kind="特性" name={hero.traitName ?? '特性'} text={hero.traitEffects ?? hero.traitDescription ?? ''} cardNames={names} />

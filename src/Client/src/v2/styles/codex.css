@@ -158,6 +158,30 @@
 .kv-cardsbook__list { min-height: 0; margin-left: -10px; padding: 0 6px 0 10px; }
 .kv-cardsbook__none { margin: 80px 0; text-align: center; color: var(--kv-text-soft); }
 
+/* 用語: 上に探す欄、下に種類ごとの一覧（3 列。1 つの用語は、列をまたがない）。説明の描き方は、カードの添え書きと同じ（.kv-note__terms）。 */
+.kv-termsbook { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
+.kv-termsbook__find { display: flex; }
+.kv-termsbook__find > .kv-input { width: 320px; height: 34px; padding-inline: 8px; font-size: var(--kv-fs-md); }
+.kv-termsbook__list { min-height: 0; padding: 0 8px 4px 0; }
+.kv-termsbook__list > section + section { margin-top: 14px; padding-top: 10px; border-top: 2px solid var(--kv-line); }
+.kv-termsbook__list .kv-rack__name small + small { color: var(--kv-text-soft); }
+.kv-termsbook__list .kv-note__terms { display: block; columns: 3; column-gap: 26px; margin: 0; font-size: var(--kv-fs-sm); line-height: 1.55; color: #dfe5fb; }
+.kv-termsbook__list .kv-note__term { break-inside: avoid; padding-bottom: 9px; }
+.kv-termsbook__list .kv-note__term dd { margin: 0; }
+
+/* 旅の記録: 上にキャラクターごとの通算（1 人 1 行。多い時は、この欄の中で巻く）、下に旅の一覧。 */
+.kv-pastbook { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
+.kv-pastbook > .kv-pastruns { height: auto; min-height: 0; }
+.kv-tallies { display: grid; grid-template-columns: repeat(auto-fill, minmax(500px, 1fr)); align-content: start; gap: 4px 12px; max-height: 122px; margin: 0; padding: 0 6px 8px 0; list-style: none; border-bottom: 2px solid var(--kv-line); }
+.kv-tally { display: grid; grid-template-columns: 36px minmax(0, 1fr) repeat(4, auto); align-items: center; gap: 12px; padding: 2px 12px 2px 4px; background: rgba(7, 10, 28, 0.3); }
+.kv-tally__face { width: 36px; height: 36px; object-fit: cover; object-position: center 12%; background: var(--kv-well); box-shadow: 0 0 0 2px var(--kv-line); }
+.kv-tally__name { overflow: hidden; font-size: var(--kv-fs-md); font-weight: 400; white-space: nowrap; text-overflow: ellipsis; }
+.kv-tally__fact { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+.kv-tally__fact small { font-size: var(--kv-fs-xs); color: var(--kv-text-faint); }
+.kv-tally__fact b { font-size: var(--kv-fs-md); font-weight: 400; }
+.kv-tally__fact[data-outcome='Cleared'] b { color: var(--kv-gold); }
+.kv-tally__fact[data-outcome='Returned'] b { color: var(--kv-leaf); }
+
 .kv-pastruns { display: grid; align-content: start; gap: 6px; height: 100%; margin: 0; padding: 0 6px 0 0; list-style: none; }
 .kv-pastrun {
   position: relative;

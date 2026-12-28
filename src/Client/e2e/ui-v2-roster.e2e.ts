@@ -88,10 +88,10 @@ test('the pixel-fantasy archive and character select list everyone in order, and
   await signUp(page, 'roster')
   const menu = menuOf(page)
 
-  // 図鑑: 7 つのタブが 1 行に並び、最初はユニット。
+  // 図鑑: 8 つのタブ（2026-12-28 に「用語」が増えた）が 1 行に並び、最初はユニット。
   await menu.getByRole('button', { name: /^図鑑/ }).click()
   const tabs = page.getByRole('tab')
-  await expect(tabs).toHaveCount(7)
+  await expect(tabs).toHaveCount(8)
   await expect(tabs.first()).toHaveAttribute('aria-selected', 'true')
   await expect(tabs.first()).toContainText('ユニット')
   const tabTops = await tabs.evaluateAll(items => items.map(item => Math.round(item.getBoundingClientRect().top)))
