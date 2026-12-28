@@ -64,6 +64,9 @@ public sealed class BattleController : ControllerBase
             StringComparer.OrdinalIgnoreCase);
     }
 
+    private BattleIntentView Viewer(string? actingParticipantId = null) =>
+        BattleIntentView.From(HttpContext, actingParticipantId);
+
     [HttpPost("start")]
     public async Task<IActionResult> Start(CancellationToken ct)
     {
@@ -81,8 +84,8 @@ public sealed class BattleController : ControllerBase
         // 冪等性: 既存セッションがあれば events 空でそのまま返す (リロード対応)
         if (_sessions.TryGet(accountId, out var existing))
         {
-            return Ok(BattleStateDtoMapper.ToActionResponse(
-                existing.State, Array.Empty<BattleEvent>(), _data));
+            return Ok(Viewer().Select(BattleStateDtoMapper.ToActionResponse(
+                existing.State, Array.Empty<BattleEvent>(), _data)));
         }
 
         var rng = MakeBattleRng(run);
@@ -139,10 +142,10 @@ public sealed class BattleController : ControllerBase
             ActionJournal = journal,
         });
 
-        return Ok(BattleStateDtoMapper.ToActionResponse(state, events, _data) with
+        return Ok(Viewer().Select(BattleStateDtoMapper.ToActionResponse(state, events, _data) with
         {
             InitialState = preOpeningState is null ? null : BattleStateDtoMapper.ToDto(preOpeningState, _data),
-        });
+        }));
     }
 
     /// <summary>
@@ -159,7 +162,7 @@ public sealed class BattleController : ControllerBase
             return Problem(statusCode: StatusCodes.Status404NotFound,
                 title: "戦闘セッションが存在しません。");
 
-        return Ok(BattleStateDtoMapper.ToDto(session.State, _data));
+        return Ok(Viewer().Select(BattleStateDtoMapper.ToDto(session.State, _data)));
     }
 
     /// <summary>Returns an append-only replay feed filtered for one participant/actor.</summary>
@@ -180,14 +183,14 @@ public sealed class BattleController : ControllerBase
 
         try
         {
-            return Ok(BattleReplayDtoMapper.ToDto(
+            return Ok(Viewer().Select(BattleReplayDtoMapper.ToDto(
                 session.ActionJournal,
                 new BattleActionFilter(
                     Turn: turn,
                     ParticipantId: participantId,
                     ActorInstanceId: actorInstanceId,
                     AfterSequence: afterSequence,
-                    ThroughSequence: throughSequence)));
+                    ThroughSequence: throughSequence))));
         }
         catch (ArgumentOutOfRangeException ex)
         {
@@ -268,8 +271,8 @@ public sealed class BattleController : ControllerBase
                 session, before, commandState, participantId,
                 commandEvents, humanDraft, commandId, commandFingerprint);
             _sessions.Set(accountId, completed.Session);
-            return Ok(BattleStateDtoMapper.ToActionResponse(
-                completed.Session.State, completed.Events, _data));
+            return Ok(Viewer(participantId).Select(BattleStateDtoMapper.ToActionResponse(
+                completed.Session.State, completed.Events, _data)));
         }
         catch (Exception ex) when (ex is InvalidOperationException
                                       or ArgumentException
@@ -346,8 +349,8 @@ public sealed class BattleController : ControllerBase
                 session, before, commandState, participantId,
                 commandEvents, draft, commandId, commandFingerprint);
             _sessions.Set(accountId, completed.Session);
-            return Ok(BattleStateDtoMapper.ToActionResponse(
-                completed.Session.State, completed.Events, _data));
+            return Ok(Viewer(participantId).Select(BattleStateDtoMapper.ToActionResponse(
+                completed.Session.State, completed.Events, _data)));
         }
         catch (Exception ex) when (ex is InvalidOperationException
                                       or ArgumentException
@@ -530,8 +533,8 @@ public sealed class BattleController : ControllerBase
                 {
                     CommandReceipts = BattleCommandReceiptStore.Add(session.CommandReceipts, commandId, fingerprint),
                 });
-                return Ok(BattleStateDtoMapper.ToActionResponse(
-                    prepared, Array.Empty<BattleEvent>(), _data));
+                return Ok(Viewer(body.ParticipantId).Select(BattleStateDtoMapper.ToActionResponse(
+                    prepared, Array.Empty<BattleEvent>(), _data)));
             }
             // READY の処理に乗せる: CPU へ渡した時は、まだ READY でない CPU の計画（残りの手札）を先に済ませる。
             return ExecuteReadyChange(
@@ -586,7 +589,7 @@ public sealed class BattleController : ControllerBase
                     .Entries.Where(entry => entry.CommandId.StartsWith(cpuPrefix, StringComparison.Ordinal)).ToList();
 
             if (validation is OkObjectResult { Value: BattleActionResponseDto duplicate })
-                return Ok(duplicate with { AutoEntries = Entries(session) });
+                return Ok(Viewer(participantId).Select(duplicate with { AutoEntries = Entries(session) }));
             if (validation != null) return validation;
             if (RejectIfPending(session, participantId) is { } pendingResponse) return pendingResponse;
             long sequenceBefore = session.ActionJournal.LastSequence;
@@ -602,11 +605,11 @@ public sealed class BattleController : ControllerBase
             };
             _sessions.Set(accountId, finished);
             var autoEntries = Entries(finished);
-            return Ok(BattleStateDtoMapper.ToActionResponse(
+            return Ok(Viewer(participantId).Select(BattleStateDtoMapper.ToActionResponse(
                 finished.State, transition.EventsFromReady, _data) with
             {
                 AutoEntries = autoEntries,
-            });
+            }));
         }
         catch (Exception ex) when (ex is InvalidOperationException
                                       or ArgumentException
@@ -689,8 +692,8 @@ public sealed class BattleController : ControllerBase
                 session, before, commandState, participantId,
                 commandEvents, draft, commandId, commandFingerprint);
             _sessions.Set(accountId, completed.Session);
-            return Ok(BattleStateDtoMapper.ToActionResponse(
-                completed.Session.State, completed.Events, _data));
+            return Ok(Viewer(participantId).Select(BattleStateDtoMapper.ToActionResponse(
+                completed.Session.State, completed.Events, _data)));
         }
         catch (Exception ex) when (ex is InvalidOperationException
                                       or ArgumentException
@@ -750,8 +753,8 @@ public sealed class BattleController : ControllerBase
                 session, before, commandState, participantId,
                 commandEvents, draft, commandId, commandFingerprint);
             _sessions.Set(accountId, completed.Session);
-            return Ok(BattleStateDtoMapper.ToActionResponse(
-                completed.Session.State, completed.Events, _data));
+            return Ok(Viewer(participantId).Select(BattleStateDtoMapper.ToActionResponse(
+                completed.Session.State, completed.Events, _data)));
         }
         catch (Exception ex) when (ex is InvalidOperationException
                                       or ArgumentException
@@ -809,8 +812,8 @@ public sealed class BattleController : ControllerBase
                 session, before, commandState, participantId,
                 commandEvents, draft, commandId, commandFingerprint);
             _sessions.Set(accountId, completed.Session);
-            return Ok(BattleStateDtoMapper.ToActionResponse(
-                completed.Session.State, completed.Events, _data));
+            return Ok(Viewer(participantId).Select(BattleStateDtoMapper.ToActionResponse(
+                completed.Session.State, completed.Events, _data)));
         }
         catch (Exception ex) when (ex is InvalidOperationException
                                       or ArgumentException
@@ -874,7 +877,7 @@ public sealed class BattleController : ControllerBase
                 session, before, commandState, participantId,
                 Array.Empty<BattleEvent>(), draft, commandId, commandFingerprint);
             _sessions.Set(accountId, completed.Session);
-            return Ok(BattleStateDtoMapper.ToDto(completed.Session.State, _data));
+            return Ok(Viewer(participantId).Select(BattleStateDtoMapper.ToDto(completed.Session.State, _data)));
         }
         catch (Exception ex) when (ex is InvalidOperationException
                                       or ArgumentException
@@ -923,7 +926,7 @@ public sealed class BattleController : ControllerBase
                 CommandReceipts = BattleCommandReceiptStore.Add(session.CommandReceipts, commandId, fingerprint),
                 ActionJournal = session.ActionJournal.AppendSuccessfulCommands([draft]),
             });
-            return Ok(BattleStateDtoMapper.ToActionResponse(after, [], _data));
+            return Ok(Viewer(owner).Select(BattleStateDtoMapper.ToActionResponse(after, [], _data)));
         }
         catch (InvalidOperationException ex) { return Problem(statusCode: 409, title: ex.Message); }
     }
@@ -975,8 +978,8 @@ public sealed class BattleController : ControllerBase
                 session, before, commandState, participantId,
                 commandEvents, draft, commandId, commandFingerprint);
             _sessions.Set(accountId, completed.Session);
-            return Ok(BattleStateDtoMapper.ToActionResponse(
-                completed.Session.State, completed.Events, _data));
+            return Ok(Viewer(participantId).Select(BattleStateDtoMapper.ToActionResponse(
+                completed.Session.State, completed.Events, _data)));
         }
         catch (Exception ex) when (ex is InvalidOperationException
                                       or ArgumentException
@@ -1240,8 +1243,8 @@ public sealed class BattleController : ControllerBase
                     session.CommandReceipts, commandId, commandFingerprint),
         };
         _sessions.Set(accountId, newSession);
-        return Ok(BattleStateDtoMapper.ToActionResponse(
-            newSession.State, transition.Events, _data));
+        return Ok(Viewer(participantId).Select(BattleStateDtoMapper.ToActionResponse(
+            newSession.State, transition.Events, _data)));
     }
 
     private static string ResolveParticipantId(
@@ -1302,9 +1305,9 @@ public sealed class BattleController : ControllerBase
 
             HttpContext.Items["DuplicateBattleCommand"] = true;
             return stateOnlyResponse
-                ? Ok(BattleStateDtoMapper.ToDto(session.State, _data))
-                : Ok(BattleStateDtoMapper.ToActionResponse(
-                    session.State, Array.Empty<BattleEvent>(), _data));
+                ? Ok(Viewer(participantId).Select(BattleStateDtoMapper.ToDto(session.State, _data)))
+                : Ok(Viewer(participantId).Select(BattleStateDtoMapper.ToActionResponse(
+                    session.State, Array.Empty<BattleEvent>(), _data)));
         }
 
         if (expectedRevision is { } expected

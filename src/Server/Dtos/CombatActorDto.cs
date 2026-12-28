@@ -33,4 +33,9 @@ public sealed record CombatActorDto(
     int BlockFixed = 0,
     int NextAttackBlockLimit = 0,
     int BlockReserve = 0,
-    bool PreserveBlockThisTurn = false);
+    bool PreserveBlockThisTurn = false)
+{
+    /// <summary>パーティ内で威力が異なる時だけ。通信なしで操作する主人公を切り替えるための予告。</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, IntentDto>? IntentByMember { get; init; }
+}

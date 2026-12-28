@@ -414,8 +414,25 @@ internal static class BattleStateDtoMapper
     private static CombatActorDto ToActorDto(
         CombatActor actor,
         BattleState state,
-        DataCatalog data) =>
-        new(
+        DataCatalog data)
+    {
+        var intent = ToIntentDto(CombatIntentProjector.Project(state, actor, data));
+        Dictionary<string, IntentDto>? variants = null;
+        if (actor.Side == ActorSide.Enemy && intent?.AttackHits > 0 && !state.Participants.IsDefaultOrEmpty && state.Participants.Length > 1)
+        {
+            var primary = BattleParticipantAccess.GetPrimary(state);
+            foreach (var member in state.Participants)
+            {
+                if (member == primary) continue;
+                var viewer = state.Allies.FirstOrDefault(a => a.InstanceId == member.ActorInstanceId);
+                if (viewer?.DefinitionId != "hero") continue;
+                var projected = ToIntentDto(CombatIntentProjector.Project(state, actor, data, viewer))!;
+                variants ??= new() { [primary.ParticipantId] = intent };
+                variants[member.ParticipantId] = projected;
+            }
+            if (variants != null && variants.Values.All(value => value == intent)) variants = null;
+        }
+        return new CombatActorDto(
             InstanceId: actor.InstanceId,
             DefinitionId: actor.DefinitionId,
             Side: actor.Side.ToString(),
@@ -433,7 +450,7 @@ internal static class BattleStateDtoMapper
             CurrentMoveId: actor.CurrentMoveId,
             RemainingLifetimeTurns: actor.RemainingLifetimeTurns,
             AssociatedSummonHeldInstanceId: actor.AssociatedSummonHeldInstanceId,
-            Intent: ToIntentDto(CombatIntentProjector.Project(state, actor, data)),
+            Intent: intent,
             StatusOrder: BuildStatusOrder(actor),
             BlockAddCount: actor.Block.AddCount,
             BlockRawSum: actor.Block.Sum,
@@ -444,7 +461,11 @@ internal static class BattleStateDtoMapper
             BlockFixed: actor.Block.Fixed,
             NextAttackBlockLimit: actor.NextAttackBlockLimit,
             BlockReserve: actor.BlockReserve,
-            PreserveBlockThisTurn: actor.PreserveBlockThisTurn);
+            PreserveBlockThisTurn: actor.PreserveBlockThisTurn)
+        {
+            IntentByMember = variants,
+        };
+    }
 
     private static IReadOnlyList<string> BuildStatusOrder(CombatActor actor)
     {

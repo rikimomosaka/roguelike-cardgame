@@ -2,7 +2,7 @@ namespace RoguelikeCardGame.Server.Dtos;
 
 /// <summary>
 /// Attack cards captured by the most recent Finisher and the deterministic
-/// attacker-side intent that Afterimage would replay from them now.
+/// unblocked intent against the selected enemy that Afterimage would replay from them now.
 /// </summary>
 public sealed record FinisherRecordDto(
     int AfterimageStacks,
