@@ -64,6 +64,7 @@ BGM・効果音・操作音は、全部このゲーム用に書いた合成音�
 - E2E: `npx playwright test audio`（オフの間は通信も再生も無い事・オンにすると曲と効果音とコンボ 15 段が鳴る事・配る合成コードで全部の音が作れる事）。
 - vitest: `src/audio/*.test.ts`・`App.audio.test.tsx`・`battleScreen/battleAudioCues.test.ts`。
 - 配る物を作り直した後（`npm run build`）は、`dist/audio/` が `crystal-b.js` だけになっている事を見る。
+  開発版だけの録った声（`public/audio/tutorial/`。[新しい画面の仕様](current-ui-v2-spec.md)の §8）は、ビルドが写さない。出力先に録った音のファイルが入ると、ビルドが失敗する（`src/Client/devOnlyPublic.ts`）。
 
 ## 5. 決まり
 

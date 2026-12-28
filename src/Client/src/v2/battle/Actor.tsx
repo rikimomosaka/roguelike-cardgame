@@ -24,7 +24,7 @@ import type { ActorCue, LiveFloat } from './director'
 import { FloatMark } from './FloatMark'
 import { rowsUsed } from './floats'
 import { anchorsOf, SPRITE, SPRITE_FOOT } from './heads'
-import { KILL_TIP, outlookLabel, outlookMarks, outlookTip, sameFoeOutlook, sameOutlook, trendLine, type FoeOutlook, type Outlook } from './outlook'
+import { outlookLabel, outlookMarks, outlookTip, reservedLossLabel, reservedLossTip, sameFoeOutlook, sameOutlook, trendLine, type FoeOutlook, type Outlook } from './outlook'
 import { chipStep, INTENT_LINE, lifeLook, LIFE_LINE, type Place } from './places'
 import { Ghost, Sprite, Swarmed } from './Sprite'
 
@@ -181,15 +181,23 @@ function IncomingTag({ outlook, block }: { outlook: Outlook; block: number }) {
   )
 }
 
-/** 予約したアタックで倒せる敵の印（体力の棒の右上。主人公の「受けるアタック」の札と同じ場所）。狙っている間は、説明を出さず、押す邪魔もしない。 */
-function KillMark() {
-  const tip = useTooltipTarget(KILL_TIP)
-  return <span className="kv-kill" {...tip} role="img" aria-label="予約したアタックで倒せる">倒せる</span>
+/**
+ * 自分が予約しているアタックで減る、敵の HP（「HP-5」。体力の棒の右上 = 主人公の札の「HP-N」と同じ場所・同じ書き方）。
+ * 狙っている敵だけでなく、予約が当たる敵の全部に出る。HP を 0 にできそうな時（減り ≥ 今の HP）は、赤から金色に変える。
+ * 狙っている間は、説明を出さず、押す邪魔もしない（battle.css）。
+ */
+function ReservedLoss({ loss, lethal }: { loss: number; lethal: boolean }) {
+  const tip = useTooltipTarget(useMemo(() => reservedLossTip({ loss, lethal }), [lethal, loss]))
+  return (
+    <span className="kv-reserved" data-lethal={lethal ? 'true' : undefined} {...tip} role="img" aria-label={reservedLossLabel({ loss, lethal })}>
+      <small>HP</small><PixelNumber key={loss} value={`-${loss}`} tone={lethal ? 'gold' : 'ruby'} />
+    </span>
+  )
 }
 
 /** 体力の棒。数はいつも棒の真ん中（full = 「/最大値」まで。ブロックがある間は青）。shield = 棒に添えるブロックの盾（奥の列の人が上げた盾は、上の段に並ぶので来ない）。incoming = 受けるアタックの予告の合計。 */
 function Life({ demo, side, full, shield, incoming, onTrace }: { demo: CharacterDemo; side: Side; full: boolean; shield: ReactNode; incoming?: ReactNode; onTrace: (() => void) | null }) {
-  // incoming には、敵の「倒せる」印も来る（どちらも、棒の右の端の上）。
+  // incoming には、敵の「HP-N」（予約したアタックで減る HP）も来る（どちらも、棒の右の端の上）。
   const shown = useCountUp(demo.hpCur, 300)
   const ratio = Math.max(0, Math.min(1, demo.hpCur / Math.max(1, demo.hpMax)))
   const low = ratio <= 0.3
@@ -293,7 +301,7 @@ export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, sk
   // 奥の列の人（体力を頭の上に出す）が上げた盾は、棒のすぐ上の段で、状態の印の先頭に並べる（印と一緒に詰めて 1 段に収める）。
   const lined = above !== undefined && look.raised
   const shield = demo.blockValue > 0 && <BlockBadge value={demo.blockValue} base={demo.blockBase ?? demo.blockValue} phase={demo.phase} raised={look.raised} order={lined ? demo.buffs.length + 1 : undefined} />
-  const life = <Life demo={demo} side={side} full={look.full} shield={lined ? null : shield} incoming={outlook ? <IncomingTag outlook={outlook} block={demo.blockValue} /> : foe?.killable ? <KillMark /> : null} onTrace={onTrace && (() => onTrace(id))} />
+  const life = <Life demo={demo} side={side} full={look.full} shield={lined ? null : shield} incoming={outlook ? <IncomingTag outlook={outlook} block={demo.blockValue} /> : foe && foe.loss > 0 ? <ReservedLoss loss={foe.loss} lethal={foe.lethal} /> : null} onTrace={onTrace && (() => onTrace(id))} />
   const gone = dead && !lies
   const phaseName = demo.phase === 'calm' ? '静' : demo.phase === 'motion' ? '動' : null
   const label = `${demo.charName ?? demo.name} HP ${demo.hpCur}/${demo.hpMax}${phaseName ? ` 位相: ${phaseName}` : ''}`

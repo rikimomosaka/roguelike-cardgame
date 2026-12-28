@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { BattleOutlookAllyDto, BattleOutlookEnemyDto, BattleStateDto } from '../../api/types'
 import { projectStateForParticipant } from '../../screens/battleScreen/partyControl'
 import { applyChange } from './playback'
-import { foeOutlooksOf, outlookLabel, outlookMarks, outlookOf, outlookTip, sameFoeOutlook, sameOutlook, trendLine, type Outlook } from './outlook'
+import { foeOutlooksOf, outlookLabel, outlookMarks, outlookOf, outlookTip, reservedLossLabel, reservedLossTip, sameFoeOutlook, sameOutlook, trendLine, type Outlook } from './outlook'
 import { actor, crew, intent, state } from './testBattle'
 
 const ally = (instanceId: string, over: Partial<BattleOutlookAllyDto> = {}): BattleOutlookAllyDto =>
@@ -123,23 +123,88 @@ describe('サーバーの見立て（state.outlook）', () => {
     expect(outlookTip(solved({ total: 8, hits: 1, hpLoss: 0 }), 20).desc).not.toContain('ジャストガード')
   })
 
-  it('敵: 予約したアタックで倒せる印と、予告が補正で増えている（▲）・減っている（▼）印。印の無い敵は入れない', () => {
+  it('敵: 予告が補正で増えている（▲）・減っている（▼）印。印の無い敵は入れない', () => {
     const marks = foeOutlooksOf(battle({}, [
-      foe('e1', { killableByReserved: true, attackTotal: 18, attackBaseTotal: 12 }),
+      foe('e1', { attackTotal: 18, attackBaseTotal: 12 }),
       foe('e2', { attackTotal: 9, attackBaseTotal: 13 }),
       foe('e3', { attackTotal: 0, attackBaseTotal: 0 }),
     ]))
     expect([...marks.keys()]).toEqual(['e1', 'e2'])
-    expect(marks.get('e1')).toEqual({ killable: true, trend: 'up', total: 18, base: 12 })
-    expect(marks.get('e2')).toEqual({ killable: false, trend: 'down', total: 9, base: 13 })
+    expect(marks.get('e1')).toEqual({ loss: 0, lethal: false, trend: 'up', total: 18, base: 12 })
+    expect(marks.get('e2')).toEqual({ loss: 0, lethal: false, trend: 'down', total: 9, base: 13 })
     expect(trendLine(marks.get('e1')!)).toBe('▲ 攻勢・萎縮・手薄・位相などの補正で、もとの 12 から 18 に増えている。')
     expect(trendLine(marks.get('e2')!)).toBe('▼ 攻勢・萎縮・手薄・位相などの補正で、もとの 13 から 9 に減っている。')
-    expect(trendLine({ killable: true, trend: null, total: 5, base: 5 })).toBeNull()
+    expect(trendLine({ loss: 5, lethal: true, trend: null, total: 5, base: 5 })).toBeNull()
     expect(foeOutlooksOf(battle()).size).toBe(0)
   })
 
+  describe('敵: 自分が予約しているアタックで減る HP（reservedHpLoss）', () => {
+    /** e1 = HP 40、e2 = HP 12。予告の補正は無い（▲／▼ は出ない）。 */
+    const reserved = (first: Partial<BattleOutlookEnemyDto>, second: Partial<BattleOutlookEnemyDto> = {}): BattleStateDto => {
+      const made = battle({}, [foe('e1', { attackTotal: 18, attackBaseTotal: 18, ...first }), foe('e2', { attackTotal: 9, attackBaseTotal: 9, ...second })])
+      return { ...made, enemies: made.enemies.map(one => one.instanceId === 'e2' ? { ...one, currentHp: 12 } : one) }
+    }
+
+    it('0 より大きい敵の全部に出す（どの敵を狙っているかは見ない）', () => {
+      for (const targetEnemyIndex of [0, 1, null]) {
+        const marks = foeOutlooksOf({ ...reserved({ reservedHpLoss: 5 }, { reservedHpLoss: 7 }), targetEnemyIndex })
+        expect(marks.get('e1')).toEqual({ loss: 5, lethal: false, trend: null, total: 18, base: 18 })
+        expect(marks.get('e2')).toEqual({ loss: 7, lethal: false, trend: null, total: 9, base: 9 })
+      }
+    })
+
+    it('今の HP 以上なら、HP を 0 にできそう（lethal）。1 足りなければ、違う', () => {
+      const marks = foeOutlooksOf(reserved({ reservedHpLoss: 39 }, { reservedHpLoss: 12 }))
+      expect(marks.get('e1')).toMatchObject({ loss: 39, lethal: false })
+      expect(marks.get('e2')).toMatchObject({ loss: 12, lethal: true })
+      // 今の HP を超える値が届いても（上限を掛けていないサーバー）、同じ扱い。
+      expect(foeOutlooksOf(reserved({ reservedHpLoss: 99 })).get('e1')).toMatchObject({ loss: 99, lethal: true })
+    })
+
+    it('0・無い（古いサーバーの応答）・数でない時は、出さない。印の無い敵は入れない', () => {
+      expect(foeOutlooksOf(reserved({ reservedHpLoss: 0 }, { reservedHpLoss: 3 })).has('e1')).toBe(false)
+      expect(foeOutlooksOf(reserved({}, {})).size).toBe(0)
+      expect(foeOutlooksOf(reserved({ reservedHpLoss: undefined }, { reservedHpLoss: null as unknown as number })).size).toBe(0)
+      expect(foeOutlooksOf(reserved({ reservedHpLoss: -4 }, { reservedHpLoss: '6' as unknown as number })).size).toBe(0)
+      expect(foeOutlooksOf(reserved({ reservedHpLoss: Number.NaN })).size).toBe(0)
+    })
+
+    it('killableByReserved は見ない（true でも、減る HP が無ければ出さない。false でも、今の HP 以上なら色を変える）', () => {
+      expect(foeOutlooksOf(reserved({ killableByReserved: true })).size).toBe(0)
+      expect(foeOutlooksOf(reserved({ killableByReserved: true, reservedHpLoss: 5 })).get('e1')).toMatchObject({ loss: 5, lethal: false })
+      expect(foeOutlooksOf(reserved({}, { killableByReserved: false, reservedHpLoss: 12 })).get('e2')).toMatchObject({ loss: 12, lethal: true })
+    })
+
+    it('予告の増減と一緒に出る。倒れている敵には出さない', () => {
+      const both = foeOutlooksOf(reserved({ reservedHpLoss: 5, attackBaseTotal: 12 }))
+      expect(both.get('e1')).toEqual({ loss: 5, lethal: false, trend: 'up', total: 18, base: 12 })
+      const alive = reserved({ reservedHpLoss: 5 }, { reservedHpLoss: 7, attackTotal: 0, attackBaseTotal: 0 })
+      const fallen = { ...alive, enemies: alive.enemies.map(one => one.instanceId === 'e2' ? { ...one, currentHp: 0 } : one) }
+      expect([...foeOutlooksOf(fallen).keys()]).toEqual(['e1'])
+    })
+
+    it('予約がもう解決に入っている間（ターンの解決を流している間・前の行動の記録）は、減る HP を出さない。予告の増減は出す', () => {
+      const marks = foeOutlooksOf(reserved({ reservedHpLoss: 5, attackBaseTotal: 12 }, { reservedHpLoss: 7 }), false)
+      expect([...marks.keys()]).toEqual(['e1'])
+      expect(marks.get('e1')).toEqual({ loss: 0, lethal: false, trend: 'up', total: 18, base: 12 })
+    })
+
+    it('読み上げと説明: 減る HP を言い、HP を 0 にできそうな時は、そう言う。入っていない物（ほかの人の予約・ランダム）を言い切る', () => {
+      expect(reservedLossLabel({ loss: 5, lethal: false })).toBe('予約したアタックでHPが5減る見込み')
+      expect(reservedLossLabel({ loss: 12, lethal: true })).toBe('予約したアタックでHPが12減る見込み、HPを0にできる見込み')
+      const plain = reservedLossTip({ loss: 5, lethal: false })
+      expect(plain.name).toBe('予約したアタックで減るHP')
+      expect(plain.desc).toContain('この敵のHPは 5 減る見込み')
+      expect(plain.desc).toContain('ほかの人が予約しているアタック')
+      expect(plain.desc).toContain('ランダムなアタックは含まない')
+      expect(plain.desc).not.toContain('HPを0にできる')
+      expect(reservedLossTip({ loss: 12, lethal: true }).desc).toContain('この敵のHPを0にできる見込み')
+    })
+  })
+
   it('ターンの解決を流している間（敵が動いて、予告が消えた後）は、古い見立てを使わない。残っている予告の合計に戻り、敵の印は消す', () => {
-    const before = battle({}, [foe('e1', { killableByReserved: true, attackTotal: 18, attackBaseTotal: 12 }), foe('e2', { attackTotal: 9, attackBaseTotal: 9 })])
+    const before = battle({}, [foe('e1', { reservedHpLoss: 5, attackTotal: 18, attackBaseTotal: 12 }), foe('e2', { attackTotal: 9, attackBaseTotal: 9 })])
+    expect(foeOutlooksOf(before).get('e1')).toMatchObject({ loss: 5, trend: 'up' })
     expect(outlookOf(before)?.source).toBe('solved')
     const midway = applyChange(before, { kind: 'clearIntent', actorId: 'e1' }, before)
     expect(outlookOf(midway)).toEqual(summed({ total: 9, random: 9, hits: 1, foes: 1 }))
@@ -162,9 +227,10 @@ describe('描き直しを減らす', () => {
     expect(sameOutlook(one, { ...one, source: 'solved', hpLoss: 0 })).toBe(false)
     expect(sameOutlook(null, undefined)).toBe(false)
     expect(sameOutlook(null, null)).toBe(true)
-    const mark = { killable: true, trend: 'up' as const, total: 9, base: 6 }
+    const mark = { loss: 5, lethal: false, trend: 'up' as const, total: 9, base: 6 }
     expect(sameFoeOutlook(mark, { ...mark })).toBe(true)
-    expect(sameFoeOutlook(mark, { ...mark, killable: false })).toBe(false)
+    expect(sameFoeOutlook(mark, { ...mark, loss: 6 })).toBe(false)
+    expect(sameFoeOutlook(mark, { ...mark, lethal: true })).toBe(false)
     expect(sameFoeOutlook(null, null)).toBe(true)
     expect(sameFoeOutlook(mark, null)).toBe(false)
   })

@@ -1,9 +1,10 @@
 // src/Client/src/v2/battle/outlook.ts
-// 戦闘の判断支援（案 7）: 操作している主人公がこのターンに受けるアタックの見立てと、敵ごとの印（倒せる・予告の増減）。純粋関数だけ。
+// 戦闘の判断支援（案 7）: 操作している主人公がこのターンに受けるアタックの見立てと、敵ごとの印（予約したアタックで減る HP・予告の増減）。純粋関数だけ。
 // ゲームの計算はしない。サーバーの見立て（BattleStateDto.outlook。Core が、本番の解決と同じ計算で求めた値）を、読んで並べるだけ。
 //
 //   ・solved  … サーバーの見立てがある時。単体の相手・かばう・護衛の肩代わりを解決した後の合計、ランダムの分（分けて出す）、
-//                防いだ後の HP の減り、ジャストガードまでの不足、確定ではない印。敵には、倒せる印と、予告の増減（▲／▼）。
+//                防いだ後の HP の減り、ジャストガードまでの不足、確定ではない印。
+//                敵には、自分が予約しているアタックで減る HP（「HP-N」。HP を 0 にできそうなら色を変える）と、予告の増減（▲／▼）。
 //   ・intents … 見立てが無い時（古いサーバー）と、見立てが見せている状態と食い違う時（ターンの解決を 1 拍ずつ流している間）。
 //                敵の頭上の予告（Core が、見ている人に合わせて解決した値 = CombatActorDto.intent）を、そのまま足すだけ。
 //                だれに当たるか・防いだ後の減りは分からないので、出さない（説明のポップに、そう書く）。
@@ -32,8 +33,12 @@ export type Outlook = {
   uncertain: boolean
 }
 
-/** 敵 1 体の印。trend = 予告が、補正を入れる前より増えている（up）・減っている（down）。 */
-export type FoeOutlook = { killable: boolean; trend: 'up' | 'down' | null; total: number; base: number }
+/**
+ * 敵 1 体の印。
+ * loss = 見ている人が今予約しているアタックで減る、この敵の HP の見込み（0 = 出さない）。lethal = それで HP を 0 にできそう（loss ≥ 今の HP）。
+ * trend = 予告が、補正を入れる前より増えている（up）・減っている（down）。
+ */
+export type FoeOutlook = { loss: number; lethal: boolean; trend: 'up' | 'down' | null; total: number; base: number }
 
 const NO_FOES: ReadonlyMap<string, FoeOutlook> = new Map()
 
@@ -81,14 +86,21 @@ export function outlookOf(state: BattleStateDto): Outlook | null {
   }
 }
 
-/** 敵ごとの印（倒せる・予告の増減）。サーバーの見立てがある時だけ（無い時・古い時は、何も出さない）。印の無い敵は入れない。 */
-export function foeOutlooksOf(state: BattleStateDto): ReadonlyMap<string, FoeOutlook> {
+/**
+ * 敵ごとの印（予約したアタックで減る HP・予告の増減）。サーバーの見立てがある時だけ（無い時・古い時は、何も出さない）。印の無い敵は入れない。
+ * 減る HP は、サーバーの reservedHpLoss をそのまま読む（killableByReserved は見ない）。無い（古いサーバー）・0・数でない時は、出さない。
+ * どの敵を狙っているかは見ない: 予約が当たる敵の全部に出る。倒れている敵には出さない。
+ * reserving = false は、予約がもう解決に入っている間（ターンの解決を流している間・前の行動の記録を見ている間）: 減る HP は出さない（もう減り始めている）。
+ */
+export function foeOutlooksOf(state: BattleStateDto, reserving = true): ReadonlyMap<string, FoeOutlook> {
   const solved = solvedOf(state)
   if (!solved) return NO_FOES
   const marks = new Map<string, FoeOutlook>()
-  for (const { instanceId, killableByReserved, attackTotal, attackBaseTotal } of solved.enemies) {
+  for (const { instanceId, reservedHpLoss, attackTotal, attackBaseTotal } of solved.enemies) {
     const trend = attackTotal > attackBaseTotal ? 'up' : attackTotal < attackBaseTotal ? 'down' : null
-    if (killableByReserved || trend) marks.set(instanceId, { killable: killableByReserved, trend, total: attackTotal, base: attackBaseTotal })
+    const hp = state.enemies.find(actor => actor.instanceId === instanceId)?.currentHp ?? 0
+    const loss = reserving && hp > 0 && typeof reservedHpLoss === 'number' && reservedHpLoss > 0 ? Math.floor(reservedHpLoss) : 0
+    if (loss > 0 || trend) marks.set(instanceId, { loss, lethal: loss > 0 && loss >= hp, trend, total: attackTotal, base: attackBaseTotal })
   }
   return marks.size > 0 ? marks : NO_FOES
 }
@@ -162,8 +174,21 @@ export function outlookTip(outlook: Outlook, block: number): { name: string; des
   }
 }
 
-/** 敵の「倒せる」印の説明。 */
-export const KILL_TIP = { name: '倒せる', desc: '今予約しているアタックを解決すると、この敵を倒せる見込み。' }
+/** 敵の「HP-N」（予約したアタックで減る HP）の読み上げの文。 */
+export const reservedLossLabel = (foe: Pick<FoeOutlook, 'loss' | 'lethal'>): string =>
+  `予約したアタックでHPが${foe.loss}減る見込み${foe.lethal ? '、HPを0にできる見込み' : ''}`
+
+/** 敵の「HP-N」の説明のポップ。何が入っていて、何が入っていないかを言い切る。 */
+export function reservedLossTip(foe: Pick<FoeOutlook, 'loss' | 'lethal'>): { name: string; desc: string } {
+  return {
+    name: '予約したアタックで減るHP',
+    desc: [
+      `自分が今予約しているアタックを解決すると、この敵のHPは ${foe.loss} 減る見込み。`,
+      foe.lethal && 'この敵のHPを0にできる見込み（数字が金色）。',
+      'ほかの人が予約しているアタックと、だれに当たるか決まっていないランダムなアタックは含まない。',
+    ].filter(Boolean).join('\n'),
+  }
+}
 
 /** 敵の予告の ▲／▼ の説明（予告の説明のポップに、1 行足す）。 */
 export function trendLine(foe: FoeOutlook): string | null {

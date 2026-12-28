@@ -297,9 +297,11 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   [accountId, characterNames, choosing, myTurn, room, seat, state])
   const places = useMemo(() => placeActors(views, stage), [stage, views])
   const badges = useMemo(() => coverBadges(covers, views, characters), [characters, covers, views])
-  // 判断支援（案 7）: 操作している主人公が受けるアタックの見立てと、敵の印（倒せる・予告の増減）。見せている状態に付いている、サーバーの見立てを読むだけ（outlook.ts）。
+  // 判断支援（案 7）: 操作している主人公が受けるアタックの見立てと、敵の印（予約したアタックで減る HP・予告の増減）。見せている状態に付いている、サーバーの見立てを読むだけ（outlook.ts）。
   const outlook = useMemo(() => scene ? outlookOf(scene) : null, [scene])
-  const foeMarks = useMemo(() => scene ? foeOutlooksOf(scene) : null, [scene])
+  // 予約したアタックで減る HP は、予約している間だけ出す（ターンの解決を流している間・前の行動の記録を見ている間は、もう減り始めているので出さない）。
+  const reserving = !film.state && playing !== 'turn'
+  const foeMarks = useMemo(() => scene ? foeOutlooksOf(scene, reserving) : null, [reserving, scene])
   const shelf = useMemo(() => state && packRow(state.backpack, stage), [state, stage])
 
   // コンボがつながるたびに光が弾け、3 つ以上から切れると、数字が砕ける。動かす人を替えて数が変わった時は、何もしない。

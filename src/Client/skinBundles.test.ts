@@ -65,6 +65,15 @@ describe('the production build', () => {
       expect(chunk.code).not.toMatch(/api\/v1\/admin|candidate-stage|管理者の再認証|隔離試遊を開始/)
   })
 
+  // 録った声（チュートリアルの台詞）は開発版だけ。配る版のプログラムは、声のファイルの場所も、番号の表も持たない（devOnlyPublic.ts・v2/lesson/voiceLines.ts）。
+  it('leaves the recorded tutorial voice out of the programs (no file location, no number table)', () => {
+    for (const chunk of chunks) {
+      expect(chunk.code).not.toContain('audio/tutorial')
+      expect(chunk.code).not.toContain('.mp3')
+      expect(chunk.code).not.toMatch(/["']078["']/)
+    }
+  })
+
   it('gives each screen exactly one stylesheet, with nothing of the other screen in it', () => {
     const v1 = stylesOf(boot('bootV1.tsx'))
     const v2 = stylesOf(boot('v2/boot.tsx'))

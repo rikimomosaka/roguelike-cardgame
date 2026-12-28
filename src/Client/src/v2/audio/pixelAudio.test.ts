@@ -222,6 +222,67 @@ describe('声', () => {
     expect(fetched).toEqual([HELLO.src])
   })
 
+  it.each([
+    ['消音にする', { master: 0, voice: 80 }],
+    ['声の音量を 0 にする', { voice: 0 }],
+  ])('声を読んでいる間に%sと、読み終わっても鳴らない。先に読んでいた分も、通信をやめる', async (_name, settings) => {
+    const { context, starts } = silentContext()
+    const signals: (AbortSignal | undefined)[] = []
+    const arrive: (() => void)[] = []
+    const fetchAudio = (_src: string, signal?: AbortSignal) => new Promise<Response>(resolve => {
+      signals.push(signal)
+      arrive.push(() => resolve({ ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(8) } as unknown as Response))
+    })
+    const audio = new PixelAudioEngine({ createContext: () => context as unknown as AudioContext, fetchAudio })
+    audio.setSettings({ ...ON, ...VOICED })
+    await audio.unlock()
+    const said = audio.playVoice(HELLO)
+    audio.preloadVoice('/audio/tutorial/004.mp3')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(signals).toHaveLength(2)
+    audio.setSettings({ ...ON, ...settings })
+    expect(signals.map(signal => signal?.aborted)).toEqual([true, true])
+    arrive.forEach(one => one())
+    expect(await said).toBe(false)
+    // 音を戻しても、止めた台詞は鳴り出さない。
+    audio.setSettings({ ...ON, ...VOICED })
+    await vi.advanceTimersByTimeAsync(100)
+    expect(starts).toHaveLength(0)
+    expect(audio.speaking).toBe(false)
+  })
+
+  it('消音にした時は、音を消す間を取らずに切る（消している途中で音の出口が止まると、戻した時に残りが鳴る）', async () => {
+    const { audio, context } = engine(VOICED)
+    await audio.unlock()
+    await audio.playVoice(HELLO)
+    const stop = vi.fn()
+    const disconnect = vi.fn()
+    const deck = (audio as unknown as { voices: { sounding: Set<{ source: { stop: typeof stop; disconnect: typeof disconnect } }> } }).voices
+    expect(deck.sounding.size).toBe(1)
+    for (const playing of deck.sounding) Object.assign(playing.source, { stop, disconnect })
+    audio.setSettings({ ...ON, master: 0, voice: 80 })
+    // 時刻を言わずに止めて（= 今すぐ）、出口から外す。その後で、音の出口が止まる。
+    expect(stop).toHaveBeenCalledWith()
+    expect(disconnect).toHaveBeenCalled()
+    expect(deck.sounding.size).toBe(0)
+    expect(context.suspend).toHaveBeenCalled()
+  })
+
+  it('片付けると、読んでいる途中の声もやめる', async () => {
+    const { context } = silentContext()
+    const signals: (AbortSignal | undefined)[] = []
+    const audio = new PixelAudioEngine({
+      createContext: () => context as unknown as AudioContext,
+      fetchAudio: (_src, signal) => new Promise<Response>(() => { signals.push(signal) }),
+    })
+    audio.setSettings({ ...ON, ...VOICED })
+    await audio.unlock()
+    audio.preloadVoice(HELLO.src)
+    await vi.advanceTimersByTimeAsync(0)
+    audio.destroy()
+    expect(signals.map(signal => signal?.aborted)).toEqual([true])
+  })
+
   it('ファイルが無くても、投げずに false を返す。片付けた後は鳴らない', async () => {
     const { audio } = engine(VOICED)
     await audio.unlock()

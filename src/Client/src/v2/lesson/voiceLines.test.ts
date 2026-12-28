@@ -1,7 +1,7 @@
 // チュートリアルの声の対応表（ステップ ID → ファイル）。
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { VOICE_DIR, VOICE_LINES, voiceSrc } from './voiceLines'
 
 const folder = resolve(process.cwd(), 'public', VOICE_DIR.replace(/^\//, ''))
@@ -44,5 +44,23 @@ describe('声の対応表', () => {
     expect(voiceSrc('1-2b')).toBeNull()
     expect(voiceSrc(undefined)).toBeNull()
     expect(voiceSrc(null)).toBeNull()
+  })
+})
+
+describe('配る版（本番ビルド）', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.resetModules()
+  })
+
+  it('表は空で、どの台詞も声なし（声のファイルを入れていないので、読みにも行かない）。先に読む声も無い', async () => {
+    vi.stubEnv('DEV', false)
+    vi.resetModules()
+    const lines = await import('./voiceLines')
+    expect(lines.VOICE_LINES.size).toBe(0)
+    for (const step of VOICE_LINES.keys()) expect(lines.voiceSrc(step), step).toBeNull()
+    const ahead = await import('./voiceAhead')
+    expect(ahead.FIRST_VOICE).toBeUndefined()
+    expect(ahead.voiceAfter('0-1')).toBeNull()
   })
 })

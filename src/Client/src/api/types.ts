@@ -730,6 +730,11 @@ export type BattleOutlookEnemyDto = {
   instanceId: string
   /** 今予約しているアタックを解決すると、この敵を倒せる。 */
   killableByReserved: boolean
+  /**
+   * 見ている人が今予約しているアタックで減る、この敵の HP の見込み（自分の分だけ。ランダムな分は 0 として数える。今の HP が上限）。
+   * 古いサーバーでは無い（画面は、無い・0 の時は何も出さない）。画面の「HP-N」は、これだけで決める（killableByReserved は見ない）。
+   */
+  reservedHpLoss?: number
   /** この敵のアタックの合計（補正を入れた後）と、補正を入れる前の値。違えば、増えている・減っている。 */
   attackTotal: number
   attackBaseTotal: number
