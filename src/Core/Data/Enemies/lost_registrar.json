@@ -2,7 +2,7 @@
   "id": "lost_registrar",
   "name": "忘名妃シルハ",
   "imageId": "lost_registrar",
-  "hp": 235,
+  "hp": 233,
   "act": 1,
   "heightTier": 10,
   "tier": "Boss",
@@ -41,5 +41,7 @@
   ],
   "openingActions": [
     "enemy_lost_registrar_erase"
-  ]
+  ],
+  "description": "登場時に山札へ忘却を記し、全体を萎縮させる。捨札には重荷を、朱の落款には手薄を宿す。",
+  "summonRole": "全体に萎縮を、単体に手薄を与える。忘却と重荷は混ぜない。"
 }

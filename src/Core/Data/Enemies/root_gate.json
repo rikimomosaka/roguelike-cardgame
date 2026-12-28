@@ -2,7 +2,7 @@
   "id": "root_gate",
   "name": "結願門アラネ",
   "imageId": "root_gate",
-  "hp": 220,
+  "hp": 235,
   "act": 1,
   "heightTier": 10,
   "tier": "Boss",
@@ -37,5 +37,7 @@
   ],
   "openingActions": [
     "enemy_root_gate_root"
-  ]
+  ],
+  "description": "登場時から根を張り、堅牢で守りを残す。HPが半分以下で門叩きに攻勢、願の実落としに全体の追い打ちが加わる。",
+  "summonRole": "堅牢で守りを残す。HPが半分以下で攻勢を得る技と全体二連撃が使える。"
 }

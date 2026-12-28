@@ -2,11 +2,11 @@
   "id": "votive_hare",
   "name": "刻み鈴の野兎",
   "imageId": "votive_hare",
-  "hp": 44,
+  "hp": 56,
   "act": 1,
   "heightTier": 4,
   "tier": "Weak",
-  "attack": 5,
+  "attack": 10,
   "defense": 3,
   "initialEnergy": 0,
   "energyPerTurn": 1,
@@ -18,5 +18,7 @@
       "cardId": "enemy_votive_hare_beat",
       "count": 10
     }
-  ]
+  ],
+  "description": "鈴が鳴るたび、同じ足取りで一体を蹴る。身を守ることはない。",
+  "summonRole": "毎ターン、単体を一度攻撃する。"
 }

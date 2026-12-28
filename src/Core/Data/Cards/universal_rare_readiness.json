@@ -8,7 +8,7 @@
   ],
   "poolClass": "Universal",
   "eligibleCharacterIds": [],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -42,6 +42,44 @@
             "action": "draw",
             "scope": "self",
             "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2026-12-28T03:54:00Z",
+      "label": "試遊版・指定薬の調合",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 1,
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 4
+          },
+          {
+            "action": "brewItem",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "insight_potion"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 6
+          },
+          {
+            "action": "brewItem",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "insight_potion"
           }
         ]
       }

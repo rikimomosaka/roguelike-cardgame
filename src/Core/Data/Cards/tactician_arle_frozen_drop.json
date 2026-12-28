@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "tactician_arle"
   ],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -50,6 +50,60 @@
             "amount": 2,
             "side": "enemy",
             "name": "weak"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2026-12-28T03:54:00Z",
+      "label": "試遊版・指定薬の調合",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 1,
+            "side": "enemy",
+            "name": "poison"
+          },
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 1,
+            "side": "enemy",
+            "name": "weak"
+          },
+          {
+            "action": "brewItem",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "arle_frost"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 2,
+            "side": "enemy",
+            "name": "poison"
+          },
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 1,
+            "side": "enemy",
+            "name": "weak"
+          },
+          {
+            "action": "brewItem",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "arle_frost"
           }
         ]
       }

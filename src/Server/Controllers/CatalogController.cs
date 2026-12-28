@@ -219,7 +219,8 @@ public sealed class CatalogController : ControllerBase
             int baseCost = tier is { } t && _data.Summons.BaseCostByTier.TryGetValue(t, out int byTier) ? byTier : 1;
             int minRarity = tier is { } floorTier && _data.Summons.MinRarityByTier.TryGetValue(floorTier, out var floor)
                 ? (int)floor : (int)CardRarity.Common;
-            sources[id] = new SummonSourceDto(id, name, imageId, hp, isEnemy, template, tier?.ToString(), baseCost, minRarity);
+            sources[id] = new SummonSourceDto(id, name, imageId, hp, isEnemy, template, tier?.ToString(), baseCost, minRarity,
+                isEnemy ? _data.Enemies[id].SummonRole : null);
         }
         foreach (var unit in _data.Units?.Values ?? Enumerable.Empty<RoguelikeCardGame.Core.Battle.Definitions.UnitDefinition>())
             AddSource(unit.Id, unit.Name, unit.ImageId, unit.Hp, isEnemy: false);

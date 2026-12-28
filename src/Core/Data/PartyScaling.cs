@@ -13,6 +13,8 @@ public sealed record PartyScaling(
     IReadOnlyDictionary<int, int> EnemyBlockPercent)
 {
     public const int MaxMembers = 4;
+    public IReadOnlyDictionary<int, int> EnemyAttackPercent { get; init; } = Flat();
+    public int EnemyAttackPercentFor(int members) => Lookup(EnemyAttackPercent, members);
 
     /// <summary>補正なし（データを渡さずに作ったカタログ用。全人数 100%）。</summary>
     public static PartyScaling None { get; } = new(Flat(), Flat());
@@ -35,7 +37,11 @@ public sealed record PartyScaling(
             using var doc = JsonDocument.Parse(json);
             return new PartyScaling(
                 ReadTable(doc.RootElement, "enemyHpPercent"),
-                ReadTable(doc.RootElement, "enemyBlockPercent"));
+                ReadTable(doc.RootElement, "enemyBlockPercent"))
+            {
+                EnemyAttackPercent = doc.RootElement.TryGetProperty("enemyAttackPercent", out _)
+                    ? ReadTable(doc.RootElement, "enemyAttackPercent") : Flat(),
+            };
         }
         catch (JsonException ex)
         {

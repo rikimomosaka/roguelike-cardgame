@@ -33,5 +33,7 @@
   ],
   "openingActions": [
     "enemy_briar_dancer_thorn"
-  ]
+  ],
+  "description": "登場時から反射とブロックをまとう。何度も触れるほど棘が刺さる。",
+  "summonRole": "登場時に反射とブロックを得る。攻撃は全体に届く。"
 }

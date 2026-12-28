@@ -37,5 +37,7 @@
   ],
   "openingActions": [
     "enemy_tithe_hook_tithe"
-  ]
+  ],
+  "description": "登場時に守りを固め、山札へ強欲を一枚忍ばせる。戦闘中にも関銭を求める。",
+  "summonRole": "登場時にブロックを得て、全体攻撃を担う。強欲は混ぜない。"
 }

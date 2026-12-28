@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "guardian_mireille"
   ],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -40,6 +40,44 @@
             "scope": "single",
             "side": "ally",
             "amount": 11
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "cover",
+            "amount": 2
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2026-12-28T03:48:00Z",
+      "label": "試遊版・護衛の数値調整",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "single",
+            "side": "ally",
+            "amount": 7
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "name": "cover",
+            "amount": 1
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "single",
+            "side": "ally",
+            "amount": 9
           },
           {
             "action": "buff",

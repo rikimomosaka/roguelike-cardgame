@@ -8,7 +8,7 @@
   ],
   "poolClass": "Tactician",
   "eligibleCharacterIds": [],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -50,6 +50,62 @@
                 "amount": 1
               }
             ]
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2026-12-28T03:54:00Z",
+      "label": "試遊版・指定薬の調合",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "single",
+            "side": "enemy",
+            "statusChanges": [
+              {
+                "name": "weak",
+                "amount": 1
+              },
+              {
+                "name": "disruption",
+                "amount": 1
+              }
+            ]
+          },
+          {
+            "action": "brewItem",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "arle_smoke"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "debuff",
+            "scope": "single",
+            "side": "enemy",
+            "statusChanges": [
+              {
+                "name": "weak",
+                "amount": 2
+              },
+              {
+                "name": "disruption",
+                "amount": 1
+              }
+            ]
+          },
+          {
+            "action": "brewItem",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "arle_smoke"
           }
         ]
       }

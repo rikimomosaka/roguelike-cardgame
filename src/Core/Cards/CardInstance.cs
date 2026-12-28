@@ -10,6 +10,9 @@ namespace RoguelikeCardGame.Core.Cards;
 /// </summary>
 public sealed record CardInstance(string Id, bool Upgraded = false)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Carried { get; init; }
+
     /// <summary>
     /// ラン中（イベントなど）に刻印されたもの。毎バトル、刻印された状態で始まる
     /// （バトル中に使うとそのバトルの間だけ消え、次のバトルでは戻る）。

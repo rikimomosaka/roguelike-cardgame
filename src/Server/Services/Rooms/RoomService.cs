@@ -48,16 +48,18 @@ public sealed class RoomService
     private readonly Func<DataCatalog> _catalog;
     private readonly CharacterAvailability _availability;
     private readonly RunStartService _runs;
+    private readonly SummonTransfers? _transfers;
 
     public RoomService(
         RoomOptions options,
         string dataRoot,
         Func<DataCatalog> catalog,
         CharacterAvailability availability,
-        RunStartService runs)
+        RunStartService runs, SummonTransfers? transfers = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentException.ThrowIfNullOrWhiteSpace(dataRoot);
+        _transfers = transfers;
         _options = options;
         _dir = Path.Combine(dataRoot, "rooms");
         _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
@@ -137,7 +139,7 @@ public sealed class RoomService
                 if (current.Code == target.Code) return current;
                 throw new RoomException(409, "既に別のルームに入っています。");
             }
-            if (target.Phase != RoomPhase.Lobby)
+            if (_starting.Contains(target.Code) || target.Phase != RoomPhase.Lobby)
                 throw new RoomException(409, "このルームはもう始まっています。");
             if (target.Seats.Length >= MaxMembers)
                 throw new RoomException(409, "このルームは満員です。");
@@ -156,7 +158,17 @@ public sealed class RoomService
         && !character.Hidden && _availability.IsPlayable(character);
 
     /// <summary>キャラを選ぶ（null で外す）。同じキャラは 1 人だけ。選び直すと準備は外れる。</summary>
-    public Room SetCharacter(string accountId, string? characterId)
+    public async Task<Room> SelectAsync(string accountId, string? characterId, string? cardId, CancellationToken ct)
+    {
+        if (cardId != null)
+        {
+            if (characterId == null) throw new RoomException(400, "先にキャラクターを選んでください。");
+            await _transfers!.CheckAsync(accountId, cardId, _catalog(), ct);
+        }
+        return SetCharacter(accountId, characterId, cardId);
+    }
+
+    public Room SetCharacter(string accountId, string? characterId, string? cardId = null)
     {
         Room room;
         lock (_gate)
@@ -171,7 +183,7 @@ public sealed class RoomService
             }
             room = current with
             {
-                Seats = current.Seats.SetItem(index, current.Seats[index] with { CharacterId = characterId, Ready = false }),
+                Seats = current.Seats.SetItem(index, current.Seats[index] with { CharacterId = characterId, Ready = false, SummonCardId = cardId }),
             };
             Store(room);
         }
@@ -245,29 +257,30 @@ public sealed class RoomService
             lobby = current;
         }
 
+        var room = lobby with { Phase = RoomPhase.InRun };
         try
         {
-            await _runs.StartAsync(
-                RunSlots.RoomKey(lobby.HostAccountId),
-                lobby.Seats.Select(seat => seat.CharacterId!).ToArray(),
-                startingDeck: null,
-                ct);
+            string key = RunSlots.RoomKey(lobby.HostAccountId);
+            var ids = lobby.Seats.Select(seat => seat.CharacterId!).ToArray();
+            if (lobby.Seats.Any(seat => seat.SummonCardId != null))
+            {
+                var (run, _) = _runs.Prepare(ids);
+                await _transfers!.StartAsync(key, run, _catalog(), lobby.Seats, room, this, ct);
+            }
+            else
+            {
+                await _runs.StartAsync(key, ids, startingDeck: null, ct);
+                PublishStart(room);
+            }
         }
-        catch
-        {
-            lock (_gate) _starting.Remove(lobby.Code);
-            throw;
-        }
-
-        Room room;
-        lock (_gate)
-        {
-            _starting.Remove(lobby.Code);
-            room = lobby with { Phase = RoomPhase.InRun };
-            Store(room);
-        }
+        finally { lock (_gate) _starting.Remove(lobby.Code); }
         Changed?.Invoke(room.Code);
         return room;
+    }
+
+    internal void PublishStart(Room room)
+    {
+        lock (_gate) Store(room);
     }
 
     /// <summary>ルームを閉じる（ランが終わった・ホストが戻らなかった）。番号は無効になり、全員の席が空く。</summary>
@@ -424,7 +437,7 @@ public sealed class RoomService
     {
         var room = FindByAccountLocked(accountId)
             ?? throw new RoomException(404, "ルームに入っていません。");
-        if (room.Phase != RoomPhase.Lobby)
+        if (room.Phase != RoomPhase.Lobby || _starting.Contains(room.Code))
             throw new RoomException(409, "このルームはもう始まっています。");
         int index = room.Seats.ToList().FindIndex(seat => SameAccount(seat.AccountId, accountId));
         return (room, index);

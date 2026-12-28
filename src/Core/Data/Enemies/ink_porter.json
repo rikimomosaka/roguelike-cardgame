@@ -2,7 +2,7 @@
   "id": "ink_porter",
   "name": "積読の墨担ぎ",
   "imageId": "ink_porter",
-  "hp": 114,
+  "hp": 116,
   "act": 1,
   "heightTier": 8,
   "tier": "Elite",
@@ -34,5 +34,7 @@
       "cardId": "enemy_common_heavy_defend",
       "count": 2
     }
-  ]
+  ],
+  "description": "全体を萎縮させ、捨札に鈍痛を一枚記す。HPが半分以下になると筆圧が二撃になる。",
+  "summonRole": "全体に萎縮を与える。鈍痛は混ぜない。負傷時の筆圧は二撃。"
 }

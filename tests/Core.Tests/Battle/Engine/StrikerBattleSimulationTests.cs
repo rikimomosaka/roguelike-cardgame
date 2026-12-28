@@ -93,9 +93,9 @@ public sealed partial class StrikerBattleSimulationTests
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (only.Length == 0) return all;
         foreach (string id in only)
-            if (!all.Contains(id))
-                throw new InvalidOperationException($"RCG_SIM_CHARACTERS: '{id}' はストライカーではありません。");
-        return all.Where(only.Contains).ToArray();
+            if (!Catalog.Characters.TryGetValue(id, out var character) || character.Hidden)
+                throw new InvalidOperationException($"RCG_SIM_CHARACTERS: '{id}' は通常キャラではありません。");
+        return only.Distinct(StringComparer.Ordinal).ToArray();
     }
     private const int MaxTurns = 40;
 
@@ -216,7 +216,8 @@ public sealed partial class StrikerBattleSimulationTests
     private static Result Simulate(
         string characterId, string encounterId, ulong seed, IReadOnlyList<string>? extraCards = null,
         bool extraCardsUpgraded = false, SimCpu? cpu = null,
-        int? heroHp = null, int enemyHpScale = 1, int maxTurns = MaxTurns, CpuSearchLimits? limits = null)
+        int? heroHp = null, int enemyHpScale = 1, int maxTurns = MaxTurns, CpuSearchLimits? limits = null,
+        RunState? prepared = null)
     {
         var mode = cpu ?? CpuMode;
         // 敵の計画も同じ上限を使う（貪欲法で比べる時は、敵も貪欲法）。
@@ -225,7 +226,7 @@ public sealed partial class StrikerBattleSimulationTests
         using var weightScope = SimulationWeights is null ? null : CpuEvaluationWeights.Use(SimulationWeights);
 
         var rng = new SequentialRng(seed);
-        var run = NewRun(characterId, seed);
+        var run = prepared ?? NewRun(characterId, seed);
         if (extraCards is { Count: > 0 })
             run = run with
             {
@@ -395,10 +396,14 @@ public sealed partial class StrikerBattleSimulationTests
         WriteStatistics(outPath, statistics, clock.Elapsed, totals.Values.Sum(total => total.n));
     }
 
-    /// <summary>そのキャラが報酬で取れるクラスのカード（汎用・共有・専用）。</summary>
-    private static IReadOnlyList<CardDefinition> ClassRewardCards(CharacterDefinition character) =>
+    /// <summary>既定はクラスの通常報酬。ID指定時は本人が入手できるユニバーサルとボス報酬も測れる。</summary>
+    private static IReadOnlyList<CardDefinition> RewardCards(CharacterDefinition character, IReadOnlySet<string> only) =>
         Catalog.Cards.Values
-            .Where(card => CardPoolRules.IsClassRewardFor(card, character))
+            .Where(card => only.Count == 0
+                ? CardPoolRules.IsClassRewardFor(card, character)
+                : only.Contains(card.Id) && (CardPoolRules.IsClassRewardFor(card, character)
+                    || CardPoolRules.IsUniversalRewardFor(card, character)
+                    || CardPoolRules.IsLegendRewardFor(card, character)))
             .OrderBy(card => card.Id, StringComparer.Ordinal)
             .ToList();
 
@@ -406,16 +411,17 @@ public sealed partial class StrikerBattleSimulationTests
         string characterId, IReadOnlyList<string> encounters, int runs, IReadOnlyList<string>? extraCards,
         bool extraCardsUpgraded = false)
     {
-        int wins = 0, n = 0; double turns = 0, hp = 0;
-        foreach (var encounterId in encounters)
-        {
-            var many = SimulateMany(characterId, encounterId, runs, extraCards, extraCardsUpgraded);
-            wins += many.wins;
-            turns += many.turns;
-            hp += many.hp;
-            n += runs;
-        }
-        return (100.0 * wins / n, turns / n, hp / n);
+        // シードが1つの時だけ遭遇を並列にする。集計順は固定し、多シード時の並列度は従来どおり。
+        var results = new (int wins, double turns, double hp)[encounters.Count];
+        void MeasureOne(int index) =>
+            results[index] = SimulateMany(characterId, encounters[index], runs, extraCards, extraCardsUpgraded);
+        if (runs == 1)
+            Parallel.For(0, encounters.Count, MeasureOne);
+        else
+            for (int i = 0; i < encounters.Count; i++) MeasureOne(i);
+        int n = runs * encounters.Count;
+        return (100.0 * results.Sum(r => r.wins) / n,
+            results.Sum(r => r.turns) / n, results.Sum(r => r.hp) / n);
     }
 
     /// <summary>
@@ -453,12 +459,13 @@ public sealed partial class StrikerBattleSimulationTests
             text.AppendLine("| カード | レア | コスト | 勝率の差 | ターンの差 | 残りHPの差 |");
             text.AppendLine("|---|---|---|---|---|---|");
             var rows = new List<(double key, string line)>();
-            foreach (var card in ClassRewardCards(character))
+            foreach (var card in RewardCards(character, only))
             {
-                if (only.Count > 0 && !only.Contains(card.Id)) continue;
                 var measured = Measure(characterId, encounters, runs, new[] { card.Id, card.Id }, upgraded);
                 battles += runs * encounters.Count;
-                var owner = card.Code is not { Length: > 2 } code ? "?"
+                var owner = card.PoolClass == CardPoolClass.Universal ? "ユニバーサル"
+                    : card.Rarity == CardRarity.Legendary ? "レジェンダリー"
+                    : card.Code is not { Length: > 2 } code ? "?"
                     : code[2] == 'P' ? "専用" : code[2] == 'K' ? "共有" : "汎用";
                 rows.Add((measured.hp - baseline.hp,
                     $"| {card.Name}{(upgraded && card.IsUpgradable ? "+" : "")}（{owner}） | {card.Rarity} | {(card.Cost is { } cost ? cost.ToString() : "X")} | {measured.winRate - baseline.winRate:+0.0;-0.0;0.0} | {measured.turns - baseline.turns:+0.00;-0.00;0.00} | {measured.hp - baseline.hp:+0.0;-0.0;0.0} |"));

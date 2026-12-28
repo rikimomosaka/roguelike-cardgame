@@ -15,6 +15,86 @@ public class BrewItemTests
         new("brewItem", EffectScope.Self, null, count, CardRefId: id);
 
     [Fact]
+    public void Brew_rewards_make_one_bottle_in_both_forms_without_expanding_any_pool()
+    {
+        string[] expected = [
+            "SXWCS06", "GXWCS06", "EXWRS07", "TXWCS03", "UXWRS03",
+            "T1KES01", "T3KRA01", "T2KCA01", "T2KRS01", "T2KRA01", "T2KES02", "T2KES01",
+            "T2PCS01", "T2PRA01", "T2PRS01", "T2PES01", "T2PEA01", "TXVLS02"
+        ];
+        var cards = Data.Cards.Values.Where(c => c.Effects.Any(e => e.Action == "brewItem")).ToArray();
+        Assert.Equal(expected.Order(), cards.Select(c => c.Code).Order());
+        foreach (var card in cards)
+        {
+            var brew = Assert.Single(card.Effects, e => e.Action == "brewItem");
+            Assert.Equal(1, brew.Amount);
+            Assert.Equal(brew, Assert.Single(card.UpgradedEffects!, e => e.Action == "brewItem"));
+            foreach (bool plus in new[] { false, true })
+                Assert.Contains("を1つ調合する。", CardTextFormatter.Format(card, plus));
+        }
+        foreach (var hero in Data.Characters.Values.Where(c => !c.Hidden))
+        {
+            var pool = Data.Cards.Values;
+            for (int rarity = 1; rarity <= 3; rarity++)
+            {
+                var tier = pool.Where(c => (int)c.Rarity == rarity).ToArray();
+                Assert.Equal(20, tier.Count(c => CardPoolRules.IsClassRewardFor(c, hero)));
+                Assert.Equal(10, tier.Count(c => CardPoolRules.IsUniversalRewardFor(c, hero)));
+            }
+            var legends = pool.Where(c => CardPoolRules.IsLegendRewardFor(c, hero)).ToArray();
+            Assert.Equal(3, legends.Length);
+            Assert.Single(legends, c => c.PoolClass == CardPoolClass.Universal);
+        }
+    }
+
+    [Theory]
+    [InlineData("default", 0)]
+    [InlineData(Alchemy.Character, 1)]
+    public void Readiness_respects_capacity_and_only_Arle_refunds_energy(string character, int refund)
+    {
+        BattleState PlayWith(BackpackState bag)
+        {
+            var state = NewCharacterBattle(Data, character, ["universal_rare_readiness"], enemies: [new(80)]);
+            state = BattleParticipantAccess.Replace(state, state.Participants[0] with
+            {
+                ControllerKind = BattleParticipantControllerKind.Human, Backpack = bag
+            });
+            return BattleEngine.PlayCard(state, Hero, 0, null, null, QuietRng(), Data).Item1;
+        }
+
+        const string insight = "insight_potion";
+        var carried = BackpackState.FromItems([insight, Regen], Data);
+        var played = PlayWith(carried);
+        var bottle = Assert.Single(played.Backpack.Items, i => i.Brewed);
+        Assert.Equal(insight, bottle.DefinitionId);
+        Assert.Equal(carried.Items, played.Backpack.EndBattle(carried).Items.ToArray());
+        var used = BattleEngine.UsePotion(played, Hero, bottle.Id, null, 0, QuietRng(), Data).Item1;
+        Assert.Equal(played.Energy + refund, used.Energy);
+        Assert.Equal(2, used.Allies[0].GetStatus("insight"));
+        var full = BackpackState.FromItems([insight, Regen, "block_potion"], Data);
+        var blocked = PlayWith(full);
+        Assert.Equal(full, blocked.Backpack);
+        Assert.Equal(4, blocked.Allies[0].EffectiveBlock());
+    }
+
+    [Fact]
+    public void Auto_uses_crystal_tree_and_its_ice_bottle_to_cover_the_incoming_hit_without_Arle()
+    {
+        const string tree = "tactician_arle_ext_crystal_tree";
+        var data = GameCatalog(Card("incoming", 1, CardType.Attack, Hit(7)));
+        var state = NewCharacterBattle(data, "tactician_yuno", [tree], energy: 2, enemies: [new(80, "incoming")]);
+        state = BattleParticipantAccess.Replace(state, state.Participants[0] with
+        {
+            ControllerKind = BattleParticipantControllerKind.Human
+        });
+        var actions = BattleEngine.AutoPlayTurn(state, Hero, QuietRng(), data).CpuActionsBeforeResolution;
+        Assert.Equal(tree, actions[0].CardDefinitionId);
+        Assert.Equal(Alchemy.Ice, actions[1].CardDefinitionId);
+        Assert.True(actions[1].BackpackInput?.First.Brewed);
+        Assert.Empty(actions[1].StateAfter!.Backpack.Items);
+    }
+
+    [Fact]
     public void Trial_example_keeps_all_acquisition_counts_and_is_absent_from_the_embedded_catalog()
     {
         const string id = "tactician_trial_regeneration";

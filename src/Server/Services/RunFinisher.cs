@@ -19,19 +19,14 @@ namespace RoguelikeCardGame.Server.Services;
 /// </summary>
 public sealed class RunFinisher
 {
-    private readonly IHistoryRepository _history;
-    private readonly IBestiaryRepository _bestiary;
-    private readonly ISaveRepository _saves;
+    private readonly SummonTransfers _transfers;
     private readonly BattleSessionStore _sessions;
     private readonly RoomService _rooms;
 
     public RunFinisher(
-        IHistoryRepository history, IBestiaryRepository bestiary, ISaveRepository saves,
-        BattleSessionStore sessions, RoomService rooms)
+        SummonTransfers transfers, BattleSessionStore sessions, RoomService rooms)
     {
-        _history = history;
-        _bestiary = bestiary;
-        _saves = saves;
+        _transfers = transfers;
         _sessions = sessions;
         _rooms = rooms;
     }
@@ -56,22 +51,10 @@ public sealed class RunFinisher
             ? new[] { (AccountId: actorAccountId, MemberId: (string?)null) }
             : room.Seats.Select(seat => (seat.AccountId, MemberId: (string?)seat.MemberId)).ToArray();
 
-        RunHistoryRecord? mine = null;
-        foreach (var (account, memberId) in accounts)
-        {
-            var record = RunHistoryBuilder.From(account, finished, map, outcome, memberId);
-            record = await _history.AppendAsync(account, record, ct);
-            await _bestiary.MergeAsync(account, record, ct);
-            if (mine is null || string.Equals(account, actorAccountId, StringComparison.OrdinalIgnoreCase))
-                mine = record;
-        }
-
-        await _saves.DeleteAsync(runKey, ct);
-        if (room is not null)
-        {
-            _sessions.Remove(runKey);
-            _rooms.Close(room.Code, closeReason);
-        }
-        return mine!;
+        var records = accounts.Select(a => RunHistoryBuilder.From(a.AccountId, finished, map, outcome, a.MemberId)).ToArray();
+        records = await _transfers.FinishAsync(runKey, room, _rooms, records,
+            !finished.CarriedSummons.IsDefaultOrEmpty, closeReason, ct);
+        if (room != null) _sessions.Remove(runKey);
+        return records.First(r => string.Equals(r.AccountId, actorAccountId, StringComparison.OrdinalIgnoreCase));
     }
 }

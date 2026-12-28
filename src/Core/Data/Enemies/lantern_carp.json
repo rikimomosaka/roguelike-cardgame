@@ -34,5 +34,7 @@
       "cardId": "enemy_common_prepare",
       "count": 1
     }
-  ]
+  ],
+  "description": "腹の灯を散らして全体を攻撃し、火傷を負わせる。",
+  "summonRole": "全体に火傷を与え、複数の敵を同時に削る。"
 }

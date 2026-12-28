@@ -33,5 +33,7 @@
   ],
   "openingActions": [
     "enemy_common_defend"
-  ]
+  ],
+  "description": "登場時は殻で身を守る。HPが半分以下だと寝返り蹴りが二撃になる。",
+  "summonRole": "HPが半分以下で寝返り蹴りを使うと二撃になる。"
 }

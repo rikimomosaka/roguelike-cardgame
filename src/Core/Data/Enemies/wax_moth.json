@@ -2,11 +2,11 @@
   "id": "wax_moth",
   "name": "封蝋の文蛾",
   "imageId": "wax_moth",
-  "hp": 21,
+  "hp": 32,
   "act": 1,
   "heightTier": 3,
   "tier": "Weak",
-  "attack": 4,
+  "attack": 7,
   "defense": 3,
   "initialEnergy": 0,
   "energyPerTurn": 1,
@@ -30,5 +30,7 @@
       "cardId": "enemy_common_heavy_attack",
       "count": 1
     }
-  ]
+  ],
+  "description": "宛先のない封書で一体を萎縮させ、捨札に眩暈を一枚混ぜる。",
+  "summonRole": "一体に萎縮を与える。眩暈は混ぜない。"
 }

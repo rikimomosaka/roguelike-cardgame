@@ -26,11 +26,14 @@ public sealed class BestiaryController : ControllerBase
     // 図鑑を最初から全部開けて見せるアカウント（確認用。設定 Bestiary:FullyUnlockedAccountIds）。
     // 保存してある図鑑の記録は書き換えない（見せる時だけ全部開いた扱いにする）。
     private readonly HashSet<string> _fullyUnlockedAccountIds;
+    private readonly Core.Summons.SummonCarryRules _carry;
     private readonly CharacterAvailability _availability;
 
     public BestiaryController(
-        IAccountRepository accounts, IBestiaryRepository bestiary, DataCatalog data, IConfiguration configuration)
+        IAccountRepository accounts, IBestiaryRepository bestiary, DataCatalog data, IConfiguration configuration,
+        Core.Summons.SummonCarryRules carry)
     {
+        _carry = carry;
         _accounts = accounts;
         _bestiary = bestiary;
         _data = data;
@@ -58,7 +61,14 @@ public sealed class BestiaryController : ControllerBase
                 EncounteredEnemyIds = state.EncounteredEnemyIds.Union(_data.Enemies.Keys),
             };
         }
-        return Ok(Describe(_data, state, _availability));
+        return Ok(Describe(_data, state, _availability) with
+        {
+            SummonCarryOptions = state.SummonCollection.Select(id =>
+            {
+                var error = _carry.Rejection(id, _data);
+                return new SummonCarryOption(id, error == null, error);
+            }).ToArray()
+        });
     }
 
     internal static BestiaryDto Describe(DataCatalog data, BestiaryState state, CharacterAvailability availability,

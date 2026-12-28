@@ -26,7 +26,7 @@ public sealed record RewardStateDto(
 /// </summary>
 public sealed record SummonSourceDto(
     string Id, string Name, string ImageId, int Hp, bool IsEnemy, string DescriptionTemplate,
-    string? Tier = null, int BaseCost = 1, int MinRarity = 1);
+    string? Tier = null, int BaseCost = 1, int MinRarity = 1, string? Role = null);
 
 /// <summary>サモンカードを画面で組み立てる材料。Bonuses は追加効果の ID → 文。</summary>
 public sealed record SummonCardCatalogDto(

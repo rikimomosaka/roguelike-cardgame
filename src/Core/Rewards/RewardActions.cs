@@ -30,7 +30,7 @@ public static class RewardActions
 
         var s1 = s with { ActiveReward = rewardWithGold, RewardRngState = newRng };
         var afterTriggers = NonBattleRelicEffects.ApplyOnRewardGenerated(s1, catalog);
-        return BestiaryTracker.NoteCardsSeen(afterTriggers, rewardWithGold.CardChoices);
+        return BestiaryTracker.NoteCardsSeen(History.RunLog.Offer(afterTriggers), rewardWithGold.CardChoices);
     }
 
     /// <summary>
@@ -69,7 +69,7 @@ public static class RewardActions
             sourcePool, s.RewardRngState, ImmutableArray<string>.Empty,
             table, catalog, rng, s);
 
-        var updated = s with
+        var updated = History.RunLog.Select(s, rerolled: true) with
         {
             ActiveReward = r with
             {
@@ -80,6 +80,6 @@ public static class RewardActions
                 RerollUsed = true,
             }
         };
-        return BestiaryTracker.NoteCardsSeen(updated, newPicks);
+        return BestiaryTracker.NoteCardsSeen(History.RunLog.Offer(updated), newPicks);
     }
 }

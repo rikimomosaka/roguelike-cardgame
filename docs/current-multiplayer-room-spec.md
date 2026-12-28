@@ -37,6 +37,8 @@
 
 `GET /api/v1/catalog/party` の `roomsEnabled` で、ルームが使えるサーバーかが分かる。
 
+キャラ選択に任意の `summonCardId`、応答に `seats[].summonCardId` を追加。各自の席に1枚、開始時に再検査して移動する。[持ち込み契約](current-summon-card-spec.md#持ち込みのapi契約3-4)を参照。
+
 ## 3. ランの保存先と、誰の操作か
 
 - ルームのランは、ホストの**別枠**（`{ホスト}~room`）に保存する。ホストの 1 人用のランも、ゲストの 1 人用のランも消さない。

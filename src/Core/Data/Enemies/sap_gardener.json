@@ -2,11 +2,11 @@
   "id": "sap_gardener",
   "name": "年輪の水遣り爺",
   "imageId": "sap_gardener",
-  "hp": 72,
+  "hp": 80,
   "act": 1,
   "heightTier": 7,
   "tier": "Strong",
-  "attack": 8,
+  "attack": 9,
   "defense": 6,
   "initialEnergy": 0,
   "energyPerTurn": 1,
@@ -37,5 +37,7 @@
   ],
   "openingActions": [
     "enemy_sap_gardener_water"
-  ]
+  ],
+  "description": "登場時に再生とブロックを得る。戦いが長引くと再び水をやる。",
+  "summonRole": "再生とブロックで身を守り、全体を攻撃する。"
 }

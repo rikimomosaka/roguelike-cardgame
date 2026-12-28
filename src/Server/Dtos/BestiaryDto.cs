@@ -15,7 +15,10 @@ public sealed record BestiaryDto(
     IReadOnlyList<BestiaryCharacterDto> PlayerCharacters,
     IReadOnlyList<BestiaryCharacterDto> AllyCharacters,
     // ランから持ち帰ったサモンカード（手に入れた順。同じ物も 1 枚ずつ）。
-    IReadOnlyList<string>? SummonCollection = null);
+    IReadOnlyList<string>? SummonCollection = null,
+    IReadOnlyList<SummonCarryOption>? SummonCarryOptions = null);
+
+public sealed record SummonCarryOption(string CardId, bool CanCarry, string? Reason);
 
 /// <summary>
 /// 実績画面のキャラクター図鑑用の最小表示情報。

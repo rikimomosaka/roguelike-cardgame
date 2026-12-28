@@ -53,6 +53,10 @@ public class FileHistoryRepositoryMigrationTests : IDisposable
         var list = await _repo.ListAsync("acct", default);
         Assert.Single(list);
         var rec = list[0];
+        Assert.Equal(4, rec.SchemaVersion);
+        Assert.Empty(rec.RewardLog);
+        Assert.Empty(rec.BattleLog);
+        Assert.Null(rec.DefeatedEncounterId);
         Assert.Empty(rec.SeenCardBaseIds);
         Assert.Empty(rec.AcquiredRelicIds);
         Assert.Empty(rec.AcquiredPotionIds);
@@ -60,8 +64,10 @@ public class FileHistoryRepositoryMigrationTests : IDisposable
         Assert.False(rec.SeenCardBaseIds.IsDefault);
     }
 
-    [Fact]
-    public async Task Load_V2_File_RoundTripsUnchanged()
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    public async Task Load_prior_file_preserves_discoveries_and_adds_empty_logs(int version)
     {
         var accountDir = Path.Combine(_root, "history", "acct");
         Directory.CreateDirectory(accountDir);
@@ -87,10 +93,17 @@ public class FileHistoryRepositoryMigrationTests : IDisposable
           "encounteredEnemyIds": ["jaw_worm"]
         }
         """;
-        await File.WriteAllTextAsync(Path.Combine(accountDir, "20250601T000000000Z_r2.json"), v2, new UTF8Encoding(false));
+        var obj = System.Text.Json.Nodes.JsonNode.Parse(v2)!.AsObject();
+        obj["schemaVersion"] = version;
+        if (version == 3) obj["journeyLog"] = new System.Text.Json.Nodes.JsonArray();
+        await File.WriteAllTextAsync(Path.Combine(accountDir, "20250601T000000000Z_r2.json"), obj.ToJsonString());
 
         var list = await _repo.ListAsync("acct", default);
         var rec = Assert.Single(list);
+        Assert.Equal(4, rec.SchemaVersion);
+        Assert.Empty(rec.RewardLog);
+        Assert.Empty(rec.BattleLog);
+        Assert.Null(rec.DefeatedEncounterId);
         Assert.Equal(new[] { "strike", "defend" }, rec.SeenCardBaseIds);
         Assert.Equal(new[] { "burning_blood" }, rec.AcquiredRelicIds);
         Assert.Equal(new[] { "fire_potion" }, rec.AcquiredPotionIds);

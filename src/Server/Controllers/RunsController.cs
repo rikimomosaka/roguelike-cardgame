@@ -120,7 +120,20 @@ public sealed class RunsController : ControllerBase
         if (!force && existing is not null && existing.Progress == RunProgress.InProgress)
             return Problem(statusCode: StatusCodes.Status409Conflict, title: "進行中のランがあります。force=true で上書き可能。");
 
-        var (state, map) = await _runStart.StartAsync(accountId, characterIds, startingDeck: null, ct);
+        if (body?.SummonMemberId != null && body.SummonCardId == null)
+            return Problem(statusCode: 400, title: "持ち込む札を指定してください。");
+        var (state, map) = _runStart.Prepare(characterIds);
+        if (body?.SummonCardId is { } card)
+        {
+            var seat = new Services.Rooms.RoomSeat(body.SummonMemberId ?? state.HostMemberId, accountId, null, true, card);
+            try
+            {
+                state = await HttpContext.RequestServices.GetRequiredService<SummonTransfers>()
+                    .StartAsync(accountId, state, _data, [seat], null, null, ct);
+            }
+            catch (Services.Rooms.RoomException ex) { return Problem(statusCode: ex.StatusCode, title: ex.Message); }
+        }
+        else await _saves.SaveAsync(accountId, state, ct);
         // 新規ランの保存成功後にだけ、旧ランに属する戦闘 session を破棄する。
         _sessions.Remove(accountId);
         return Ok(RunSnapshotDtoMapper.From(state, map, _data));
