@@ -110,7 +110,7 @@
 - 各シートは 128×128 のコマを横に並べる。全コマで地面の線と横の中心をそろえる。
 - 敵は `actors/enemies/<id>/stand.png`（1 コマ）から始め、動きは後から足す（無いモーションは表示側が stand で代用）。
 
-第1層の審議用25体（2026-12-28）は `art/source/actors/enemies/<imageId>.png` と同名のJSONを原本とする。128角、32色以内、二値透過。地上は下端123、浮遊する三針カワセミ・封蝋の文蛾・送り灯の空鯉は中心を72行目前後に置く。`node tools/art-pipeline/build-assets.mjs actors/enemies` で表示用と寸法表を更新する。採否が決まるまでは静止画だけを使う。
+第1層「森の祠」の25体（2026-12-28）は `art/source/actors/enemies/<imageId>.png` と同名のJSONを原本とする。128角、32色以内、二値透過。地上は下端123、浮遊する三針カワセミ・封蝋の文蛾・送り灯の空鯉は中心を72行目前後に置く。`node tools/art-pipeline/build-assets.mjs actors/enemies` で表示用と寸法表を更新する。敵は静止画のみ。
 
 ## 4. キャラ専用UI・敵の汎用UI
 
@@ -249,6 +249,10 @@
 - 敵カードに専用のイラスト（`art/source/cards/art/<id>.png`）を置けば、そちらが優先される。
 
 ### 4.6 背景の規格と演出（2026-11-28）
+
+第1層「森の祠」（2026-12-28）は両画面で同じ原本と配布先を使う。画像生成で新規に作り、下表の規格に縮小・減色した原本と同名の JSON（`mode: native`）を `art/source/backgrounds/` に置く。
+地図は `map/shrine_approach`、戦闘は `battle/shrine_path`・`shrine_cedar`・`shrine_court`、イベントは `events/votive_plaques`・`shrine_bell`。
+`node tools/art-pipeline/build-assets.mjs backgrounds/map backgrounds/battle` と `node tools/art-pipeline/build-assets.mjs backgrounds/events --only <ID>` で配布用を更新する。従来の原本と画像は維持する。
 
 | 用途 | 画像 | 比率 | 表示 | 色数 | 演出 |
 |---|---|---|---|---|---|

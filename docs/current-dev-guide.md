@@ -67,6 +67,12 @@ dotnet test
 - 開発サーバーと Server.Tests は `data-local/dev-overrides/`（git 管理外）の上書きデータを読み込む。
   オーナーの手動調整は正式な変更として扱い、[AGENTS.md](../AGENTS.md) の「カードと管理画面」に従って組込データへ取り込む。カードはバージョンを合成し、キャラは定義全体を置き換える。
 
+### 第1層の切替と確認
+
+- Development と E2E のみ、Server の設定 `Run:FirstActPattern`（環境変数 `Run__FirstActPattern`）を `legacy` にして起動し、新しい旅を始めると従来版になる。未指定または `wa-forest-shrine` は森の祠。切替後も「続きから」では保存したパターンを使う。Share と Production の新規ランは常に森の祠。
+- 確認には専用の空きポートと専用フォルダー配下の `.e2e-data` を使う。既存のサーバーを再起動しない。Playwright では `RCG_E2E_API_PORT` と `RCG_E2E_CLIENT_PORT` で指定できる。
+- 両パターンの抽選・保存を `EncounterQueueTests`、`EventPoolTests`、`RunStartServiceTests`、`PlaytestRunTests` で、背景・接地を `runLogic.test.ts`、`WorldMap.test.tsx`、`world.test.ts`、`ui-v2.e2e.ts` で確認する。
+
 ## 4. 用語の言い換え
 
 - **用語の言い換え**（2026-12-08 決定）: ほかのゲームと重なる用語を変えた。表示名だけで、内部の ID（`strength`・`dexterity`・`weak`・`vulnerable`・`defensiveStance`・`CardType.Power`・`Elite`）はそのまま。
