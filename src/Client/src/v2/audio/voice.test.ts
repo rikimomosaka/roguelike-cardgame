@@ -1,6 +1,6 @@
 // 録った声を鳴らす所（1 度に 1 つ・読めなくても投げない・覚えておくのは少しだけ）。
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { VOICE_CUT_MS, VoiceDeck, hushVoice, sayVoice, voiceWith } from './voice'
+import { VOICE_CUT_MS, VoiceDeck, hushVoice, readyVoice, sayVoice, voiceWith } from './voice'
 
 type Source = { buffer: unknown; started: number | null; stopped: number | null; onended: (() => void) | null; connect: () => void; disconnect: () => void; start: (at: number) => void; stop: (at: number) => void }
 
@@ -102,6 +102,22 @@ describe('声を鳴らす', () => {
     expect(fetchAudio).toHaveBeenCalledTimes(2)
   })
 
+  it('先に読んでおいた声は、鳴らす時に読み直さない。先読みでは鳴らず、読めなくても何も起きない', async () => {
+    const { ctx, sources } = quietContext()
+    const fetchAudio = vi.fn(async (src: string) => file(8, !src.includes('missing')))
+    const deck = new VoiceDeck(fetchAudio)
+    deck.ready(ctx, 'next.mp3')
+    deck.ready(ctx, 'missing.mp3')
+    await vi.waitFor(() => expect(fetchAudio).toHaveBeenCalledTimes(2))
+    expect(sources).toHaveLength(0)
+    expect(deck.speaking).toBe(false)
+    expect(await deck.say(ctx, OUT, 'next.mp3')).toBe(true)
+    expect(fetchAudio).toHaveBeenCalledTimes(2)
+    // 先読みは、鳴っている声を止めない。
+    deck.ready(ctx, 'after.mp3')
+    expect(deck.speaking).toBe(true)
+  })
+
   it('解いた声を覚えておくのは 4 件まで（古い物から忘れる）', async () => {
     const { ctx } = quietContext()
     const fetchAudio = vi.fn(async () => file())
@@ -121,13 +137,16 @@ describe('声を鳴らす口', () => {
   it('置いていない間は、何もしない（投げない）', async () => {
     expect(await sayVoice('a.mp3')).toBe(false)
     expect(() => hushVoice()).not.toThrow()
+    expect(() => readyVoice('a.mp3')).not.toThrow()
   })
 
   it('置いた口に、頼みがそのまま届く', async () => {
-    const port = { playVoice: vi.fn(async () => true), stopVoice: vi.fn() }
+    const port = { playVoice: vi.fn(async () => true), stopVoice: vi.fn(), preloadVoice: vi.fn() }
     voiceWith(port)
     expect(await sayVoice('a.mp3')).toBe(true)
     hushVoice(300)
+    readyVoice('b.mp3')
+    expect(port.preloadVoice).toHaveBeenCalledWith('b.mp3')
     expect(port.playVoice).toHaveBeenCalledWith({ src: 'a.mp3' })
     expect(port.stopVoice).toHaveBeenCalledWith(300)
   })

@@ -5,12 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { voiceWith } from '../audio/voice'
 import { useSpokenVoice, type Spoken } from './useSpokenVoice'
 
-const port = { playVoice: vi.fn<(cue: { src: string }) => Promise<boolean>>(async () => true), stopVoice: vi.fn() }
+const port = { playVoice: vi.fn<(cue: { src: string }) => Promise<boolean>>(async () => true), stopVoice: vi.fn(), preloadVoice: vi.fn<(src: string) => void>() }
 const said = () => port.playVoice.mock.calls.map(([cue]) => cue.src)
+const readied = () => port.preloadVoice.mock.calls.map(([src]) => src)
 
 beforeEach(() => {
   port.playVoice.mockClear()
   port.stopVoice.mockClear()
+  port.preloadVoice.mockClear()
   voiceWith(port)
 })
 afterEach(() => voiceWith(null))
@@ -41,6 +43,18 @@ describe('話している台詞の声', () => {
     rerender({ spoken: { key: 3 } })
     expect(port.stopVoice).toHaveBeenCalledTimes(2)
     expect(said()).toHaveLength(1)
+  })
+
+  it('鳴らすたびに、次に話す台詞の声を 1 件だけ先に読む。次が分からない台詞（違う操作への一言・最後の台詞）では、読まない', () => {
+    const { rerender } = speak({ key: 1, voice: '0-1' })
+    expect(readied()).toEqual(['/audio/tutorial/004.mp3'])
+    rerender({ spoken: { key: 2, voice: 'react-auto' } })
+    rerender({ spoken: { key: 3, voice: '4-5' } })
+    rerender({ spoken: { key: 4 } })
+    expect(readied()).toHaveLength(1)
+    // 声の無い台詞（1-17b）の前では、その次の声を読んでおく。
+    rerender({ spoken: { key: 5, voice: '1-17' } })
+    expect(readied()).toEqual(['/audio/tutorial/004.mp3', '/audio/tutorial/031.mp3'])
   })
 
   it('台詞が引っこんで操作を待つ間は、止めない', () => {

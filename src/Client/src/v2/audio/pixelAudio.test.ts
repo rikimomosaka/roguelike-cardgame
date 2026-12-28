@@ -203,6 +203,25 @@ describe('声', () => {
     expect(audio.speaking).toBe(false)
   })
 
+  it('先読みは、鳴らせる時だけ読む（消音・声の音量 0・最初の操作の前は、読まない）。読んだ声は、鳴らす時に読み直さない', async () => {
+    for (const settings of [{ master: 0, voice: 80 }, { voice: 0 }]) {
+      const muted = engine(settings)
+      await muted.audio.unlock()
+      muted.audio.preloadVoice(HELLO.src)
+      expect(muted.fetched).toEqual([])
+    }
+    const { audio, fetched, starts } = engine(VOICED)
+    audio.preloadVoice(HELLO.src)
+    expect(fetched).toEqual([])
+    await audio.unlock()
+    audio.preloadVoice(HELLO.src)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(fetched).toEqual([HELLO.src])
+    expect(starts).toHaveLength(0)
+    expect(await audio.playVoice(HELLO)).toBe(true)
+    expect(fetched).toEqual([HELLO.src])
+  })
+
   it('ファイルが無くても、投げずに false を返す。片付けた後は鳴らない', async () => {
     const { audio } = engine(VOICED)
     await audio.unlock()

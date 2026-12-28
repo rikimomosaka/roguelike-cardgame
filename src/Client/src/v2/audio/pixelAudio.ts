@@ -364,6 +364,13 @@ export class PixelAudioEngine implements AudioEngine, VoicePort {
     this.voices.hush(this.desk?.ctx ?? null, fadeMs)
   }
 
+  /** 次に鳴らす声を、先に読んでおく。鳴らせない間は、読まない。 */
+  preloadVoice(src: string): void {
+    if (!this.canPlayVoice()) return
+    const desk = this.openDesk()
+    if (desk) this.voices.ready(desk.ctx, src)
+  }
+
   playComboTone(combo: number): boolean {
     return this.canPlaySe() && this.sound(1, 1, 0, (synth, out, t) => playCombo(synth, out, t, combo))
   }

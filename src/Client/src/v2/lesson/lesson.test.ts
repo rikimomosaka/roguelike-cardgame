@@ -25,7 +25,7 @@ const started = {
 } as unknown as RunSnapshotDto
 
 /** 声を鳴らす口（進行が使うのは、止める方だけ）。 */
-const port = { playVoice: vi.fn(async () => true), stopVoice: vi.fn() }
+const port = { playVoice: vi.fn(async () => true), stopVoice: vi.fn(), preloadVoice: vi.fn() }
 
 const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms)
 

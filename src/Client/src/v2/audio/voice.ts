@@ -11,6 +11,8 @@ export type VoicePort = {
   playVoice(cue: { src: string }): Promise<boolean>
   /** 鳴っている声・読んでいる途中の声を止める。 */
   stopVoice(fadeMs?: number): void
+  /** 次に鳴らす声を、先に読んでおく（鳴らさない）。 */
+  preloadVoice(src: string): void
 }
 
 let port: VoicePort | null = null
@@ -25,6 +27,9 @@ export const sayVoice = (src: string): Promise<boolean> => port?.playVoice({ src
 
 /** 鳴っている声を止める。 */
 export const hushVoice = (fadeMs?: number): void => { port?.stopVoice(fadeMs) }
+
+/** 次に鳴らす声を、先に読んでおく。鳴らせない間（消音・最初の操作の前）は、読まない。 */
+export const readyVoice = (src: string): void => { port?.preloadVoice(src) }
 
 /** 解いた声を覚えておく数。1 件で数 MB になる（20 秒・48 kHz で約 4 MB）ので、今の声と次の声の分だけ。 */
 const KEEP = 4
@@ -71,6 +76,11 @@ export class VoiceDeck {
       this.held.delete(old)
     }
     return loading
+  }
+
+  /** 先に読んでおく。読めなくても、何も起きない（鳴らす時に、もう一度読む）。 */
+  ready(ctx: AudioContext, src: string): void {
+    this.load(ctx, src).catch(() => undefined)
   }
 
   /** 鳴らす。鳴っている声は止める。out は、声の音量を掛ける所。 */
