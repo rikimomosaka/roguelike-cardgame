@@ -396,10 +396,14 @@ public sealed partial class StrikerBattleSimulationTests
         WriteStatistics(outPath, statistics, clock.Elapsed, totals.Values.Sum(total => total.n));
     }
 
-    /// <summary>そのキャラが報酬で取れるクラスのカード（汎用・共有・専用）。</summary>
-    private static IReadOnlyList<CardDefinition> ClassRewardCards(CharacterDefinition character) =>
+    /// <summary>既定はクラスの通常報酬。ID指定時は本人が入手できるユニバーサルとボス報酬も測れる。</summary>
+    private static IReadOnlyList<CardDefinition> RewardCards(CharacterDefinition character, IReadOnlySet<string> only) =>
         Catalog.Cards.Values
-            .Where(card => CardPoolRules.IsClassRewardFor(card, character))
+            .Where(card => only.Count == 0
+                ? CardPoolRules.IsClassRewardFor(card, character)
+                : only.Contains(card.Id) && (CardPoolRules.IsClassRewardFor(card, character)
+                    || CardPoolRules.IsUniversalRewardFor(card, character)
+                    || CardPoolRules.IsLegendRewardFor(card, character)))
             .OrderBy(card => card.Id, StringComparer.Ordinal)
             .ToList();
 
@@ -455,12 +459,13 @@ public sealed partial class StrikerBattleSimulationTests
             text.AppendLine("| カード | レア | コスト | 勝率の差 | ターンの差 | 残りHPの差 |");
             text.AppendLine("|---|---|---|---|---|---|");
             var rows = new List<(double key, string line)>();
-            foreach (var card in ClassRewardCards(character))
+            foreach (var card in RewardCards(character, only))
             {
-                if (only.Count > 0 && !only.Contains(card.Id)) continue;
                 var measured = Measure(characterId, encounters, runs, new[] { card.Id, card.Id }, upgraded);
                 battles += runs * encounters.Count;
-                var owner = card.Code is not { Length: > 2 } code ? "?"
+                var owner = card.PoolClass == CardPoolClass.Universal ? "ユニバーサル"
+                    : card.Rarity == CardRarity.Legendary ? "レジェンダリー"
+                    : card.Code is not { Length: > 2 } code ? "?"
                     : code[2] == 'P' ? "専用" : code[2] == 'K' ? "共有" : "汎用";
                 rows.Add((measured.hp - baseline.hp,
                     $"| {card.Name}{(upgraded && card.IsUpgradable ? "+" : "")}（{owner}） | {card.Rarity} | {(card.Cost is { } cost ? cost.ToString() : "X")} | {measured.winRate - baseline.winRate:+0.0;-0.0;0.0} | {measured.turns - baseline.turns:+0.00;-0.00;0.00} | {measured.hp - baseline.hp:+0.0;-0.0;0.0} |"));

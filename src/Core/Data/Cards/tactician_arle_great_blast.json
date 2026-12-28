@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "tactician_arle"
   ],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -48,6 +48,58 @@
             "amount": 5,
             "side": "enemy",
             "name": "poison"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2026-12-28T03:54:00Z",
+      "label": "試遊版・指定薬の調合",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 12,
+            "side": "enemy"
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 2,
+            "side": "enemy",
+            "name": "poison"
+          },
+          {
+            "action": "brewItem",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "arle_blaze"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 16,
+            "side": "enemy"
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 2,
+            "side": "enemy",
+            "name": "poison"
+          },
+          {
+            "action": "brewItem",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "arle_blaze"
           }
         ]
       }
