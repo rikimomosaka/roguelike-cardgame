@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { CardArtHeroProvider } from '../../components/CardArtOwner'
 import { CardStatProvider } from '../../components/CardStatRefs'
+import { useAudio } from '../../audio'
 import { useAccount } from '../../context/AccountContext'
 import { usePresentationSettings } from '../../presentation'
 import { BattleView } from '../battle/BattleView'
@@ -23,6 +24,7 @@ import { WorldMap } from '../run/WorldMap'
 import { Sheet } from '../ui/kv'
 import { LessonArt } from '../ui/lessonArt'
 import { useKvSound } from '../ui/kvHooks'
+import { SoundRows } from '../ui/SoundRows'
 import { useKit } from '../ui/useKit'
 import { stageNow, useStageSize } from '../ui/useStageSize'
 import { WindowHostContext } from '../ui/windowHost'
@@ -64,7 +66,9 @@ export function LessonScreen({ onExit }: { onExit: () => void }) {
   const view = useSyncExternalStore(lesson.subscribe, lesson.getSnapshot)
   const { line, ask } = useSyncExternalStore(tutor.subscribe, tutor.getSnapshot)
   const [host, setHost] = useState<HTMLElement | null>(null)
-  const [panel, setPanel] = useState<'skip' | 'hero' | 'deck' | null>(null)
+  const { flushSettings } = useAudio()
+  /** menu = 設定（音の行と「終了」）。quit = 終了するかを確かめる窓。 */
+  const [panel, setPanel] = useState<'menu' | 'quit' | 'hero' | 'deck' | null>(null)
   const [hp, setHp] = useState<{ current: number; max: number } | null>(null)
   /** 案内の帯を、下に出している（押す所が、上の方にある）。 */
   const [low, setLow] = useState(false)
@@ -102,19 +106,30 @@ export function LessonScreen({ onExit }: { onExit: () => void }) {
     if (scene !== 'battle') sound.se('wipe', { volume: 0.6 })
   }, [place, scene, sound])
 
-  // Esc は「とばす」。窓や、相手を選んでいる途中の時は、そちらが使う。
+  // Esc は「設定」（音と終了）。窓や、相手を選んでいる途中の時は、そちらが使う。
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return
       if (document.querySelector('.kv-sheet, .kv-overlay, [data-kv-escape]')) return
-      setPanel(current => current ?? 'skip')
+      setPanel(current => current ?? 'menu')
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const askSkip = useCallback(() => setPanel('skip'), [])
+  const openMenu = useCallback(() => setPanel('menu'), [])
+  /** 「終了」は、確かめる窓を開くだけ（やめるのは、その窓で決めた時）。 */
+  const askQuit = useCallback(() => setPanel('quit'), [])
   const closePanel = useCallback(() => setPanel(null), [])
+  /** 設定の窓を閉じる時に、動かした音量をすぐ保存する（SoundAsk と同じ）。 */
+  const closeMenu = useCallback(() => {
+    void flushSettings()
+    setPanel(null)
+  }, [flushSettings])
+  /** 「スキップ」: 今の話だけを飛ばす。 */
+  const skipTalk = useCallback(() => { if (lesson.skip()) sound.se('tap', { volume: 0.5 }) }, [lesson, sound])
+  /** 設定・終了の窓が開いている間は、話を止めておく。 */
+  const held = panel === 'menu' || panel === 'quit'
 
   /** 報酬の命令は、サーバーに送らず、この場の旅にだけ起こす。 */
   const desk = useMemo<RewardDesk>(() => ({
@@ -175,23 +190,32 @@ export function LessonScreen({ onExit }: { onExit: () => void }) {
             )}
             {run && scene !== 'arrive' && scene !== 'farewell' && (
               <RunHeader run={run} hp={scene === 'battle' ? hp : null} inBattle={scene === 'battle'}
-                onHero={() => setPanel('hero')} onDeck={() => setPanel('deck')} onPack={() => lesson.notNow('pack')} onMenu={askSkip} />
+                onHero={() => setPanel('hero')} onDeck={() => setPanel('deck')} onPack={() => lesson.notNow('pack')} onMenu={openMenu} />
             )}
 
             {figure && <Figure pose={figure} face={figure === 'leave' ? 'wink' : HELLO[0].face} />}
             {spotlight?.at && <Spotlight key={`${line ? 'talk' : 'wait'}:${spotlight.at}`} at={spotlight.at} mode={line ? 'talk' : 'wait'} onBox={line ? undefined : placeBand} />}
-            {!line && ask && <TutorBand ask={ask} name={TUTOR_NAME} low={low} onRepeat={tutor.repeat} onSkip={askSkip} />}
+            {!line && ask && <TutorBand ask={ask} name={TUTOR_NAME} low={low} onRepeat={tutor.repeat} onQuit={askQuit} />}
             {line && (
               <TalkWindow id={line.key} face={line.face} text={line.text} name={TUTOR_NAME} shout={line.shout} high={line.high} standing={figure === 'close'}
-                paused={panel === 'skip'} onNext={tutor.next} onSkip={askSkip} />
+                paused={held} onNext={tutor.next} onSkip={skipTalk} onQuit={askQuit} />
             )}
 
             {(panel === 'hero' || panel === 'deck') && run && <DeckViewer key={panel} run={run} start={panel} onClose={closePanel} />}
-            {panel === 'skip' && !failed && (
-              <Sheet title="チュートリアルをとばす" onClose={closePanel} closeLabel="続ける" className="kv-confirm">
-                <p>メニューの「チュートリアル」から、いつでも最初から練習できます。</p>
+            {/* 上の帯の設定ボタン・Esc: 音の行（メニューの「設定」・初めての「音の設定」と同じ部品）と、終了。 */}
+            {panel === 'menu' && !failed && (
+              <Sheet title="設定" onClose={closeMenu} closeLabel="続ける" className="kv-soundask kv-lessonmenu">
+                <div className="kv-soundask__rows"><SoundRows /></div>
                 <div className="kv-sheet__foot">
-                  <button type="button" className="kv-btn kv-btn--key" onClick={lesson.quit}>メニューへ戻る</button>
+                  <button type="button" className="kv-btn kv-btn--ruby" onClick={() => { void flushSettings(); askQuit() }}>チュートリアルを終了</button>
+                </div>
+              </Sheet>
+            )}
+            {panel === 'quit' && !failed && (
+              <Sheet title="チュートリアルを終了する" onClose={closePanel} closeLabel="続ける" className="kv-confirm">
+                <p>ここで終わりにして、メニューへ戻ります。メニューの「チュートリアル」から、いつでも最初から練習できます。</p>
+                <div className="kv-sheet__foot">
+                  <button type="button" className="kv-btn kv-btn--key" onClick={lesson.quit}>終了する</button>
                 </div>
               </Sheet>
             )}

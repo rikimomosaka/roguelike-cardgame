@@ -1,6 +1,6 @@
 // 案内役の話し方（話す → 操作を待つ → 違う操作には一言返す）。
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { LessonStopped, REACTION_MS, Tutor, type Line } from './tutor'
+import { LessonStopped, REACTION_MS, SKIP_GUARD_MS, Tutor, type Line } from './tutor'
 
 const line = (text: string): Line => ({ face: 'normal', text })
 const ASK = { text: '「小突き」を使ってみよう', at: '.kv-hand', lines: [line('まずは「小突き」！'), line('コストは 0 だよ。')] }
@@ -45,6 +45,77 @@ describe('話す', () => {
     await settle()
     expect(talk.state).toBe('done')
     expect(tutor.getSnapshot().line).toBeNull()
+  })
+})
+
+describe('スキップ（今の話だけを飛ばす）', () => {
+  it('残りの行を飛ばして、その話は済んだことになる。やめたのではないので、次の話・案内はふつうに始まる', async () => {
+    const tutor = new Tutor()
+    const first = follow(tutor.talk([line('一'), line('二'), line('三')]))
+    await vi.advanceTimersByTimeAsync(SKIP_GUARD_MS)
+    expect(tutor.skip()).toBe(true)
+    await settle()
+    expect(first.state).toBe('done')
+    expect(tutor.getSnapshot().line).toBeNull()
+    const second = follow(tutor.talk([line('四')]))
+    expect(tutor.getSnapshot().line).toMatchObject({ text: '四', last: true })
+    const ask = follow(tutor.ask(ASK))
+    await settle()
+    expect([second.state, ask.state]).toEqual(['waiting', 'waiting'])
+  })
+
+  it('続けて押しても、始まったばかりの次の話までは飛ばさない', async () => {
+    const tutor = new Tutor()
+    void tutor.talk([line('一'), line('二')])
+    // 話し始めた直後は、受けない。
+    expect(tutor.skip()).toBe(false)
+    expect(tutor.getSnapshot().line).toMatchObject({ text: '一' })
+    await vi.advanceTimersByTimeAsync(SKIP_GUARD_MS)
+    expect(tutor.skip()).toBe(true)
+    const next = follow(tutor.talk([line('三'), line('四')]))
+    expect(tutor.skip()).toBe(false)
+    await vi.advanceTimersByTimeAsync(SKIP_GUARD_MS - 1)
+    expect(tutor.skip()).toBe(false)
+    expect(tutor.getSnapshot().line).toMatchObject({ text: '三' })
+    await vi.advanceTimersByTimeAsync(1)
+    expect(tutor.skip()).toBe(true)
+    await settle()
+    expect(next.state).toBe('done')
+  })
+
+  it('話していない時（操作を待っている・一言返している）は、何もしない', async () => {
+    const tutor = new Tutor()
+    expect(tutor.skip()).toBe(false)
+    const ask = follow(tutor.ask(ASK))
+    await vi.advanceTimersByTimeAsync(SKIP_GUARD_MS)
+    expect(tutor.skip()).toBe(false)
+    tutor.react('ちがうよ')
+    expect(tutor.skip()).toBe(false)
+    expect(tutor.getSnapshot().ask).toMatchObject({ text: 'ちがうよ', reply: true })
+    await settle()
+    expect(ask.state).toBe('waiting')
+  })
+
+  it('聞き直している話を飛ばすと、同じ操作待ちの案内に戻る', async () => {
+    const tutor = new Tutor()
+    const ask = follow(tutor.ask(ASK))
+    tutor.repeat()
+    await vi.advanceTimersByTimeAsync(SKIP_GUARD_MS)
+    expect(tutor.skip()).toBe(true)
+    await settle()
+    expect(tutor.getSnapshot()).toMatchObject({ line: null, ask: { text: ASK.text, reply: false, afterReply: false } })
+    expect(tutor.listening).toBe(true)
+    expect(ask.state).toBe('waiting')
+  })
+
+  it('やめた後は、何もしない', async () => {
+    const tutor = new Tutor()
+    const talk = follow(tutor.talk([line('一')]))
+    await vi.advanceTimersByTimeAsync(SKIP_GUARD_MS)
+    tutor.stop()
+    expect(tutor.skip()).toBe(false)
+    await settle()
+    expect(talk.state).toBe('stopped')
   })
 })
 

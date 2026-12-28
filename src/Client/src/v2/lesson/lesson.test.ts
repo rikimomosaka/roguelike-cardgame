@@ -7,7 +7,7 @@ import { actor, state } from '../battle/testBattle'
 import { Lesson, type LessonView } from './lesson'
 import { HELLO, MAP_TASKS, NOT_NOW, battleSteps } from './lessonScript'
 import { LENS, LESSON_REWARD } from './practice'
-import { REACTION_MS } from './tutor'
+import { REACTION_MS, SKIP_GUARD_MS } from './tutor'
 
 const server = vi.hoisted(() => ({ startTutorial: vi.fn(), finishTutorial: vi.fn(), slots: [] as (string | null)[] }))
 vi.mock('../../api/tutorial', () => ({ startTutorial: server.startTutorial, finishTutorial: server.finishTutorial }))
@@ -262,8 +262,82 @@ describe('違う所を押した時', () => {
   })
 })
 
+describe('スキップ（今の話だけを飛ばす）', () => {
+  /** 話が出て、スキップを受ける所まで待ってから、飛ばす。 */
+  async function skipTalk(lesson: Lesson) {
+    await until(() => lesson.tutor.getSnapshot().line !== null)
+    await wait(SKIP_GUARD_MS)
+    expect(lesson.skip()).toBe(true)
+    await wait(0)
+  }
+
+  it('挨拶を飛ばしても、やめたことにはならない。地図の説明も飛ばすと、出発点を押す案内から続けられる', async () => {
+    const { lesson, onExit, scenes } = open()
+    lesson.attach()
+    await until(() => lesson.tutor.getSnapshot().line !== null)
+    expect(lesson.tutor.getSnapshot().line).toMatchObject({ text: HELLO[0].text })
+    // 話し始めた直後の「スキップ」は、受けない（続けて押した分）。
+    expect(lesson.skip()).toBe(false)
+    expect(port.stopVoice).not.toHaveBeenCalled()
+    // 名乗る 1 行 → 続きの挨拶 → 地図の説明、の 3 つの話を、1 つずつ飛ばす。
+    await skipTalk(lesson)
+    expect(port.stopVoice).toHaveBeenCalledExactlyOnceWith(undefined)
+    expect(lesson.tutor.getSnapshot().line).toMatchObject({ text: HELLO[1].text })
+    expect(scenes).toEqual(['arrive'])
+    await skipTalk(lesson)
+    await until(() => lesson.getSnapshot().scene === 'map')
+    await skipTalk(lesson)
+    // 操作を待つ所は、説明を全部聞いた時と同じ状態から始まる（聞き直すこともできる）。
+    expect(lesson.tutor.getSnapshot()).toMatchObject({ line: null, ask: { text: MAP_TASKS.depart.band, at: MAP_TASKS.depart.at, canRepeat: true, reply: false } })
+    expect(lesson.tutor.listening).toBe(true)
+    // 操作を待つ間は、飛ばす話が無い。
+    expect(lesson.skip()).toBe(false)
+    expect(port.stopVoice).toHaveBeenCalledTimes(3)
+    lesson.depart()
+    await until(() => lesson.getSnapshot().scene === 'relic')
+    expect(server.finishTutorial).not.toHaveBeenCalled()
+    expect(onExit).not.toHaveBeenCalled()
+    expect(lesson.getSnapshot().failed).toBe(false)
+  })
+
+  it('戦闘の説明を全部飛ばしても、台本どおりの操作を 1 つずつ待ち、勝てば最後まで行って「済み」になる', async () => {
+    const { lesson, onExit, scenes } = open()
+    await toBattle(lesson)
+    const steps = battleSteps()
+    for (const [index, { wait: move, lines, band }] of steps.entries()) {
+      if (lines.length > 0) await skipTalk(lesson)
+      await until(() => asked(lesson) !== null)
+      expect(asked(lesson)).toBe(band)
+      if (!move) throw new Error('no move')
+      const action: GuideAction = move.kind === 'play-card' ? { kind: 'play-card', cardId: move.cardId }
+        : move.kind === 'potion' ? { kind: 'potion', potionId: move.potionId } : { kind: move.kind }
+      expect(lesson.coach.allow(action)).toBe(true)
+      if (index < steps.length - 1) lesson.coach.onIdle(state({ actionRevision: index + 1 }))
+      else lesson.coach.onSettled(state({ outcome: 'Victory', actionRevision: 99, allies: [actor('a1', { definitionId: 'hero', currentHp: 66, maxHp: 80 })] }))
+      await wait(0)
+    }
+    // 勝った後の話も飛ばすと、報酬の説明へ進む。
+    await skipTalk(lesson)
+    await until(() => lesson.getSnapshot().scene === 'reward')
+    expect(scenes).toEqual(['arrive', 'map', 'relic', 'map', 'battle', 'reward'])
+    expect(server.finishTutorial).not.toHaveBeenCalled()
+    expect(onExit).not.toHaveBeenCalled()
+  })
+
+  it('終了した後・画面を離れた後は、何もしない', async () => {
+    const { lesson } = open()
+    lesson.attach()
+    await until(() => lesson.tutor.getSnapshot().line !== null)
+    await wait(SKIP_GUARD_MS)
+    lesson.quit()
+    port.stopVoice.mockClear()
+    expect(lesson.skip()).toBe(false)
+    expect(port.stopVoice).not.toHaveBeenCalled()
+  })
+})
+
 describe('途中でやめる・つながらない', () => {
-  it('とばすと、「済み」にせずに片付けて、1 度だけメニューへ戻る。話はもう進まない', async () => {
+  it('終了すると、「済み」にせずに片付けて、1 度だけメニューへ戻る。話はもう進まない', async () => {
     const { lesson, onExit } = open()
     lesson.attach()
     await until(() => lesson.tutor.getSnapshot().line !== null)
@@ -356,7 +430,7 @@ describe('声', () => {
     expect(port.stopVoice).not.toHaveBeenCalled()
   })
 
-  it('とばすと、片付けの通信を待たずに、すぐ声を止める', async () => {
+  it('終了すると、片付けの通信を待たずに、すぐ声を止める', async () => {
     server.finishTutorial.mockReturnValue(new Promise(() => undefined))
     const { lesson, onExit } = open()
     lesson.attach()

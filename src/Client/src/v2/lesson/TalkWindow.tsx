@@ -27,12 +27,15 @@ export type PageProps = {
   high?: boolean
   /** 後ろに大写しで出ている間は、窓に人物を出さない。 */
   standing?: boolean
-  /** 話を止めておく（やめるかを聞いている間）。 */
+  /** 話を止めておく（設定の窓を開いている間・終了するかを聞いている間）。 */
   paused?: boolean
   /** 答え（ボタンの並び）。最後のページが全部出てから、右上の小さな窓に出す。答えは、話す窓を押しても選ばれない。 */
   choices?: ReactNode
   onNext?: () => void
+  /** 「スキップ」: 今の話（1 まとまり）だけを飛ばす。 */
   onSkip?: () => void
+  /** 「終了」: チュートリアルそのものをやめるかを聞く。 */
+  onQuit?: () => void
 }
 
 /** 叫ぶ字を入れる所（窓の内側いっぱい。人物が窓にいる時は、その右）。CSS の .kv-talk__win[data-shout] と同じ。 */
@@ -40,7 +43,7 @@ const SHOUT_ROOM = { alone: { width: 1096, height: 186 }, beside: { width: 850, 
 /** これより長く押し続けた時は、送らない。 */
 const HOLD_MS = 600
 
-export function TalkWindow({ id, face, text, name, shadow, shout, high, standing, paused, choices, onNext, onSkip }: PageProps) {
+export function TalkWindow({ id, face, text, name, shadow, shout, high, standing, paused, choices, onNext, onSkip, onQuit }: PageProps) {
   const sound = useKvSound()
   const windowRef = useRef<HTMLDivElement>(null)
   useWindowFocus(windowRef)
@@ -79,7 +82,12 @@ export function TalkWindow({ id, face, text, name, shadow, shout, high, standing
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
   }, [paused, press])
-  // やめるかを聞く窓から戻った時は、キーの行き先も、この窓に戻す。
+  /** 「スキップ」を押した後は、キーの行き先を窓へ戻す（ボタンに残すと、次の話を Enter・スペースで送るつもりが、また飛ばしてしまう）。 */
+  const skip = () => {
+    onSkip?.()
+    windowRef.current?.focus({ preventScroll: true })
+  }
+  // 設定・終了の窓から戻った時は、キーの行き先も、この窓に戻す。
   useEffect(() => { if (!paused && document.activeElement === document.body) windowRef.current?.focus({ preventScroll: true }) }, [paused])
 
   return (
@@ -92,8 +100,12 @@ export function TalkWindow({ id, face, text, name, shadow, shout, high, standing
         </p>
         <span ref={probeRef} className="kv-talk__probe kv-saybox__probe" aria-hidden="true" />
         {count > 1 && <small className="kv-talk__page kv-saybox__page" aria-label={`${count}ページのうち${index + 1}ページ目`}>{index + 1}／{count}</small>}
-        {onSkip && (
-          <button type="button" className="kv-btn kv-btn--small kv-talk__skip" onClick={event => { event.stopPropagation(); onSkip() }}>とばす</button>
+        {(onSkip || onQuit) && (
+          // 「終了」が左、「スキップ」が右。ボタンの間を押しても、話は進めない。
+          <div className="kv-talk__tools" onClick={event => event.stopPropagation()}>
+            {onQuit && <button type="button" className="kv-btn kv-btn--small kv-talk__quit" onClick={onQuit}>終了</button>}
+            {onSkip && <button type="button" className="kv-btn kv-btn--small kv-talk__skip" onClick={skip}>スキップ</button>}
+          </div>
         )}
         {whole && last && choices && <div className="kv-talk__choices kv-win" onClick={event => event.stopPropagation()}>{choices}</div>}
         {whole && (!last || !choices) && <i className="kv-spear kv-talk__next kv-saybox__next" aria-hidden="true" />}

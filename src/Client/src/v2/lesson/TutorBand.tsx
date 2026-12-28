@@ -13,10 +13,11 @@ type Props = {
   /** 押す所が上の方にある時は、下に出す。 */
   low: boolean
   onRepeat: () => void
-  onSkip: () => void
+  /** 「終了」: チュートリアルそのものをやめるかを聞く。操作を待つ間は、飛ばす話が無いので「スキップ」は置かない。 */
+  onQuit: () => void
 }
 
-export function TutorBand({ ask, name, low, onRepeat, onSkip }: Props) {
+export function TutorBand({ ask, name, low, onRepeat, onQuit }: Props) {
   return (
     <aside className="kv-band kv-win kv-win--clear" aria-label="つかさの案内" data-low={low ? 'true' : undefined} data-shout={ask.shout ? 'true' : undefined} data-over={ask.at?.startsWith('.kv-summon') ? 'true' : undefined}>
       <TutorFace className="kv-band__face" face={ask.face} crop={FACE_UP} />
@@ -24,7 +25,7 @@ export function TutorBand({ ask, name, low, onRepeat, onSkip }: Props) {
       <p key={ask.key} className="kv-band__text" role="status">{ask.shout ? <Shout text={ask.text} width={720} height={92} /> : ask.text}</p>
       <div className="kv-band__tools">
         {ask.canRepeat && <button type="button" className="kv-btn kv-btn--small" onClick={onRepeat}>聞き直す</button>}
-        <button type="button" className="kv-btn kv-btn--small" onClick={onSkip}>とばす</button>
+        <button type="button" className="kv-btn kv-btn--small" onClick={onQuit}>終了</button>
       </div>
     </aside>
   )

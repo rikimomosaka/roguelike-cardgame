@@ -245,7 +245,7 @@ html[data-ui='v2'][data-compact] .kv-result__name { left: calc((100% - 792px) / 
 
 /* チュートリアル */
 
-html[data-ui='v2'][data-compact] .kv-talk__skip { top: -42px; }
+html[data-ui='v2'][data-compact] .kv-talk__tools { top: -42px; }
 html[data-ui='v2'][data-compact] .kv-talk__choices { width: 300px; }
 html[data-ui='v2'][data-compact] .kv-band:not([data-shout]) .kv-band__text { top: 18px; font-size: calc(23px * var(--ui-scale-factor, 1)); line-height: 1.4; }
 html[data-ui='v2'][data-compact] .kv-band__tools { top: -44px; }

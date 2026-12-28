@@ -120,8 +120,18 @@ export class Lesson {
     if (this.view.failed) void this.play()
   }
 
-  /** 途中でやめる。 */
+  /** 途中でやめる（「終了」）。 */
   readonly quit = () => { void this.leave(false) }
+
+  /**
+   * 今の話（1 まとまり）だけを飛ばす（「スキップ」）。チュートリアルは続き、次の話・操作待ちへ進む。
+   * 話している声は、ここで止める（次の台詞に声があれば、その台詞が出た時に鳴る）。飛ばしたら true。
+   */
+  readonly skip = (): boolean => {
+    if (this.over || !this.tutor.skip()) return false
+    hushVoice()
+    return true
+  }
 
   /** 練習を片付けて、メニューへ戻る。completed: 最後まで終えた（サーバーは、勝っている時だけ「済み」と記録する）。 */
   private async leave(completed: boolean) {

@@ -21,7 +21,7 @@
 /* ---------------------------------------------------------- 話す窓
    形はいつも同じ: 幅・高さ・文の始まり・行数。変わるのは、出す位置（下か、data-high で上か）だけ。
    人物は、窓の左の手前に、頭から足まで全部の絵で立つ。下の窓では大きく立ち、膝から下は舞台の下へはみ出す。
-   上の窓では、窓の下の縁に立つ大きさにする（窓の途中で、体を切らない）。名前・「とばす」・送りの印・ページの数は、文の場所の外に置く。
+   上の窓では、窓の下の縁に立つ大きさにする（窓の途中で、体を切らない）。名前・「終了」「スキップ」・送りの印・ページの数は、文の場所の外に置く。
    文の場所は、文字の大きさ 110% の 3 行が入る高さ（折り返す所は ui/usePages.ts が測る）。 */
 
 .kv-talk { position: absolute; inset: 0; z-index: 72; cursor: var(--kv-point-on, pointer), pointer; }
@@ -30,7 +30,7 @@
 .kv-talk__win:focus { outline: none; }
 /* 上に出す時の下の端は 326px。指やカーソルで大きくなった手札（スマホの並びで 334px から下）に、かからない。 */
 .kv-talk[data-high] .kv-talk__win { bottom: auto; top: 120px; }
-/* 「とばす」が、右上のターンの数と「行動」に重なるので、上で話している間は引っ込める。 */
+/* 「終了」「スキップ」が、右上のターンの数と「行動」に重なるので、上で話している間は引っ込める。 */
 .kv-lesson:has(.kv-talk[data-high]:not([hidden])) .kv-turnbar { opacity: 0; }
 /* 案内の帯が「1枚選ぶ」まで話すので、見出しは要らない。空いた分、カードパックと札が上がり、下に出る話の窓や帯に隠れない。 */
 .kv-lesson .kv-reward__cards { padding-top: 0; }
@@ -91,8 +91,8 @@ html[data-shake='off'] .kv-talk__win[data-shout] { animation: kv-say 200ms steps
 @keyframes kv-shoutpop { 0% { opacity: 0; scale: 2.1; rotate: -9deg; } 60% { opacity: 1; scale: 0.9; rotate: 4deg; } 100% { opacity: 1; scale: 1; rotate: 0deg; } }
 @keyframes kv-bound { 0%, 56%, 100% { translate: 0 0; } 12% { translate: 0 -0.07em; } 26% { translate: 0 -0.1em; } 40% { translate: 0 0.02em; } }
 @keyframes kv-quake { 0%, 100% { translate: -50% 0; } 15%, 55% { translate: calc(-50% - 8px) 2px; } 35%, 75% { translate: calc(-50% + 8px) -2px; } }
-/* 枠の上の縁に付ける（文の場所にはかからない）。 */
-.kv-talk__skip { position: absolute; right: 20px; top: -32px; }
+/* 「終了」（左）と「スキップ」（右）。枠の上の縁に付ける（文の場所にはかからない）。 */
+.kv-talk__tools { position: absolute; right: 20px; top: -32px; display: flex; gap: 8px; }
 
 /* 答えは、話す窓の右上に出る小さな窓から選ぶ。 */
 .kv-talk__choices { position: absolute; right: 10px; bottom: calc(100% + 14px); display: grid; gap: 2px; width: 220px; padding: 6px; animation: kv-open 180ms steps(5) both; }

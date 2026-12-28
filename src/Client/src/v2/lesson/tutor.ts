@@ -42,13 +42,15 @@ export type TutorView = {
   } | null
 }
 
-/** 途中でやめた（とばした・画面を離れた）。待っている物は、全部これで終わる。 */
+/** 途中でやめた（終了した・画面を離れた）。待っている物は、全部これで終わる。 */
 export class LessonStopped extends Error {}
 
 type Waiting = { resolve: () => void; reject: (reason: Error) => void }
 
 /** 一言返した後、元の案内に戻るまで。 */
 export const REACTION_MS = 2600
+/** 話し始めてから、この間は「スキップ」を受けない（続けて押した時に、まだ見ていない次の話まで飛ばさないように）。 */
+export const SKIP_GUARD_MS = 400
 
 export class Tutor {
   private view: TutorView = { line: null, ask: null }
@@ -57,6 +59,8 @@ export class Tutor {
   private lines: readonly Line[] = []
   private index = 0
   private talking: Waiting | null = null
+  /** 今の話（talk の 1 回分）を始めた時刻。 */
+  private began = 0
   private asking: (Waiting & { ask: Ask }) | null = null
   private reaction: ReturnType<typeof setTimeout> | null = null
   private stopped = false
@@ -85,6 +89,7 @@ export class Tutor {
       this.talking = { resolve, reject }
       this.lines = lines
       this.index = 0
+      this.began = Date.now()
       this.speak()
     })
   }
@@ -104,6 +109,19 @@ export class Tutor {
     this.talking = null
     this.patch({ line: null })
     talking.resolve()
+  }
+
+  /**
+   * 今の話（talk の 1 回分）の残りを飛ばす。次の話・操作待ちは、ふつうに始まる（やめるのではない）。
+   * 飛ばしたら true。話していない時・話し始めたばかりの時は、何もしないで false。
+   */
+  readonly skip = (): boolean => {
+    const { talking } = this
+    if (!talking || Date.now() - this.began < SKIP_GUARD_MS) return false
+    this.talking = null
+    this.patch({ line: null })
+    talking.resolve()
+    return true
   }
 
   // ------------------------------------------------------------ 待つ

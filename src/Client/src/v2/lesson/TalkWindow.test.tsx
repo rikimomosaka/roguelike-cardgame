@@ -22,10 +22,10 @@ vi.mock('../ui/pages', async original => ({
 
 const LONG = `${'あ'.repeat(30)}${'い'.repeat(30)}${'う'.repeat(4)}`
 const open = (props: Partial<PageProps> = {}) => {
-  const [onNext, onSkip] = [vi.fn(), vi.fn()]
-  const element = (more: Partial<PageProps> = {}) => <TalkWindow id={1} face="normal" name="つかさ" text={LONG} onNext={onNext} onSkip={onSkip} {...props} {...more} />
+  const [onNext, onSkip, onQuit] = [vi.fn(), vi.fn(), vi.fn()]
+  const element = (more: Partial<PageProps> = {}) => <TalkWindow id={1} face="normal" name="つかさ" text={LONG} onNext={onNext} onSkip={onSkip} onQuit={onQuit} {...props} {...more} />
   const view = render(element())
-  return { onNext, onSkip, again: (more: Partial<PageProps>) => view.rerender(element(more)) }
+  return { onNext, onSkip, onQuit, again: (more: Partial<PageProps>) => view.rerender(element(more)) }
 }
 const talk = () => document.querySelector<HTMLElement>('.kv-talk')!
 const shown = () => document.querySelector('.kv-talk__text')!.querySelector('[aria-hidden]')?.textContent?.replaceAll('\n', '') ?? document.querySelector('.kv-talk__text')!.textContent
@@ -95,12 +95,34 @@ describe('話す窓', () => {
     expect(onNext).toHaveBeenCalledTimes(1)
   })
 
-  it('「とばす」は確かめるだけ。その間は字もキーも止まり、戻ると同じページの続きから', () => {
-    const { onNext, onSkip, again } = open()
+  it('「終了」が左、「スキップ」が右に並ぶ。「スキップ」は 1 回だけ伝え、話は自分では送らない。押した後のキーは、窓へ戻る', () => {
+    const { onNext, onSkip, onQuit } = open()
+    const tools = [...document.querySelectorAll('.kv-talk__tools > button')]
+    expect(tools.map(button => button.textContent)).toEqual(['終了', 'スキップ'])
+    expect(screen.queryByRole('button', { name: 'とばす' })).toBeNull()
+    const skip = screen.getByRole('button', { name: 'スキップ' })
+    skip.focus()
+    fireEvent.click(skip)
+    expect([onSkip.mock.calls.length, onQuit.mock.calls.length, onNext.mock.calls.length, page()]).toEqual([1, 0, 0, '1／3'])
+    // ボタンにキーの行き先を残さない（残すと、Enter で次の話を送るつもりが、また飛ばしてしまう）。
+    expect(document.activeElement).toBe(document.querySelector('.kv-talk__win'))
+    // ボタンの間を押しても、話は進まない。
+    act(() => { fireEvent.click(document.querySelector('.kv-talk__tools')!) })
+    pass(TAP_GUARD_MS + 10)
+    expect([onNext.mock.calls.length, page(), ready()]).toEqual([0, '1／3', false])
+  })
+
+  it('答えを選ぶ窓（誘い）のように、渡されなければ「終了」「スキップ」は出さない', () => {
+    open({ onSkip: undefined, onQuit: undefined })
+    expect(document.querySelector('.kv-talk__tools')).toBeNull()
+  })
+
+  it('「終了」は確かめるだけ。その間は字もキーも止まり、戻ると同じページの続きから', () => {
+    const { onNext, onSkip, onQuit, again } = open()
     tap()
     tap()
-    fireEvent.click(screen.getByRole('button', { name: 'とばす' }))
-    expect([onSkip.mock.calls.length, onNext.mock.calls.length, page()]).toEqual([1, 0, '2／3'])
+    fireEvent.click(screen.getByRole('button', { name: '終了' }))
+    expect([onQuit.mock.calls.length, onSkip.mock.calls.length, onNext.mock.calls.length, page()]).toEqual([1, 0, 0, '2／3'])
     again({ paused: true })
     const before = document.querySelector('.kv-typed__rest')?.textContent?.length
     pass(30_000)
