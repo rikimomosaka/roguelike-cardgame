@@ -8,7 +8,9 @@ namespace RoguelikeCardGame.Core.Battle.Projection;
 public sealed record BattleOutlook(IReadOnlyList<AllyOutlook> Allies, IReadOnlyList<EnemyOutlook> Enemies);
 public sealed record AllyOutlook(string InstanceId, int IncomingTotal, int IncomingRandomTotal,
     IReadOnlyList<int> Hits, int HpLossAfterBlock, int? JustGuardShortfall, bool HasUncertain);
-public sealed record EnemyOutlook(string InstanceId, bool KillableByReserved, int? AttackTotal, int? AttackBaseTotal);
+public readonly record struct ReservedAttack(int ReservedHpLoss, bool KillableByReserved);
+public sealed record EnemyOutlook(string InstanceId, bool KillableByReserved, int? AttackTotal, int? AttackBaseTotal,
+    int ReservedHpLoss, IReadOnlyDictionary<string, ReservedAttack>? ByMember = null);
 
 /// <summary>入力時点の予約だけで進める。次のターンの処理・ドロー・CPUの再計画は行わない。</summary>
 public static class BattleOutlookProjector
@@ -24,14 +26,26 @@ public static class BattleOutlookProjector
             HasUncertain = state.PendingCardPlay != null ||
                 (!state.Participants.IsDefaultOrEmpty && state.Participants.Any(p => p.PendingCardPlay != null))
         };
-        var (reserved, _) = PlayerAttackingResolver.Resolve(
-            state with { Phase = BattlePhase.PlayerAttacking }, preview, catalog);
-        var enemies = state.Enemies.Where(e => e.IsAlive).Select(enemy =>
+        var attacking = state with { Phase = BattlePhase.PlayerAttacking };
+        var (reserved, attacks) = PlayerAttackingResolver.Resolve(attacking, preview, catalog);
+        var losses = PersonalLosses(attacking, attacks, catalog);
+        var primary = BattleParticipantAccess.GetPrimary(state).ParticipantId;
+        var enemies = state.Enemies.Select(enemy =>
         {
+            if (!enemy.IsAlive) return new EnemyOutlook(enemy.InstanceId, false, null, null, 0);
             var intent = CombatIntentProjector.Project(state, enemy, catalog, null, out var baseTotal);
             var total = AttackTotal(intent?.AttackSingle, intent?.AttackRandom, intent?.AttackAll);
             bool killed = reserved.Enemies.Any(e => e.InstanceId == enemy.InstanceId && !e.IsAlive);
-            return new EnemyOutlook(enemy.InstanceId, killed, total, total is null ? null : baseTotal);
+            ReservedAttack ForMember(string member)
+            {
+                int loss = Math.Min(enemy.CurrentHp, losses.GetValueOrDefault(member)?.GetValueOrDefault(enemy.InstanceId) ?? 0);
+                // 撃破の印は従来どおり味方全員の分も含む。
+                return new(loss, killed || loss >= enemy.CurrentHp);
+            }
+            var mine = ForMember(primary);
+            var variants = losses.Count > 1 ? losses.Keys.ToDictionary(id => id, ForMember) : null;
+            return new EnemyOutlook(enemy.InstanceId, mine.KillableByReserved, total, total is null ? null : baseTotal,
+                mine.ReservedHpLoss, variants);
         }).ToArray();
 
         var hpLoss = new Dictionary<string, int>();
@@ -60,6 +74,29 @@ public static class BattleOutlookProjector
                 hits, hpLoss.GetValueOrDefault(id), shortfall, preview.HasUncertain);
         }).ToArray();
         return new BattleOutlook(allies, enemies);
+    }
+
+    // 各主人公が今の敵に単独で攻撃した結果。先に動く味方が削ったブロックや
+    // 倒した敵による照準変更を引き継がない。単独戦では全体の試算をそのまま使う。
+    private static Dictionary<string, Dictionary<string, int>> PersonalLosses(
+        BattleState state, IReadOnlyList<BattleEvent> attacks, DataCatalog catalog)
+    {
+        var result = new Dictionary<string, Dictionary<string, int>>();
+        foreach (var member in BattleParticipantAccess.EffectiveParticipants(state))
+        {
+            string actorId = member.ActorInstanceId;
+            if (!state.Allies.Any(a => a.InstanceId == actorId && a.DefinitionId == "hero")) continue;
+            var losses = result[member.ParticipantId] = new();
+            var events = state.Allies.Length == 1 ? attacks : PlayerAttackingResolver.ResolveRemaining(
+                state, [actorId], new AttackPreview(), catalog).Item2;
+            foreach (var ev in events)
+            {
+                if (ev is { Kind: BattleEventKind.DealDamage, DamageType: DamageType.Attack,
+                    TargetInstanceId: { } id, ActualHpLoss: > 0 } && ev.CasterInstanceId == actorId)
+                    losses[id] = losses.GetValueOrDefault(id) + ev.ActualHpLoss.Value;
+            }
+        }
+        return result;
     }
 
     public static int? AttackTotal(int? single, int? random, int? all) =>

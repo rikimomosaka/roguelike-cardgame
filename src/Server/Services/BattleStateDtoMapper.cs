@@ -130,7 +130,7 @@ internal static class BattleStateDtoMapper
         outlook.Allies.Select(a => new AllyOutlookDto(a.InstanceId, a.IncomingTotal, a.IncomingRandomTotal,
             a.Hits, a.HpLossAfterBlock, a.JustGuardShortfall, a.HasUncertain)).ToArray(),
         outlook.Enemies.Select(e => new EnemyOutlookDto(e.InstanceId, e.KillableByReserved,
-            e.AttackTotal, e.AttackBaseTotal)).ToArray());
+            e.AttackTotal, e.AttackBaseTotal, e.ReservedHpLoss) { ByMember = e.ByMember }).ToArray());
 
     /// <summary>このターンに使用したカード（実際のプレイのみ、使用順）。</summary>
     private static IReadOnlyList<FinisherRecordCardDto> ToPlayHistoryDto(

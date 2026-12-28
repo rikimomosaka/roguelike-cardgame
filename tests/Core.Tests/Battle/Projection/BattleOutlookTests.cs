@@ -151,6 +151,7 @@ public class BattleOutlookTests
         };
         var result = Project(state);
         Assert.Equal(killed, result.Enemies[0].KillableByReserved);
+        Assert.Equal(12 - block, result.Enemies[0].ReservedHpLoss);
         Assert.Equal(killed ? 0 : 7, result.Allies[0].IncomingTotal);
         Assert.Equal(7, result.Enemies[0].AttackTotal);
         Assert.Equal(10, state.Enemies[0].CurrentHp);
@@ -162,9 +163,76 @@ public class BattleOutlookTests
     {
         var hero = Hero() with { AttackRandom = AttackPool.Empty.Add(99) };
         var result = Project(MinimalState([hero], [Enemy(Hit(3)), Goblin(1) with { CurrentMoveId = null }]));
-        Assert.All(result.Enemies, e => Assert.False(e.KillableByReserved));
+        Assert.All(result.Enemies, e =>
+        {
+            Assert.False(e.KillableByReserved);
+            Assert.Equal(0, e.ReservedHpLoss);
+        });
         Assert.True(result.Allies[0].HasUncertain);
         Assert.Equal(3, result.Allies[0].IncomingTotal);
+    }
+
+    [Fact]
+    public void Single_and_all_spend_defenses_hit_by_hit_and_cap_loss_at_current_hp()
+    {
+        var hero = Hero() with
+        {
+            AttackSingle = AttackPool.Empty.Add(4).Add(5),
+            AttackAll = AttackPool.Empty.Add(7),
+        };
+        var target = WithStatus(WithVulnerable(Goblin(1), 2), "barrier", 1) with { Block = BlockPool.Settled(6) };
+        var state = MinimalState([hero], [Goblin() with { CurrentHp = 3 }, target, Goblin(2) with { CurrentHp = 0 }])
+            with { TargetEnemyIndex = 1 };
+        var rows = Project(state).Enemies;
+        Assert.Equal([3, 10, 0], rows.Select(e => e.ReservedHpLoss));
+        Assert.Equal([true, false, false], rows.Select(e => e.KillableByReserved));
+        Assert.Equal(6, target.EffectiveBlock());
+        Assert.Equal(1, target.GetStatus("barrier"));
+    }
+
+    [Fact]
+    public void Random_even_with_one_survivor_does_not_spend_block_before_all_or_afterimage()
+    {
+        var hero = WithStatus(Hero(), "afterimage", 1) with
+        {
+            AttackRandom = AttackPool.Empty.Add(99), AttackAll = AttackPool.Empty.Add(5),
+        };
+        var state = MinimalState([hero], [Enemy() with { Block = BlockPool.Settled(4) }]) with
+        {
+            LastFinisherRecord = [new PlayedCardEffectSnapshot("strike", "used", hero.InstanceId, CardType.Attack,
+                1, 1, false, [], [Hit(99, EffectScope.Random).Effect], 1)]
+        };
+        var row = Assert.Single(Project(state).Enemies);
+        Assert.Equal(1, row.ReservedHpLoss);
+        Assert.False(row.KillableByReserved);
+    }
+
+    [Fact]
+    public void Party_kill_includes_others_but_personal_attack_starts_with_intact_defenses()
+    {
+        var first = Hero() with { AttackSingle = AttackPool.Empty.Add(6) };
+        var second = Hero(slotIndex: 1) with { InstanceId = "other", AttackSingle = AttackPool.Empty.Add(7) };
+        var pet = SummonActor("pet", "minion", 2) with { AttackAll = AttackPool.Empty.Add(99) };
+        var state = MinimalState([first, second, pet], [Enemy() with { Block = BlockPool.Settled(5) }, Goblin(1)]);
+        var primary = BattleParticipantAccess.GetPrimary(state);
+        var guest = primary with { ParticipantId = "player:1", ActorInstanceId = second.InstanceId, OwnerPlayerSlot = 1 };
+        var rows = Project(state with { Participants = [primary, guest] }).Enemies;
+        Assert.All(rows, e => Assert.True(e.KillableByReserved));
+        Assert.Equal([1, 0], rows.Select(e => e.ReservedHpLoss));
+        Assert.Equal(2, rows[0].ByMember!["player:1"].ReservedHpLoss);
+    }
+
+    [Fact]
+    public void Self_and_ally_effects_are_not_enemy_damage()
+    {
+        var hero = WithStatus(Hero(), "afterimage", 1);
+        var state = MinimalState([hero], [Enemy()]) with
+        {
+            LastFinisherRecord = [new PlayedCardEffectSnapshot("strike", "used", hero.InstanceId, CardType.Attack,
+                1, 1, false, [], [new("block", EffectScope.Self, null, 8),
+                    new("block", EffectScope.All, EffectSide.Ally, 6)], 1)]
+        };
+        Assert.Equal(0, Assert.Single(Project(state).Enemies).ReservedHpLoss);
     }
 
     [Fact]
@@ -215,7 +283,10 @@ public class BattleOutlookTests
         };
         Assert.True(Project(state).Enemies[0].KillableByReserved);
         Assert.False(Project(state).Enemies[1].KillableByReserved);
-        Assert.True(Project(state with { Enemies = [state.Enemies[0], Goblin(1)] }).Enemies[1].KillableByReserved);
+        Assert.Equal([20, 0], Project(state).Enemies.Select(e => e.ReservedHpLoss));
+        var unguarded = Project(state with { Enemies = [state.Enemies[0], Goblin(1)] });
+        Assert.True(unguarded.Enemies[1].KillableByReserved);
+        Assert.Equal([20, 20], unguarded.Enemies.Select(e => e.ReservedHpLoss));
     }
 
     [Fact]

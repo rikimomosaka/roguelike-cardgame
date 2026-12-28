@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RoguelikeCardGame.Core.Battle.Projection;
 
 namespace RoguelikeCardGame.Server.Dtos;
 
@@ -49,7 +50,11 @@ public sealed record AllyOutlookDto(
     int HpLossAfterBlock, int? JustGuardShortfall, bool HasUncertain);
 
 public sealed record EnemyOutlookDto(
-    string InstanceId, bool KillableByReserved, int? AttackTotal, int? AttackBaseTotal);
+    string InstanceId, bool KillableByReserved, int? AttackTotal, int? AttackBaseTotal, int ReservedHpLoss)
+{
+    // 共用の再生記録用。通信には閲覧者の値だけを出す。
+    internal IReadOnlyDictionary<string, ReservedAttack>? ByMember { get; init; }
+}
 
 /// <summary>
 /// カード制御の敵のカード資源の概要（行動再生の入口・開発確認用）。

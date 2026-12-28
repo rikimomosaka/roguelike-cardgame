@@ -623,7 +623,8 @@ internal static class PlayerAttackingResolver
     {
         var candidates = AliveEnemyIds(state);
         if (candidates.Count == 0) return state;
-        if (candidates.Count > 1 && rng is AttackPreview preview)
+        // 予約の見込みでは、残り1体でもランダム分で防御やHPを消費しない。
+        if (rng is AttackPreview preview)
         {
             preview.HasUncertain = true;
             return state;

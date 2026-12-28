@@ -16,7 +16,8 @@ internal readonly record struct BattleIntentView(string? MemberId, bool InRoom)
 
     public BattleStateDto Select(BattleStateDto state)
     {
-        if (MemberId is null || !state.Enemies.Any(enemy => enemy.IntentByMember != null)) return state;
+        if (MemberId is null || (!state.Enemies.Any(enemy => enemy.IntentByMember != null)
+            && state.Outlook?.Enemies.Any(row => row.ByMember != null) != true)) return state;
         var member = MemberId;
         bool room = InRoom;
         var enemies = state.Enemies.Select(enemy =>
@@ -29,10 +30,14 @@ internal readonly record struct BattleIntentView(string? MemberId, bool InRoom)
             Outlook = state.Outlook is null ? null : state.Outlook with
             {
                 Enemies = state.Outlook.Enemies.Select(row =>
-                    enemies.FirstOrDefault(e => e.InstanceId == row.InstanceId)?.Intent is { } intent
-                        ? row with { AttackTotal = BattleOutlookProjector.AttackTotal(
-                            intent.AttackSingle, intent.AttackRandom, intent.AttackAll) }
-                        : row).ToArray(),
+                {
+                    if (row.ByMember?.TryGetValue(member, out var attack) == true)
+                        row = row with { ReservedHpLoss = attack.ReservedHpLoss, KillableByReserved = attack.KillableByReserved };
+                    if (enemies.FirstOrDefault(e => e.InstanceId == row.InstanceId)?.Intent is { } intent)
+                        row = row with { AttackTotal = BattleOutlookProjector.AttackTotal(
+                            intent.AttackSingle, intent.AttackRandom, intent.AttackAll) };
+                    return row;
+                }).ToArray(),
             },
         };
     }
