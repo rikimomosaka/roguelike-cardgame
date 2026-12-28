@@ -55,7 +55,9 @@ const specs: ImageSpec[] = [
   ...cardTypeFrameIds.map(id => ({ source: `/assets/cards/frames/types/${id}.png`, width: 112, height: 157 })),
   ...cardTypeFrameIds.map(id => ({ source: `/assets/cards/frames/masks/${id}.png`, width: 112, height: 157 })),
   ...costFrameIds.map(id => ({ source: `/assets/cards/frames/costs/${id}.png`, width: 28, height: 28 })),
-  ...['battle_forest', 'battle_cave', 'battle_hell'].map(id => ({ source: `/assets/backgrounds/battle/${id}.png`, width: 640, height: 360 })),
+  { source: '/assets/backgrounds/map/shrine_approach.png', width: 640, height: 360 },
+  ...['battle_forest', 'battle_cave', 'battle_hell', 'shrine_path', 'shrine_cedar', 'shrine_court']
+    .map(id => ({ source: `/assets/backgrounds/battle/${id}.png`, width: 640, height: 360 })),
   ...['default', 'guardian_mireille', 'tactician_yuno', 'enhancer_lyra'].map(id => ({ source: `/assets/portraits/${id}.png`, width: 120, height: 160 })),
   ...['combo', 'tactical', 'ultimate', 'ready'].map(part => ({
     source: `/assets/ui/heroes/default_frame/${part}.png`,

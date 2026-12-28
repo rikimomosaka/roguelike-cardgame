@@ -241,6 +241,10 @@
 /* 引いた線は、印の上・主人公の下。ペンを持っている間は、透明な紙が印を覆い、選べない事が分かるように床の光を落とす。 */
 .kv-map__ink { left: 0; top: 0; z-index: 2; image-rendering: pixelated; pointer-events: none; }
 .kv-map__sheet { inset: 0; z-index: 4; touch-action: none; cursor: var(--kv-point-quill, crosshair), crosshair; }
+.kv-map[data-map='shrine_approach'] .kv-node[data-state='next'] .kv-node__glow {
+  background: radial-gradient(closest-side, #fff2b6 0 34%, #ffa554c9 36% 64%, #c03620a6 66% 94%, transparent 98%);
+}
+.kv-map[data-map='shrine_approach'] .kv-map__legend { box-shadow: 0 0 0 2px #b35338, 0 0 0 4px #351b18; }
 .kv-map[data-writing] .kv-node[data-state='next'] .kv-node__glow { opacity: 0.3; }
 /* 右の端の、マスの来ない所に縦に並べる。 */
 .kv-pen { right: 14px; top: 66px; z-index: 5; display: grid; gap: 4px; }

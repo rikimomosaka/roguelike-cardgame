@@ -6,6 +6,7 @@ import {
 } from './runLogic'
 import { roadAt, roadStones } from './roads'
 import { fieldsAhead, scenePlace } from './scenePlace'
+import { placeOf } from '../world/places'
 import { actWipe, battleWipe, paintWipe } from './wipes'
 
 const map: MapDto = {
@@ -202,6 +203,30 @@ describe('場面転換の見た目', () => {
 })
 
 describe('場面ごとの、世界の場所', () => {
+  it('森の祠は第1層の地図・戦場・報酬と先読みにだけ適用する', () => {
+    const firstAct = { id: 'wa-forest-shrine', name: '森の祠' }
+    const snap = snapshot({ firstAct, currentNodeId: 2, visitedNodeIds: [0, 2], unknownResolutions: { 2: 'Elite' } })
+    const { run } = snap
+    expect(scenePlace(run, 'Enemy', null, false).place).toBe('shrine_approach')
+    expect(fieldsAhead(snap)).toEqual(['shrine_cedar', 'shrine_path'])
+    for (const [kind, place] of [['Enemy', 'shrine_path'], ['Event', 'shrine_path'], ['Elite', 'shrine_cedar'], ['Boss', 'shrine_court']] as const) {
+      expect(scenePlace(run, kind, null, true)).toEqual({ place, dim: 0 })
+      expect(scenePlace(run, kind, 'reward', false).place).toBe(place)
+    }
+    const legacy = snapshot({ firstAct: { id: 'legacy', name: '従来' } }).run
+    expect(scenePlace(legacy, 'Boss', null, false).place).toBe('act1')
+    expect(scenePlace(legacy, 'Boss', null, true).place).toBe('boss1')
+    const activeEvent = { ...event, eventId: 'forest_shrine' }
+    const art = (s: RunStateDto) => placeOf(scenePlace({ ...s, activeEvent }, 'Event', 'event', false).place).art
+    expect(art(run)).toBe('/assets/backgrounds/events/forest_shrine.png')
+    expect(art(legacy)).toBe('/assets/v2/events/forest_shrine.png')
+    for (const currentAct of [2, 3]) {
+      const later = { ...run, currentAct }
+      expect(scenePlace(later, 'Enemy', null, false).place).toBe(`act${currentAct}`)
+      expect(scenePlace(later, 'Elite', null, true).place).toBe(`elite${currentAct}`)
+    }
+  })
+
   it('戦闘は戦場、地図は層の景色、イベントはその絵', () => {
     const { run } = snapshot({ activeEvent: { ...event, backgroundId: 'catacombs' } })
     expect(scenePlace(run, 'Event', 'event', true).place).toBe('field1')

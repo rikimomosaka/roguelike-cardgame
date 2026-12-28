@@ -40,6 +40,20 @@ describe('層の始まりの地図', () => {
     vi.useRealTimers()
   })
 
+  it('森の祠の地名と印は第1層だけ。従来ランと次の層の凡例を変えない', () => {
+    const firstAct = { id: 'wa-forest-shrine', name: '森の祠' }
+    const { rerender } = render(map({ snapshot: snapshot({ firstAct }) }))
+    expect(screen.getByRole('heading')).toHaveTextContent('第1層 森の祠')
+    expect(screen.getByRole('button', { name: /参道口/ })).toHaveAttribute('data-start', 'true')
+    expect(screen.getByText('茶屋')).toBeVisible()
+    for (const over of [{ currentAct: 2, firstAct }, { firstAct: { id: 'legacy', name: '従来' } }]) {
+      rerender(map({ snapshot: snapshot(over) }))
+      expect(screen.getByRole('heading')).not.toHaveTextContent('森の祠')
+      expect(start()).toBeVisible()
+      expect(screen.getByText('休憩所')).toBeVisible()
+    }
+  })
+
   it('主人公は出発点の左で待ち、出発点だけが押せて、次に押す所の印と案内が出る', () => {
     render(map())
     expect(aside()).toBeGreaterThan(40)

@@ -36,7 +36,7 @@ import { useKit } from '../ui/useKit'
 import { useLanded } from '../ui/useLanded'
 import { PALM_BOARD, stageNow, useStageSize } from '../ui/useStageSize'
 import { WindowHostContext } from '../ui/windowHost'
-import { actPlace, placeOf, type PlaceId } from '../world/places'
+import { placeOf, type PlaceId } from '../world/places'
 import { usePlace, world } from '../world/world'
 import { readPlace } from '../world/worldEngine'
 import { ActStartLayer } from './ActStartLayer'
@@ -56,7 +56,7 @@ import { RewardLayer } from './RewardLayer'
 import { RunHeader } from './RunHeader'
 import { activeLayer, canEnterStart, currentNode, isRunResult, layoutMap, mapBox, shownKind, type Dismissed, type LayerKind } from './runLogic'
 import type { PerformOptions, RunCommand, RunTools } from './runTools'
-import { fieldsAhead, scenePlace } from './scenePlace'
+import { fieldsAhead, mapPlace, scenePlace } from './scenePlace'
 import { useRoomSync, useRoomTrouble } from './useRoomSync'
 import { useRunClock } from './useRunClock'
 import { WIPE_MS, actWipe, battleWipe, type WipeLook, type WipePhase } from './wipes'
@@ -83,7 +83,7 @@ const wait = (ms: number) => new Promise<void>(resolve => { window.setTimeout(re
 /** 層の名前を見せておく長さ。 */
 const ACT_HOLD_MS = 900
 /** 次の層の地図が描けるまで（描けない時は待たずに進む）。 */
-const mapReady = (act: number) => Promise.all([Promise.race([readPlace(placeOf(actPlace(act))).catch(() => undefined), wait(4000)]), wait(ACT_HOLD_MS)])
+const mapReady = (place: PlaceId) => Promise.all([Promise.race([readPlace(placeOf(place)).catch(() => undefined), wait(4000)]), wait(ACT_HOLD_MS)])
 const LAYER_TRACK: Readonly<Partial<Record<LayerKind, KvTrack>>> = { event: 'event', merchant: 'shop', rest: 'rest' }
 const CLOSING: Readonly<Partial<Record<RunResultDto['outcome'], string>>> = {
   Cleared: 'すべての層を越えた', GameOver: '力尽きた…', Abandoned: '旅はここまで', Returned: '帰り道へ',
@@ -221,7 +221,7 @@ export function RunScreen({ snapshot: initial, ended, onExitToHub, onFinished, o
     else sound.bgm(track, 900)
   }, [closing, sound, track])
 
-  const openingAct = initial.run.currentAct
+  const openingMap = mapPlace(initial.run)
   useEffect(() => {
     if (!opening) return
     let gone = false
@@ -230,14 +230,14 @@ export function RunScreen({ snapshot: initial, ended, onExitToHub, onFinished, o
       if (gone) return
       setVeiled(false)
       sound.se('reveal2')
-      await mapReady(openingAct)
+      await mapReady(openingMap)
       if (gone) return
       setWipe(current => current && { ...current, phase: 'leave' })
       await wait(WIPE_MS)
       if (!gone) setWipe(null)
     })()
     return () => { gone = true }
-  }, [opening, openingAct, sound])
+  }, [opening, openingMap, sound])
 
   // ---------------------------------------------------------------- サーバーの状態を受け取る
 
@@ -275,7 +275,7 @@ export function RunScreen({ snapshot: initial, ended, onExitToHub, onFinished, o
     await wait(WIPE_MS)
     put(value)
     sound.se('reveal2')
-    await mapReady(value.run.currentAct)
+    await mapReady(mapPlace(value.run))
     setWipe({ look, phase: 'leave' })
     await wait(WIPE_MS)
     setWipe(null)

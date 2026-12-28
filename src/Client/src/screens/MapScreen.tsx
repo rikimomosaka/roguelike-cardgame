@@ -10,7 +10,7 @@ import { useTooltipTarget } from '../components/Tooltip'
 import { PartyBar } from '../party/PartyBar'
 import { useRoom } from '../room/RoomContext'
 import { TapPins } from '../room/TapPins'
-import { portraitHd } from '../presentation/assets'
+import { background, mapIcon, portraitHd } from '../presentation/assets'
 import { DEFAULT_CHARACTER_PORTRAIT } from '../presentation/playableCharacterVisuals'
 import { MapDrawings } from '../room/MapDrawings'
 import { MemberInfo } from '../room/MemberInfo'
@@ -43,6 +43,7 @@ import {
   projectSnapshotToMember,
 } from '../party/partyView'
 import { AmbientScene } from '../components/ambient/AmbientScene'
+import { actScenery } from '../presentation/actScenery'
 import type { ReactNode, SetStateAction } from 'react'
 import { getCurrentRun, heartbeat, moveToNode, returnHome } from '../api/runs'
 import {
@@ -85,7 +86,6 @@ import { MerchantScreen } from './MerchantScreen'
 import { EventScreen } from './EventScreen'
 import { RestScreen } from './RestScreen'
 import { ActStartRelicScreen } from './ActStartRelicScreen'
-import { mapIcon } from '../presentation/assets'
 import './MapScreen.css'
 import { CardChangeReveal } from '../components/CardChangeReveal'
 import {
@@ -1197,6 +1197,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onRunFinished }: 
         {eventVisible && activeEvent && (
           <EventScreen
             event={activeEvent}
+            useDedicatedArt={actScenery(snap.run)?.eventArt.get(activeEvent.eventId) === 'v2'}
             bottleSpace={canFitBottle(snap.run.backpack)}
             votes={roomRun
               ? Object.fromEntries(Object.entries(roomEventPicksByChoice(rawSnap.run))
@@ -1324,12 +1325,13 @@ type MapBoardProps = {
 
 const legendKinds = Object.keys(legend) as TileKind[]
 
-function LegendRow({ kind }: { kind: TileKind }) {
-  const tip = useTooltipTarget(legend[kind])
+function LegendRow({ kind, name }: { kind: TileKind; name?: string }) {
+  const content = useMemo(() => name ? { ...legend[kind], name } : legend[kind], [kind, name])
+  const tip = useTooltipTarget(content)
   return (
     <button type="button" className="map-screen__key-row" {...tip}>
       <img src={TILE_IMG_SRC[kind]} alt="" draggable={false} />
-      {legend[kind].name}
+      {content.name}
     </button>
   )
 }
@@ -1353,6 +1355,7 @@ export function MapBoard({
   const colorOfSeat = (memberId: string) => seatColor(rawSnap.run, memberId)
   const nodeVotes = roomRun ? destinationVotesByNode(rawSnap.run) : null
   const resolved = snap.run.unknownResolutions
+  const scenery = actScenery(snap.run)
   const maxCol = Math.max(1, ...snap.map.nodes.map((n) => n.column))
 
   // Node coordinates in viewBox units (0-100) for SVG edge rendering.
@@ -1367,9 +1370,10 @@ export function MapBoard({
   return (
     <>
       <div className="map-screen__pattern" aria-hidden="true" />
-      <div className="map-screen__bg" aria-hidden="true" />
+      <div className="map-screen__bg" aria-hidden="true"
+        style={scenery ? { backgroundImage: `url(${background('map', scenery.map)})` } : undefined} />
       {/* 背景の控えめな演出（揺れる草木・蛍・灯りのゆらぎなど）。背景と同じ範囲に重ねる（地図の拡大・移動には付いていかない）。 */}
-      <AmbientScene className="map-screen__ambient" scene={`map_act${snap.run.currentAct}`} />
+      <AmbientScene className="map-screen__ambient" scene={scenery?.map ?? `map_act${snap.run.currentAct}`} />
 
       <div
         className="map-screen__stage"
@@ -1444,10 +1448,10 @@ export function MapBoard({
           </button>
         </div>
         <div className="map-screen__act-badge" aria-hidden="true">
-          <span className="k">ACT</span>
-          <span className="v">{snap.run.currentAct}</span>
+          <span className="k">{scenery ? snap.run.firstAct?.name : 'ACT'}</span>
+          <span className="v">{scenery ? `第${snap.run.currentAct}層` : snap.run.currentAct}</span>
           <span className="sep">·</span>
-          <span className="k">FLOOR</span>
+          <span className="k">{scenery ? '参道' : 'FLOOR'}</span>
           <span className="v">{currentNode.row} / {MAX_ROW}</span>
         </div>
 
@@ -1577,7 +1581,7 @@ export function MapBoard({
 
             const reopenReward = reopen && rewardDismissed
             const label = reopenReward ? '報酬を開く'
-              : (isCurrent || selectable) ? nodeLabelFor(n.kind, resolvedKind) : null
+              : (isCurrent || selectable) ? scenery?.labels[resolvedKind ?? n.kind] ?? nodeLabelFor(n.kind, resolvedKind) : null
             const voters = nodeVotes?.get(n.id) ?? []
 
             return (
@@ -1644,7 +1648,7 @@ export function MapBoard({
 
         <div className="map-screen__key" role="group" aria-label="マップ凡例">
           <div className="map-screen__key-title">マップ凡例</div>
-          {legendKinds.map(kind => <LegendRow key={kind} kind={kind} />)}
+          {legendKinds.map(kind => <LegendRow key={kind} kind={kind} name={scenery?.labels[kind]} />)}
         </div>
         {busyLabel && (
           <div className="map-screen__travel-status" role="status" aria-live="polite">

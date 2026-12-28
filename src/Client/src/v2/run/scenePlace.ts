@@ -1,6 +1,7 @@
 // src/Client/src/v2/run/scenePlace.ts
 // ランの今の場面が、世界のどこか（背景に出す場所と、その暗さ）を決める。純粋関数だけ。
 import type { RunSnapshotDto, RunStateDto, TileKind } from '../../api/types'
+import { actScenery, battleScenery } from '../../presentation/actScenery'
 import { actPlace, bossPlace, elitePlace, eventPlace, fieldPlace, relicPlace, type PlaceId } from '../world/places'
 import { currentNode, shownKind, type LayerKind } from './runLogic'
 
@@ -8,7 +9,17 @@ import { currentNode, shownKind, type LayerKind } from './runLogic'
 const DIM: Readonly<Partial<Record<LayerKind | 'map', number>>> = { map: 0.2, reward: 0.34, merchant: 0.24, relic: 0.24 }
 
 /** 戦う所。強敵とボスには、層ごとの、その戦いだけの戦場がある。 */
-const fightPlace = (kind: TileKind, act: number): PlaceId => (kind === 'Boss' ? bossPlace : kind === 'Elite' ? elitePlace : fieldPlace)(act)
+export const fightPlace = (kind: TileKind, run: RunStateDto): PlaceId =>
+  battleScenery(run, kind) ?? (kind === 'Boss' ? bossPlace : kind === 'Elite' ? elitePlace : fieldPlace)(run.currentAct)
+
+export const mapPlace = (run: RunStateDto): PlaceId => actScenery(run)?.map ?? actPlace(run.currentAct)
+
+export function runEventPlace(run: RunStateDto): PlaceId | null {
+  if (!run.activeEvent) return null
+  const { eventId, backgroundId } = run.activeEvent
+  return actScenery(run)?.eventArt.get(eventId) === 'original'
+    ? `originalEvent:${eventId}` : eventPlace(eventId, backgroundId)
+}
 
 /** 着く前に、絵を読んでおく戦場: 今いるマスと、次に行けるマスの物。 */
 export function fieldsAhead(snapshot: RunSnapshotDto): PlaceId[] {
@@ -17,19 +28,19 @@ export function fieldsAhead(snapshot: RunSnapshotDto): PlaceId[] {
   const kinds: TileKind[] = here
     ? [here, ...map.nodes.filter(node => here.outgoingNodeIds.includes(node.id))].map(node => shownKind(node, run))
     : ['Enemy']
-  return [...new Set(kinds.map(kind => fightPlace(kind, run.currentAct)))]
+  return [...new Set(kinds.map(kind => fightPlace(kind, run)))]
 }
 
 export function scenePlace(run: RunStateDto, kind: TileKind, layer: LayerKind | null, inBattle: boolean): { place: PlaceId; dim: number } {
   const act = run.currentAct
-  const field = fightPlace(kind, act)
+  const field = fightPlace(kind, run)
   if (inBattle) return { place: field, dim: 0 }
   const dim = DIM[layer ?? 'map'] ?? 0
-  const story = run.activeEvent ? eventPlace(run.activeEvent.eventId, run.activeEvent.backgroundId) : null
+  const story = runEventPlace(run)
   switch (layer) {
-    case null: return { place: actPlace(act), dim }
+    case null: return { place: mapPlace(run), dim }
     case 'relic': return { place: relicPlace(act), dim }
-    case 'event': return { place: story ?? actPlace(act), dim }
+    case 'event': return { place: story ?? mapPlace(run), dim }
     case 'merchant': return { place: 'shop', dim }
     case 'rest': return { place: 'camp', dim }
     // 報酬は、それを手に入れた場所で受け取る。

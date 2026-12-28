@@ -22,6 +22,7 @@ import { Card } from '../components/Card'
 import { CardDesc } from '../components/CardDesc'
 import { CardArtHeroProvider, CardArtOwnerProvider, type CardArtOwner } from '../components/CardArtOwner'
 import { AmbientScene } from '../components/ambient/AmbientScene'
+import { battleScenery } from '../presentation/actScenery'
 import type { CardRarity, CardType } from '../components/Card'
 import { rarityCodeFromNumber } from '../components/rarity'
 import { useTooltipTarget } from '../components/Tooltip'
@@ -259,7 +260,7 @@ import {
   statusFeedbackText,
 } from './battleScreen/statusFeedback'
 import { attackGainFeedbackText } from './battleScreen/attackGainFeedback'
-import { HEROES_WITH_OWN_UI, actorSheet, battlePile, heroCutin, heroUiPhase, heroStandingHd, heroStandingId, heroUi, heroUiGlow, intentIcon, potionIcon, statusIcon, tacticalPortraitHd, type HeroUiPart } from '../presentation/assets'
+import { HEROES_WITH_OWN_UI, actorSheet, background, battlePile, heroCutin, heroUiPhase, heroStandingHd, heroStandingId, heroUi, heroUiGlow, intentIcon, potionIcon, statusIcon, tacticalPortraitHd, type HeroUiPart } from '../presentation/assets'
 import { actorBottom } from '../dialogue/stage'
 import type { BattleTutorialControl } from './battleScreen/tutorialControl'
 import { cardFlightMs, handLayout, PLAY_LIFT_PX } from './battleScreen/handPresentation'
@@ -7048,6 +7049,9 @@ function BattleScreenInner({
   )
 
   // 行動を見ている相手が敵（サモンカードで呼んだ敵も）なら、その絵でカードを出す。
+  const { currentNodeId, unknownResolutions } = snapshot.run
+  const kind = unknownResolutions?.[currentNodeId] ?? snapshot.map.nodes.find(node => node.id === currentNodeId)?.kind
+  const field = battleScenery(snapshot.run, kind ?? 'Enemy')
   const enemyCardArtOwner: CardArtOwner | null = replayView
     ? cardArtOwnerOf(replayView.actor, { enemies: enemyCatalog, units: unitCatalog })
     : null
@@ -7092,7 +7096,10 @@ function BattleScreenInner({
         className={`battle${((slotAnim.hitIds?.length ?? 0) + (slotAnim.blockedIds?.length ?? 0)) > 0 ? ' is-impacting' : ''}`}
         data-act={snapshot.run.currentAct}
         // 主人公ごとの戦闘操作UI（コンボ・戦技・奥義・READY）の画像。CSS が var(--hero-ui-*) で使う。
-        style={heroUiStyle(displayedSkillOwnerId, artTheme)}
+        style={{
+          ...heroUiStyle(displayedSkillOwnerId, artTheme),
+          backgroundImage: field ? `url(${background('battle', field)})` : undefined,
+        }}
         // 敵の行動再生中はプレイヤーUIを敵用の装飾に切り替える。
         data-ui-owner={replayView?.actor.side === 'Enemy' ? 'enemy' : undefined}
         // ルーム: 操作できない間（待機中の表示が出ている間）は、手札を暗くする。
@@ -7100,7 +7107,7 @@ function BattleScreenInner({
       >
         <div className="battle__pattern" />
         {/* 背景の控えめな演出（揺れる草木・差し込む光・漂う粒など）。背景と同じ範囲に重ねる。 */}
-        <AmbientScene scene={BATTLE_AMBIENT_SCENES[snapshot.run.currentAct]} />
+        <AmbientScene scene={field ?? BATTLE_AMBIENT_SCENES[snapshot.run.currentAct]} />
         <div className="battle__content" data-presentation="shake">
         {/* Stage */}
         <div

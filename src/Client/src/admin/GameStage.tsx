@@ -15,7 +15,8 @@ import { WorldMap } from '../v2/run/WorldMap'
 import { EventLayer } from '../v2/run/EventLayer'
 import { eventVotes, viewerOf } from '../v2/run/party'
 import { projectSnapshotToMember } from '../party/partyView'
-import { fieldPlace, eventPlace } from '../v2/world/places'
+import { fieldPlace } from '../v2/world/places'
+import { fightPlace, mapPlace, runEventPlace } from '../v2/run/scenePlace'
 import '../v2/styles/pixel.css'
 import '../v2/styles/compact.css'
 import '../v2/styles/front.css'
@@ -31,8 +32,10 @@ export default function GameStage({state,next,pack}:{state:FrameState,next:()=>v
   const member=raw ? viewerOf(raw,raw.partyMembers?.[state.member]?.memberId??null) : ''
   const run=trial && projectSnapshotToMember(trial.snapshot,member).run
   const event=run?.activeEvent
-  usePlace(event ? eventPlace(event.eventId,event.backgroundId) : !trial && state.inventory ? 'codex' :
-    !trial && state.actor ? state.book?'codex':'select' : fieldPlace(run?.currentAct??1))
+  const place = !run ? state.inventory || (state.actor && state.book) ? 'codex' : state.actor ? 'select' : fieldPlace(1)
+    : trial?.battle ? fightPlace(trial.tileKind ?? 'Enemy', run)
+    : trial?.mapTarget != null ? mapPlace(run) : runEventPlace(run) ?? fightPlace('Enemy', run)
+  usePlace(place)
   return <div className="kv-stage"><WorldCanvas/><div className="kv-app" data-kv-screen="run"><div className="kv-app__screen">
     {trial?.battle ? <BattleView accountId="trial" snapshot={trial.snapshot} kind={trial.tileKind??"Enemy"} onReady={noop} onHp={noop} onResolved={noop}/>
       :state.staged ? <InventoryStage key={member} state={state} run={run}/>

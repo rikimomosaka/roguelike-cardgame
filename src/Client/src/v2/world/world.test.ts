@@ -105,11 +105,15 @@ describe('場所', () => {
     expect([1, 2, 3].map(relicPlace)).toEqual(['relic1', 'relic2', 'relic3'])
   })
 
+  const fields: readonly PlaceId[] = [
+    ...[1, 2, 3].flatMap(act => [fieldPlace(act), elitePlace(act), bossPlace(act)]),
+    'shrine_path', 'shrine_cedar', 'shrine_court',
+  ]
   it('戦場の床は、どの形の画面でも、戦う者の足元より奥から始まる（壁の前に浮いて見えない）', () => {
     for (const [width, height] of [[1280, 720], [2560, 1080], [1280, 1024], [932, 430], [844, 390], [800, 360], [667, 375]]) {
       const { scale, ...stage } = computeStageLayout(width, height)
       const { ground } = fieldLayout({ ...stage, compact: isCompact(scale) })
-      for (const id of [1, 2, 3].flatMap(act => [fieldPlace(act), elitePlace(act), bossPlace(act)])) {
+      for (const id of fields) {
         // 戦場の絵（640×360）は、どれも 184〜190 行目で壁と床が分かれる。
         const crop = cropOf(placeOf(id), { width: 640, height: 360 }, stage)
         expect(ground - (190 - crop.y) * crop.scale, `${id} ${width}×${height}`).toBeGreaterThan(12)
@@ -118,7 +122,6 @@ describe('場所', () => {
   })
 
   it('カーソルを動かしても付いていかないのは、戦場だけ（狙いを付けている間に、景色が動いて酔わない）', () => {
-    const fields: readonly PlaceId[] = [1, 2, 3].flatMap(act => [fieldPlace(act), elitePlace(act), bossPlace(act)])
     expect(PLACE_NAMES.filter(id => placeOf(id).steady).sort()).toEqual([...fields].sort())
     // 大技や着弾の揺れは、戦場でも受ける。
     expect(fields.some(id => placeOf(id).still)).toBe(false)

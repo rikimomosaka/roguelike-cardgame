@@ -11,6 +11,7 @@ import './EventScreen.css'
 import './RestScreen.css'
 
 type Props = {
+  useDedicatedArt?: boolean
   bottleSpace?: boolean
   event: EventInstanceDto
   onChoose: (choiceIndex: number) => void | Promise<void>
@@ -35,13 +36,14 @@ type Props = {
 }
 
 export function EventScreen({
-  event, bottleSpace = true, onChoose, onClose, votes, myPick, onTap, overlay,
+  event, useDedicatedArt, bottleSpace = true, onChoose, onClose, votes, myPick, onTap, overlay,
   onSelectCards, onChooseRelic, relicNames, relicEffectTexts, relicFlavors,
 }: Props) {
   const resolved = event.chosenIndex !== null
   const [pendingChoice, setPendingChoice] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const art = import.meta.env.DEV && typeof window !== 'undefined' && window.developmentArt?.['events/'+event.eventId]
+  const art = (import.meta.env.DEV && typeof window !== 'undefined' && window.developmentArt?.['events/'+event.eventId])
+    || (useDedicatedArt && `/assets/v2/events/${event.eventId}.png`)
   const isShadyMerchant = event.eventId === 'shady_merchant'
   const pendingCards = event.pendingCardSelection ?? null
   const pendingRelic = event.pendingRelicSelection ?? null
@@ -97,7 +99,7 @@ export function EventScreen({
             style={{ backgroundImage: art ? `url('${art}')` : `url('/assets/backgrounds/events/${event.backgroundId ?? event.eventId}.png')` }}
           />
           {/* 背景の控えめな演出（灯りのゆらぎ・漂う粒など）。背景と同じ範囲に重ねる。 */}
-          <AmbientScene className="ev-ambient" scene={`event_${event.backgroundId ?? event.eventId}`} />
+          <AmbientScene className="ev-ambient" scene={`event_${useDedicatedArt ? event.eventId : event.backgroundId ?? event.eventId}`} />
           <div className="ev-narrative-wrap">
             <span className="ev-phase" aria-live="polite">
               {phase === 'selecting' ? '選択してください'

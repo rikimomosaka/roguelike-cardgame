@@ -1,0 +1,11 @@
+{
+  "mode": "native",
+  "source": "imagegen",
+  "date": "2026-12-28",
+  "crop": [
+    36,
+    0,
+    1600,
+    900
+  ]
+}

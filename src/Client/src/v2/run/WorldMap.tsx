@@ -8,6 +8,7 @@ import type { MapNodeDto, RunSnapshotDto, TileKind } from '../../api/types'
 import { useTooltipTarget, type TooltipContent } from '../../components/Tooltip'
 import { usePresentationSettings } from '../../presentation'
 import { mapIcon } from '../../presentation/assets'
+import { actScenery } from '../../presentation/actScenery'
 import { toStage } from '../battle/grip'
 import { NODE_ICON, NODE_NAME } from '../ui/labels'
 import { Pins, type Pin } from '../ui/Pins'
@@ -50,6 +51,7 @@ const PIN_CLEAR = 60
 type NodeProps = {
   node: MapNodeDto
   kind: TileKind
+  name: string
   state: NodeState
   at: MapPoint
   boss: boolean
@@ -64,11 +66,11 @@ type NodeProps = {
   onHover: (id: number | null) => void
 }
 
-function MapNode({ node, kind, state, at, boss, start, active, voters, quiet, onPress, onHover }: NodeProps) {
+function MapNode({ node, kind, name, state, at, boss, start, active, voters, quiet, onPress, onHover }: NodeProps) {
   const label = start ? 'ここから出発' : STATE_LABEL[state]
   const content = useMemo<TooltipContent>(() => ({
-    name: NODE_NAME[kind] ?? kind, statusLine: label, desc: LEGEND[kind] ?? '',
-  }), [kind, label])
+    name, statusLine: label, desc: LEGEND[kind] ?? '',
+  }), [kind, label, name])
   const tip = useTooltipTarget(quiet ? null : content)
   const votes = voters?.length ? `・票 ${voters.map(voter => voter.name).join('、')}` : ''
   return (
@@ -82,7 +84,7 @@ function MapNode({ node, kind, state, at, boss, start, active, voters, quiet, on
       data-node-id={node.id}
       aria-disabled={active ? undefined : true}
       aria-current={state === 'here' ? 'location' : undefined}
-      aria-label={`${NODE_NAME[kind] ?? kind}（${node.row + 1}段目・${label}${votes}）`}
+      aria-label={`${name}（${node.row + 1}段目・${label}${votes}）`}
       tabIndex={active ? 0 : -1}
       style={{ left: at.x, top: at.y }}
       {...tip}
@@ -177,6 +179,8 @@ type Props = {
 
 export function WorldMap({ snapshot, locked, travelling, losesReward, onMove, onEnterStart, onReopen, peek, pen, band, held = false, say = null, voters, pins, onPin }: Props) {
   const { run, map } = snapshot
+  const scenery = actScenery(run)
+  const nodeName = (kind: TileKind) => scenery?.labels[kind] ?? NODE_NAME[kind] ?? kind
   const size = useStageSize()
   const [hovered, setHovered] = useState<number | null>(null)
   const party = (band?.length ?? 1) > 1
@@ -246,7 +250,7 @@ export function WorldMap({ snapshot, locked, travelling, losesReward, onMove, on
   useEffect(() => () => setHovered(null), [run.currentNodeId])
 
   const hint = writing ? { text: 'もう一度「ペン」を押すと、マスを選べます' }
-    : enterStart ? { text: '光っている出発点を選ぶと、旅が始まります' }
+    : enterStart ? { text: `光っている${nodeName('Start')}を選ぶと、旅が始まります` }
       : (reachable.size > 0 || held) && say ? say
         : reachable.size > 0 ? losesReward ? { text: '行き先を選ぶと、未受取の報酬を失います。', warn: true } : { text: '次の行き先を選びます' }
           : { text: reopen ? '今いる場所を選ぶと、もう一度開けます' : '' }
@@ -263,15 +267,16 @@ export function WorldMap({ snapshot, locked, travelling, losesReward, onMove, on
   }
 
   return (
-    <div className="kv-map" data-act={run.currentAct} data-locked={locked ? 'true' : undefined} data-writing={writing ? 'true' : undefined} onPointerDownCapture={pointOut}>
+    <div className="kv-map" data-act={run.currentAct} data-map={scenery?.map} data-locked={locked ? 'true' : undefined} data-writing={writing ? 'true' : undefined} onPointerDownCapture={pointOut}>
       <MapRoads roads={roads} />
       {map.nodes.map(node => {
         const at = points.get(node.id)
+        const kind = shownKind(node, run)
         if (!at) return null
         const state = states.get(node.id) ?? 'ahead'
         const active = !locked && !writing && setting === null && (state === 'next' || (state === 'here' && (enterStart || reopen)))
         return (
-          <MapNode key={node.id} node={node} kind={shownKind(node, run)} state={state} at={at}
+          <MapNode key={node.id} node={node} kind={kind} name={nodeName(kind)} state={state} at={at}
             boss={node.id === map.bossNodeId} start={enterStart && state === 'here' && !peeking} active={active} voters={voters?.get(node.id)} quiet={travelling || writing || setting !== null}
             onHover={setHovered}
             onPress={() => {
@@ -290,7 +295,7 @@ export function WorldMap({ snapshot, locked, travelling, losesReward, onMove, on
       )}
       {shownPins && <Pins pins={shownPins} />}
       <header className="kv-map__where">
-        <h1 className="kv-ribbon">第{run.currentAct}層</h1>
+        <h1 className="kv-ribbon">第{run.currentAct}層{scenery && <>　{run.firstAct?.name}</>}</h1>
         <p>{left > 0 ? <>ボスまで あと <b className="kv-num">{left}</b> マス</> : 'ここがボスの間'}</p>
       </header>
       <footer className="kv-map__foot">
@@ -299,7 +304,7 @@ export function WorldMap({ snapshot, locked, travelling, losesReward, onMove, on
           : <p className="kv-map__hint" data-warn={hint.warn && !locked ? 'true' : undefined} role="status">{locked ? '' : hint.text}</p>}
         <ul className="kv-map__legend" aria-label="印の意味">
           {LEGEND_ORDER.map(kind => (
-            <li key={kind}><img src={mapIcon(NODE_ICON[kind])} alt="" draggable={false} width={32} height={32} />{NODE_NAME[kind]}</li>
+            <li key={kind}><img src={mapIcon(NODE_ICON[kind])} alt="" draggable={false} width={32} height={32} />{nodeName(kind)}</li>
           ))}
         </ul>
       </footer>

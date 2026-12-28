@@ -119,6 +119,22 @@ const PLACES = {
     water: { left: 30, top: 205, right: 168, bottom: 262, sway: 1 },
   },
   farewell: { art: own('places', 'airship'), focus: [0.25, 0.94], vanish: [0.4, 0.55], air: 'dust', noFire: true },
+  shrine_approach: {
+    art: background('map', 'shrine_approach'), focus: [0.53, 0.5], vanish: [0.54, 0.57], air: 'firefly', still: true,
+    mist: { top: 165, bottom: 302, color: GREEN_MIST, power: 0.32 }, light: 0.86,
+  },
+  shrine_path: {
+    art: background('battle', 'shrine_path'), ...FIELD, vanish: [0.5, 0.45], air: 'dust', light: 0.88,
+    mist: { top: 125, bottom: 220, color: GREEN_MIST, power: 0.32 },
+  },
+  shrine_cedar: {
+    art: background('battle', 'shrine_cedar'), ...FIELD, vanish: [0.5, 0.46], air: 'firefly',
+    mist: { top: 144, bottom: 240, color: BLUE_MIST, power: 0.26 },
+  },
+  shrine_court: {
+    art: background('battle', 'shrine_court'), ...FIELD, vanish: [0.5, 0.46], air: 'ember', light: 0.83,
+    glare: { power: 0.48, reach: 0.72 },
+  },
   act1: {
     art: background('map', 'act1'), focus: [0.5, 0.5], vanish: [0.49, 0.48], air: 'firefly', still: true,
     mist: { top: 170, bottom: 330, color: GREEN_MIST, power: 0.45 },
@@ -184,7 +200,7 @@ const PLACES = {
 type PlaceName = keyof typeof PLACES
 export const PLACE_NAMES = Object.keys(PLACES) as readonly PlaceName[]
 /** 場所の名前。イベントは、その絵の ID を付けて `event:<絵>`。紹介の画面の主人公は `hero:<ID>`。 */
-export type PlaceId = PlaceName | `event:${string}` | `hero:${string}`
+export type PlaceId = PlaceName | `event:${string}` | `originalEvent:${string}` | `hero:${string}`
 
 const clampAct = (act: number) => Math.min(3, Math.max(1, act)) as 1 | 2 | 3
 export const actPlace = (act: number): PlaceId => `act${clampAct(act)}`
@@ -282,7 +298,8 @@ export function placeOf(id: PlaceId): Place {
   if (id.startsWith('hero:')) return { ...HERO_PLACES[name], art: own('showcase', name) }
   return {
     focus: [0.5, 0.5], vanish: [0.5, 0.42], air: 'dust', light: 1.08, ...EVENT_LIGHT[name],
-    art: (import.meta.env.DEV && typeof window !== 'undefined' && window.developmentArt?.['events/'+name]) || (OWN_ART.has(name) ? own('events', REPAINTED[name] ?? name) : background('events', name)),
+    art: (import.meta.env.DEV && typeof window !== 'undefined' && window.developmentArt?.['events/'+name])
+      || (id.startsWith('event:') && OWN_ART.has(name) ? own('events', REPAINTED[name] ?? name) : background('events', name)),
   }
 }
 

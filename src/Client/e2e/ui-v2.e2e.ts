@@ -45,6 +45,9 @@ test('a first visit opens the pixel-fantasy UI, and the same battle goes on in t
   await page.getByRole('button', { name: 'ゲームを開始する' }).click()
 
   // 地図: 出発点でレリックを選び、次のマスへ進む。
+  const legacy = process.env.Run__FirstActPattern === 'legacy'
+  const world = page.locator('.kv-world')
+  await expect(world).toHaveAttribute('data-place', legacy ? 'act1' : 'shrine_approach', { timeout: 20_000 })
   await shot(page, '04-map')
   await pressNode(page, 'here')
   await shot(page, '05-relic')
@@ -55,6 +58,7 @@ test('a first visit opens the pixel-fantasy UI, and the same battle goes on in t
   const battle = page.locator('.kv-battle')
   const hand = page.locator('.kv-hand__slot')
   await expect(battle).toHaveAttribute('data-turn', 'mine', { timeout: 30_000 })
+  await expect(world).toHaveAttribute('data-place', legacy ? 'field1' : 'shrine_path')
   await expect.poll(() => hand.count()).toBeGreaterThan(0)
   await shot(page, '06-battle')
   // 枚数では見ない（「見切り」のように、使うと 1 枚引くカードがある）。
@@ -100,6 +104,7 @@ test('a first visit opens the pixel-fantasy UI, and the same battle goes on in t
   await shot(page, '09-v1-menu')
   await page.getByRole('button', { name: 'つづきから' }).click()
   await expect(page.locator('.battle-state-ribbon__turn')).toHaveText('TURN 2', { timeout: 30_000 })
+  await expect(page.locator('.battle')).toHaveCSS('background-image', legacy ? /battle_forest\.png/ : /shrine_path\.png/)
 
   // ?ui=v1 の間は、読み直しても従来の画面。その設定からは、新しい画面へ戻れる。
   await page.reload()

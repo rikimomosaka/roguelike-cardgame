@@ -73,6 +73,22 @@ const EVENT = (id: string) => `/assets/backgrounds/events/${id}.png`
 
 export const AMBIENT_SCENES: Readonly<Record<string, AmbientScene>> = {
   // ---------------- 戦闘（640×360） ----------------
+  shrine_approach: {
+    src: MAP('shrine_approach'), width: 640, height: 360,
+    glows: [178, 490].map(x => ({ x, y: 212, r: 32, color: '#ffe598', min: 0.07, max: 0.18, period: 8 })),
+  },
+  shrine_path: {
+    src: BATTLE('shrine_path'), width: 640, height: 360,
+    glows: [197, 442].map(x => ({ x, y: 142, r: 22, color: '#ffb849', min: 0.08, max: 0.18, period: 9 })),
+  },
+  shrine_cedar: {
+    src: BATTLE('shrine_cedar'), width: 640, height: 360,
+    glows: [39, 218, 525].map(x => ({ x, y: 134, r: 30, color: '#ff9142', min: 0.06, max: 0.16, period: 8 })),
+  },
+  shrine_court: {
+    src: BATTLE('shrine_court'), width: 640, height: 360,
+    glows: [171, 235, 406, 469].map(x => ({ x, y: 131, r: 22, color: '#ffc365', min: 0.05, max: 0.13, period: 9 })),
+  },
   battle_forest: {
     src: BATTLE('battle_forest'), width: 640, height: 360,
     // 真上の木々の切れ間（x 330〜370、y 0〜20）から、斜め左下の地面の中央へ光が落ちる。絵の光の向きに合わせた扇。
