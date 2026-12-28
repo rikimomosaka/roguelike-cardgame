@@ -531,7 +531,7 @@ public class CpuTurnSearchGimmickTests
     [Fact]
     public void Gives_the_block_to_the_teammate_who_is_close_to_falling()
     {
-        // かばい手（味方 1 体にブロック 8）。敵は全体に 6。仲間が 15/70 なら、仲間に渡す（HP が減っているほど 1 点が重い）。
+        // かばい手（味方 1 体にブロック 7）。敵は全体に 6。仲間が 15/70 なら、仲間に渡す（HP が減っているほど 1 点が重い）。
         var state = WithAllies(
             OneCardBattle(CoveringHand, new EnemySpec(100, "e_hit6")), null, Teammate(1, 15));
 

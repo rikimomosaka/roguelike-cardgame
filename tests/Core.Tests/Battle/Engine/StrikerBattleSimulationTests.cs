@@ -93,9 +93,9 @@ public sealed partial class StrikerBattleSimulationTests
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (only.Length == 0) return all;
         foreach (string id in only)
-            if (!all.Contains(id))
-                throw new InvalidOperationException($"RCG_SIM_CHARACTERS: '{id}' はストライカーではありません。");
-        return all.Where(only.Contains).ToArray();
+            if (!Catalog.Characters.TryGetValue(id, out var character) || character.Hidden)
+                throw new InvalidOperationException($"RCG_SIM_CHARACTERS: '{id}' は通常キャラではありません。");
+        return only.Distinct(StringComparer.Ordinal).ToArray();
     }
     private const int MaxTurns = 40;
 
@@ -407,16 +407,17 @@ public sealed partial class StrikerBattleSimulationTests
         string characterId, IReadOnlyList<string> encounters, int runs, IReadOnlyList<string>? extraCards,
         bool extraCardsUpgraded = false)
     {
-        int wins = 0, n = 0; double turns = 0, hp = 0;
-        foreach (var encounterId in encounters)
-        {
-            var many = SimulateMany(characterId, encounterId, runs, extraCards, extraCardsUpgraded);
-            wins += many.wins;
-            turns += many.turns;
-            hp += many.hp;
-            n += runs;
-        }
-        return (100.0 * wins / n, turns / n, hp / n);
+        // シードが1つの時だけ遭遇を並列にする。集計順は固定し、多シード時の並列度は従来どおり。
+        var results = new (int wins, double turns, double hp)[encounters.Count];
+        void MeasureOne(int index) =>
+            results[index] = SimulateMany(characterId, encounters[index], runs, extraCards, extraCardsUpgraded);
+        if (runs == 1)
+            Parallel.For(0, encounters.Count, MeasureOne);
+        else
+            for (int i = 0; i < encounters.Count; i++) MeasureOne(i);
+        int n = runs * encounters.Count;
+        return (100.0 * results.Sum(r => r.wins) / n,
+            results.Sum(r => r.turns) / n, results.Sum(r => r.hp) / n);
     }
 
     /// <summary>

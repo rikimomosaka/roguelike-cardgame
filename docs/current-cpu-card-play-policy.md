@@ -355,7 +355,7 @@ CPU がカードを使う場面は、全部同じ探索を使う。キャラご�
   フォルダーがない場合は組込データだけを使う。従来の組込のみの計測に戻すには `RCG_SIM_OVERRIDES=none` を指定する。
   フォルダーを指定すると、その一覧だけを左から順に読み、同じ ID では後の指定を優先する。明示したフォルダーの欠落はエラーになる。
   正式な上書きの上に案を重ねる例は `RCG_SIM_OVERRIDES=C:/repo/data-local/dev-overrides;C:/tmp/variant-a`。実際に使ったフォルダーは `.stats.txt` の `overrides` 欄に残る。
-  `RCG_SIM_CHARACTERS=<id>,<id>` で測るキャラを絞る。
+  `RCG_SIM_CHARACTERS=<id>,<id>` で通常キャラを指定する（既定はストライカー3人）。例として `RCG_SIM_CHARACTERS=guardian_mireille` と `RCG_SIM_RUNS=1` ならミレイユのみ、各遭遇を同じ種7932で1回ずつ測る。非表示キャラは除外し、重複は1人とする。
   使い方の例は [agent-log/2026-12-13-claude-balance-prep-report.md](agent-log/2026-12-13-claude-balance-prep-report.md)。
 - `RCG_SIM_WEIGHTS=<項目名>=<値>,…` で、評価の重み（`CpuEvaluationWeights`）をその回だけ差し替える（§5.3 の比較用。本番の値は変わらない）。
 - `RCG_SIM_LIMITS=<項目名>=<値>,…` で、探索の上限（`CpuSearchLimits`）をその回だけ差し替える

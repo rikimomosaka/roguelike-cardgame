@@ -500,6 +500,7 @@ public sealed class ExpandedRewardCardCatalogTests
     }
 
     [Theory]
+    [InlineData("guardian_rare_covering_hand", 7, 9)]
     [InlineData("guardian_basic_cover_line", 9, 13)]
     [InlineData("guardian_common_support_posture", 3, 5)]
     [InlineData("guardian_sylvie_deflect", 2, 3)]
