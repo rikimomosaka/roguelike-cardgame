@@ -29,6 +29,25 @@ export function computeStageLayout(viewportWidth: number, viewportHeight: number
   return { width, height, scale }
 }
 
+/** 画面の端の、舞台を置けない幅（スマホの切り欠き・ホームの線。CSS の env(safe-area-inset-*) の値、画面の px）。 */
+export type ViewportInsets = { top: number; right: number; bottom: number; left: number }
+const NO_INSETS: ViewportInsets = { top: 0, right: 0, bottom: 0, left: 0 }
+let insets = NO_INSETS
+
+/** 起動処理（v2/boot.tsx）が、窓の大きさが変わるたびに読んで入れる。入れなければ 0（従来の画面・テスト）。 */
+export function setViewportInsets(next: ViewportInsets) {
+  insets = next
+}
+
+/** 舞台を置ける大きさ: 窓から、端の置けない幅を引いた分。舞台の大きさは、いつもこれで決める（窓の大きさをじかに使わない）。 */
+export function viewportBox(): { width: number; height: number } {
+  return fitBox(window.innerWidth, window.innerHeight, insets)
+}
+
+export function fitBox(width: number, height: number, inset: ViewportInsets): { width: number; height: number } {
+  return { width: Math.max(0, width - inset.left - inset.right), height: Math.max(0, height - inset.top - inset.bottom) }
+}
+
 export function setStageLayout(layout: { width: number; height: number; scale: number }) {
   current = layout
 }

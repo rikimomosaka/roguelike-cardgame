@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 
 import { useCharacterCatalog } from '../../hooks/useCharacterCatalog'
-import { computeStageLayout } from '../../stage'
+import { computeStageLayout, viewportBox } from '../../stage'
 import { songOf } from '../audio/songs'
 import { FxCanvas } from '../fx/FxCanvas'
 import type { PixelFx, Point } from '../fx/pixelFx'
@@ -39,7 +39,10 @@ export function Showcase() {
   return alone ? <Show onEnd={end} /> : null
 }
 
-const stageNow = () => computeStageLayout(window.innerWidth, window.innerHeight)
+const stageNow = () => {
+  const box = viewportBox()
+  return computeStageLayout(box.width, box.height)
+}
 const footOf = (hero: Performer): Point => {
   const { width, height } = stageNow()
   return { x: width * hero.x, y: height - hero.foot }

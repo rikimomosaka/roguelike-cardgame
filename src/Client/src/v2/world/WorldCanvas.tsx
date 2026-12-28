@@ -3,7 +3,7 @@
 // 光を計算できない端末（WebGL2 が無い・途中で切れた）では、同じ絵をそのまま出す。
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { usePresentationSettings } from '../../presentation'
-import { computeStageLayout, stageScale } from '../../stage'
+import { computeStageLayout, stageScale, viewportBox } from '../../stage'
 import { placeOf } from './places'
 import { world } from './world'
 import { WorldEngine } from './worldEngine'
@@ -31,7 +31,8 @@ export function WorldCanvas() {
       else engine.point(beat.to)
     })
     const fit = () => {
-      const layout = computeStageLayout(window.innerWidth, window.innerHeight)
+      const box = viewportBox()
+      const layout = computeStageLayout(box.width, box.height)
       engine.resize(layout.width, layout.height, layout.scale * (window.devicePixelRatio || 1))
     }
     // カーソルの灯。指で触れている間も付いてくる。

@@ -99,9 +99,15 @@ html[data-ui='v2'] body {
   cursor: var(--kv-point, auto), auto;
 }
 
+/* スマホは、本体を横に倒したブラウザーの窓にそのまま出す（2026-12-29〜）。
+   100vw・100vh は、スマホではアドレスの帯の分だけ見えている窓より大きくなるので使わず、窓に貼り付ける（fixed）。
+   切り欠き・ホームの線の分（env(safe-area-inset-*)）は内側の余白にして、舞台をその内側の真ん中に置く。
+   舞台の大きさも、この余白を引いて決める（boot.tsx の layoutStage・ui/landscape.ts の readInsets）。 */
 html[data-ui='v2'] #root {
-  width: 100vw;
-  height: 100vh;
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -116,6 +122,43 @@ html[data-ui='v2'] textarea {
   -webkit-user-select: text;
   user-select: text;
 }
+
+/* 続けて 2 回押した時（カードは 2 回目で使う）に、ブラウザーが画面を拡大しないようにする。引っぱって読み込み直す動きも止める。 */
+html[data-ui='v2'] { touch-action: manipulation; overscroll-behavior: none; }
+
+/* スマホを縦に持っている間の幕（ui/RotateGuard.tsx）。舞台の外に置くので、大きさは画面の px で書く。下の画面は押せない。 */
+.kv-rotate {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 24px;
+  background: var(--kv-night);
+  color: var(--kv-text);
+  font-family: var(--kv-font);
+  text-align: center;
+  touch-action: none;
+}
+.kv-rotate > p { margin: 0; }
+/* 縦のスマホが、上を左にして横へ倒れる絵。 */
+.kv-rotate__phone {
+  position: relative;
+  width: 52px;
+  height: 92px;
+  margin-bottom: 10px;
+  border: 4px solid var(--kv-silver);
+  background: var(--kv-deep);
+  box-shadow: 0 0 0 4px var(--kv-night), 0 0 0 6px var(--kv-silver-dark);
+  animation: kv-rotate-turn 2600ms steps(6, jump-none) infinite;
+}
+.kv-rotate__phone::after { content: ''; position: absolute; left: 50%; bottom: 4px; width: 14px; height: 4px; margin-left: -7px; background: var(--kv-silver-dark); }
+@keyframes kv-rotate-turn { 0%, 22% { rotate: 0deg; } 58%, 100% { rotate: -90deg; } }
+.kv-rotate__title { font-size: 20px; line-height: 1.4; color: var(--kv-gold-hi); }
+.kv-rotate__text { font-size: 14px; line-height: 1.8; color: var(--kv-text-soft); }
+html:is([data-motion='reduced'], [data-motion='off']) .kv-rotate__phone { animation: none; rotate: -90deg; }
 
 /* :where で重みを 0 にする（.kv-btn などの字と色が、必ずこちらに勝つように）。 */
 :where(html[data-ui='v2'] button) {

@@ -2,7 +2,7 @@
 // 舞台の大きさ（1280×720 を基準に、窓に合わせて伸びる）。窓の大きさが変わると描き直す。
 // compact = 舞台が小さく縮んで出ている（スマホの横向き・狭い窓）。文字と押す所を大きくした並びにする。
 import { useSyncExternalStore } from 'react'
-import { computeStageLayout, stageScale, stageSize } from '../../stage'
+import { computeStageLayout, stageScale, stageSize, viewportBox } from '../../stage'
 
 export type StageSize = { readonly width: number; readonly height: number; readonly compact: boolean }
 
@@ -13,7 +13,8 @@ export const isCompact = (scale: number): boolean => scale < COMPACT_BELOW
 let cached: StageSize = { width: 1280, height: 720, compact: false }
 
 function read(): StageSize {
-  const { width, height, scale } = computeStageLayout(window.innerWidth, window.innerHeight)
+  const box = viewportBox()
+  const { width, height, scale } = computeStageLayout(box.width, box.height)
   const compact = isCompact(scale)
   if (width !== cached.width || height !== cached.height || compact !== cached.compact) cached = { width, height, compact }
   return cached
