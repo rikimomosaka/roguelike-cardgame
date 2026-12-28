@@ -122,8 +122,15 @@ internal static class BattleStateDtoMapper
                         participant.EnergyPerTurn,
                         participant.DrawPerTurn))
                     .ToList(),
-            PlayHistoryThisTurn: ToPlayHistoryDto(primary, hero, data));
+            PlayHistoryThisTurn: ToPlayHistoryDto(primary, hero, data),
+            Outlook: ToOutlookDto(BattleOutlookProjector.Project(state, data)));
     }
+
+    private static BattleOutlookDto? ToOutlookDto(BattleOutlook? outlook) => outlook is null ? null : new(
+        outlook.Allies.Select(a => new AllyOutlookDto(a.InstanceId, a.IncomingTotal, a.IncomingRandomTotal,
+            a.Hits, a.HpLossAfterBlock, a.JustGuardShortfall, a.HasUncertain)).ToArray(),
+        outlook.Enemies.Select(e => new EnemyOutlookDto(e.InstanceId, e.KillableByReserved,
+            e.AttackTotal, e.AttackBaseTotal)).ToArray());
 
     /// <summary>このターンに使用したカード（実際のプレイのみ、使用順）。</summary>
     private static IReadOnlyList<FinisherRecordCardDto> ToPlayHistoryDto(

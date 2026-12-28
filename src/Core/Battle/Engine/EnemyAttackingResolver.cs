@@ -277,7 +277,7 @@ internal static class EnemyAttackingResolver
                     // Randomはattack effectごとに再抽選し、Allだけが生存味方全員に着弾する。
                     // (スナップショット参照の IndexOf はフェーズ 10.2.B 以降のステータス tick で破綻する)
                     var targetIds = ResolveAttackTargetIds(
-                        state, effectiveScope, singleTargetId, rng);
+                        state, effectiveScope, singleTargetId, rng, currentEnemyState, eff.Amount);
                     bool hitResolved = false;
                     var damagedParticipantActorIds = new List<string>();
                     var fullBlockers =
@@ -488,7 +488,7 @@ internal static class EnemyAttackingResolver
             Source: source));
 
         var targetIds = ResolveAttackTargetIds(
-            state, effectiveScope, singleTargetId: null, rng);
+            state, effectiveScope, singleTargetId: null, rng, consumed, amount);
         var fullBlockers =
             new HashSet<string>(System.StringComparer.Ordinal);
         var damaged = new List<string>();
@@ -539,7 +539,8 @@ internal static class EnemyAttackingResolver
     }
 
     private static IReadOnlyList<string> ResolveAttackTargetIds(
-        BattleState state, EffectScope scope, string? singleTargetId, IRng rng)
+        BattleState state, EffectScope scope, string? singleTargetId, IRng rng,
+        CombatActor attacker, int amount)
     {
         if (scope == EffectScope.Single)
         {
@@ -557,6 +558,11 @@ internal static class EnemyAttackingResolver
         if (scope == EffectScope.Random)
         {
             if (livingIds.Count == 0) return System.Array.Empty<string>();
+            if (rng is AttackPreview preview)
+            {
+                preview.RandomAttack(state, attacker, amount);
+                return [];
+            }
             return new[] { livingIds[rng.NextInt(0, livingIds.Count)] };
         }
 

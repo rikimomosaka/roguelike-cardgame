@@ -50,14 +50,21 @@ public sealed class BattleIntentApiTests(TempDataFactory factory) : IClassFixtur
         Prepare(app.Services, id, party ? 1 : 0);
         var host = await client.GetFromJsonAsync<BattleStateDto>(Path);
         Assert.Equal(party ? 14 : 20, host!.Enemies[0].Intent!.AttackSingle);
+        Assert.Equal(party ? 14 : 20, host.Outlook!.Enemies[0].AttackTotal);
+        Assert.Equal(20, host.Outlook.Enemies[0].AttackBaseTotal);
+        Assert.Equal(host.Enemies[0].InstanceId, host.Outlook.Enemies[0].InstanceId);
+        Assert.Equal([7, 7], host.Outlook.Allies.Single(a => a.InstanceId == host.Allies[0].InstanceId).Hits.Take(2));
         if (!party) return;
 
         var selected = await client.GetFromJsonAsync<BattleStateDto>(Path + "?memberId=player%3A1");
         Assert.Equal(20, selected!.Enemies[0].Intent!.AttackSingle);
+        Assert.Equal(20, selected.Outlook!.Enemies[0].AttackTotal);
+        Assert.Equal(host.Outlook.Allies[0].IncomingTotal, selected.Outlook.Allies[0].IncomingTotal);
         Assert.Equal(14, selected.Enemies[0].IntentByMember!["player:0"].AttackSingle);
         var ready = await client.PostAsJsonAsync(Path + "/set-ready", new SetBattleParticipantReadyRequestDto("player:1", true));
         var action = await ready.Content.ReadFromJsonAsync<BattleActionResponseDto>();
         Assert.Equal(20, action!.State.Enemies[0].Intent!.AttackSingle);
+        Assert.Equal(20, action.State.Outlook!.Enemies[0].AttackTotal);
         Assert.All(action.Steps, step => Assert.Equal(20, step.SnapshotAfter.Enemies[0].Intent!.AttackSingle));
         var feed = await client.GetFromJsonAsync<BattleReplayDto>(Path + "/replay?memberId=player%3A1");
         Assert.Equal(20, feed!.Entries.Last().StateAfter!.Enemies[0].Intent!.AttackSingle);
@@ -85,6 +92,9 @@ public sealed class BattleIntentApiTests(TempDataFactory factory) : IClassFixtur
             var entry = Assert.Single(feed!.Entries, e => e.CommandId == command.CommandId);
             Assert.Equal(power, entry.StateBefore!.Enemies[0].Intent!.AttackSingle);
             Assert.Equal(power, entry.StateAfter!.Enemies[0].Intent!.AttackSingle);
+            Assert.Equal(power, entry.StateBefore.Outlook!.Enemies[0].AttackTotal);
+            Assert.Equal(power, entry.StateAfter.Outlook!.Enemies[0].AttackTotal);
+            Assert.Equal(20, entry.StateAfter.Outlook.Enemies[0].AttackBaseTotal);
         }
     }
 }

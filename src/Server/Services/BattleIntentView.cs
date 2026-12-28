@@ -1,3 +1,4 @@
+using RoguelikeCardGame.Core.Battle.Projection;
 using RoguelikeCardGame.Server.Dtos;
 using RoguelikeCardGame.Server.Services.Rooms;
 
@@ -18,12 +19,21 @@ internal readonly record struct BattleIntentView(string? MemberId, bool InRoom)
         if (MemberId is null || !state.Enemies.Any(enemy => enemy.IntentByMember != null)) return state;
         var member = MemberId;
         bool room = InRoom;
+        var enemies = state.Enemies.Select(enemy =>
+            enemy.IntentByMember?.TryGetValue(member, out var intent) == true
+                ? enemy with { Intent = intent, IntentByMember = room ? null : enemy.IntentByMember }
+                : enemy).ToArray();
         return state with
         {
-            Enemies = state.Enemies.Select(enemy =>
-                enemy.IntentByMember?.TryGetValue(member, out var intent) == true
-                    ? enemy with { Intent = intent, IntentByMember = room ? null : enemy.IntentByMember }
-                    : enemy).ToArray(),
+            Enemies = enemies,
+            Outlook = state.Outlook is null ? null : state.Outlook with
+            {
+                Enemies = state.Outlook.Enemies.Select(row =>
+                    enemies.FirstOrDefault(e => e.InstanceId == row.InstanceId)?.Intent is { } intent
+                        ? row with { AttackTotal = BattleOutlookProjector.AttackTotal(
+                            intent.AttackSingle, intent.AttackRandom, intent.AttackAll) }
+                        : row).ToArray(),
+            },
         };
     }
 

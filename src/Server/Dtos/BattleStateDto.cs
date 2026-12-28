@@ -38,7 +38,18 @@ public sealed record BattleStateDto(
     IReadOnlyList<EnemyParticipantSummaryDto>? EnemyParticipants = null,
     /// <summary>主参加者がこのターンに使用したカード（使用順）。プレイ履歴表示用。</summary>
     IReadOnlyList<FinisherRecordCardDto>? PlayHistoryThisTurn = null,
-    IReadOnlyDictionary<string, string>? SkillRestrictions = null);
+    IReadOnlyDictionary<string, string>? SkillRestrictions = null,
+    BattleOutlookDto? Outlook = null);
+
+public sealed record BattleOutlookDto(
+    IReadOnlyList<AllyOutlookDto> Allies, IReadOnlyList<EnemyOutlookDto> Enemies);
+
+public sealed record AllyOutlookDto(
+    string InstanceId, int IncomingTotal, int IncomingRandomTotal, IReadOnlyList<int> Hits,
+    int HpLossAfterBlock, int? JustGuardShortfall, bool HasUncertain);
+
+public sealed record EnemyOutlookDto(
+    string InstanceId, bool KillableByReserved, int? AttackTotal, int? AttackBaseTotal);
 
 /// <summary>
 /// カード制御の敵のカード資源の概要（行動再生の入口・開発確認用）。

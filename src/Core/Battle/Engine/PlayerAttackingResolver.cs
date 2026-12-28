@@ -623,6 +623,11 @@ internal static class PlayerAttackingResolver
     {
         var candidates = AliveEnemyIds(state);
         if (candidates.Count == 0) return state;
+        if (candidates.Count > 1 && rng is AttackPreview preview)
+        {
+            preview.HasUncertain = true;
+            return state;
+        }
 
         int selected = rng.NextInt(0, candidates.Count);
         int currentHitIndex = hitIndex++;
