@@ -70,22 +70,97 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\share.ps1 -LocalOnly -
 
 ### 保存先の移行と公開版の更新
 
-1. 更新時期と保存先が決まってから、全員の操作が終わったことを確認し、旧版の窓で Enter を押して停止する。
-2. 初回の移行時は、**旧版を出したツリー**の `src\Server\data-share` 全体を未使用の場所へ写す。下は候補の例。元は残し、既存の別データには重ねない。
+保存先は `C:\Users\Metaverse\rcg-share-data`（作業ツリーの外）に決めた（2026-12-28 マスター判断）。控えは、`tools\share.ps1` が隣の `C:\Users\Metaverse\rcg-share-data.backups` に毎回作る。
+公開版を更新する時は、下の順に進める（**止める → 控え → 移行 → 起動 → 版の印 → 友達のセーブ → 知らせる**）。リポジトリ直下の PowerShell を 1 つ開いたまま、上から実行する。
+2026-12-28 の時点で、この手順はまだ 1 度も実行していない（保存先と控え先のフォルダーも、まだ無い）。
+
+**今の公開版（2026-12-27 16:59 に起動）の場所**: 出しているツリーは `tmp/cti`、友達のセーブは `tmp\cti\src\Server\data-share`、ビルドした物は `tmp\cti\tmp\share\server` と `tmp\cti\tmp\share\client`。
+この版は、コミットする前の作業ツリーからビルドした物なので、git から同じ物は作れない（残っているのは、このビルドした物だけ）。
+上のフォルダー（本体）の `src\Server\data-share` にも 12-05〜12-13 の古いセーブがあるが、今の公開版は読んでいない。移すのは `tmp\cti` の方。
+
+#### 0. 移行前チェック（旧版を止める前）
+
+- [ ] 公開する版のコミットが決まっていて、そのツリーで `git status` が空（`releases.jsonl` に `dirty: false` と残る）。
+- [ ] その版で、必須の E2E（`.\tools\e2e-core.cmd`）が 8 件とも成功し、上の「公開前の確認表」を、旧セーブの写しで済ませてある。
+- [ ] `C:\Users\Metaverse\rcg-share-data` と `C:\Users\Metaverse\rcg-share-data.backups` が、まだ無い（初回だけ。2 回目からは、ある）。
+- [ ] 空き容量がある（セーブは小さいが、控えは 10 世代ぶん残る）。
+- [ ] 友達に止める時刻を知らせ、ルームで遊んでいる途中の人がいない。
+- [ ] 新しい版を **`tmp/cti` からビルドするなら、旧版を止めた後にする**。公開中に同じツリーでビルドすると、公開中の画面（`tmp\share\client`）が新しい版に入れ替わる。
+- [ ] 旧版へ戻せるようにしておくなら、旧版を止めた後・新しい版をビルドする前に、`tmp\share\server` と `tmp\share\client` を別の場所へ写す（下の「失敗した時の戻し方」の 3）。
+
+#### 1. 止める
+
+旧版の窓で Enter を押し、「停止しました」を確かめる。`http://localhost:5451/` が開かなくなったことも見る。
+
+#### 2. 控え（止めた直後の写し）と、件数の記録
 
 ```powershell
-$old = Read-Host '旧版が使っていた保存先の絶対パス'
+$old  = 'C:\Users\Metaverse\projects\roguelike-cardgame\tmp\cti\src\Server\data-share'
 $live = 'C:\Users\Metaverse\rcg-share-data'
-if (Test-Path -LiteralPath $live) {
-    throw '移行先が既にあります。別の未使用の場所を指定してください。'
-} else {
-    Copy-Item -LiteralPath $old -Destination $live -Recurse -Force -ErrorAction Stop
-}
+$keep = 'C:\Users\Metaverse\rcg-share-data.before-migration'
+function Count-Saves($dir) { Get-ChildItem -LiteralPath $dir -Directory -Force | ForEach-Object { '{0} {1}' -f $_.Name, @(Get-ChildItem -LiteralPath $_.FullName -Recurse -File -Force).Count } }
+if (Test-Path -LiteralPath $keep) { throw '控えが既にあります。中身を確かめてから、別の名前にしてください。' }
+Copy-Item -LiteralPath $old -Destination $keep -Recurse -Force -ErrorAction Stop
+Count-Saves $old    # 種類（accounts・saves・bestiary・history・rooms など）ごとのファイルの数。ファイル名は出さない
+Count-Saves $keep   # 上と同じ数になる
 ```
 
-3. 移行時は `powershell -NoProfile -ExecutionPolicy Bypass -File tools\share.ps1 -LocalOnly -DataDirectory $live -ServerPort 15870 -ClientPort 15871` で起動し、検査件数とログインを確かめて Enter で止める。プレイを進める確認は上の試遊用の写しで行う。次回以降は同じ `$live` を使い、旧版から再コピーしない。
-4. 確認済みの版から `powershell -NoProfile -ExecutionPolicy Bypass -File tools\share.ps1 -DataDirectory $live` で公開する。移行しない場合も、旧版が使っていた保存先を絶対パスで指定する。
-5. 最新の記録の版・保存先・控えを照合し、自分で新しい共有先を開いてから友達に知らせる。失敗時は元を上書きせず、控えを別の場所に写して `-LocalOnly` で復旧を確認する。
+#### 3. 移行（初回だけ）
+
+```powershell
+if (Test-Path -LiteralPath $live) { throw '移行先が既にあります。2 回目からは、この段を飛ばします。' }
+Copy-Item -LiteralPath $old -Destination $live -Recurse -Force -ErrorAction Stop
+Count-Saves $live   # 2 の数と同じになる
+```
+
+元（`$old`）は消さない・書き換えない。2 回目からは同じ `$live` を使い、旧版から写し直さない（写し直すと、移行の後に友達が進めた分が消える）。
+
+#### 4. 起動
+
+```powershell
+# (a) まず公開せずに起こし、検査の結果を見る。ログインだけ確かめて Enter で止める（保存先に書き込むので、ランは進めない）
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\share.ps1 -LocalOnly -DataDirectory $live -ServerPort 15870 -ClientPort 15871
+# (b) 公開する（(a) のビルドをそのまま使う。控えと検査は、もう一度行われる）
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\share.ps1 -NoBuild -DataDirectory $live
+```
+
+- [ ] (a) の「控えたセーブを読み込んでいます」の後に、種類ごとに `<種類>: <件数> (failed: 0)` が出る。どの種類も failed が 0 で、アカウントの件数が 0 ではない（空の保存先を読んでいない）。
+      ここの件数は読み込んだ記録の数で、2 のファイルの数とは数え方が違う。次の公開の時に、前回の数と見比べる。
+- [ ] 「控え: C:\Users\Metaverse\rcg-share-data.backups\rcg-…\data」が出る。
+- [ ] 選べるキャラの検査（セラ・シオン・カイン）を通り、(b) で「共有 URL」が出る。
+
+#### 5. 版の印
+
+- [ ] 窓に出た印（「サーバーをビルドしています（12-28 a1b2c3d）」。`-NoBuild` の時は「前回のビルドを使います（…）」）が、公開するつもりのコミット。
+- [ ] 共有 URL を自分の端末で開き、表紙の左下の「版 …」が同じ印。
+- [ ] `tmp\share\releases.jsonl` の最後の行が、`"mode":"Share"`・同じ印・`"dirty":false`・`"dataDirectory":"C:\\Users\\Metaverse\\rcg-share-data"`・今回の控えの場所。
+
+#### 6. 友達のセーブが続くこと
+
+- [ ] 自分の確認用アカウントに、前と同じパスワードで入れる（「アカウントを作る」ではなく、既存の ID で入る）。
+- [ ] 旅の途中だったアカウントでは、メニューに続きが出て、続きから進められる。図鑑のコレクションと旅の記録が、前のまま読める。
+- [ ] 上の「公開前の確認表」の残り（AUTO・帰還・ルーム・スマホ・音・404）。
+- [ ] 友達に新しい URL を知らせ、最初の 1 人に「前の続きから遊べる」ことを確かめてもらう。
+
+確かめ終わったら、まちがえて既定の保存先で起こさないよう、旧保存先の名前を変えておく（消さない）:
+`Rename-Item -LiteralPath $old -NewName 'data-share.moved-to-rcg-share-data'`。
+この後は、`tools\share.cmd` をダブルクリックして何も付けずに起こすと空の保存先になり、検査の件数が 0 と出るので気付ける。**移行した後は、毎回 `-DataDirectory C:\Users\Metaverse\rcg-share-data` を付ける。**
+
+#### 失敗した時の戻し方
+
+どの場合も、元（`$old`）・止めた直後の写し（`$keep`）・`rcg-share-data.backups` の中の世代は、消さない・上書きしない。
+
+1. **写し・検査・起動で失敗した（友達は、まだ新しい版で遊んでいない）**: 公開しない。`$live` は名前を変えて残す（`Rename-Item -LiteralPath $live -NewName 'rcg-share-data.failed-<日付>'`）。
+   窓の文と `tmp\share\server.log`・`server.err.log` を残して、原因を調べる。セーブは `$old` にそのままある。直してから、3 からやり直す。
+2. **公開した後に、セーブの不具合が見つかった**: 窓で Enter を押して止める。`rcg-share-data.backups` のいちばん新しい `rcg-…\data`（公開する直前の状態）を、新しい場所へ写し、
+   `-LocalOnly -DataDirectory <写し> -ServerPort 15870 -ClientPort 15871` で読めることを確かめる。読めたら、`$live` の名前を変えて残し、写しを `$live` の名前にして公開し直す。
+   控えより後に友達が進めた分は戻らない。
+3. **新しい版そのものを取り下げて、旧版へ戻す**: 旧版は、0 で写しておいたビルド（`server` と `client`）と、旧保存先（`$old`。移行の時点の状態）で動かす。
+   新しい版が書いたセーブは、旧版では読めないことがある（ランの保存は、読んだ時に新しい形式へ読み替えて書く）ので、**新しい版で進めた分は捨てる**ことになる。
+   旧版のビルドを直接起こす手順は、まだ用意も確認もしていない（旧版の `share.ps1` は、いつもビルドし直す作りだった）。戻す見込みがあるなら、公開の前に手順を作って試す。
+   用意が無い時は、旧版へは戻さず、公開を止めたまま新しい版を直す。
+
+次回からの更新は、0（移行の行を除く）→ 1 → 4 → 5 → 6。2 と 3 は要らない（`share.ps1` が毎回、起動の前に控える）。
 
 ### 選択できるキャラの設定
 
