@@ -1,6 +1,7 @@
 {
   "id": "enc_w_beat",
   "act": 1,
+  "firstActPool": "wa-forest-shrine",
   "tier": "Weak",
   "enemyIds": [
     "votive_hare"

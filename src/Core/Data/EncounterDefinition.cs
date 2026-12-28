@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using RoguelikeCardGame.Core.Battle.Definitions;
+using RoguelikeCardGame.Core.Run;
 
 namespace RoguelikeCardGame.Core.Data;
 
@@ -12,4 +13,8 @@ public sealed record EncounterDefinition(
     IReadOnlyList<string> EnemyIds)
 {
     public bool EventOnly { get; init; }
+    public string FirstActPool { get; init; } = FirstActPattern.Legacy.Id;
+
+    public bool InRotation(FirstActPattern pattern) =>
+        !EventOnly && (Pool.Act != 1 || FirstActPool == pattern.Id);
 }

@@ -1,6 +1,7 @@
 {
   "id": "enc_e_eclipse",
   "act": 1,
+  "firstActPool": "wa-forest-shrine",
   "tier": "Elite",
   "enemyIds": [
     "day_fox",

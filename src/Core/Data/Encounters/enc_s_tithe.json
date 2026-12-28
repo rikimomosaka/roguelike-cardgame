@@ -1,6 +1,7 @@
 {
   "id": "enc_s_tithe",
   "act": 1,
+  "firstActPool": "wa-forest-shrine",
   "tier": "Strong",
   "enemyIds": [
     "tithe_hook"

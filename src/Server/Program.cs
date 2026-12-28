@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Map;
+using RoguelikeCardGame.Core.Run;
 using RoguelikeCardGame.Server.Abstractions;
 using RoguelikeCardGame.Server.Services;
 using RoguelikeCardGame.Server.Services.FileBacked;
@@ -79,6 +80,14 @@ builder.Services.AddSingleton<DevRelicWriter>(sp =>
     var backupRoot = Path.Combine(repoRoot, "data-local", "backups");
     return new DevRelicWriter(overrideRoot, baseRelicsDir, backupRoot);
 });
+builder.Services.AddSingleton<FirstActPattern>(sp =>
+{
+    var env = sp.GetRequiredService<IHostEnvironment>();
+    if ((env.IsDevelopment() || env.IsEnvironment("E2E"))
+        && sp.GetRequiredService<IConfiguration>()["Run:FirstActPattern"] is { Length: > 0 } id)
+        return FirstActPattern.Find(id) ?? throw new InvalidOperationException($"不明な第1層パターンです（{id}）。");
+    return FirstActPattern.Default;
+});
 builder.Services.AddSingleton<RunStartService>(sp =>
 {
     var provider = sp.GetRequiredService<DataCatalogProvider>();
@@ -88,7 +97,10 @@ builder.Services.AddSingleton<RunStartService>(sp =>
         sp.GetRequiredService<ISaveRepository>(),
         catalogSource: () => sp.GetRequiredService<AdminWorkspace>().Current,
         mapConfigSource: () => provider.CurrentMapConfig)
-        { PinVersion = sp.GetRequiredService<AdminWorkspace>().PinRun };
+        {
+            Pattern = sp.GetRequiredService<FirstActPattern>(),
+            PinVersion = sp.GetRequiredService<AdminWorkspace>().PinRun
+        };
 });
 builder.Services.AddSingleton<BattleSessionStore>();
 builder.Services.AddSingleton<RunFinisher>();

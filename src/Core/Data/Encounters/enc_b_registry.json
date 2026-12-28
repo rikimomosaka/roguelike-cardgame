@@ -1,6 +1,7 @@
 {
   "id": "enc_b_registry",
   "act": 1,
+  "firstActPool": "wa-forest-shrine",
   "tier": "Boss",
   "enemyIds": [
     "lost_registrar"

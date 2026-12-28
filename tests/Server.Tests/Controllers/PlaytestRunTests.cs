@@ -139,12 +139,24 @@ public class PlaytestRunTests : IClassFixture<TempDataFactory>
     }
 
     [Fact]
+    public async Task Development_can_start_a_legacy_run_and_resume_it()
+    {
+        _factory.ResetData();
+        using var factory = _factory.WithWebHostBuilder(builder => builder
+            .UseEnvironment("E2E").UseSetting("Run:FirstActPattern", "legacy"));
+        using var client = await ClientForAsync(factory.CreateClient(), "legacy-pick");
+        (await client.PostAsync("/api/v1/runs/new", null)).EnsureSuccessStatusCode();
+        var snapshot = await client.GetFromJsonAsync<JsonElement>("/api/v1/runs/current");
+        Assert.Equal("legacy", snapshot.GetProperty("run").GetProperty("firstAct").GetProperty("id").GetString());
+    }
+
+    [Fact]
     public async Task Share_OnlyOffersThreeStrikers_ForSoloAndRooms()
     {
         _factory.ResetData();
         // TempDataFactory が閉じるルームだけ開け、キャラは実際の Share 設定を使う。
         using var factory = _factory.WithWebHostBuilder(builder => builder
-            .UseEnvironment("Share").UseSetting("Rooms:Enabled", "true"));
+            .UseEnvironment("Share").UseSetting("Rooms:Enabled", "true").UseSetting("Run:FirstActPattern", "legacy"));
         using var client = await ClientForAsync(factory.CreateClient(), "share-pick");
         var characters = await client.GetFromJsonAsync<JsonElement>("/api/v1/catalog/characters");
         string[] strikers = ["default", "striker_shion", "striker_cain"];
@@ -166,7 +178,10 @@ public class PlaytestRunTests : IClassFixture<TempDataFactory>
         foreach (var id in strikers)
         {
             (await client.PostAsJsonAsync("/api/v1/rooms/current/character", new { characterId = id })).EnsureSuccessStatusCode();
-            (await client.PostAsJsonAsync("/api/v1/runs/new?force=true", new { characterIds = new[] { id } })).EnsureSuccessStatusCode();
+            using var response = await client.PostAsJsonAsync("/api/v1/runs/new?force=true", new { characterIds = new[] { id } });
+            response.EnsureSuccessStatusCode();
+            var snapshot = await response.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal("wa-forest-shrine", snapshot.GetProperty("run").GetProperty("firstAct").GetProperty("id").GetString());
         }
     }
 

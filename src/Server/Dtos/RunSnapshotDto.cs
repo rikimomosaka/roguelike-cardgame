@@ -67,6 +67,8 @@ public sealed record RunStateDto(
     string HostMemberId,
     IReadOnlyList<RunPartyMemberStateDto> PartyMembers)
 {
+    public FirstActPattern FirstAct { get; init; } = FirstActPattern.Legacy;
+
     /// <summary>イベント等で得た、ラン中ずっと続く能力値の補正。</summary>
     public RunStatBonusesDto StatBonuses { get; init; } = new(0, 0, 0, 0);
 
@@ -231,6 +233,7 @@ public static class RunSnapshotDtoMapper
             RunPartyAccess.EffectiveHostMemberId(s),
             partyMembers)
         {
+            FirstAct = FirstActPattern.Find(s.FirstActPatternId)!,
             StatBonuses = s.StatBonuses is { } bonus
                 ? new RunStatBonusesDto(bonus.Attack, bonus.Defense, bonus.Energy, bonus.Draw)
                 : new RunStatBonusesDto(0, 0, 0, 0),

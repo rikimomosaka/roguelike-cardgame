@@ -66,6 +66,9 @@ public sealed record RunState(
     /// <summary>JSON スキーマバージョン。v12 = ゴールドを10倍の単位へ換算。</summary>
     public const int CurrentSchemaVersion = 12;
 
+    // 旧セーブは項目がないため従来のまま。新規ランだけファクトリで既定を設定する。
+    public string FirstActPatternId { get; init; } = FirstActPattern.Legacy.Id;
+
     /// <summary>The representative member used by the legacy root projection.</summary>
     public string HostMemberId { get; init; } = string.Empty;
 
@@ -160,6 +163,7 @@ public sealed record RunState(
 
         return state with
         {
+            FirstActPatternId = FirstActPattern.Default.Id,
             HostMemberId = RunPartyAccess.DefaultHostMemberId,
             PartyMembers = ImmutableArray.Create(RunPartyAccess.FromLegacyRoot(
                 state,
@@ -261,6 +265,8 @@ public sealed record RunState(
     /// <summary>構造的不変条件を検査する。違反があれば理由文字列、問題なければ null。</summary>
     public string? Validate()
     {
+        if (FirstActPattern.Find(FirstActPatternId) is null)
+            return $"不明な第1層パターンです（{FirstActPatternId}）。";
         if (SchemaVersion != CurrentSchemaVersion)
             return $"SchemaVersion must be {CurrentSchemaVersion} (got {SchemaVersion})";
         if (VisitedNodeIds.IsDefault) return "VisitedNodeIds must not be default";

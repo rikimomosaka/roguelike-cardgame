@@ -58,7 +58,7 @@ public static class TutorialBattle
             nowUtc,
             characterId: CharacterId,
             runId: "tutorial");
-        run = run with { Relics = ImmutableArray.Create(RelicId) };
+        run = run with { FirstActPatternId = FirstActPattern.Legacy.Id, Relics = ImmutableArray.Create(RelicId) };
         run = run with { Backpack = BackpackState.FromItems([PotionId]) };
         return BattlePlaceholder.StartEncounter(run, EncounterId, catalog);
     }

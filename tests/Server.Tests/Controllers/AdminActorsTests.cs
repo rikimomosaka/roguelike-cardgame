@@ -36,7 +36,7 @@ public class AdminActorsTests
         """);
 
     private static WorkItem Pair() => Item("encounters", """
-        {"id":"enc_0001","act":1,"tier":"Weak","enemyIds":["foe_0001","foe_0001"]}
+        {"id":"enc_0001","act":1,"firstActPool":"wa-forest-shrine","tier":"Weak","enemyIds":["foe_0001","foe_0001"]}
         """);
 
     private static WorkItem Unit() => Item("units", """

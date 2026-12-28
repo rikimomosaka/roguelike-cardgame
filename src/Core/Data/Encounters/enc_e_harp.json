@@ -1,6 +1,7 @@
 {
   "id": "enc_e_harp",
   "act": 1,
+  "firstActPool": "wa-forest-shrine",
   "tier": "Elite",
   "enemyIds": [
     "harp_hart"

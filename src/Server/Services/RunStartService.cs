@@ -25,6 +25,7 @@ public sealed class RunStartService
     private readonly Func<DateTimeOffset> _now;
     private readonly Func<int> _seedSource;
     public Action<RunState, DataCatalog>? PinVersion { get; init; }
+    public FirstActPattern Pattern { get; init; } = FirstActPattern.Default;
 
     public RunStartService(
         IDungeonMapGenerator generator,
@@ -117,14 +118,8 @@ public sealed class RunStartService
         // NodeEffectResolver.Resolve が Unknown マスに踏み込んだ時点で解決し cache に追記する。
         var resolutions = ImmutableDictionary<int, TileKind>.Empty;
         // Encounter 用に seed+2..+5 を割り当てる (seed+1 は以前 UnknownResolver で使用していたが不要になった)。
-        var queueWeak = EncounterQueue.Initialize(
-            new EnemyPool(Act: 1, Tier: EnemyTier.Weak), catalog, new SystemRng(unchecked(seed + 2)));
-        var queueStrong = EncounterQueue.Initialize(
-            new EnemyPool(Act: 1, Tier: EnemyTier.Strong), catalog, new SystemRng(unchecked(seed + 3)));
-        var queueElite = EncounterQueue.Initialize(
-            new EnemyPool(Act: 1, Tier: EnemyTier.Elite), catalog, new SystemRng(unchecked(seed + 4)));
-        var queueBoss = EncounterQueue.Initialize(
-            new EnemyPool(Act: 1, Tier: EnemyTier.Boss), catalog, new SystemRng(unchecked(seed + 5)));
+        ImmutableArray<string> Queue(EnemyTier tier, int offset) =>
+            EncounterQueue.Initialize(new EnemyPool(1, tier), catalog, new SystemRng(unchecked(seed + offset)), Pattern);
 
         var state = RunState.NewPartyRun(
             catalog,
@@ -132,14 +127,15 @@ public sealed class RunStartService
             rngSeed: unchecked((ulong)(uint)seed),
             startNodeId: map.StartNodeId,
             unknownResolutions: resolutions,
-            encounterQueueWeak: queueWeak,
-            encounterQueueStrong: queueStrong,
-            encounterQueueElite: queueElite,
-            encounterQueueBoss: queueBoss,
+            encounterQueueWeak: Queue(EnemyTier.Weak, 2),
+            encounterQueueStrong: Queue(EnemyTier.Strong, 3),
+            encounterQueueElite: Queue(EnemyTier.Elite, 4),
+            encounterQueueBoss: Queue(EnemyTier.Boss, 5),
             nowUtc: _now());
         // NewPartyRun はホスト以外を「不在」で作る。1 つのアカウントで全員を動かすので、全員その場にいる扱いにする。
         state = state with
         {
+            FirstActPatternId = Pattern.Id,
             PartyMembers = ImmutableArray.CreateRange(state.PartyMembers.Select(member =>
                 member with { ControlMode = RunMemberControlMode.Human })),
         };

@@ -9,6 +9,7 @@ using RoguelikeCardGame.Core.Random;
 using RoguelikeCardGame.Core.Run;
 using RoguelikeCardGame.Server.Abstractions;
 using RoguelikeCardGame.Server.Services;
+using RoguelikeCardGame.Server.Dtos;
 using Xunit;
 
 namespace RoguelikeCardGame.Server.Tests.Services;
@@ -16,6 +17,36 @@ namespace RoguelikeCardGame.Server.Tests.Services;
 public class RunStartServiceTests
 {
     private static readonly DateTimeOffset FixedNow = new(2026, 4, 22, 0, 0, 0, TimeSpan.Zero);
+
+    [Theory]
+    [InlineData("wa-forest-shrine", 20)]
+    [InlineData("legacy", 21)]
+    public async Task First_act_pattern_owns_all_four_queues_and_survives_reload(string id, int count)
+    {
+        var data = EmbeddedDataLoader.LoadCatalog();
+        var service = new RunStartService(new FlakeyGenerator(0, StubMap()), MapGenerationConfigLoader.LoadAct1(),
+            new InMemorySaveRepository(), seedSource: () => 58)
+            { Pattern = FirstActPattern.Find(id)! };
+        var (state, map) = await service.StartAsync("alice", CancellationToken.None);
+        var saved = RunStateSerializer.Serialize(state);
+        var loaded = RunStateSerializer.Deserialize(saved);
+        Assert.Equal(id, loaded.FirstActPatternId);
+        Assert.Equal(id, RunSnapshotDtoMapper.From(loaded, map, data).Run.FirstAct.Id);
+        var ids = loaded.EncounterQueueWeak.Concat(loaded.EncounterQueueStrong)
+            .Concat(loaded.EncounterQueueElite).Concat(loaded.EncounterQueueBoss).ToArray();
+        Assert.Equal(count, ids.Distinct().Count());
+        Assert.All(ids, key => Assert.Equal(id, data.Encounters[key].FirstActPool));
+        if (id != "legacy") return;
+
+        var old = System.Text.Json.Nodes.JsonNode.Parse(saved)!.AsObject();
+        Assert.True(old.Remove("firstActPatternId"));
+        var resumed = RunStateSerializer.Deserialize(old.ToJsonString());
+        Assert.Equal("legacy", resumed.FirstActPatternId);
+        Assert.Equal(state.EncounterQueueWeak.ToArray(), resumed.EncounterQueueWeak.ToArray());
+        Assert.Equal(state.EncounterQueueStrong.ToArray(), resumed.EncounterQueueStrong.ToArray());
+        Assert.Equal(state.EncounterQueueElite.ToArray(), resumed.EncounterQueueElite.ToArray());
+        Assert.Equal(state.EncounterQueueBoss.ToArray(), resumed.EncounterQueueBoss.ToArray());
+    }
 
     [Fact]
     public async Task StartAsync_RetriesSeedOnMapGenerationException()
@@ -33,6 +64,7 @@ public class RunStartServiceTests
         var (state, map) = await service.StartAsync("alice", CancellationToken.None);
 
         Assert.Equal(4, gen.Calls);
+        Assert.Equal("wa-forest-shrine", state.FirstActPatternId);
         Assert.Equal(StubMap(), map);
         Assert.Equal(1004UL, state.RngSeed);
         Assert.NotNull(await saves.TryLoadAsync("alice", CancellationToken.None));

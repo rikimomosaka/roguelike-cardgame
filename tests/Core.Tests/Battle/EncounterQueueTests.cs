@@ -4,6 +4,7 @@ using RoguelikeCardGame.Core.Battle;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Battle.Definitions;
 using RoguelikeCardGame.Core.Random;
+using RoguelikeCardGame.Core.Run;
 using Xunit;
 
 namespace RoguelikeCardGame.Core.Tests.Battle;
@@ -18,7 +19,7 @@ public class EncounterQueueTests
         var cat = Cat();
         var pool = new EnemyPool(1, EnemyTier.Weak);
         var q = EncounterQueue.Initialize(pool, cat, new SystemRng(42));
-        var expected = cat.Encounters.Values.Where(e => e.Pool == pool && !e.EventOnly).Select(e => e.Id).OrderBy(s => s).ToArray();
+        var expected = cat.Encounters.Values.Where(e => e.Pool == pool && e.InRotation(FirstActPattern.Default)).Select(e => e.Id).OrderBy(s => s).ToArray();
         var actual = q.OrderBy(s => s).ToArray();
         Assert.Equal(expected, actual);
     }
@@ -35,10 +36,10 @@ public class EncounterQueueTests
         var ids = EncounterQueue.Initialize(pool, cat, new SystemRng(42));
         Assert.Equal(formations, ids.Length);
         var active = ids.SelectMany(id => cat.Encounters[id].EnemyIds).Distinct().ToArray();
-        var retired = cat.Encounters.Values.Where(e => e.Pool.Act == 1 && e.EventOnly)
+        var legacy = cat.Encounters.Values.Where(e => e.Pool.Act == 1 && e.InRotation(FirstActPattern.Legacy))
             .SelectMany(e => e.EnemyIds).Distinct().ToArray();
-        Assert.Equal(26, retired.Length);
-        Assert.Empty(active.Intersect(retired));
+        Assert.Equal(26, legacy.Length);
+        Assert.Empty(active.Intersect(legacy));
         Assert.Equal(enemies, active.Length);
         foreach (var id in active)
         {

@@ -1,6 +1,7 @@
 {
   "id": "enc_w_needles",
   "act": 1,
+  "firstActPool": "wa-forest-shrine",
   "tier": "Weak",
   "enemyIds": [
     "pin_kingfisher"

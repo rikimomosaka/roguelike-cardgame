@@ -1326,6 +1326,7 @@ function knownPropertiesFor(
     add('tier', 'Weak')
     add('enemyIds', [])
     add('eventOnly', false)
+    add('firstActPool', 'wa-forest-shrine')
   }
   if (contentKind === 'enemies' && path === '$') {
     add('hp', 30)
@@ -1484,6 +1485,10 @@ function optionsFor(
       : choices('eventRarities', meta.eventRarities)
     case 'act': case 'tiers': return choices('acts', [1, 2, 3])
     case 'tier': return choices('tiers', meta.tiers)
+    case 'firstActPool': return [
+      { value: 'wa-forest-shrine', label: '森の祠' },
+      { value: 'legacy', label: '従来' },
+    ]
     case 'costDuration': return choices('costDurations', ['untilPlayed', 'untilTurnEnd'])
     case 'aiProfileId': return [{
       value: 'low_cost_combo',
@@ -1733,7 +1738,7 @@ const LABELS: Record<string, string> = {
   id: 'ID', code: '管理番号', name: '名前', displayName: '表示名', description: '説明', flavor: 'フレーバー',
   rarity: 'レアリティ', cardType: 'カード種別', cost: 'コスト', effects: '効果', upgradedEffects: '強化後の効果',
   upgradedCost: '強化後コスト', upgradedDescription: '強化後説明', versions: 'バージョン', activeVersion: '使用中バージョン',
-  hidden:'教材専用（非表示）', preparing:'準備中', cardCodeNumber:'クラス内の管理番号', eventOnly:'イベント限定',
+  hidden:'教材専用（非表示）', preparing:'準備中', cardCodeNumber:'クラス内の管理番号', eventOnly:'イベント限定', firstActPool:'第1層での出現先',
   summonDropPercent:'サモンのドロップ率（%）',
   hp: 'HP', maxHp: '最大HP', act: '層', tier: '区分', moves: '行動', initialMoveId: '最初の行動',
   deck: '初期デッキ', cardId: 'カードID', count: '枚数', upgraded: '強化済み', priority: 'CPU優先度',

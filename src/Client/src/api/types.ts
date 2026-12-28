@@ -197,6 +197,7 @@ export type RunHistoryDto = RunResultDto[]
 export type RunStateDto = {
   schemaVersion: number
   currentAct: number
+  firstAct?: { id: string; name: string }
   currentNodeId: number
   visitedNodeIds: number[]
   unknownResolutions: Record<number, TileKind>

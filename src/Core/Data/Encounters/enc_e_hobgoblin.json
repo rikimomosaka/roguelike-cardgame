@@ -1,1 +1,1 @@
-{ "id": "enc_e_hobgoblin", "act": 1, "tier": "Elite", "enemyIds": ["hobgoblin"], "eventOnly": true }
+{ "id": "enc_e_hobgoblin", "act": 1, "tier": "Elite", "enemyIds": ["hobgoblin"], "firstActPool": "legacy" }

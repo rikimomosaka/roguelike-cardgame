@@ -1,6 +1,7 @@
 {
   "id": "enc_s_shards",
   "act": 1,
+  "firstActPool": "wa-forest-shrine",
   "tier": "Strong",
   "enemyIds": [
     "split_heron"

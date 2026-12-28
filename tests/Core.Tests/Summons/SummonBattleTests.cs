@@ -80,7 +80,10 @@ public class SummonBattleTests
         // 旧ランは保存済みの抽選列・進行中の編成をそのまま参照する。
         var old = SoloRun(HurtWorm) with { EncounterQueueWeak = ["enc_w_jaw_worm", "enc_w_cave_bats"] };
         old = BattlePlaceholder.Start(old, new EnemyPool(1, EnemyTier.Weak), Catalog, new SequentialRng(8));
-        var loaded = RunStateSerializer.Deserialize(RunStateSerializer.Serialize(old));
+        var save = System.Text.Json.Nodes.JsonNode.Parse(RunStateSerializer.Serialize(old))!.AsObject();
+        Assert.True(save.Remove("firstActPatternId"));
+        var loaded = RunStateSerializer.Deserialize(save.ToJsonString());
+        Assert.Equal("legacy", loaded.FirstActPatternId);
 
         Assert.Equal("enc_w_cave_bats", loaded.EncounterQueueWeak[0]);
         Assert.Equal("enc_w_jaw_worm", loaded.ActiveBattle!.EncounterId);
@@ -108,7 +111,7 @@ public class SummonBattleTests
     [Fact]
     public void Every_new_first_act_source_can_drop_be_claimed_and_return_with_damage()
     {
-        var sources = Catalog.Encounters.Values.Where(e => e.Pool.Act == 1 && !e.EventOnly)
+        var sources = Catalog.Encounters.Values.Where(e => e.Pool.Act == 1 && e.InRotation(FirstActPattern.Default))
             .SelectMany(e => e.EnemyIds).Distinct().ToArray();
         Assert.Equal(25, sources.Length);
         foreach (var id in sources)

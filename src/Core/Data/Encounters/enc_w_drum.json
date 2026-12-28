@@ -1,6 +1,7 @@
 {
   "id": "enc_w_drum",
   "act": 1,
+  "firstActPool": "wa-forest-shrine",
   "tier": "Weak",
   "enemyIds": [
     "mill_tortoise",

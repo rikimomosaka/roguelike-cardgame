@@ -1,6 +1,7 @@
 {
   "id": "enc_b_oaths",
   "act": 1,
+  "firstActPool": "wa-forest-shrine",
   "tier": "Boss",
   "enemyIds": [
     "vow_lion"

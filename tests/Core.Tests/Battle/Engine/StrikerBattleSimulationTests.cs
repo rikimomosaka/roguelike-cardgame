@@ -194,7 +194,7 @@ public sealed partial class StrikerBattleSimulationTests
 
     private static IEnumerable<string> FirstActEncounters() =>
         Catalog.Encounters.Values
-            .Where(e => e.Pool.Act == 1 && !e.EventOnly)
+            .Where(e => e.Pool.Act == 1 && e.InRotation(FirstActPattern.Default))
             .Select(e => e.Id)
             .OrderBy(id => id, StringComparer.Ordinal);
 

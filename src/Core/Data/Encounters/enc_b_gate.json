@@ -1,6 +1,7 @@
 {
   "id": "enc_b_gate",
   "act": 1,
+  "firstActPool": "wa-forest-shrine",
   "tier": "Boss",
   "enemyIds": [
     "root_gate"

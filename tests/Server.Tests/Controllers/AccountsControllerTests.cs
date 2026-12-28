@@ -177,7 +177,8 @@ public sealed class TempDataFactory : WebApplicationFactory<Program>
                 var gen = sp.GetRequiredService<RoguelikeCardGame.Core.Map.IDungeonMapGenerator>();
                 var cfg = sp.GetRequiredService<RoguelikeCardGame.Core.Map.MapGenerationConfig>();
                 var saves = sp.GetRequiredService<RoguelikeCardGame.Server.Abstractions.ISaveRepository>();
-                return new RunStartService(gen, cfg, saves, seedSource: () => 58);
+                return new RunStartService(gen, cfg, saves, seedSource: () => 58)
+                    { Pattern = sp.GetRequiredService<RoguelikeCardGame.Core.Run.FirstActPattern>() };
             });
         });
     }

@@ -4,6 +4,7 @@ using System.Linq;
 using RoguelikeCardGame.Core.Battle.Definitions;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Random;
+using RoguelikeCardGame.Core.Run;
 
 namespace RoguelikeCardGame.Core.Battle;
 
@@ -13,9 +14,11 @@ namespace RoguelikeCardGame.Core.Battle;
 /// </summary>
 public static class EncounterQueue
 {
-    public static ImmutableArray<string> Initialize(EnemyPool pool, DataCatalog data, IRng rng)
+    public static ImmutableArray<string> Initialize(EnemyPool pool, DataCatalog data, IRng rng,
+        FirstActPattern? pattern = null)
     {
-        var ids = data.Encounters.Values.Where(e => !e.EventOnly && e.Pool == pool).Select(e => e.Id).ToList();
+        pattern ??= FirstActPattern.Default;
+        var ids = data.Encounters.Values.Where(e => e.Pool == pool && e.InRotation(pattern)).Select(e => e.Id).ToList();
         // Fisher-Yates
         for (int i = ids.Count - 1; i > 0; i--)
         {

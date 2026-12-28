@@ -1,6 +1,7 @@
 {
   "id": "enc_s_river",
   "act": 1,
+  "firstActPool": "wa-forest-shrine",
   "tier": "Strong",
   "enemyIds": [
     "lantern_carp",

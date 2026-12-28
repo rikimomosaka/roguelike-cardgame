@@ -3,6 +3,7 @@ using RoguelikeCardGame.Core.Battle.Definitions.Loaders;
 using RoguelikeCardGame.Core.Cards;
 using RoguelikeCardGame.Core.Events;
 using RoguelikeCardGame.Core.Tutorial;
+using RoguelikeCardGame.Core.Run;
 
 namespace RoguelikeCardGame.Core.Data;
 
@@ -98,8 +99,9 @@ public static partial class AuthoringCandidate
     private static void ValidateRoutes(DataCatalog basis, DataCatalog data, DefinitionEdit[] edits,
         Func<CharacterDefinition, bool> playable)
     {
-        foreach (var pool in basis.Encounters.Values.Where(e => !e.EventOnly).Select(e => e.Pool).Distinct())
-            if (!data.Encounters.Values.Any(e => !e.EventOnly && e.Pool == pool))
+        foreach (var pattern in FirstActPattern.All)
+        foreach (var pool in basis.Encounters.Values.Where(e => e.InRotation(pattern)).Select(e => e.Pool).Distinct())
+            if (!data.Encounters.Values.Any(e => e.InRotation(pattern) && e.Pool == pool))
                 throw new DataCatalogException($"第{pool.Act}層 {pool.Tier} の通常抽選に編成がありません。");
 
         var eventEffects = data.Events.Values.Where(e => !e.Tiers.IsDefaultOrEmpty)

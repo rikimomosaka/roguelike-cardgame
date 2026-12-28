@@ -95,7 +95,7 @@ public sealed partial class AdminTrial(AdminWorkspace workspace, IDungeonMapGene
             pool = data.Encounters.TryGetValue(encounter, out var selectedEncounter) ? selectedEncounter.Pool
                 : throw new InvalidDataException($"encounters/{encounter} が反映候補にありません。");
         if (string.IsNullOrEmpty(encounter))
-            encounter = data.Encounters.Values.OrderBy(e => e.Id).FirstOrDefault(e => e.Pool == pool && !e.EventOnly)?.Id
+            encounter = data.Encounters.Values.OrderBy(e => e.Id).FirstOrDefault(e => e.Pool == pool && e.InRotation(FirstActPattern.Default))?.Id
                 ?? throw new InvalidDataException($"第{pool.Act}層 {pool.Tier} の編成を選んでください。");
         if (request.Unit != null && !data.TryGetUnit(request.Unit, out _))
             throw new InvalidDataException($"召喚元 {request.Unit} が候補にありません。");
@@ -119,7 +119,8 @@ public sealed partial class AdminTrial(AdminWorkspace workspace, IDungeonMapGene
             && (!request.Normal || workspace.Playable(h)))
             .OrderBy(h => h.Id).Select(h => h.Id).Take(setup.Party - 1)).ToArray();
         var start = new RunStartService(generator, provider.CurrentMapConfig, new MemorySave(),
-            () => DateTimeOffset.UnixEpoch, () => setup.Seed, () => data);
+            () => DateTimeOffset.UnixEpoch, () => setup.Seed, () => data)
+        { Pattern = FirstActPattern.Find(data.Encounters[encounter].FirstActPool)! };
         var (run, map) = await start.StartAsync("trial", heroes, request.Character == null && !request.Normal && setup.Deck is {Length:>0} ? setup.Deck : null, ct);
         var act = startAct ?? (request.Event == null ? pool.Act : setup.Act);
         if (act != pool.Act && startAct != null) throw new InvalidDataException("同じ層の編成を選んでください。");

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using RoguelikeCardGame.Core.Battle.Definitions;
+using RoguelikeCardGame.Core.Run;
 
 namespace RoguelikeCardGame.Core.Data;
 
@@ -44,8 +45,12 @@ public static class EncounterJsonLoader
                 throw new EncounterJsonException($"enemyIds が空 (id={id})");
 
             if (act is < 1 or > 3) throw new EncounterJsonException($"{id} の層は 1〜3 です。");
+            var firstActPool = root.TryGetProperty("firstActPool", out var p) ? p.GetString() : FirstActPattern.Legacy.Id;
+            if (firstActPool is null || FirstActPattern.Find(firstActPool) is null)
+                throw new EncounterJsonException($"{id} の第1層パターンが不明です（{firstActPool}）。");
             return new EncounterDefinition(id, new EnemyPool(act, tier), enemyIds)
             {
+                FirstActPool = firstActPool,
                 EventOnly = root.TryGetProperty("eventOnly", out var only) && only.GetBoolean()
             };
         }
