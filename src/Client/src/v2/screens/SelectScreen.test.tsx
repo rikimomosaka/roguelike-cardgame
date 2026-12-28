@@ -1,6 +1,7 @@
 // キャラクター選択: 1 人で始める時と、チームを組む時（サーバーの設定で 2 人以上になる時だけ）。
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApiError } from '../../api/client'
 import { TooltipHost } from '../../components/Tooltip'
 import { SelectScreen } from './SelectScreen'
 
@@ -108,7 +109,10 @@ describe('キャラクター選択', () => {
       const { onStarted } = await open(1)
       expect(slot()!.textContent).toContain('なし')
       expect(slot()!.textContent).not.toContain('準備中')
+      // 枠のそばに、持ち込んだ札がどうなるかを書く。
+      expect(slot()!.textContent).toContain('クリア・帰還で戻り、敗北・放棄で失います')
       await press('選ぶ')
+      expect(screen.getByRole('dialog').textContent).toContain('持ち込むとコレクションから減ります。クリア・帰還で戻り、敗北・放棄では失います。')
       expect(screen.getByRole('dialog').textContent).toContain('レアリティが高すぎます。')
       expect(button(`${DRAKE}（選べません）`)).toHaveAttribute('aria-disabled', 'true')
       expect(button('この札を持ち込む')).toBeDisabled()
@@ -119,6 +123,50 @@ describe('キャラクター選択', () => {
       expect(api.startRunCarrying).toHaveBeenCalledExactlyOnceWith('aki', false, ['default'], WOLF)
       expect(api.startNewRun).not.toHaveBeenCalled()
       expect(onStarted).toHaveBeenCalledExactlyOnceWith('持ち込んだラン')
+    })
+
+    it('同じ札を何枚か持っていれば、1 つにまとめて枚数を添える。何人かで行く時は、札の行き先を書く', async () => {
+      api.fetchSummonCarry.mockResolvedValue({ link: 'connected', options: [{ cardId: WOLF, allowed: true }, { cardId: DRAKE, allowed: true }, { cardId: WOLF, allowed: true }] })
+      await open(4)
+      await join('カイン', 'シオン')
+      await press('選ぶ')
+      const sheet = within(screen.getByRole('dialog'))
+      expect(sheet.getAllByRole('button', { name: WOLF })).toHaveLength(1)
+      expect(sheet.getByLabelText('2枚').textContent).toBe('×2')
+      expect(sheet.queryByLabelText('1枚')).toBeNull()
+      expect(screen.getByRole('dialog').textContent).toContain('先頭のキャラクターのデッキに入ります')
+      await press(WOLF)
+      await press('この札を持ち込む')
+      await press('ゲームを開始する')
+      expect(api.startRunCarrying).toHaveBeenCalledExactlyOnceWith('aki', false, ['striker_cain', 'striker_shion'], WOLF)
+    })
+
+    it('「もう持っていない」と断られたら（409）、サーバーの文を出して、一覧を取り直す。選んでいた札が無くなっていれば、外す', async () => {
+      api.fetchSummonCarry.mockResolvedValue({ link: 'connected', options: [{ cardId: WOLF, allowed: true }] })
+      await open(1)
+      await pick(WOLF)
+      api.startRunCarrying.mockRejectedValueOnce(new ApiError(409, JSON.stringify({ title: '選んだ札がコレクションにありません。' })))
+      api.fetchSummonCarry.mockResolvedValue({ link: 'connected', options: [] })
+      await press('ゲームを開始する')
+      expect(screen.getByRole('alert')).toHaveTextContent('選んだ札がコレクションにありません。')
+      expect(api.fetchSummonCarry).toHaveBeenCalledTimes(2)
+      expect(slot()!.textContent).toContain('なし')
+      // もう一度押すと、札なしで始まる。
+      await press('ゲームを開始する')
+      expect(api.startNewRun).toHaveBeenCalledExactlyOnceWith('aki', false, ['default'])
+    })
+
+    it('上限を超える・ID が違うと断られたら（400）、サーバーの文を出す。一覧は取り直さず、選んだ札もそのまま', async () => {
+      api.fetchSummonCarry.mockResolvedValue({ link: 'connected', options: [{ cardId: WOLF, allowed: true }] })
+      await open(1)
+      await pick(WOLF)
+      api.startRunCarrying.mockRejectedValueOnce(new ApiError(400, JSON.stringify({ title: '持ち込みはコスト2までです。' })))
+      await press('ゲームを開始する')
+      expect(screen.getByRole('alert')).toHaveTextContent('持ち込みはコスト2までです。')
+      // 知らせの行が出ている間は、枠の添え書きを出さない（枠を 2 行までに収める）。
+      expect(slot()!.textContent).not.toContain('敗北・放棄で失います')
+      expect(api.fetchSummonCarry).toHaveBeenCalledTimes(1)
+      expect(slot()!.textContent).not.toContain('なし')
     })
 
     it('外せば、今までどおりの頼み方に戻る', async () => {

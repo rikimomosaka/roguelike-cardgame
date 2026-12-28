@@ -339,12 +339,12 @@ button.kv-bandslot:is(:hover, :focus-visible) { outline: none; box-shadow: 0 0 0
 .kv-ability__cost { flex: 0 1 auto; min-width: 0; font-size: var(--kv-fs-xs); line-height: 1.35; color: #5ce1ff; white-space: nowrap; }
 .kv-ability__desc { font-size: var(--kv-fs-sm); line-height: 1.55; }
 
-/* サモンカードの持ち込みの枠（screens/CarrySlot.tsx）: 開始のボタンの左に 1 行（特性・戦技・奥義の欄を狭めない）。「準備中」の注意は、その下に小さく。 */
+/* サモンカードの持ち込みの枠（screens/CarrySlot.tsx）: 開始のボタンの左に 1 行（特性・戦技・奥義の欄を狭めない）。持ち込んだ札の決まり・「準備中」の注意は、その下に小さく 1 行だけ（全文は、選ぶ窓に書く）。 */
 .kv-carry { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 8px; padding: 3px 4px 3px 11px; background: rgba(7, 10, 28, 0.38); box-shadow: inset 0 0 0 2px rgba(188, 148, 255, 0.3); color: var(--kv-text-soft); }
 .kv-carry h3 { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: var(--kv-fs-xs); font-weight: 400; color: var(--kv-text); white-space: nowrap; }
 .kv-carry__now { overflow: hidden; font-size: var(--kv-fs-sm); white-space: nowrap; text-overflow: ellipsis; color: var(--kv-gold-hi); }
 .kv-carry__now[data-none] { color: var(--kv-text-faint); }
-.kv-carry__note { grid-column: 1 / -1; margin: 0; font-size: var(--kv-fs-xs); line-height: 1.4; color: var(--kv-text-faint); }
+.kv-carry__note { grid-column: 1 / -1; margin: 0; overflow: hidden; font-size: var(--kv-fs-xs); line-height: 1.4; white-space: nowrap; text-overflow: ellipsis; color: var(--kv-text-faint); }
 .kv-carrysheet { grid-template-rows: auto minmax(0, 1fr) auto; height: 672px; }
 .kv-carrysheet__none { align-self: center; justify-self: center; max-width: 620px; line-height: 1.7; text-align: center; }
 .kv-carrysheet__foot { align-items: center; padding-top: 12px; }
@@ -360,6 +360,9 @@ button.kv-bandslot:is(:hover, :focus-visible) { outline: none; box-shadow: 0 0 0
 }
 .kv-carrysheet .kv-pick:focus-visible { outline: 2px solid var(--kv-crystal); outline-offset: 8px; }
 .kv-carrysheet .kv-pick[data-locked] { filter: saturate(0.2) brightness(0.55); }
+/* 同じ札を何枚か持っている時の「×枚数」（札の右下。図鑑の敵のデッキと同じ見た目）。 */
+.kv-carrysheet__one { position: relative; }
+.kv-carrysheet__one > b { position: absolute; right: -6px; bottom: -6px; z-index: 2; min-width: 32px; padding: 0 4px 1px; background: var(--kv-well); box-shadow: 0 0 0 2px var(--kv-silver), 0 0 0 4px var(--kv-night); font-size: var(--kv-fs-md); font-weight: 400; line-height: 22px; text-align: center; color: var(--kv-text); pointer-events: none; }
 
 .kv-select__go { display: flex; align-items: center; gap: 12px; }
 .kv-select__say { flex: 1; min-width: 0; display: grid; gap: 4px; }

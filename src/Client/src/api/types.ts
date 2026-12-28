@@ -323,6 +323,11 @@ export type BestiaryDto = {
   allyCharacters: BestiaryCharacterDto[]
   /** ランから持ち帰ったサモンカード（手に入れた順。同じ物も 1 枚ずつ）。古いサーバーでは無い。 */
   summonCollection?: string[]
+  /**
+   * コレクションの札を、次の旅へ持ち込めるか（summonCollection と同じ順・同じ枚数。持ち込めない時は reason に訳）。
+   * 持ち込みを受け付けないサーバーでは無い（api/summonCarry.ts）。
+   */
+  summonCarryOptions?: { cardId: string; canCarry: boolean; reason: string | null }[]
 }
 
 export type BestiaryCharacterDto = {
@@ -1044,6 +1049,8 @@ export type RoomSeatDto = {
   ready: boolean
   /** ハブにつながっているか。 */
   connected: boolean
+  /** 持ち込むサモンカード（選んでいなければ null。持ち込みを受け付けないサーバーでは無い）。 */
+  summonCardId?: string | null
 }
 
 /** ルーム（番号で集まって一緒に遊ぶ）。myMemberId は、問い合わせた人の席。 */

@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { fetchPartyLimit } from '../../api/party'
 import { startNewRun } from '../../api/runs'
-import { startRunCarrying } from '../../api/summonCarry'
+import { canCarry, isCarryConflict, startRunCarrying } from '../../api/summonCarry'
 import type { RunSnapshotDto } from '../../api/types'
 import { useAccount } from '../../context/AccountContext'
 import { useBackKey } from '../ui/useBackKey'
@@ -32,8 +32,8 @@ export function SelectScreen({ force, onStarted, onBack }: Props) {
   const [starting, setStarting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const startingRef = useRef(false)
-  /** 持ち込むサモンカード（1 枚まで。api/summonCarry.ts。サーバーとつながるまでは、開発サーバーでだけ画面が出る）。 */
-  const carry = useSummonCarry(accountId)
+  /** 持ち込むサモンカード（1 枚まで。api/summonCarry.ts。サーバーの合図が無い間は、開発サーバーでだけ画面が出る）。 */
+  const { offer: carry, refresh: refreshCarry } = useSummonCarry(accountId)
   const [carried, setCarried] = useState<string | null>(null)
   const [carryOpen, setCarryOpen] = useState(false)
   usePlace('select')
@@ -62,6 +62,11 @@ export function SelectScreen({ force, onStarted, onBack }: Props) {
         : await startNewRun(accountId, force, members))
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'ランを開始できませんでした。')
+      // 「もう持っていない・使った後」と断られたら、一覧を取り直す。選んでいた札がもう持ち込めなければ、外す（サーバーの文は出したまま）。
+      if (isCarryConflict(caught)) {
+        const latest = await refreshCarry()
+        if (latest !== undefined) setCarried(current => current && canCarry(latest, current) ? current : null)
+      }
     } finally {
       startingRef.current = false
       setStarting(false)
@@ -98,7 +103,7 @@ export function SelectScreen({ force, onStarted, onBack }: Props) {
           <div className="kv-select__say">
             {error ? <p className="kv-alert" role="alert">{error}</p>
               : force ? <p className="kv-select__overwrite">進行中のランを上書きします</p> : null}
-            <CarrySlot offer={carry} picked={carried} onOpen={() => setCarryOpen(true)} disabled={starting} />
+            <CarrySlot offer={carry} picked={carried} onOpen={() => setCarryOpen(true)} disabled={starting} quiet={error !== null || force} />
           </div>
           <button type="button" className="kv-btn kv-btn--key kv-btn--large" onClick={() => void start()} disabled={(!playable && team.length === 0) || starting}>
             {starting ? '開始しています…' : 'ゲームを開始する'}
@@ -107,7 +112,10 @@ export function SelectScreen({ force, onStarted, onBack }: Props) {
       </HeroWindow>
 
       {deckOpen && hero && <StartDeck hero={hero} onClose={() => setDeckOpen(false)} />}
-      {carryOpen && carry && <CarrySheet offer={carry} picked={carried} onClose={() => setCarryOpen(false)} onPick={(cardId) => { setCarried(cardId); setCarryOpen(false) }} />}
+      {carryOpen && carry && (
+        <CarrySheet offer={carry} picked={carried} extra={team.length > 1 ? '札は、先頭のキャラクターのデッキに入ります。' : null}
+          onClose={() => setCarryOpen(false)} onPick={(cardId) => { setCarried(cardId); setCarryOpen(false) }} />
+      )}
     </main>
   )
 }
