@@ -38,8 +38,8 @@ function filesIn(dir: string, under = ''): string[] {
 }
 
 /** public を、開発版だけの物を除いて出力先へ写す。写したファイル（public から見た場所）を返す。 */
-export function copyPublic(publicDir: string, outDir: string): string[] {
-  const files = filesIn(publicDir).filter(file => !isDevOnly(file))
+export function copyPublic(publicDir: string, outDir: string, includeDevOnly = false): string[] {
+  const files = filesIn(publicDir).filter(file => includeDevOnly || !isDevOnly(file))
   for (const file of files) {
     const to = path.join(outDir, file)
     fs.mkdirSync(path.dirname(to), { recursive: true })
@@ -51,7 +51,8 @@ export function copyPublic(publicDir: string, outDir: string): string[] {
 /** 出力先にある、録った音のファイル（出力先から見た場所）。 */
 export const recordedAudioIn = (outDir: string): string[] => filesIn(outDir).filter(file => RECORDED_AUDIO.test(file))
 
-export function leaveOutDevOnlyPublic(): Plugin {
+// VITE_RCG_TUTORIAL_VOICE=1 のビルド（4173 スマホ確認用）だけ声も入れる。公開（share）ビルドでは付けないこと。
+export function leaveOutDevOnlyPublic(includeVoice = process.env.VITE_RCG_TUTORIAL_VOICE === '1'): Plugin {
   let publicDir = ''
   let outDir = ''
   let written = false
@@ -66,11 +67,11 @@ export function leaveOutDevOnlyPublic(): Plugin {
     },
     // 出力先を空にして束を書いた後（vite が public を写していた所の代わり）。ファイルに書かないビルド（テスト）では呼ばれない。
     writeBundle() {
-      if (publicDir) copyPublic(publicDir, outDir)
+      if (publicDir) copyPublic(publicDir, outDir, includeVoice)
       written = true
     },
     closeBundle() {
-      if (!written) return
+      if (!written || includeVoice) return
       const found = recordedAudioIn(outDir)
       if (found.length > 0) {
         throw new Error(`配る版に、録った音のファイルが入っています（${found.length} 件。例: ${found.slice(0, 3).join('、')}）。開発版だけの物は devOnlyPublic.ts の DEV_ONLY_PUBLIC に書きます。`)

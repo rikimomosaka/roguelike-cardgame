@@ -43,12 +43,13 @@ const NUMBERS = {
 export type VoiceStep = keyof typeof NUMBERS
 
 /** ステップ ID → 番号（番号の順）。配る版では空（import.meta.env.DEV は、本番ビルドで false に置き換わり、上の表ごと束から消える）。 */
-export const VOICE_LINES: ReadonlyMap<string, string> = new Map<string, string>(import.meta.env.DEV ? Object.entries(NUMBERS) : [])
+const VOICE_BUILT_IN = import.meta.env.DEV || import.meta.env.VITE_RCG_TUTORIAL_VOICE === '1'
+export const VOICE_LINES: ReadonlyMap<string, string> = new Map<string, string>(VOICE_BUILT_IN ? Object.entries(NUMBERS) : [])
 
 /** その台詞の声のファイル（無い台詞は null = 声なし）。 */
 export function voiceSrc(step: string | null | undefined): string | null {
   // 配る版には、声のファイルが無い（置き場所の名前も、束に残さない）。
-  if (!import.meta.env.DEV) return null
+  if (!VOICE_BUILT_IN) return null
   const number = step ? VOICE_LINES.get(step) : undefined
   return number ? `${VOICE_DIR}/${number}.mp3` : null
 }

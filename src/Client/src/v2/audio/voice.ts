@@ -13,7 +13,7 @@
  * 配る版（本番ビルド = tools/share.ps1 の共有・4173 の preview）には、声のファイルを入れない（src/Client/devOnlyPublic.ts）ので、頼みもしない。
  * 「配る版か」の見分け方は、ほかの所（publicPlay.ts）と同じ、vite のビルドの種類。
  */
-export const VOICE_BUILT_IN: boolean = import.meta.env.DEV
+export const VOICE_BUILT_IN: boolean = import.meta.env.DEV || import.meta.env.VITE_RCG_TUTORIAL_VOICE === '1'
 
 /** 声を鳴らす口。エンジンが持つ。 */
 export type VoicePort = {
