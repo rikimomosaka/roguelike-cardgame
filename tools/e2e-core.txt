@@ -3,6 +3,6 @@ combat-turn.e2e.ts > two queued card attacks display and resolve as two real bro
 party-run.e2e.ts > a two-character run: both pick relics, fight with per-character control, and both take rewards
 room-run.e2e.ts > two accounts: lobby, relics, a destination vote, a battle with one hero each, and rewards
 summon-card.e2e.ts > a summon card calls the enemy as an ally, and a second one does not add another
-character-layout.e2e.ts > 図鑑とキャラ選択はエナジーと初期デッキの下端がそろい、3人目が見える
+ui-v2-roster.e2e.ts > the pixel-fantasy archive and character select list everyone in order, and each page fits its window
 merchant.e2e.ts > card selection uses the shopkeeper band for confirmation and thanks
 mobile-layout.e2e.ts > phone-sized screen keeps the bestiary layout and scales the description popup with the stage
