@@ -1,6 +1,7 @@
 // 旅の途中のメニューの「感想を送る」: 出すか・送れるか・送れたと出す時。
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApiError } from '../../api/client'
 import { PauseMenu } from './PauseMenu'
 
 const { api } = vi.hoisted(() => ({ api: { fetchFeedbackLink: vi.fn(), sendFeedback: vi.fn() } }))
@@ -67,6 +68,23 @@ describe('旅の途中のメニューの「感想を送る」', () => {
     await press('戻る')
     await act(async () => { fireEvent.keyDown(window, { key: 'f' }) })
     expect(box()).toHaveValue('地図が見づらい')
+  })
+
+  it('サーバーに断られた時は、その訳をそのまま出す。続けて送りすぎ（429）なら、少し待つように書く', async () => {
+    await open('connected')
+    await press(/感想を送る/)
+    await write('もう 1 通')
+    api.sendFeedback.mockRejectedValueOnce(new ApiError(429, JSON.stringify({ title: '続けて送れるのは、1分に1回までです。' })))
+    await press('送る')
+    expect(screen.getByRole('alert').textContent).toBe('送れませんでした。（続けて送れるのは、1分に1回までです。）書いた文は残っています。少し待ってから、もう一度お試しください。')
+    expect(box()).toHaveValue('もう 1 通')
+    // 中身が決まりに合わない（400）時は、待つようには書かない。
+    api.sendFeedback.mockRejectedValueOnce(new ApiError(400, JSON.stringify({ title: '感想は1000字までです。' })))
+    await press('送る')
+    expect(screen.getByRole('alert').textContent).toBe('送れませんでした。（感想は1000字までです。）書いた文は残っています。もう一度お試しください。')
+    // 送れた時だけ、文が消える。
+    await press('送る')
+    expect(screen.getByRole('status').textContent).toContain('送りました')
   })
 
   it('画面だけの確認（開発サーバー）では「準備中」と書き、書いても送れない', async () => {
