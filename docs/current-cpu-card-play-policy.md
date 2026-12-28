@@ -417,3 +417,23 @@ node tools/cpu-batch-summary.mjs tmp/batches/integrated.jsonl
   手札を全部除外していた）、セラの「不動の構え」は 2 位 → 23 位（ターン +2.25 → +0.50、残り HP +4.9 → −0.4。前は戦闘が 2 ターン以上
   延びる代わりに HP を守っていたが、探索では延びも HP の得も小さい）、シオンの「静動の理」は 27 位 → 5 位、「一閃終幕」は 30 位 → 10 位。
 - 戦闘ごと・カードごとの前後の表は [archive/2026-12-13-cpu-search-simulation-comparison.md](archive/2026-12-13-cpu-search-simulation-comparison.md)。
+
+## 付録: CLAUDE.md にあった要点と経緯（2026-12-28 に移動）
+
+`CLAUDE.md` を目次にした時（2026-12-28）に、そこに書いてあったこの仕様の要点と経緯を移した。文はそのままで、リンクの向きと、すぐ古くなる数だけを直してある。本文と重なる所がある。本文と食い違う所を見つけたら、実装を確かめて両方を直す。
+
+- **CPU のターン内探索**（2026-12-13〜）: [docs/current-cpu-card-play-policy.md](current-cpu-card-play-policy.md)。CPU がカードを使う場面（主人公の AUTO・席を外した人・CPU のメンバー・召喚ユニット・敵・シミュレーション）は、
+  全部同じ探索（`src/Core/Battle/Engine/Cpu/`）を使う。状態を実際に進めてターン終了まで先読みし、「勝ち切る > 被ダメージを減らす > 与ダメージ」で比べる（「使わない」も選ぶ。戦技・奥義も同じ探索の中）。
+  キャラごとの専用ロジックは作らない（位相・残光・終撃・コンボ軽減・カースは、共通の評価で扱う）。
+  単体アタックの対象は、手動も CPU も 1 キャラにつき 1 ターンに 1 体（2026-12-16〜。対象を変えると予約済みの分も付いてくる・倒れたら残りは無駄。
+  決まりはエンジンの `BattleEngine.SelectEnemyTarget` が持つ。対象を変える入口を足す時は、必ずここを通す）。
+  残光の再実行のように後から改めて始まる攻撃は、始まる時に対象がもういなければ別の敵へ当たる（正しい挙動。潰さない。
+  [docs/current-battle-status-spec.md](current-battle-status-spec.md) の「攻撃の対象」）。
+  カード 1 枚の中の対象指定は、いつも同じ 1 体（2026-12-16 決定。アタックが別の敵へ向かうなら、同じカードの弱体・位相・条件・刻印もその敵に付く。敵のカードの弱体は、その行動のアタックと同じ味方に付く）。
+  対象はカードの実行を始める時に 1 回だけ決める（`CardTargetRules`）。カードの効果を実行する入口を足す時は、始める所で `CardTargetRules.BeginAllyCard` を呼ぶ。
+  山札の順番と本番の乱数は知らない前提（探索の入口は本番の乱数を受け取らない。ランダムな効果は 4 回の標本の平均。引いたら計画し直す）。
+  上限は 1 回の計画 600 ノード・1 キャラ 1 ターン 2,400 ノード・計画の呼び出し 1 回 1,000 ms（`CpuSearchLimits`。味方が 3 体を超えると人数に合わせて減らす）。超えたら今までの貪欲法（`CpuCardPlayPolicy`）で残りを決める。
+  探索の不具合（想定外の例外・エンジンが受け付けない手）でも戦闘は止めず、貪欲法へ切り替えてサーバーのログに警告を出す（分類名 `RoguelikeCardGame.CpuSearch`。時間切れは情報として出る。
+  テストとシミュレーションでは握りつぶさずに失敗にする。全カード・全キャラ・全レリック・呼べる全ユニットを探索に通すテストが `CpuSearchContentSmokeTests`）。
+  シミュレーションは `DOTNET_gcServer=1 RCG_SIM_OUT=<書き出し先> dotnet test tests/Core.Tests -c Release --filter StrikerBattleSimulation`（`RCG_SIM_CPU=greedy` で探索を使わない貪欲法と比べる。カード寄与の表は `RCG_SIM_CARDS_OUT`。前後の数字は仕様書の §12）、
+  計算時間の実測は `RCG_CPU_BENCH_OUT=<書き出し先> dotnet test tests/Core.Tests -c Release --filter CpuSearchBenchmark`。

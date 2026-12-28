@@ -243,3 +243,14 @@
   - 作り: 操作するキャラを替えるたびに、戦闘の画面の中身を作り直す（前のキャラの手札の演出と混ざらないように）。
     中身は「操作中のキャラの内容を直下へ写した状態」で動く（`battleScreen/partyControl.ts`。写した状態に `controlledParticipantId` の印を付け、命令はその参加者の名前で送る）。
 - 確認: `npx playwright test party-run`（2 人で、レリック → 戦闘 → 報酬 → 次のマス）。通しは `RCG_WALK=party npx playwright test run-walk`（ストライカー 3 人で結果画面まで）。
+
+## 付録: CLAUDE.md にあった要点と経緯（2026-12-28 に移動）
+
+`CLAUDE.md` を目次にした時（2026-12-28）に、そこに書いてあったこの仕様の要点と経緯を移した。文はそのままで、リンクの向きと、すぐ古くなる数だけを直してある。本文と重なる所がある。本文と食い違う所を見つけたら、実装を確かめて両方を直す。
+
+- **マルチプレイ**（2026-12-06 設計を承認、2026-12-07 にルームで集まる協力プレイまで実装）: 設計と経緯は [docs/proposed-multiplayer.md](proposed-multiplayer.md)。
+  実装済みの決まりは [docs/current-party-run-foundation-spec.md](current-party-run-foundation-spec.md)（1〜4 人のパーティ: 戦闘の開始・終了、敗北、人数による敵の補正 `Data/Party/scaling.json`、
+  戦闘の外をメンバーごとに進める `PartyNodeFlow`、マップに効く物の共有、CPU が動かす主人公、手動／CPU の切り替え、メンバー指定の API（`?memberId=`）、メンバーを切り替える画面。ランの保存の版は本文を見る。金額変更時は[ゴールドの仕様](current-gold-spec.md)を参照し、商人・イベント・報酬・旧セーブを確認する）。
+  何人まで選べるかは設定 `Party:MaxMembers`（既定 1。開発サーバーと E2E は 4。共有用のサーバーは 1 のまま）。
+  画面は「今見ているメンバー／操作中のキャラの中身を直下へ写した状態」で動く（戦闘の外は `party/partyView.ts`、戦闘は `battleScreen/partyControl.ts`）。
+  確認は `npx playwright test party-run`、通しは `RCG_WALK=party npx playwright test run-walk`（ストライカー 3 人。30 分ほど）。

@@ -1,0 +1,74 @@
+# 開発の手引き（ビルド・テストの流し方・用語）
+
+`CLAUDE.md` を目次にした時（2026-12-28）に、そこにあった「ビルド・実行」「テスト実行の注意」「用語の言い換え」を、この文書へ移した。
+文はそのままで、リンクの向きと、すぐ古くなる数だけを直してある。作業の進め方とカードの手順は [AGENTS.md](../AGENTS.md)。
+
+## 1. ビルド・実行
+
+```bash
+# バックエンド（.NET 10）
+dotnet build
+dotnet run --project src/Server
+
+# フロントエンド（React + Vite）
+cd src/Client && npm run dev
+
+# テスト
+dotnet test
+```
+
+ゲームのタイトルは「The Karmic Summoner（ザ・カルミック・サモナー）」（2026-12-10 に The Karmic Spiral から変更。ロゴの元絵は `art/source/ui/title/the-karmic-summoner-concept.png`、緑を抜くのは `tools/art-pipeline/key-logo.mjs`、表示用の WebP にするのは `tools/art-pipeline/to-webp.mjs`）。
+
+友達に URL で遊んでもらう: `tools/share.cmd`（[docs/current-sharing.md](current-sharing.md)）。
+同じ文書に、アカウントのパスワード照合（2026-12-05〜。パスワード設定済みの ID は、ログインで受け取るトークンを `X-Account-Token` に付けないと API が 401）と、
+スマホ縦持ちの時にゲーム画面を 90 度回して出す外枠（`PortraitShell`）の説明がある。
+スマホで崩れないための画面作りの決まりも同じ文書にある（舞台の中では `vw`/`vh` と画面幅の `@media` を使わず `--stage-vw`/`--stage-vh` を使う、
+説明のポップは舞台と同じ拡大率・指では長押しで出す、BGM は音量 0 で消音にする、など。2026-12-05〜）。
+読み込みを軽くする決まりも同じ文書（2026-12-12〜）: 共有の URL から開いた時だけ、絵・音・プログラムを「確認なしで使ってよい」と伝える（`src/Client/previewCache.ts`。この PC の中から開いた時は付けない）。
+ドット絵ではない大きな絵（きれいな立ち絵・顔絵・タイトルロゴ）は、表示用だけ WebP（元の PNG は `art/source/`。作り直したら `node tools/art-pipeline/to-webp.mjs --ffmpeg <ffmpeg>`）。
+画面ごとの通信の回数と量は `RCG_NET=<名前> npx playwright test network-usage` で測る（本番ビルドを相手にする。ふだんの E2E と CI では飛ばす）。
+
+## 2. 動いているサーバーを止めない（2026-12-28 に明文化）
+
+- オーナーが遊んでいる・友達に公開しているサーバーは、止めない・ポートを取らない: Server **5114**、Vite の開発サーバー **5173**、本番ビルドを出している `vite preview` **4173**（5173 と 4173 は 5114 を使う）。
+  友達へ公開している間は、[共有](current-sharing.md)の **5450**・**5451** も同じ。
+- 自分の確認は、別のポートと、名前が `.e2e-data` で終わる自分のデータフォルダーで行う（ふだんの E2E は 5115 と 5174 を使い、`src/Client/.e2e-data` に書く）。
+  E2E 環境のサーバーは、データの場所のフォルダー名がちょうど `.e2e-data` の時だけ、管理・開発用の入口（`/api/v1/catalog/art` など）を開く（`AdminAccess.Supported`）。
+  自分のフォルダーは `<自分の場所>/.e2e-data` の形にする（`x.e2e-data` のような名前だと、開発サーバーの画面が開くたびに 404 を 1 つ受けて、通信の失敗を見張る E2E が落ちる）。
+- 動いている Server と出力先がぶつかる時は `dotnet test tests/Server.Tests --artifacts-path <自分のフォルダー>` のように、出力先を分ける。
+- 動いているファイル（5173 が出している `src/Client/src`）を書き換える作業は、別の作業ツリーで作って確かめてから、取り込みの指示がある時にまとめて入れる。
+
+## 3. テスト実行の注意
+
+- フロントのテスト（`npx vitest run` / `npx playwright test`）は **大文字ドライブのパス（`C:\...`）から**実行する。
+  小文字の `c:\...` を作業ディレクトリにすると vitest が二重ロードされ、全ファイルが
+  `Cannot read properties of undefined (reading 'config')` で失敗する（コードの問題ではない）。
+- Node 25 以降（この PC は 26）では、Node 自身の localStorage が jsdom の物を隠してテストが落ちるので、`src/Client/vitest.config.ts` が
+  テストを動かす側の Node にだけ `--no-experimental-webstorage` を渡している（2026-12-12〜。`NODE_OPTIONS` を自分で付ける必要は無い。Node 20 の CI では何も渡さない）。
+- push・pull request のたびに GitHub Actions（`.github/workflows/ci.yml`）が、dotnet の全テストとクライアントの型チェック・lint・vitest・本番ビルドを流す（2026-12-05〜）。
+  lint はエラー 0 を保つ。E2E（`npx playwright test`）は CI では試験運用中で、落ちても全体は失敗にならない。画面を変えたら手元でも流す（2026-12-05 に全て通る状態へ直した）。
+  E2E で動きの量を変える時は `src/Client/e2e/motion.ts` を使う（動きの量はゲーム内の設定だけで決まり、`page.emulateMedia({ reducedMotion })` では変わらない）。
+- ランを最初から結果画面まで自動で歩く確認（2026-12-06〜）: `RCG_WALK=all npx playwright test run-walk`（ストライカー 3 人。名前を書けば 1 人。1 人 10 分ほど掛かるので、ふだんの E2E と CI では飛ばす）。
+  戦闘・報酬・イベント・休憩・商人・マップを通して、画面のエラー・サーバーの 5xx・進めなくなる所を探す。大きな変更の後に流す。
+  `RCG_WALK=party` で 3 人を 1 つのランで動かす（名前を `+` でつなぐと、その人たちのラン）。`RCG_WALK=room` はルームのラン（2 つのブラウザ・別々のアカウントで 1 人 1 キャラ）。
+- テストがソースファイルや CSS を読む時は、改行を LF にそろえてから比べる（Windows の新しい checkout では CRLF になり、手元だけ通るテストになる）。
+- 開発サーバーでは、`test` アカウントの図鑑だけ最初から全部開いて見える（全カードを実物で確認するため。`src/Server/appsettings.Development.json` の `Bestiary:FullyUnlockedAccountIds`。保存してある記録は書き換えない。友達に遊んでもらう共有用のサーバーには効かない。2026-12-05〜）。
+- カードのテストプレイ（2026-12-05〜）: 開発サーバーの `test` アカウントだけ、メインメニュー右下に「テストプレイ」が出る（設定 `Playtest:AccountIds`。`*` で全員）。押すと、設定 `Playtest`（`src/Server/appsettings.Development.json`）の
+  キャラクターと初期デッキでランを最初から始める（今は歌言つかさ + つかさの初期デッキ + レジェンダリー全部 + サモンカード 3 枚。進行中のランは上書き）。
+  `Deck` にはカード ID のほか `@character`（そのキャラの初期デッキ）・`@legendary`（レジェンダリー全部）を書ける。試したいカードが変わったらここを書き換える。共有用のサーバーには出ない。
+  テストプレイのランだけ、サモンカードが落ちる確率を `Playtest:SummonDropPercent` で置き換えられる（今は 100 = 必ず落ちる。確認用の一時的な設定。2026-12-10〜）。
+- 遊べるクラスは設定 `Characters:PlayableClasses`（`src/Server/appsettings.json` のストライカー）。[共有版](current-sharing.md)はセラ・シオン・カインの3人。試遊の個別許可 `Characters:PlayableIds` は `appsettings.Development.json` にだけ書く（鉄衛騎士ミレイユ・軽業傭兵シルヴィ・不屈闘体バルド・作戦参謀ユノ・連環道化テオ・錬成術師アルル・調律師リラ・癒光聖女セレス・吸魂妖魔リリス）。開発版は通常12人を選べる。共有版の試遊9人は「準備中」で、
+  キャラ選択と図鑑に姿と説明は出るが、選べず、初期デッキは非公開（サーバーが渡さない）。試遊は個別IDで開け、クラス全体を開ける時だけクラスを足す。E2E 用のサーバーは全クラスを開けてある。
+- vite の開発サーバーで画面が真っ白になり、コンソールに「does not provide an export named …」と出る時は、ファイルを書き換えている途中を読んだ古い変換結果が残っている。vite を再起動すれば直る（コードの問題ではない）。
+- 開発サーバーと Server.Tests は `data-local/dev-overrides/`（git 管理外）の上書きデータを読み込む。
+  オーナーの手動調整は正式な変更として扱い、[AGENTS.md](../AGENTS.md) の「カードと管理画面」に従って組込データへ取り込む。カードはバージョンを合成し、キャラは定義全体を置き換える。
+
+## 4. 用語の言い換え
+
+- **用語の言い換え**（2026-12-08 決定）: ほかのゲームと重なる用語を変えた。表示名だけで、内部の ID（`strength`・`dexterity`・`weak`・`vulnerable`・`defensiveStance`・`CardType.Power`・`Elite`）はそのまま。
+  攻勢（旧: 筋力）・守勢（旧: 敏捷）・萎縮（旧: 脱力）・手薄（旧: 脆弱）・堅陣（旧: 守勢 = ブロックで完全に防ぐとゲージを得る状態）・アーツ（旧: パワー = カードの種類）・強敵／強敵との戦闘（旧: エリート）。
+  ゲージ（旧: コンボゲージ。現在コンボ・最大コンボと混同するという声で 2026-12-09 に変更。内部の ID `gainComboGauge`・`comboGaugeCost` はそのまま）。
+  登場時行動（旧: 先制行動。敵だけでなく、呼んだユニットも出た時に使うため 2026-12-09 に変更。内部の ID `openingActions` はそのまま）。
+  古い名前は使わない（`docs/archive/` と `docs/superpowers/` の古い文書には残っている）。エナジー・レリック・ブロック・アタック・スキル・毒などは変えない。
+  エフェクトのように出る文字（頭上に浮かぶ文字・印など）は、正式な用語にこだわらず省略した書き方でよい（金縁・星環の「単体予約 +6」「盾 -3」「HP -12」は正式。2026-12-13 決定）。
+  文章・テキストで出る所（カードや能力の説明・説明のポップ・会話・知らせの文など）は、正式な用語で書く（「盾」のような省略を文章に持ち込まない）。

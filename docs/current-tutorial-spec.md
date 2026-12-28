@@ -62,3 +62,11 @@
   - `POST /api/v1/tutorial/finish { completed: true }` は、チュートリアルの戦闘に実際に勝っている時だけ completed にする（途中でやめた時は記録しない）。
 - 終わったら（途中でやめても）メインメニューへ戻る。
 - 初めての人には、チュートリアルの誘いの前に「音の設定」の窓が出る（`v2/lesson/SoundAsk.tsx`。音のオン／オフと音量。「設定」と同じ部品・同じ保存）。誘いにまだ答えていない間は、開き直すたびに出る。
+
+## 付録: CLAUDE.md にあった要点と経緯（2026-12-28 に移動）
+
+`CLAUDE.md` を目次にした時（2026-12-28）に、そこに書いてあったこの仕様の要点と経緯を移した。文はそのままで、リンクの向きと、すぐ古くなる数だけを直してある。本文と重なる所がある。本文と食い違う所を見つけたら、実装を確かめて両方を直す。
+
+- **チュートリアル**（2026-12-01〜、実装中）: 台本 [docs/proposed-tutorial-script.md](proposed-tutorial-script.md)（データは `src/Client/src/dialogue/scripts/tutorialBattle.ts`）。
+  案内役は歌言つかさ（`tutorial_tsukasa`、非表示のチュートリアル専用ストライカー）。デッキはユニバーサルのカードだけで組む（特定のキャラのカードを使わない）。ポーションの使い方も教える（2026-12-05〜）。実装順: ①戦闘キャラ（済）②会話ウインドウ（済）③チュートリアルの戦闘 ④入口・済みの記録（どちらも済、[docs/current-tutorial-spec.md](current-tutorial-spec.md)）。
+  会話ウインドウは [docs/current-dialogue-spec.md](current-dialogue-spec.md)（`useDialogue().play` でどの画面からでも出す。確認は `?dev=dialogue`）。立ち絵は `art/source/standing/`（表情差分は仮置き）。

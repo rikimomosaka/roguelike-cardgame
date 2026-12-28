@@ -188,3 +188,13 @@
 | 双究 | `bipolar` | [current-phase-spec.md](current-phase-spec.md) |
 | 刻印 | `enhance` | 【 】内の効果をカードに付与する。刻印した効果は発動後に消滅する（2026-11-30 改訂）。2026-11-28 に エンハンス から改名（[current-phase-spec.md](current-phase-spec.md)） |
 | 反転 | `invert` | 位相を持つ場合、対となる位相に変更する。（[current-phase-spec.md](current-phase-spec.md)） |
+
+## 付録: CLAUDE.md にあった要点と経緯（2026-12-28 に移動）
+
+`CLAUDE.md` を目次にした時（2026-12-28）に、そこに書いてあったこの仕様の要点と経緯を移した。文はそのままで、リンクの向きと、すぐ古くなる数だけを直してある。本文と重なる所がある。本文と食い違う所を見つけたら、実装を確かめて両方を直す。
+
+- **効果の条件・カード自身の発動タイミング・初動／霧散**（2026-12-08 実装）: [docs/current-class-card-abilities-spec.md](current-class-card-abilities-spec.md) §2・§3・§4。
+  効果に `condition`（対象や自身の状態異常・HP の %・ほかの手札／除外／捨札の枚数・このターン何枚目か）を付けると、満たした時だけ実行する。
+  カード自身の発動タイミングは「除外された時」に加えて「引いた時」「効果で捨てられた時」「ターン終了時に手札にあると」（`OnSelfDrawn`・`OnSelfDiscarded`・`OnSelfTurnEndInHand`）。
+  キーワード「初動」（`innate` = 最初の手札に来る）・「霧散」（`ethereal` = ターン終了時に手札にあると除外。敵の行動デッキでも、使わなかったカードは除外される）。使えないカードはコストを「なし」にする（前からある）。
+  どれもデータ管理画面で選べる。鈍痛は `OnSelfTurnEndInHand` を使う。「とどめ」（この効果で倒したら）は作っていない（アタックは後でまとめて解決するため）。
