@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CARD, NOTE_GAP, aimBeads, centerPose, fanLayout, fieldLayout, hoverPose, metricsOf, pilePose, placeSide, playLine, type Size } from './layout'
+import { CARD, NOTE_GAP, aimBeads, centerPose, fanLayout, fieldLayout, hoverPose, metricsOf, pilePose, placeSide, playLine, tapPose, type Size } from './layout'
 import { PACK_CELL } from './packRow'
 
 const base: Size = { width: 1280, height: 720 }
@@ -165,5 +165,46 @@ describe('そのほかの位置', () => {
 
   it('狙い先がカードのすぐ近くでも壊れない', () => {
     expect(aimBeads({ x: 100, y: 100 }, { x: 104, y: 98 }).length).toBeGreaterThan(0)
+  })
+})
+
+describe('tapPose（指で触れて立てた札）', () => {
+  const stages: Size[] = [base, wide, tall, ...PHONES, { width: 1385, height: 720, compact: true }]
+
+  it.each(stages)('触れた所が、立てた札の真ん中になる（%o）', stage => {
+    const { hoverScale, room } = metricsOf(stage)
+    // 手札の場の真ん中あたり（端に寄せる必要の無い所）で、札より下に余裕のある高さ。
+    const at = { x: stage.width / 2 + (stage.compact ? (room.left - room.right) / 2 : 0) + 30, y: stage.height - 10 - CARD.height * hoverScale / 2 - 20 }
+    expect(tapPose(at, stage)).toEqual({ x: at.x, y: at.y, r: 0, s: hoverScale })
+  })
+
+  it.each(stages)('手札のどの札のどこに触れても、立てた札は触れた所を含み、舞台と左右の操作からはみ出さない（%o）', stage => {
+    const { hoverScale, handScale, room } = metricsOf(stage)
+    const [halfWidth, halfHeight] = [CARD.width * hoverScale / 2, CARD.height * hoverScale / 2]
+    const [left, right] = stage.compact ? [room.left, stage.width - room.right] : [0, stage.width]
+    for (const count of [1, 3, 5, 10]) {
+      for (const rest of fanLayout(count, stage)) {
+        // 札の四隅の少し内側と、真ん中。
+        for (const [dx, dy] of [[0, 0], [-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]]) {
+          const at = { x: rest.x + dx * CARD.width * handScale, y: Math.min(stage.height - 1, rest.y + dy * CARD.height * handScale) }
+          if (at.x < left || at.x > right) continue
+          const pose = tapPose(at, stage)
+          expect(Math.abs(pose.x - at.x)).toBeLessThanOrEqual(halfWidth)
+          expect(pose.y - halfHeight).toBeLessThanOrEqual(at.y)
+          expect(pose.x - halfWidth).toBeGreaterThanOrEqual(left)
+          expect(pose.x + halfWidth).toBeLessThanOrEqual(right)
+          expect(pose.y + halfHeight).toBeLessThanOrEqual(stage.height)
+          expect(pose.y - halfHeight).toBeGreaterThanOrEqual(0)
+        }
+      }
+    }
+  })
+
+  it('端に触れた時は、はみ出さない所まで内側へ寄せる', () => {
+    const half = CARD.width * HOVER_SCALE / 2
+    expect(tapPose({ x: 4, y: 650 }, base).x).toBe(8 + half)
+    expect(tapPose({ x: 1279, y: 650 }, base).x).toBe(1280 - 8 - half)
+    // 下は、札の下端を舞台の下に合わせる（指より上に、札の残りが出る）。
+    expect(tapPose({ x: 640, y: 715 }, base).y).toBe(720 - 10 - CARD.height * HOVER_SCALE / 2)
   })
 })

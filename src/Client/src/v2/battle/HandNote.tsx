@@ -10,7 +10,7 @@ import { CardTerms } from '../ui/CardFace'
 import { describesStats } from '../ui/cardText'
 import { CompareButton, type Compare } from '../ui/CompareButton'
 import { costChangeLine, costMoved } from './battleModel'
-import { CARD, metricsOf, NOTE_GAP, type Pose, type Size } from './layout'
+import { CARD, metricsOf, noteSpot, type Pose, type Size } from './layout'
 
 /** コストが変わった訳。変わっていなければ何も出さない。 */
 export function CostChanges({ demo }: { demo: HandCardDemo }) {
@@ -43,16 +43,13 @@ export function CardWords({ demo }: { demo: HandCardDemo }) {
   )
 }
 
-/** pose は、立てた札の姿勢。右に入らない時は左に出す。compare = 強化した時の姿と見比べる（指で立てた時だけ）。 */
+/** pose は、立てた札の姿勢。compare = 強化した時の姿と見比べる（指で立てた時だけ）。 */
 export function HandNote({ demo, pose, stage, compare }: { demo: HandCardDemo; pose: Pose; stage: Size; compare: Compare | null }) {
-  const { note, room } = metricsOf(stage)
-  const half = CARD.width * pose.s / 2
-  const right = pose.x + half + NOTE_GAP
-  // 小さい画面では、右の操作（READY など）も隠さない。
-  const limit = stage.width - (stage.compact ? room.right - 1 : 8)
+  const { note } = metricsOf(stage)
+  const { left, over } = noteSpot(pose, stage)
   return (
     <>
-      <div className="kv-handnote" style={{ left: right + note <= limit ? right : pose.x - half - NOTE_GAP - note, width: note, maxHeight: stage.height - 76 }}>
+      <div className="kv-handnote" data-over={over ? 'true' : undefined} style={{ left, width: note, maxHeight: stage.height - 76 }}>
         <CardWords demo={demo} />
       </div>
       {/* 札のすぐ上。長い説明の高さを取らず、指で隠れもしない。 */}

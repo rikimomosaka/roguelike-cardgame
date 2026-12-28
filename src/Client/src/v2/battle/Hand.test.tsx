@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { HandGuest } from './Hand'
 import { Hand } from './Hand'
-import { fanLayout, playLine, poseTransform } from './layout'
+import { CARD, NOTE_GAP, fanLayout, hoverPose, metricsOf, playLine, noteSpot, poseTransform, tapPose } from './layout'
 import { card } from './testBattle'
 
 vi.mock('../../hooks/useCardCatalog', () => {
@@ -339,5 +339,107 @@ describe('バックパックから来る札の席', () => {
     setGuest(null)
     expect(seat()).toBeNull()
     expect(poses()).toEqual(fanLayout(3, STAGE).map(poseTransform))
+  })
+})
+
+describe('指で触れた所に立てる', () => {
+  const at = { clientX: 430, clientY: 560 }
+  const touch = (id: string, to = at) => {
+    fireEvent.pointerDown(slot(id), { pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0, ...to })
+    fireEvent.pointerUp(window, { pointerId: 1, ...to })
+    fireEvent.click(slot(id))
+  }
+  const face = (id: string) => slot(id).querySelector<HTMLElement>('.kv-hand__card')!.style.transform
+
+  it('1 度目に触れた所を真ん中にして立つ。同じ所の 2 度目で、その札を、その姿勢から使う', () => {
+    const { onPlay } = open()
+    const pose = tapPose({ x: at.clientX, y: at.clientY }, STAGE)
+    expect(pose).toMatchObject({ x: 430, y: 560 })
+    touch('c1')
+    expect(slot('c1')).toHaveAttribute('data-raised', 'true')
+    expect(face('c1')).toBe(poseTransform(pose))
+    expect(onPlay).not.toHaveBeenCalled()
+
+    touch('c1')
+    expect(onPlay).toHaveBeenCalledTimes(1)
+    expect(onPlay.mock.lastCall).toEqual(['c1', { from: pose }])
+  })
+
+  it('立てた札は、ほかの札より手前。別の札に触れたら、その札が、そこで触れた所に立つ（使わない）', () => {
+    const { onPlay } = open()
+    touch('c1')
+    expect(Number(slot('c1').style.zIndex)).toBeGreaterThan(Math.max(Number(slot('c2').style.zIndex), Number(slot('c3').style.zIndex)))
+    const other = { clientX: 700, clientY: 640 }
+    touch('c3', other)
+    expect(slot('c1')).not.toHaveAttribute('data-raised')
+    expect(face('c1')).toBe(poseTransform(fanLayout(3, STAGE, 2)[0]))
+    expect(face('c3')).toBe(poseTransform(tapPose({ x: 700, y: 640 }, STAGE)))
+    expect(onPlay).not.toHaveBeenCalled()
+  })
+
+  it('カーソルを合わせた札は、前と同じく扇の席の真上に立つ', () => {
+    open()
+    fireEvent.pointerEnter(slot('c2'), { pointerType: 'mouse', clientX: 600, clientY: 600 })
+    expect(face('c2')).toBe(poseTransform(hoverPose(fanLayout(3, STAGE)[1], STAGE)))
+    // 指で立てた後に寝かせて、カーソルを合わせても、指の所へは行かない。
+    touch('c2')
+    fireEvent.pointerDown(document.body, { pointerId: 2, pointerType: 'touch', isPrimary: true })
+    expect(slot('c2')).not.toHaveAttribute('data-raised')
+    fireEvent.pointerEnter(slot('c2'), { pointerType: 'mouse' })
+    expect(face('c2')).toBe(poseTransform(hoverPose(fanLayout(3, STAGE)[1], STAGE)))
+  })
+
+  it('長く押して立てた札も、触れた所に立つ', () => {
+    vi.useFakeTimers()
+    try {
+      open()
+      fireEvent.pointerDown(slot('c1'), { pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0, ...at })
+      act(() => { vi.advanceTimersByTime(900) })
+      expect(slot('c1')).toHaveAttribute('data-raised', 'true')
+      expect(face('c1')).toBe(poseTransform(tapPose({ x: at.clientX, y: at.clientY }, STAGE)))
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
+describe('立てた札の添え書きの場所', () => {
+  const phone = { width: 1385, height: 720, compact: true }
+  const { note, room, hoverScale } = metricsOf(phone)
+  const half = CARD.width * hoverScale / 2
+
+  it('入る側に出す（右が先）。左右の操作には掛からない', () => {
+    const leftish = tapPose({ x: room.left + 10, y: 700 }, phone)
+    expect(noteSpot(leftish, phone)).toEqual({ left: leftish.x + half + NOTE_GAP, over: false })
+    const rightish = tapPose({ x: phone.width - room.right - 10, y: 700 }, phone)
+    expect(noteSpot(rightish, phone)).toEqual({ left: rightish.x - half - NOTE_GAP - note, over: false })
+  })
+
+  it('どちらにも入らない時は、はみ出しの少ない側に出して、下の操作を押せなくする。舞台の外へは出さない', () => {
+    const from = room.left + half
+    const to = phone.width - room.right - half
+    for (let x = from; x <= to; x += 20) {
+      const pose = tapPose({ x, y: 700 }, phone)
+      const spot = noteSpot(pose, phone)
+      expect(spot.left).toBeGreaterThanOrEqual(8)
+      expect(spot.left + note).toBeLessThanOrEqual(phone.width - 8)
+      // 札には重ねない。
+      expect(spot.left >= pose.x + half || spot.left + note <= pose.x - half).toBe(true)
+      const inside = spot.left >= room.left && spot.left + note <= phone.width - room.right + 1
+      expect(spot.over).toBe(!inside)
+    }
+    // 真ん中に触れた時は、READY の側を残す。
+    const middle = tapPose({ x: (from + to) / 2, y: 700 }, phone)
+    expect(noteSpot(middle, phone)).toMatchObject({ over: true })
+    expect(noteSpot(middle, phone).left).toBeLessThan(middle.x)
+  })
+
+  it('広い画面では、前と同じ（右に入れば右、入らなければ左）', () => {
+    const desk = { width: 1280, height: 720 }
+    const wide = CARD.width * metricsOf(desk).hoverScale / 2
+    const first = hoverPose(fanLayout(10, desk)[0], desk)
+    expect(noteSpot(first, desk)).toEqual({ left: first.x + wide + NOTE_GAP, over: false })
+    const last = hoverPose({ ...first, x: 1200 }, desk)
+    expect(noteSpot(last, desk)).toEqual({ left: last.x - wide - NOTE_GAP - metricsOf(desk).note, over: false })
   })
 })

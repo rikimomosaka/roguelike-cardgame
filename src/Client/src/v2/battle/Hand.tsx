@@ -1,5 +1,6 @@
 // src/Client/src/v2/battle/Hand.tsx
 // 手札。扇に並べ、カーソルを合わせた札を立てて大きく見せる（用語の説明などは横の添え書きに出す）。押すと使う。
+// 指では、1 度目に触れた所を真ん中にして札を立て、2 度目で使う（同じ所をもう一度押すと、必ず立てた札に当たる。layout.ts の tapPose）。
 // つかんで動かすと、アタックは狙いの光の玉が伸び（敵の上で離す）、ほかの札は指に付いてくる（コンボの数字より上で離す）。
 // 強化した時の内容（強化済みなら元の内容）は、マウスは右ボタンを押している間、指は立てた札の横のボタンで見る。
 // 指でつかんでいる間は、札の説明を、指とその先を隠さない側に出す（HeldNote.tsx）。
@@ -14,9 +15,9 @@ import { counterpart } from './battleModel'
 import type { Arrival } from './director'
 import { HeldNote } from './HeldNote'
 import { dockSide, type DockSide } from './dock'
-import { inStage, startGrip } from './grip'
+import { inStage, startGrip, toStage } from './grip'
 import { HandNote } from './HandNote'
-import { CARD, fanLayout, hoverPose, playLine, poseTransform, type Point, type Pose, type Size } from './layout'
+import { CARD, fanLayout, hoverPose, playLine, poseTransform, tapPose, type Point, type Pose, type Size } from './layout'
 
 /** バックパックからつかんで来る札。over = 離すと手札に加わる所まで来た。 */
 export type HandGuest = 'near' | 'over'
@@ -98,6 +99,11 @@ export function Hand({ cards, guest, energy, stage, arrivals, locked, onPlay, ta
   const { catalog } = useCardCatalog()
   const root = useRef<HTMLDivElement>(null)
   const [raised, setRaised] = useState<string | null>(null)
+  /** 指で立てた札と、その時に触れた所（舞台の座標）。札は、ここを真ん中にして立つ。カーソルやキーで立てた札には無い。 */
+  const [tapped, setTapped] = useState<{ id: string; at: Point } | null>(null)
+  if (tapped !== null && tapped.id !== raised) setTapped(null)
+  /** 今押している指が、最初に触れた所。 */
+  const pressAt = useRef<Point | null>(null)
   const [drag, setDrag] = useState<Drag | null>(null)
   /** 右ボタンで、強化した時の内容を見ている札。 */
   const [flipped, setFlipped] = useState<string | null>(null)
@@ -125,8 +131,13 @@ export function Hand({ cards, guest, energy, stage, arrivals, locked, onPlay, ta
   const dragAttack = dragIndex >= 0 && demos[dragIndex].type === 'attack'
 
   // つかんでいる間の処理は、いつも最新の値で動かす。
-  const latest = useRef({ cards, demos, rests, stage, locked, raised, onPlay, targetAt, onAim })
-  useEffect(() => { latest.current = { cards, demos, rests, stage, locked, raised, onPlay, targetAt, onAim } })
+  /** 立てた札の姿勢: 指で立てた札は触れた所、ほかは扇の席の真上。 */
+  const standPose = useCallback((index: number): Pose => {
+    const spot = tapped && cards[index]?.instanceId === tapped.id ? tapped.at : null
+    return spot ? tapPose(spot, stage) : hoverPose(rests[index], stage)
+  }, [cards, rests, stage, tapped])
+  const latest = useRef({ cards, demos, rests, stage, locked, raised, standPose, onPlay, targetAt, onAim })
+  useEffect(() => { latest.current = { cards, demos, rests, stage, locked, raised, standPose, onPlay, targetAt, onAim } })
   useEffect(() => () => release.current?.(), [])
 
   // 指で立てた札は、ほかの所を触ったら寝かせる（見比べるボタンは別）。
@@ -157,6 +168,7 @@ export function Hand({ cards, guest, energy, stage, arrivals, locked, onPlay, ta
     if (event.button === 2 && event.pointerType === 'mouse') setFlipped(id)
     if (event.button !== 0 || !event.isPrimary) return
     byTouch.current = event.pointerType !== 'mouse'
+    pressAt.current = byTouch.current ? toStage(event, root.current, latest.current.stage) : null
     setTouched(byTouch.current)
     swallow.current = false
     release.current?.()
@@ -166,6 +178,7 @@ export function Hand({ cards, guest, energy, stage, arrivals, locked, onPlay, ta
         // 長押しは、読むために立てるだけ。離しても使わない。
         swallow.current = true
         setRaised(id)
+        setTapped(pressAt.current && { id, at: pressAt.current })
       },
       onMove(at) {
         const { demos: faces, stage: size, locked: closed, targetAt: whoAt, onAim: aim } = latest.current
@@ -211,14 +224,15 @@ export function Hand({ cards, guest, energy, stage, arrivals, locked, onPlay, ta
       swallow.current = false
       return
     }
-    const { cards: hand, rests: poses, stage: size, raised: up, onPlay: play } = latest.current
+    const { cards: hand, rests: poses, raised: up, standPose: stand, onPlay: play } = latest.current
     if (byTouch.current && up !== id) {
       setRaised(id)
+      setTapped(pressAt.current && { id, at: pressAt.current })
       return
     }
     const index = hand.findIndex(card => card.instanceId === id)
     if (index < 0) return
-    play(id, { from: up === id ? hoverPose(poses[index], size) : poses[index] })
+    play(id, { from: up === id ? stand(index) : poses[index] })
     if (byTouch.current) setRaised(null)
   }, [])
 
@@ -233,7 +247,7 @@ export function Hand({ cards, guest, energy, stage, arrivals, locked, onPlay, ta
         const id = card.instanceId
         const dragging = drag?.id === id
         const up = raised === id || dragging
-        const pose = dragging && !dragAttack ? { ...drag.at, r: 0, s: DRAG_SCALE } : up ? hoverPose(rests[index], stage, dragging) : spread[index]
+        const pose = dragging ? (dragAttack ? hoverPose(rests[index], stage, true) : { ...drag.at, r: 0, s: DRAG_SCALE }) : up ? standPose(index) : spread[index]
         return (
           <Slot key={id} id={id} demo={demos[index]} rest={rests[index]} pose={pose} order={index} raised={up} dragging={dragging}
             locked={locked} arrival={arrivals[id]} onEnter={enter} onLeave={leave} onPress={press} onClick={click} />
@@ -241,7 +255,7 @@ export function Hand({ cards, guest, energy, stage, arrivals, locked, onPlay, ta
       })}
       {guest && <span className="kv-hand__seat" data-on={guest === 'over' ? 'true' : undefined} style={{ transform: poseTransform(rests[cards.length]) }} aria-hidden="true" />}
       {focusIndex >= 0 && !drag && (
-        <HandNote demo={demos[focusIndex]} pose={hoverPose(rests[focusIndex], stage)} stage={stage}
+        <HandNote demo={demos[focusIndex]} pose={standPose(focusIndex)} stage={stage}
           compare={touched ? { on: compared !== null, onToggle: () => setCompared(compared === null ? raised : null) } : null} />
       )}
       {drag?.dock && dragIndex >= 0 && <HeldNote side={drag.dock} stage={stage} demo={demos[dragIndex]} />}

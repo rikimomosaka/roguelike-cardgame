@@ -144,6 +144,42 @@ export function hoverPose(rest: Pose, stage: Size, aiming = false): Pose {
   return { x: rest.x > (left + right) / 2 ? inside(left + beside, right) : inside(left, right - beside), y, r: 0, s }
 }
 
+/**
+ * 添え書きを出す所（左の端の x）。右に入れば右、入らなければ左。小さい画面では、左右の操作（READY など）を隠さない所を「入る」とする。
+ * 指で触れた所に立てた札（下の tapPose）は、どちらにも入らないことがある。その時は、はみ出しの少ない側に出す（同じなら左。READY を残す）。
+ * over = 左右の操作の上に掛かっている（押しても下の操作に届かないようにする）。
+ */
+export function noteSpot(pose: Pose, stage: Size): { left: number; over: boolean } {
+  const { note, room } = metricsOf(stage)
+  const half = CARD.width * pose.s / 2
+  const [from, to] = stage.compact ? [room.left, stage.width - room.right + 1] : [8, stage.width - 8]
+  const right = pose.x + half + NOTE_GAP
+  const left = pose.x - half - NOTE_GAP - note
+  const [overRight, overLeft] = [Math.max(0, right + note - to), Math.max(0, from - left)]
+  // 右の許す幅は 1px 広いので、差が 1px までは「同じ」とみなして左に出す。
+  if (overRight === 0 || overLeft - overRight > 1) return { left: Math.min(right, Math.max(right - overRight, stage.width - 8 - note)), over: overRight > 0 }
+  return { left: Math.max(left, Math.min(left + overLeft, 8)), over: overLeft > 0 }
+}
+
+/**
+ * 指で触れて立てた札: 触れた所が札の真ん中に来るように立てる（2026-12-29〜）。同じ所をもう一度押すと、必ずその札に当たる。
+ * 舞台の端（小さい画面では、左右の操作の窓）からはみ出す分だけ、内側へ寄せる。札の方が高い時は、下端を舞台の下に合わせる。
+ * 添え書きは、入る側に出す（上の noteSpot）。入らない時に札を横へ逃がすことはしない。
+ */
+export function tapPose(at: Point, stage: Size): Pose {
+  const m = metricsOf(stage)
+  const s = m.hoverScale
+  const [halfWidth, halfHeight] = [CARD.width * s / 2, CARD.height * s / 2]
+  const [left, right] = stage.compact ? [m.room.left, stage.width - m.room.right] : [8, stage.width - 8]
+  // 入りきらない時（from > to）は、終わりの側（右・下）に合わせる。
+  const within = (value: number, from: number, to: number) => from > to ? to : Math.min(to, Math.max(from, value))
+  return {
+    x: within(at.x, left + halfWidth, right - halfWidth),
+    y: within(at.y, 8 + halfHeight, stage.height - 10 - halfHeight),
+    r: 0, s,
+  }
+}
+
 /** カードの姿勢を CSS の transform にする（基準はカードの中心）。 */
 export const poseTransform = (pose: Pose): string =>
   `translate(${pose.x.toFixed(1)}px, ${pose.y.toFixed(1)}px) rotate(${pose.r.toFixed(2)}deg) scale(${pose.s.toFixed(3)})`

@@ -345,6 +345,8 @@ html[data-motion='reduced'] .kv-stage .kv-gauge__bar i[data-spend]::before { ani
 /* 選んでいる札の横の添え書き。隣の札の頭が見えるよう、下に寄せる。 */
 .kv-handnote { position: absolute; z-index: 65; bottom: 10px; display: flex; flex-direction: column; animation: kv-fade 120ms steps(3) both 90ms; }
 .kv-handnote > .kv-note { width: 100%; min-height: 0; }
+/* 左右の操作（戦技・READY など）の上に掛かった添え書きは、押しても下の操作に届かない（札が寝るだけ）。 */
+.kv-handnote[data-over] { pointer-events: auto; }
 .kv-handflip { position: absolute; z-index: 66; transform: translate(-50%, calc(-100% - 12px)); pointer-events: auto; animation: kv-fade 120ms steps(3) both 90ms; }
 
 /* 指でつかんでいる間の説明。指とその先を隠さない側の、上に出す（位置は battle/dock.ts）。 */
