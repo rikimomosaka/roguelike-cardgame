@@ -640,7 +640,7 @@ export function RunScreen({ snapshot: initial, ended, onExitToHub, onFinished, o
             locked={raw.run.room?.destinationVotes[viewed] === undefined ? undefined : '行き先の票を取り消すと整理できます'} />
         )}
         {panel === 'menu' && (
-          <PauseMenu inBattle={battleOn} room={role} busy={busy} onClose={() => setPanel(null)} onExit={onExitToHub}
+          <PauseMenu inBattle={battleOn} room={role} busy={busy} where={battleOn ? 'battle' : scene ?? 'map'} onClose={() => setPanel(null)} onExit={onExitToHub}
             onAbandon={() => void perform('ランを終えられませんでした。もう一度お試しください。', () => abandonRun(accountId, clock.take()))} />
         )}
         {inspected && <MemberSheet run={raw.run} memberId={inspected.id} heroes={heroes} hp={battleOn ? inspected.hp : undefined} onClose={() => setInspected(null)} />}
