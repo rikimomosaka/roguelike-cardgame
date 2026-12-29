@@ -13,6 +13,21 @@
   "drawPerTurn": 2,
   "handLimit": 5,
   "aiProfileId": "low_cost_combo",
+  "tacticalSkill": {
+    "name": "絡み根",
+    "periodTurns": 4,
+    "effects": [
+      { "action": "buff", "scope": "self", "name": "fortify", "amount": 4 }
+    ]
+  },
+  "ultimateSkill": {
+    "name": "千願の奔流",
+    "gaugeCost": 8,
+    "effects": [
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 8 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 8 }
+    ]
+  },
   "deck": [
     {
       "cardId": "enemy_root_gate_root",

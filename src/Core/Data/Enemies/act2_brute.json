@@ -13,6 +13,13 @@
   "drawPerTurn": 1,
   "handLimit": 5,
   "aiProfileId": "low_cost_combo",
+  "tacticalSkill": {
+    "name": "踏み込み",
+    "periodTurns": 4,
+    "effects": [
+      { "action": "attack", "scope": "single", "side": "enemy", "amount": 12 }
+    ]
+  },
   "deck": [
     {
       "cardId": "enemy_act2_brute_smash",

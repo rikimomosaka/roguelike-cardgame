@@ -13,6 +13,22 @@
   "drawPerTurn": 2,
   "handLimit": 5,
   "aiProfileId": "low_cost_combo",
+  "tacticalSkill": {
+    "name": "装甲展開",
+    "gaugeCost": 4,
+    "effects": [
+      { "action": "block", "scope": "self", "amount": 15 }
+    ]
+  },
+  "ultimateSkill": {
+    "name": "斉射命令",
+    "periodTurns": 6,
+    "effects": [
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 9 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 9 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 9 }
+    ]
+  },
   "deck": [
     {
       "cardId": "enemy_act2_boss_charge",

@@ -13,6 +13,21 @@
   "drawPerTurn": 2,
   "handLimit": 5,
   "aiProfileId": "low_cost_combo",
+  "tacticalSkill": {
+    "name": "逆鱗",
+    "gaugeCost": 4,
+    "effects": [
+      { "action": "buff", "scope": "self", "name": "reflect", "amount": 2 },
+      { "action": "block", "scope": "self", "amount": 5 }
+    ]
+  },
+  "ultimateSkill": {
+    "name": "灼熱の吐息",
+    "periodTurns": 7,
+    "effects": [
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 14 }
+    ]
+  },
   "deck": [
     {
       "cardId": "enemy_sleeping_dragon_fire_breath",

@@ -33,6 +33,48 @@ public class EnemySkillDtoTests
     }
 
     [Fact]
+    public void EnemySkill_final_boss_warns_before_turn_ten_and_resolves_nine_all_hits()
+    {
+        var state = Start(Data, "enc_b_act3_boss");
+        var rng = new SystemRng(91);
+        state = state with { Allies = [state.Allies[0] with { CurrentHp = 20000, MaxHp = 20000 }] };
+        var entry = CatalogEnemy(Data, "act3_boss").GetProperty("ultimateSkill");
+        Assert.Equal(10, entry.GetProperty("firstTurn").GetInt32());
+        Assert.Contains("999", entry.GetProperty("description").GetString());
+        Assert.Contains("[N:9]", entry.GetProperty("description").GetString());
+        Assert.Equal("10ターンごとに使用", entry.GetProperty("triggerText").GetString());
+        for (int turn = 1; turn <= 10; turn++)
+        {
+            var enemy = Assert.Single(BattleStateDtoMapper.ToDto(state, Data).Enemies);
+            var skill = enemy.UltimateSkill!;
+            Assert.Equal(turn, state.Turn);
+            Assert.Equal(10, skill.NextTurn);
+            Assert.Equal(10 - turn, skill.TurnsRemaining);
+            Assert.Equal(turn == 10, skill.Planned);
+            Assert.Equal(turn == 10, skill.Ready);
+            Assert.Equal(9, skill.Effects.Count);
+            Assert.All(skill.Effects, e => { Assert.Equal("all", e.Scope); Assert.Equal(999, e.Amount); });
+            if (turn == 10)
+            {
+                Assert.True(enemy.Intent!.AttackAllHits >= 9);
+                Assert.True(enemy.Intent.AttackAll >= 999 * 9);
+            }
+            var (next, events) = BattleEngine.EndTurn(state, rng, Data);
+            var hits = events.Where(e => e.Kind == Core.Battle.Events.BattleEventKind.DealDamage
+                && e.Source?.DefinitionId == "ultimate").ToArray();
+            Assert.Equal(turn == 10 ? 9 : 0, hits.Length);
+            if (turn == 10)
+            {
+                Assert.All(hits, e => Assert.Equal(999, e.Amount));
+                var used = Assert.Single(events, e => e.SkillName == "終焉の九刻");
+                Assert.Equal("終焉の九刻", BattleStateDtoMapper.ToEventDto(used).SkillName);
+            }
+            state = next;
+        }
+        Assert.Equal(20, BattleStateDtoMapper.ToDto(state, Data).Enemies[0].UltimateSkill!.NextTurn);
+    }
+
+    [Fact]
     public void EnemySkill_battle_and_catalog_distinguish_spent_planned_and_ready()
     {
         var enemies = Data.Enemies.ToDictionary();

@@ -7,6 +7,30 @@ namespace RoguelikeCardGame.Core.Tests.Battle.Definitions.Loaders;
 
 public class EnemySkillTests
 {
+    [Fact]
+    public void Embedded_bosses_mix_triggers_and_only_the_final_boss_has_a_deadline()
+    {
+        var data = EmbeddedDataLoader.LoadCatalog();
+        DataCatalogIntegrityValidator.Validate(data);
+        var enemies = data.Enemies.Values.ToArray();
+        Assert.Contains(enemies, e => e.Pool.Tier == EnemyTier.Elite
+            && e.TacticalSkill != null && e.UltimateSkill != null);
+        foreach (var enemy in enemies)
+        {
+            var skills = new[] { enemy.TacticalSkill, enemy.UltimateSkill }.OfType<EnemySkillDefinition>().ToArray();
+            if (enemy.Pool.Tier == EnemyTier.Boss)
+            {
+                Assert.Single(skills, s => s.GaugeCost.HasValue);
+                Assert.Single(skills, s => s.PeriodTurns.HasValue);
+            }
+            if (enemy.Pool.Tier == EnemyTier.Strong) Assert.True(skills.Length <= 1);
+            if (enemy.Pool.Tier == EnemyTier.Weak) Assert.Empty(skills);
+            Assert.DoesNotContain(skills, s => s.PeriodTurns == 1);
+            if (enemy.Id != "act3_boss")
+                Assert.DoesNotContain(skills.SelectMany(s => s.Effects), e => e.Amount >= 999);
+        }
+    }
+
     private static EnemyDefinition Parse(string fields, string effects = """[{"action":"block","scope":"self","amount":3}]""",
         string name = "構え") => EnemyJsonLoader.Parse($$$"""
         {"id":"foe","name":"敵","hp":40,"act":1,"tier":"Weak","imageId":"foe",

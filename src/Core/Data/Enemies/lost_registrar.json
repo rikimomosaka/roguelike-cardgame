@@ -13,6 +13,21 @@
   "drawPerTurn": 2,
   "handLimit": 5,
   "aiProfileId": "low_cost_combo",
+  "tacticalSkill": {
+    "name": "帳の綴じ直し",
+    "periodTurns": 4,
+    "effects": [
+      { "action": "block", "scope": "self", "amount": 4 }
+    ]
+  },
+  "ultimateSkill": {
+    "name": "名簿抹消",
+    "gaugeCost": 8,
+    "effects": [
+      { "action": "attack", "scope": "single", "side": "enemy", "amount": 12 },
+      { "action": "debuff", "scope": "single", "side": "enemy", "name": "weak", "amount": 1 }
+    ]
+  },
   "deck": [
     {
       "cardId": "enemy_lost_registrar_erase",

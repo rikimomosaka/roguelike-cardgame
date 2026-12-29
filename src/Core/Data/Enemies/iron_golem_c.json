@@ -13,6 +13,14 @@
   "drawPerTurn": 1,
   "handLimit": 5,
   "aiProfileId": "low_cost_combo",
+  "tacticalSkill": {
+    "name": "鉄壁",
+    "periodTurns": 4,
+    "effects": [
+      { "action": "block", "scope": "self", "amount": 6 },
+      { "action": "buff", "scope": "self", "name": "fortify", "amount": 3 }
+    ]
+  },
   "deck": [
     {
       "cardId": "enemy_iron_golem_c_ground_pound",

@@ -13,6 +13,28 @@
   "drawPerTurn": 2,
   "handLimit": 5,
   "aiProfileId": "low_cost_combo",
+  "tacticalSkill": {
+    "name": "黒曜の盾",
+    "gaugeCost": 4,
+    "effects": [
+      { "action": "block", "scope": "self", "amount": 18 }
+    ]
+  },
+  "ultimateSkill": {
+    "name": "終焉の九刻",
+    "periodTurns": 10,
+    "effects": [
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 999 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 999 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 999 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 999 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 999 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 999 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 999 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 999 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 999 }
+    ]
+  },
   "deck": [
     {
       "cardId": "enemy_act3_boss_wrath",

@@ -13,6 +13,21 @@
   "drawPerTurn": 2,
   "handLimit": 5,
   "aiProfileId": "low_cost_combo",
+  "tacticalSkill": {
+    "name": "弦の構え",
+    "periodTurns": 4,
+    "effects": [
+      { "action": "block", "scope": "self", "amount": 4 }
+    ]
+  },
+  "ultimateSkill": {
+    "name": "響き矢",
+    "gaugeCost": 6,
+    "effects": [
+      { "action": "attack", "scope": "single", "side": "enemy", "amount": 5 },
+      { "action": "attack", "scope": "single", "side": "enemy", "amount": 5 }
+    ]
+  },
   "deck": [
     {
       "cardId": "enemy_harp_hart_tune",
