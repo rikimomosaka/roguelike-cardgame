@@ -105,6 +105,7 @@
 /* 足元の体力・名前・状態 */
 .kv-actor__under { position: absolute; left: 0; top: 10px; translate: -50% 0; width: min(max(118px, calc(var(--kv-body) + 10px)), calc(var(--kv-room) - 14px), 190px); display: grid; grid-template-columns: 100%; justify-items: center; gap: 1px; animation: kv-fade 200ms steps(4) both; }
 /* 奥の列に立つ、呼んだ仲間（主人公が何人も並ぶ時）: 前の人に隠れないように、頭の上へ出す。予告と状態は、体力の棒の上に並べる（入りきらない時は、状態を上の段へ）。 */
+.kv-actor__under[data-above] { top: auto; }
 .kv-actor__line { display: flex; flex-wrap: wrap-reverse; align-items: flex-end; justify-content: center; gap: 0 4px; width: max-content; max-width: calc(var(--kv-room) - 4px); }
 .kv-actor__life { position: relative; width: 100%; }
 .kv-hp[data-foe]::after { background: linear-gradient(180deg, #ffb09a 0 2px, #ff6a52 2px 6px, #dd3a3a 6px calc(100% - 4px), #8f1838 calc(100% - 4px)); }
@@ -682,6 +683,7 @@ html[data-compact] :is(.kv-actor__over, .kv-actor__under, .kv-floats__at, .kv-co
 html[data-compact] .kv-keeps { scale: var(--kv-tag); transform-origin: 100% 100%; }
 html[data-compact] .kv-actor__over { transform-origin: 0 100%; }
 html[data-compact] .kv-actor__under { transform-origin: 50% 0; }
+html[data-compact] .kv-actor__under[data-above] { transform-origin: 50% 100%; }
 html[data-compact] :is(.kv-combo, .kv-combolight) { transform-origin: 50% 100%; }
 html[data-compact] .kv-actor__action { font-size: 22px; }
 /* 指で押すので、戦技・奥義と AUTO は高くする。 */

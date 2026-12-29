@@ -1,14 +1,15 @@
 // src/Client/src/v2/battle/takeover.ts
 // 行動確認: 操作していないキャラ（ほかの席の主人公・CPU の味方・呼んだ仲間・敵）の「その人を操作している時の画面」を、読むだけで見る。
-// 誰を見られるか・その人の目線の状態・再生する行動の並び・その人の戦技と奥義を決める純粋関数。ゲームの計算はしない。
+// 誰を見られるか・その人の目線の状態・再生する行動の並び・その人の戦技と奥義・手元の道具の姿を決める純粋関数。ゲームの計算はしない。
 // 戦場ごと映すのは projector.ts（席は sitAt）、画面の差し替えは BattleView.tsx、上の帯は TakeoverBar.tsx、手順は useTakeover.ts。旧 UI（?ui=v1）の「行動」（参加者リプレイ）と同じ決まり。
 import type {
   ActorSide, BattleParticipantDto, BattleReplayEntryDto, BattleStateDto, CharacterSkillCatalogEntryDto, CombatActorDto, EnemyParticipantSummaryDto,
 } from '../../api/types'
 import { emptyPack } from '../../components/packLayout'
 import { findParticipantForActor, projectParticipantForDisplay } from '../../screens/battleScreen/participantPresentation'
+import { BASE, FOE, themeOf, type HeroTheme } from '../ui/heroThemes'
 import { skillViews, type SkillView } from './battleModel'
-import { foeSkillsOf, meterLine } from './foeSkills'
+import { foeSkillsOf, meterLine, type FoeSkill } from './foeSkills'
 
 /** 見ている相手。fallback = 状態にその席が載っていない時（敵の、行動の前後でない状態）に使う席。 */
 export type Watched = { actorId: string; participantId: string; side: ActorSide; fallback: BattleParticipantDto }
@@ -104,8 +105,32 @@ export function stepName(entry: WatchStep): string {
 }
 
 /**
+ * 手元の道具（エナジーの器・戦技と奥義の札・ゲージ・山・窓の縁）の姿。行動確認の間は、見ている人の物にする。
+ * hero = その主人公の姿。foe = 敵向けの姿（敵と、味方にした敵 = サモンカードで呼んだ敵。黒い石に深紅の縁）。
+ * plain = だれの物でもない元の姿（召喚キャラ = 敵ではない、呼んだ仲間）。操作している主人公の姿は、どの人を見ている時にも残さない。
+ */
+export type DeskLook = { kind: 'hero' | 'foe' | 'plain'; theme: HeroTheme }
+
+/** heroId = 見ている人が主人公なら、そのキャラ。units = 召喚キャラの図鑑（味方の側にいて、ここに載っていない人は、味方にした敵）。 */
+export function deskLookOf(
+  who: Pick<CombatActorDto, 'side' | 'definitionId'>, heroId: string | null | undefined, units: Readonly<Record<string, unknown>> | null | undefined,
+): DeskLook {
+  if (heroId) return { kind: 'hero', theme: themeOf(heroId) }
+  if (who.side === 'Ally' && units?.[who.definitionId]) return { kind: 'plain', theme: BASE }
+  return { kind: 'foe', theme: FOE }
+}
+
+/**
+ * 見ている敵の戦技・奥義の全部（行動確認の間、右下の READY の場所に並べる。決まりは foeSkills.ts、出す所は FoeSkillBoard.tsx）。
+ * 戦場の頭上には出さない（2026-12-29〜）ので、いつ発動するかは、ここで分かる。敵の側の人だけ（味方にした敵は、戦技・奥義を引き継がない）。
+ */
+export function watchedFoeSkills(actor: CombatActorDto | undefined, turn: number): FoeSkill[] {
+  return actor?.side === 'Enemy' ? foeSkillsOf(actor, turn) : []
+}
+
+/**
  * 見ている人の戦技・奥義（左下のボタンに出す。押しても使えない）。
- * 主人公と、呼んだ仲間は、図鑑の定義と、その席のゲージ・使った回数。敵は、ゲージで使う物だけ（決まったターンに使う物は、頭上の札に出ている）。
+ * 主人公と、呼んだ仲間は、図鑑の定義と、その席のゲージ・使った回数。敵は、ゲージで使う物だけ（決まったターンに使う物も含めた全部は、右下の一覧 = watchedFoeSkills）。
  */
 export function watchedSkills(
   desk: BattleStateDto, actor: CombatActorDto | undefined, defs: readonly CharacterSkillCatalogEntryDto[] | null | undefined,

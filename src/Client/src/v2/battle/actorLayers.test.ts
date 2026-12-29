@@ -19,4 +19,20 @@ describe('キャラの重なり', () => {
     expect(floor.every(z => z !== null && z < fallen), String(floor)).toBe(true)
     expect(floor).toEqual([...floor].sort((a, b) => a! - b!))
   })
+
+  it('「行動確認」が付いた人の頭上の物は、ほかの人の頭上の物より手前（隣の人の予告や体力に覆われると、押せない）', () => {
+    const check = readFileSync('src/v2/styles/check.css', 'utf8').replaceAll('\r\n', '\n').replace(/\/\*[\s\S]*?\*\//g, '')
+    const usual = /^\.kv-actor :is\(\.kv-actor__over, \.kv-actor__under[^)]*\) \{[^}]*z-index:\s*(\d+)/m.exec(css)
+    const lifted = /^\.kv-actor :is\(\.kv-actor__over, \.kv-actor__under\)\[data-check\] \{[^}]*z-index:\s*(\d+)/m.exec(check)
+    expect(usual && lifted).toBeTruthy()
+    expect(Number(lifted![1])).toBeGreaterThan(Number(usual![1]))
+    // 小さい画面でも、指で押せる高さ（--kv-tag 倍の前で 34px 以上）。
+    expect(check).toMatch(/^html\[data-ui='v2'\]\[data-compact\] \.kv-btn\.kv-actor__check \{[^}]*min-height:\s*(3[4-9]|[4-9]\d)px/m)
+  })
+
+  it('奥の列（呼んだ仲間）の体力と予告は、足元からではなく、頭上の決めた高さから上へ積む', () => {
+    // top を消しておかないと、足元の下に出て、前に立つ主人公の頭に重なる。小さい画面で大きくする時は、下の端を動かさない。
+    expect(css).toMatch(/^\.kv-actor__under\[data-above\] \{[^}]*top:\s*auto/m)
+    expect(css).toMatch(/^html\[data-compact\] \.kv-actor__under\[data-above\] \{[^}]*transform-origin:\s*50% 100%/m)
+  })
 })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { actorAt, chipStep, comboRoom, FACE, INTENT_LINE, landingOf, lifeLook, LIFE_LINE, numberY, oddLineup, placeActors, type ActorView, type Place } from './places'
+import { actorAt, checkCeiling, checkDrop, checkLine, chipStep, comboRoom, FACE, HEAD_BAR, INTENT_LINE, landingOf, lifeLook, LIFE_LINE, numberY, oddLineup, placeActors, type ActorView, type Place } from './places'
 
 const stage = { width: 1280, height: 720 }
 const view = (id: string, slot: number, bodyWidth = 90, over: Partial<ActorView> = {}): ActorView => ({
@@ -321,5 +321,55 @@ describe('landingOf（上の帯から来るレリックの光が着く所）', (
     const from = { x: 80, y: 260 }
     expect(landingOf(from, giant)).toEqual({ x: 970, y: 392 })
     expect(crosses(from, landingOf(from, giant), giant)).toBe(false)
+  })
+})
+
+describe('頭上の「行動確認」が、上の帯に隠れない', () => {
+  const DESK = { width: 1280, height: 720, compact: false }
+  const PHONE = { width: 1558, height: 720, compact: true }
+  /** ボタンの上の端（舞台の px）。下げた後の、頭上の物の高さから。 */
+  const buttonTop = (place: Pick<Place, 'headY' | 'ground' | 'above' | 'tag'>, drop: number, lines: number, row = true) => place.above === undefined
+    ? place.headY + drop - 6 - (lines * INTENT_LINE + checkLine(place.tag)) * place.tag
+    : place.ground - (place.above - drop) - (LIFE_LINE + (row ? INTENT_LINE : 0) + checkLine(place.tag)) * place.tag
+
+  it('入ってはいけない所は、上の帯の下。右上の帯の下に頭が来る人はその下、隊の札が並ぶ時はその下', () => {
+    expect(checkCeiling({ headX: 300 }, DESK)).toBe(HEAD_BAR + 4)
+    expect(checkCeiling({ headX: 1000 }, DESK)).toBe(100)
+    expect(checkCeiling({ headX: 900 }, DESK)).toBe(HEAD_BAR + 4)
+    // 小さい画面は、右上の帯のボタンが大きい。
+    expect(checkCeiling({ headX: 1100 }, PHONE)).toBe(120)
+    expect(checkCeiling({ headX: 300, roof: 122 }, PHONE)).toBe(126)
+    expect(checkCeiling({ headX: 1100, roof: 122 }, PHONE)).toBe(126)
+  })
+
+  it('背の高い敵でも、予告が何行あっても、ボタンは入ってはいけない所より下に出る（足りない分だけ、頭上の物ごと下げる）', () => {
+    for (const size of [DESK, PHONE]) {
+      for (const headTop of [0, 20, 70, 140]) {
+        const foe = view('e0', 0, 220, { demo: { stage: { bodyLeft: 18, bodyWidth: 220, headTop, centerY: 0.6 } } as ActorView['demo'] })
+        const place = placeActors([view('hero0', 0), foe], size).get('e0')!
+        const ceiling = checkCeiling(place, size)
+        for (const lines of [0, 1, 2, 3]) {
+          const drop = checkDrop(place, ceiling, lines)
+          expect(buttonTop(place, drop, lines), `${size.compact} ${headTop} ${lines}`).toBeGreaterThanOrEqual(ceiling)
+          // 余っている時は、動かさない。
+          if (drop > 0) expect(buttonTop(place, drop - 1, lines)).toBeLessThan(ceiling)
+        }
+      }
+    }
+    // 頭上が空いている人は、下げない。
+    expect(checkDrop({ headY: 318, ground: 468, tag: 1 }, 64, 1)).toBe(0)
+  })
+
+  it('奥の列（呼んだ仲間）のボタンも、隊の札の下に出る', () => {
+    for (const size of [DESK, PHONE]) {
+      const heroes = [0, 1, 2, 3].map(slot => view(`hero${slot}`, slot, 100))
+      const places = placeActors([...heroes, ...[0, 1, 2, 3].map(slot => view(`wisp${slot}`, 4 + slot, 100))], size)
+      for (const slot of [0, 1, 2, 3]) {
+        const place = places.get(`wisp${slot}`)!
+        const ceiling = checkCeiling(place, size)
+        expect(place.above).toBeDefined()
+        for (const row of [true, false]) expect(buttonTop(place, checkDrop(place, ceiling, 0, row), 0, row)).toBeGreaterThanOrEqual(ceiling)
+      }
+    }
   })
 })

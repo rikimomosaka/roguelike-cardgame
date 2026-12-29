@@ -1,10 +1,11 @@
-// 選んでいる人の「行動確認」から、その人の画面を開いて戻る所と、敵の戦技・奥義の表示（サーバーの DTO を流し込む）。
+// 選んでいる人の「行動確認」から、その人の画面を開いて戻る所と、敵の戦技・奥義の表示（サーバーの DTO を流し込む）、見ている人ごとの手元の道具の姿。
 // 戦闘の画面と進行役は本物。差し替えるのは、サーバーとのやり取り・図鑑・音だけ。
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as api from '../../api/battle'
 import type { BattleStateDto, EnemySkillDto, RunSnapshotDto } from '../../api/types'
 import { TooltipHost } from '../../components/Tooltip'
+import { FOE, themeOf } from '../ui/heroThemes'
 import { BattleView } from './BattleView'
 import type { BattleGuide } from './guide'
 import { actor, card, entryOf, journalOf, participant, response, state, usedCard } from './testBattle'
@@ -164,7 +165,9 @@ describe('行動確認は戦場ごと切り替わる', () => {
     expect(hand()).toEqual(['f1', 'f2'])
     expect(targets()).toContain('e2')
     expect(screen.getByLabelText('エナジー 2/3')).toBeTruthy()
-    expect(screen.getByRole('meter', { name: 'ゲージ' }).getAttribute('aria-valuenow')).toBe('6')
+    // ゲージとバックパックは、主人公の物。戦技・奥義を持たない仲間の画面には出さない。
+    if (cpu) expect(all('.kv-gauge, .kv-packrow')).toHaveLength(0)
+    else expect(screen.getByRole('meter', { name: 'ゲージ' }).getAttribute('aria-valuenow')).toBe('6')
     expect(all('.kv-turnbox, .kv-auto, .kv-ready, .kv-gauge__trace')).toHaveLength(0)
     expect(screen.queryByRole('button', { name: '全員 READY' })).toBeNull()
     for (const element of all('.kv-hand__slot, .kv-skill, .kv-seat, .kv-actor__hit, .kv-packrow__bag')) fireEvent.click(element)
@@ -312,48 +315,128 @@ describe('行動確認は戦場ごと切り替わる', () => {
 })
 
 describe('敵の戦技・奥義', () => {
-  it('届いていない間（項目が無い・null）は、戦場に何も出さない', async () => {
-    for (const none of [undefined, null]) {
-      await open({ current: battle({}, none) })
-      expect(all('.kv-foeskill')).toHaveLength(0)
+  const PLANNED = {
+    ...SKILLS, gauge: 0,
+    tacticalSkill: { ...SKILLS.tacticalSkill, planned: true },
+    ultimateSkill: { ...SKILLS.ultimateSkill, planned: true, ready: true, nextTurn: 3, turnsRemaining: 0 },
+  }
+
+  it('戦場の頭上には出さない（届いていても、このターンに使う予約があっても）。「行動確認」のボタンだけが出る', async () => {
+    for (const current of [battle({}, undefined), battle({}, null), battle({}, SKILLS), battle({ turn: 3 }, PLANNED)]) {
+      await open({ current })
+      expect(all('.kv-foeskill, .kv-foeplan')).toHaveLength(0)
+      expect(all('.kv-actor[data-actor-id="e1"] .kv-actor__top > *').map(node => node.className)).toEqual(['kv-btn kv-btn--small kv-actor__check'])
+      expect(checks()).toEqual(['スライムの行動確認'])
       cleanup()
     }
   })
 
-  it('DTO が届くと、その敵の頭上に、名前と、ゲージ・次のターンが出る。持たない敵には出ない', async () => {
+  it('その敵の画面を見ている間だけ、名前と、ゲージ・次のターンを一覧で出す（頭上ではない）。解除で消える', async () => {
     await open({ current: battle({}, SKILLS) })
-    const tags = all('.kv-actor[data-actor-id="e1"] .kv-foeskill')
-    expect(tags.map(tag => [tag.dataset.skill, tag.getAttribute('aria-label'), tag.dataset.due ?? 'no'])).toEqual([
-      ['tactical', '戦技「粘液の壁」 2/5', 'no'], ['ultimate', '奥義「大津波」 あと1ターン', 'no'],
+    press('スライムの行動確認')
+    await pass(50)
+    const rows = all('.kv-foeplan .kv-foeskill')
+    expect(rows.map(row => [row.dataset.skill, row.getAttribute('aria-label'), row.dataset.due ?? 'no', row.textContent])).toEqual([
+      ['tactical', '戦技「粘液の壁」 2/5', 'no', '戦技粘液の壁ゲージ 2/5'], ['ultimate', '奥義「大津波」 あと1ターン', 'no', '奥義大津波あと1ターン'],
     ])
-    expect(all('.kv-actor[data-actor-id="e2"] .kv-foeskill')).toHaveLength(0)
-    expect(all('.kv-actor[data-actor-id="hero"] .kv-foeskill')).toHaveLength(0)
+    expect(all('.kv-actor .kv-foeskill')).toHaveLength(0)
+    // READY と AUTO の場所に出す（見ている間は、どちらも出ない）。
+    expect(all('.kv-turnbox, .kv-auto, .kv-ready')).toHaveLength(0)
+    press('スライムの行動確認を解除')
+    expect(all('.kv-foeskill, .kv-foeplan')).toHaveLength(0)
   })
 
   it('planned（このターン予約済み）は「このターン」と強調し、印を付ける', async () => {
-    const planned = {
-      ...SKILLS, gauge: 0,
-      tacticalSkill: { ...SKILLS.tacticalSkill, planned: true },
-      ultimateSkill: { ...SKILLS.ultimateSkill, planned: true, ready: true, nextTurn: 3, turnsRemaining: 0 },
-    }
-    await open({ current: battle({ turn: 3 }, planned) })
-    expect(all('.kv-foeskill').map(tag => [tag.getAttribute('aria-label'), tag.dataset.due, tag.dataset.planned, tag.textContent])).toEqual([
-      ['戦技「粘液の壁」 このターン', 'true', 'true', '粘液の壁このターン'],
-      ['奥義「大津波」 このターン', 'true', 'true', '大津波このターン'],
-    ])
+    await open({ current: battle({ turn: 3 }, PLANNED) })
     press('スライムの行動確認')
     await pass(50)
-    expect(all('.kv-foeskill[data-planned]')).toHaveLength(2)
+    expect(all('.kv-foeskill').map(row => [row.getAttribute('aria-label'), row.dataset.due, row.dataset.planned, row.textContent])).toEqual([
+      ['戦技「粘液の壁」 このターン', 'true', 'true', '戦技粘液の壁このターン'],
+      ['奥義「大津波」 このターン', 'true', 'true', '奥義大津波このターン'],
+    ])
     expect(all('.kv-skill')[0].textContent).toContain('粘液の壁')
   })
 
-  it('行動確認でも周期型は頭上、ゲージ型は頭上と左下に出る。押しても使わない', async () => {
+  it('ゲージ型は、左下の札とゲージにも出る。押しても使わない。戦技・奥義を持たない敵には、一覧もゲージも出さない', async () => {
     await open({ current: battle({}, SKILLS) })
     press('スライムの行動確認')
     await pass(50)
     expect(screen.getByLabelText('奥義「大津波」 あと1ターン')).toBeTruthy()
     expect(all('.kv-skill')).toHaveLength(1)
+    expect(screen.getByRole('meter', { name: 'ゲージ' }).getAttribute('aria-valuenow')).toBe('2')
     press(/^戦技「粘液の壁」 ゲージ5/)
     expect(sent()).toBe(0)
+    cleanup()
+    await open({ current: battle({ targetEnemyIndex: 1 }, SKILLS) })
+    press('コウモリの行動確認')
+    await pass(50)
+    expect(all('.kv-foeskill, .kv-foeplan, .kv-skill, .kv-gauge')).toHaveLength(0)
+    expect(screen.getByLabelText('エナジー 1/0')).toBeTruthy()
+  })
+})
+
+describe('手元の道具は、見ている人の物', () => {
+  const kit = () => document.documentElement.dataset.kvHero
+  const look = () => all('.kv-battle')[0].dataset.desk
+  /** 別の席の主人公（転相拳士シオン）と一緒の戦闘。 */
+  const withShion = () => {
+    const live = withAlly(false)
+    live.participants[1].characterId = 'striker_shion'
+    return live
+  }
+
+  it('敵: 敵向けの姿（エナジーの器・窓の枠と色）に替わり、バックパックを出さない。解除で、自分の姿・手札・選択へ戻る', async () => {
+    await open({ current: battle({}, SKILLS) })
+    const mine = kit()
+    const selected = targets()
+    expect(look()).toBeUndefined()
+    expect(all('.kv-packrow')).toHaveLength(1)
+    press('スライムの行動確認')
+    await pass(50)
+    expect([kit(), look(), all('.kv-battle')[0].dataset.take, all('.kv-take')[0].dataset.desk]).toEqual(['foe', 'foe', 'enemy', 'foe'])
+    expect(document.documentElement.style.getPropertyValue('--kv-ground')).toBe(FOE.kit.night[1])
+    expect(screen.getByLabelText('エナジー 1/1')).toBeTruthy()
+    expect(all('.kv-packrow')).toHaveLength(0)
+    fireEvent.keyDown(window, { key: 'Escape' })
+    await pass(50)
+    expect([kit(), look()]).toEqual([mine, undefined])
+    expect(document.documentElement.style.getPropertyValue('--kv-ground')).not.toBe(FOE.kit.night[1])
+    expect(all('.kv-packrow')).toHaveLength(1)
+    expect(hand()).toEqual(['h1'])
+    expect(targets()).toEqual(selected)
+    expect(screen.getByLabelText('エナジー 3/3')).toBeTruthy()
+  })
+
+  it('味方にした敵（召喚ユニットの図鑑にいない味方）: 味方の側でも敵向けの姿。主人公の持ち物・ゲージは出さない', async () => {
+    await open({ current: withAlly() })
+    fireEvent.click(all('[data-actor-id="friend"] .kv-actor__check')[0])
+    await pass(20)
+    expect([kit(), look(), all('.kv-battle')[0].dataset.take, all('.kv-take')[0].dataset.desk]).toEqual(['foe', 'foe', 'ally', 'foe'])
+    expect(hand()).toEqual(['f1', 'f2'])
+    expect(screen.getByLabelText('エナジー 2/3')).toBeTruthy()
+    expect(all('.kv-packrow, .kv-gauge, .kv-skill, .kv-foeplan')).toHaveLength(0)
+    press('解除')
+    expect(look()).toBeUndefined()
+    expect(kit()).not.toBe('foe')
+  })
+
+  it('ほかの主人公: その人の姿・エナジー・ゲージ・持ち物。敵へ切り替えると敵向けに替わり、解除で自分の姿へ戻る', async () => {
+    await open({ current: withShion() })
+    const mine = kit()
+    fireEvent.click(all('[data-actor-id="friend"] .kv-actor__check')[0])
+    await pass(20)
+    expect([kit(), look(), all('.kv-take')[0].dataset.desk]).toEqual(['striker_shion', 'hero', 'hero'])
+    expect(document.documentElement.style.getPropertyValue('--kv-ground')).toBe(themeOf('striker_shion').kit.night[1])
+    expect(screen.getByLabelText('エナジー 2/3')).toBeTruthy()
+    expect(screen.getByRole('meter', { name: 'ゲージ' }).getAttribute('aria-valuenow')).toBe('6')
+    expect(all('.kv-packrow')).toHaveLength(1)
+    expect(all('.kv-foeplan')).toHaveLength(0)
+    press('解除')
+    expect([kit(), look()]).toEqual([mine, undefined])
+    press('スライムの行動確認')
+    await pass(50)
+    expect([kit(), look()]).toEqual(['foe', 'foe'])
+    press('スライムの行動確認を解除')
+    expect([kit(), look()]).toEqual([mine, undefined])
   })
 })

@@ -6,15 +6,16 @@ import { heroMotions, type HeroAtlas } from '../../presentation/assets'
 import { MARKS } from '../fx/marks'
 import { TONE } from '../fx/plot'
 import { atlasOf, brandishOf, heroSheet, standSheet } from './heroSheets'
-import { BASE, HERO_THEMES, themeOf, type HeroTheme } from './heroThemes'
+import { BASE, FOE, HERO_THEMES, themeOf, type HeroTheme } from './heroThemes'
 import { contrast, rgba, type Paint } from './pixelArt'
 import { drawKit, kitColors } from './pixelKit'
-import { useKit, useKitOn } from './useKit'
+import { useKit, useKitOn, useKitOver } from './useKit'
 import { drawVessel } from './vessels'
 
 const pixels = readFileSync('src/v2/styles/pixel.css', 'utf8')
 const TEXT = /--kv-text:\s*(#[0-9a-f]{6})/i.exec(pixels)![1] as Paint
-const everyone: readonly HeroTheme[] = [BASE, ...HERO_THEMES]
+// FOE = 敵向けの姿（行動確認で、敵と、味方にした敵の画面を見ている間だけ着せる。主人公の表には入れない）。
+const everyone: readonly HeroTheme[] = [BASE, FOE, ...HERO_THEMES]
 
 describe('主人公ごとの姿', () => {
   it('戦闘絵があるうち、専用テーマが未実装なのは紹介だけのセレス', () => {
@@ -33,6 +34,14 @@ describe('主人公ごとの姿', () => {
       ({ kit }: HeroTheme) => kit.vessel, ({ mark }: HeroTheme) => mark, ({ kit }: HeroTheme) => kit.night.join(), ({ kit }: HeroTheme) => kit.corner.join(),
       ({ kit }: HeroTheme) => Object.values(kit.metal).join(),
     ]) expect(new Set(HERO_THEMES.map(pick)).size).toBe(HERO_THEMES.length)
+  })
+
+  it('敵向けの姿は、主人公のだれとも違う器・窓の色・角の飾りで、主人公の表には入っていない', () => {
+    expect(HERO_THEMES).not.toContain(FOE)
+    expect(themeOf(FOE.id)).toBe(BASE)
+    for (const pick of [
+      ({ kit }: HeroTheme) => kit.vessel, ({ kit }: HeroTheme) => kit.night.join(), ({ kit }: HeroTheme) => kit.corner.join(), ({ kit }: HeroTheme) => Object.values(kit.metal).join(),
+    ]) expect([BASE, ...HERO_THEMES].map(pick)).not.toContain(pick(FOE))
   })
 
   it.each(everyone.map(theme => [theme.id, theme] as const))('%s: 字が読める色で、飾りも星も形になっている', (_, theme) => {
@@ -83,12 +92,12 @@ describe('主人公ごとの姿', () => {
   it('部品の絵は、どの主人公でも同じ名前・同じ大きさ（CSS の切り分けが、ずれない）', () => {
     const sizes = (theme: HeroTheme) => Object.entries(drawKit(theme.kit, theme.mark)).map(([name, { width, height }]) => `${name} ${width}x${height}`)
     const base = sizes(BASE)
-    for (const theme of HERO_THEMES) expect(sizes(theme)).toEqual(base)
+    for (const theme of [FOE, ...HERO_THEMES]) expect(sizes(theme)).toEqual(base)
   })
 })
 
 describe('エナジーの器', () => {
-  const shapes = HERO_THEMES.map(({ id, kit }) => [kit.vessel, id, kit] as const)
+  const shapes = [FOE, ...HERO_THEMES].map(({ id, kit }) => [kit.vessel, id, kit] as const)
 
   it.each(shapes)('%s（%s）は、絵の端で切れず、縁が閉じている', (shape, _, kit) => {
     if (shape === 'gem') throw new Error('gem is the shared one')
@@ -159,6 +168,28 @@ describe('部品の着せ替え', () => {
     unmount()
     expect(root.dataset.kvHero).toBe('base')
     expect(root.style.getPropertyValue('--kv-ground')).toBe(BASE.kit.night[1])
+  })
+
+  it('しばらくの間だけ別の姿を着せると、外した時に、画面の主人公の姿へ戻る（行動確認）', () => {
+    const root = document.documentElement
+    const screen = renderHook(() => useKit('striker_cain'))
+    const over = renderHook(({ theme }: { theme: HeroTheme | null }) => useKitOver(theme), { initialProps: { theme: null as HeroTheme | null } })
+    expect(root.dataset.kvHero).toBe('striker_cain')
+    over.rerender({ theme: FOE })
+    expect(root.dataset.kvHero).toBe('foe')
+    expect(root.style.getPropertyValue('--kv-ground')).toBe(FOE.kit.night[1])
+    // 見る相手を替えた時は、その人の姿へ。
+    over.rerender({ theme: themeOf('striker_shion') })
+    expect(root.dataset.kvHero).toBe('striker_shion')
+    over.rerender({ theme: null })
+    expect(root.dataset.kvHero).toBe('striker_cain')
+    expect(root.style.getPropertyValue('--kv-ground')).toBe(themeOf('striker_cain').kit.night[1])
+    // 着せたまま画面ごと消えても、次の画面に残らない。
+    over.rerender({ theme: FOE })
+    over.unmount()
+    expect(root.dataset.kvHero).toBe('striker_cain')
+    screen.unmount()
+    expect(root.dataset.kvHero).toBe('base')
   })
 
   it('画面の一部だけを着替えさせても、ほかの部品は元の姿のまま（メニューの「今の旅」）', () => {

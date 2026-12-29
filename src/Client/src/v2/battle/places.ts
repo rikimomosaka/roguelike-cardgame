@@ -102,6 +102,38 @@ const PEEK = 34
 export const INTENT_LINE = 32
 export const LIFE_LINE = 23
 const HEAD_GAP = 6
+
+/** 舞台の上の帯の下の端。 */
+export const HEAD_BAR = 60
+/** 右上の帯（前のターン・行動の記録・ターン）の、下の端と、舞台の右の端からの幅。小さい画面では、ボタンが大きい。 */
+const TURN_BAR = { desk: { foot: 96, width: 360 }, palm: { foot: 116, width: 480 } } as const
+/** 上の物と「行動確認」の間。 */
+const CEILING_GAP = 4
+
+/** 頭上の「行動確認」の高さ（下の間も入れた数。拡大する前。styles/check.css の .kv-actor__check と同じ）。小さい画面では、指で押せる高さにする。 */
+export const checkLine = (tag: number): number => tag > 1 ? 38 : 32
+
+/**
+ * 頭上の「行動確認」が入ってはいけない所の下端（舞台の px）: 上の帯の下。何人もいる時は、上に並ぶ隊の札の下（roof）。
+ * 頭が右上の帯の下に来る人は、その帯の下（どれも、戦場より手前にあって、重なると押せない）。
+ */
+export function checkCeiling(place: Pick<Place, 'headX' | 'roof'>, stage: Size): number {
+  const bar = stage.compact ? TURN_BAR.palm : TURN_BAR.desk
+  return Math.max(place.roof ?? HEAD_BAR, place.headX > stage.width - bar.width ? bar.foot : HEAD_BAR) + CEILING_GAP
+}
+
+/**
+ * 「行動確認」が ceiling より上へはみ出す分（舞台の px）。この分だけ、頭上の物（予告と「行動確認」）を、まとめて体の上へ下げる（ボタンを、上の帯の下に隠さない）。
+ * lines = 予告の行数。奥の列の人（above）は、体力の棒と、その上の 1 段（予告と状態。row = その段があるか）の上に積む。
+ */
+export function checkDrop(place: Pick<Place, 'headY' | 'ground' | 'above' | 'tag'>, ceiling: number, lines: number, row = true): number {
+  const { tag } = place
+  const top = place.above === undefined
+    ? place.headY - HEAD_GAP - (lines * INTENT_LINE + checkLine(tag)) * tag
+    : place.ground - place.above - (LIFE_LINE + (row ? INTENT_LINE : 0) + checkLine(tag)) * tag
+  return Math.max(0, Math.ceil(ceiling - top))
+}
+
 /** 奥の列の足元は、舞台の端からこれより外へ出さない（決まりより多い仲間が来た時は、間を詰める）。 */
 const EDGE = 56
 

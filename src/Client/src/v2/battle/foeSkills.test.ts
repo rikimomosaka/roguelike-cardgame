@@ -1,7 +1,7 @@
 // 敵の戦技・奥義（CombatActorDto の gauge / tacticalSkill / ultimateSkill）を、画面に出す形に直す所。
 import { describe, expect, it } from 'vitest'
 import type { EnemySkillDto } from '../../api/types'
-import { foeSkillLabel, foeSkillsOf, meterLine, meterText, sameFoeSkills, turnsLeftText } from './foeSkills'
+import { foeSkillLabel, foeSkillsOf, meterLine, meterText, turnsLeftText } from './foeSkills'
 import { actor } from './testBattle'
 
 const gauge = (over: Partial<EnemySkillDto> = {}): EnemySkillDto => ({
@@ -87,15 +87,5 @@ describe('並び', () => {
   it('ボスは両方持てる。戦技、奥義の順に並べる', () => {
     const skills = foeSkillsOf(actor('e1', { gauge: 2, gaugeMax: 10, tacticalSkill: gauge(), ultimateSkill: cycle() }), 4)
     expect(skills.map(skill => skill.kind)).toEqual(['戦技', '奥義'])
-  })
-
-  it('中身が同じなら、作り直した並びも同じとみなす（数や planned が変われば違う）', () => {
-    const of = (gaugeNow: number, over: Partial<EnemySkillDto> = {}) =>
-      foeSkillsOf(actor('e1', { gauge: gaugeNow, gaugeMax: 10, tacticalSkill: gauge(over), ultimateSkill: cycle() }), 4)
-    expect(sameFoeSkills(of(2), of(2))).toBe(true)
-    expect(sameFoeSkills(of(2), of(3))).toBe(false)
-    expect(sameFoeSkills(of(2), of(2, { planned: true }))).toBe(false)
-    expect(sameFoeSkills(null, [])).toBe(true)
-    expect(sameFoeSkills(null, of(2))).toBe(false)
   })
 })

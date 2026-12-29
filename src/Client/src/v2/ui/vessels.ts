@@ -1,5 +1,5 @@
 // src/Client/src/v2/ui/vessels.ts
-// エナジーの器（40×40 ドット）。主人公ごとに形が違う: 炎・二色の玉・三日月・ハート・六角の鋲・盾・竪琴・薬瓶など。
+// エナジーの器（40×40 ドット）。主人公ごとに形が違う: 炎・二色の玉・三日月・ハート・六角の鋲・盾・竪琴・薬瓶など。敵向けは、とげの輪（thorn）。
 // 形は「内側か」を答える式で決め、縁からの深さと光の向き（左上）で塗り分ける。純粋関数だけ。
 import type { Gem, Metal, VesselShape } from './heroThemes'
 import { bayer, bitmap, dot, type Bitmap, type Paint } from './pixelArt'
@@ -114,6 +114,11 @@ const FORMS: Readonly<Record<Exclude<VesselShape, 'gem'>, Form>> = {
   flask: {
     inside: (u, v) => round(u, v, 0, 0.3, 0.68) || (Math.abs(u) < 0.24 && v > -0.94 && v < 0) || (Math.abs(u) < 0.36 && v > -0.98 && v < -0.78),
     second: (u, v) => v > 0.16 + 0.05 * Math.sin(u * 9),
+  },
+  // 敵の器: 黒い石の玉を、8 本のとげの輪が囲む。
+  thorn: {
+    inside: (u, v) => Math.hypot(u, v) <= 0.72 + 0.26 * Math.abs(Math.cos(Math.atan2(v, u) * 4)) ** 5,
+    second: (u, v) => Math.hypot(u, v) < 0.47,
   },
 }
 
