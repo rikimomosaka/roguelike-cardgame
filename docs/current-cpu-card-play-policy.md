@@ -378,7 +378,7 @@ dotnet test tests/Core.Tests -c Release --filter "FullyQualifiedName~CpuBatch_ba
 node tools/cpu-batch-summary.mjs tmp/batches/integrated.jsonl
 ```
 
-- `RCG_BATCH_FOLLOWUP=1` は2,400だけを測る。中間ボス勝利時は戦闘終了と層移行を通し、次層の弱敵1戦を実際の残り物資と持込3本を戻した条件で同じ乱数種から比較する。報酬・レリック追加・地図移動は省く。結果は各行の `nextAct` に残す。
+- `RCG_BATCH_FOLLOWUP=1` は2,400だけを測る。中間ボス勝利時は戦闘終了と層移行を通し、次層の序盤グループ1戦を実際の残り物資と持込3本を戻した条件で同じ乱数種から比較する。報酬・レリック追加・地図移動は省く。結果は各行の `nextAct` に残す。
 - `RCG_BATCH_FOLLOWUP` を外すと通常の比較は2,400と4,800の両方。中間ボス3条件だけなら `RCG_BATCH_BOSSES=1`、ボスにも通常戦の温存条件を課す対照は `RCG_BATCH_BOSSES=legacy` とする。いずれも2,400だけを測る。
 - `.jsonl` に開始条件・上限・重み・結果・AUTO時間・計画ごとの候補除外理由・ターンごとの上限到達と貪欲行動・行動前の縦枠・生成数・持込消失などを残す。40ターン打ち切りは Pending。複数版を比較ツールに渡すと同じ開始条件を照合し、先頭の2,400と各版の2,400を基準に、乱数種ごとの平均差と近似95%区間を出す。時間は並列負荷込みの参考値。
 - 固定12局面はフィルターを `FullyQualifiedName~CpuBatch_fixed` に替える。組込データにテスト用の予告と手札を追加し、計画と実行を `.fixed.jsonl` に記録する。1対1の小局面6件では途中終了・個体別の手順と対象・整数抽選の全分岐を手動コマンドで列挙する。未対応の選択・実数抽選や列挙上限到達は失敗。大きい局面は実行比較だけ。今回の結果は[統合報告](agent-log/2026-12-26-codex-cpu-integrate-result.md)を参照。

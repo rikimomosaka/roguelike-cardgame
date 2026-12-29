@@ -27,7 +27,7 @@ public sealed record SummonBonusDefinition(
 public sealed record SummonConfig(
     IReadOnlyDictionary<EnemyTier, double> DropPercentByTier,
     IReadOnlyDictionary<CardRarity, int> RarityWeights,
-    IReadOnlyDictionary<EnemyTier, int> BaseCostByTier,
+    IReadOnlyDictionary<EnemyTier, double> BaseCostByTier,
     IReadOnlyDictionary<CardRarity, double> CostReductionPercentByRarity,
     IReadOnlyDictionary<CardRarity, (int Min, int Max)> BonusCountByRarity,
     ImmutableArray<SummonBonusDefinition> Bonuses,
@@ -50,7 +50,7 @@ public sealed record SummonConfig(
     public static SummonConfig None { get; } = new(
         new Dictionary<EnemyTier, double>(),
         new Dictionary<CardRarity, int>(),
-        new Dictionary<EnemyTier, int>(),
+        new Dictionary<EnemyTier, double>(),
         new Dictionary<CardRarity, double>(),
         new Dictionary<CardRarity, (int, int)>(),
         ImmutableArray<SummonBonusDefinition>.Empty);
@@ -123,9 +123,9 @@ public sealed record SummonConfig(
         }
 
         return new SummonConfig(
-            ReadMap(root, "dropPercentByTier", name => ParseEnum<EnemyTier>(name, "dropPercentByTier"), v => v.GetDouble()),
+            ReadTiers(root, "dropPercentByTier", v => v.GetDouble(), (a, b) => (a + b) / 2),
             ReadMap(root, "rarityWeights", name => ParseEnum<CardRarity>(name, "rarityWeights"), v => v.GetInt32()),
-            ReadMap(root, "baseCostByTier", name => ParseEnum<EnemyTier>(name, "baseCostByTier"), v => v.GetInt32()),
+            ReadTiers(root, "baseCostByTier", v => v.GetDouble(), (a, b) => (a + b) / 2),
             ReadMap(root, "costReductionPercentByRarity",
                 name => ParseEnum<CardRarity>(name, "costReductionPercentByRarity"), v => v.GetDouble()),
             bonusCounts,
@@ -133,10 +133,29 @@ public sealed record SummonConfig(
             root.TryGetProperty("minCost", out var minCostEl) ? minCostEl.GetInt32() : 0)
         {
             MinRarityByTier = root.TryGetProperty("minRarityByTier", out _)
-                ? ReadMap(root, "minRarityByTier", name => ParseEnum<EnemyTier>(name, "minRarityByTier"),
-                    v => ParseEnum<CardRarity>(v.GetString(), "minRarityByTier"))
+                ? ReadTiers(root, "minRarityByTier", v => ParseEnum<CardRarity>(v.GetString(), "minRarityByTier"),
+                    (a, b) => a < b ? a : b)
                 : new Dictionary<EnemyTier, CardRarity>(),
         };
+    }
+
+    // 旧設定はキーの並びに依存させない。明示した Normal を優先する。
+    private static Dictionary<EnemyTier, T> ReadTiers<T>(
+        JsonElement root, string key, Func<JsonElement, T> parse, Func<T, T, T> merge)
+    {
+        var element = root.GetProperty(key);
+        var result = new Dictionary<EnemyTier, T>();
+        foreach (var property in element.EnumerateObject())
+            if (property.Name is not ("Weak" or "Strong"))
+                result[ParseEnum<EnemyTier>(property.Name, key)] = parse(property.Value);
+        if (!result.ContainsKey(EnemyTier.Normal))
+        {
+            bool first = element.TryGetProperty("Weak", out var weak);
+            bool second = element.TryGetProperty("Strong", out var strong);
+            if (first || second)
+                result[EnemyTier.Normal] = first && second ? merge(parse(weak), parse(strong)) : parse(first ? weak : strong);
+        }
+        return result;
     }
 
     private static Dictionary<TKey, TValue> ReadMap<TKey, TValue>(

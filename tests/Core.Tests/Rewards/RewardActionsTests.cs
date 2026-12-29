@@ -132,7 +132,7 @@ public class RewardActionsTests
         var s = Sample();
         Assert.Throws<System.InvalidOperationException>(() =>
             RewardActions.Reroll(s, BaseCatalog, new SequentialRng(1UL),
-                new EnemyPool(1, EnemyTier.Weak),
+                new EncounterPool(1, EncounterGroup.Early),
                 BaseCatalog.RewardTables["act1"]));
     }
 
@@ -147,7 +147,7 @@ public class RewardActionsTests
         var s1 = s0 with { ActiveReward = reward };
         Assert.Throws<System.InvalidOperationException>(() =>
             RewardActions.Reroll(s1, BaseCatalog, new SequentialRng(1UL),
-                new EnemyPool(1, EnemyTier.Weak),
+                new EncounterPool(1, EncounterGroup.Early),
                 BaseCatalog.RewardTables["act1"]));
     }
 
@@ -164,7 +164,7 @@ public class RewardActionsTests
         var s1 = s0 with { ActiveReward = reward };
         Assert.Throws<System.InvalidOperationException>(() =>
             RewardActions.Reroll(s1, fake, new SequentialRng(1UL),
-                new EnemyPool(1, EnemyTier.Weak), fake.RewardTables["act1"]));
+                new EncounterPool(1, EncounterGroup.Early), fake.RewardTables["act1"]));
     }
 
     [Fact]
@@ -181,7 +181,7 @@ public class RewardActionsTests
         var s1 = s0 with { ActiveReward = reward };
         Assert.Throws<System.InvalidOperationException>(() =>
             RewardActions.Reroll(s1, fake, new SequentialRng(1UL),
-                new EnemyPool(1, EnemyTier.Weak), fake.RewardTables["act1"]));
+                new EncounterPool(1, EncounterGroup.Early), fake.RewardTables["act1"]));
     }
 
     [Fact]
@@ -200,7 +200,7 @@ public class RewardActionsTests
 
         var error = Assert.Throws<System.InvalidOperationException>(() =>
             RewardActions.Reroll(s1, fake, new SequentialRng(1UL),
-                new EnemyPool(1, EnemyTier.Weak), fake.RewardTables["act1"]));
+                new EncounterPool(1, EncounterGroup.Early), fake.RewardTables["act1"]));
 
         Assert.Contains("class", error.Message, System.StringComparison.OrdinalIgnoreCase);
         Assert.False(s1.ActiveReward!.RerollUsed);
@@ -221,7 +221,7 @@ public class RewardActionsTests
         var s1 = s0 with { ActiveReward = reward };
 
         var s2 = RewardActions.Reroll(s1, fake, new SequentialRng(99UL),
-            new EnemyPool(1, EnemyTier.Weak), fake.RewardTables["act1"]);
+            new EncounterPool(1, EncounterGroup.Early), fake.RewardTables["act1"]);
 
         Assert.True(s2.ActiveReward!.RerollUsed);
         Assert.All(s2.ActiveReward.CardChoices,
@@ -260,7 +260,7 @@ public class RewardActionsTests
             state,
             emptyPool,
             new SequentialRng(1UL),
-            new EnemyPool(1, EnemyTier.Weak),
+            new EncounterPool(1, EncounterGroup.Early),
             emptyPool.RewardTables["act1"]);
 
         Assert.Empty(next.ActiveReward!.CardChoices);

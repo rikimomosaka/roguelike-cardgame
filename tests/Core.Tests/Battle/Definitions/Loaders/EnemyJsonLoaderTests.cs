@@ -6,13 +6,16 @@ namespace RoguelikeCardGame.Core.Tests.Battle.Definitions.Loaders;
 
 public class EnemyJsonLoaderTests
 {
-    [Fact]
-    public void Parse_minimal_enemy()
+    [Theory]
+    [InlineData("Weak")]
+    [InlineData("Strong")]
+    [InlineData("Normal")]
+    public void Parse_minimal_enemy(string tier)
     {
-        var def = EnemyJsonLoader.Parse("""
+        var def = EnemyJsonLoader.Parse($$"""
         {
           "id":"e1","name":"敵 1","imageId":"e1",
-          "hp":42,"act":1,"tier":"Weak",
+          "hp":42,"act":1,"tier":"{{tier}}",
           "initialMoveId":"a",
           "moves":[
             {"id":"a","kind":"Attack","nextMoveId":"a",
@@ -23,7 +26,7 @@ public class EnemyJsonLoaderTests
         Assert.Equal("e1", def.Id);
         Assert.Equal(42, def.Hp);
         Assert.Equal(1, def.Pool.Act);
-        Assert.Equal(EnemyTier.Weak, def.Pool.Tier);
+        Assert.Equal(EnemyTier.Normal, def.Pool.Tier);
         Assert.Equal("a", def.InitialMoveId);
         Assert.Single(def.Moves);
     }

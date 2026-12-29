@@ -8,7 +8,7 @@ import type { DevContentEnums } from '../api/devContent'
 const meta:DevContentEnums = {
   characterClasses:['Striker','Guardian'], characterTraitTriggers:['OnTurnStart','OnBattleStart','OnComboReached'],
   traitPassiveActions:['modifyCardCost'], actions:['block','attack','modifyCardCost'], scopes:['self','single'],
-  sides:['ally','enemy'], tiers:['Weak','Strong','Elite','Boss'], effectConditionTypes:['comboAtMost'],
+  sides:['ally','enemy'], tiers:['Normal','Elite','Boss'], effectConditionTypes:['comboAtMost'],
   optionLabels:{}, cardTypes:[], cardPoolClasses:[], cardPoolKinds:[], cardAbilities:[], contingencyTriggerTimings:[],
   rarities:[], selects:[], piles:[], triggers:[], amountSources:[], eventEffectTypes:[], eventConditionTypes:[],
   eventRarities:[], tileKinds:[], statuses:[], keywords:[],

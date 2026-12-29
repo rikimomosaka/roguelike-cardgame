@@ -352,7 +352,7 @@ public class CardTargetUnityTests
     {
         // 1 回の行動で「9 ダメージ → 萎縮」。前の枠の味方（HP 5）が倒れたら、萎縮も主人公へは移らない（連続攻撃の残りと同じ）。
         var enemy = new EnemyDefinition(
-            "goblin", "Goblin", "img", 100, new EnemyPool(1, EnemyTier.Weak), "swing",
+            "goblin", "Goblin", "img", 100, new EnemyPool(1, EnemyTier.Normal), "swing",
             new[]
             {
                 new MoveDefinition(

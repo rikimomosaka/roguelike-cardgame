@@ -1,1 +1,1 @@
-{ "id": "enc_w_louse_pair", "act": 1, "tier": "Weak", "enemyIds": ["louse_red", "louse_red"], "firstActPool": "legacy" }
+{ "id": "enc_w_louse_pair", "act": 1, "tier": "Early", "enemyIds": ["louse_red", "louse_red"], "firstActPool": "legacy" }

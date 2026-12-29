@@ -181,7 +181,10 @@ public static class SummonDropRoller
 
 
         // ③ コスト
-        int cost = config.BaseCostByTier.TryGetValue(source.Pool.Tier, out int baseCost) ? baseCost : 1;
+        // 小数部を切り上げる確率にする。整数設定の強敵・ボスは乱数を余分に進めない。
+        double mean = config.BaseCostByTier.TryGetValue(source.Pool.Tier, out var baseCost) ? baseCost : 1;
+        int cost = (int)Math.Floor(mean);
+        if (mean > cost && rng.NextDouble() < mean - cost) cost++;
         double reduction = config.CostReductionPercentByRarity.TryGetValue(rarity, out double percent) ? percent : 0;
         if (reduction > 0 && rng.NextDouble() * 100.0 < reduction) cost--;
         cost = Math.Max(config.MinCost, cost);

@@ -149,7 +149,7 @@ public sealed class RunBaselineTests
                         return rows;
                     }
                     var reward = Stream(run, RunRngPurpose.BattleReward);
-                    run = enc.Pool.Tier == EnemyTier.Boss
+                    run = enc.Pool.Tier == EncounterGroup.Boss
                         ? BossRewardFlow.Resolve(run, Data, reward, enc.EnemyIds)
                         : PartyNodeFlow.GenerateBattleRewards(run, enc.Pool, Data.RewardTables[$"act{run.CurrentAct}"], Data, reward, enc.EnemyIds);
                 }

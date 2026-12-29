@@ -2,7 +2,7 @@
   "id": "enc_w_drum",
   "act": 1,
   "firstActPool": "wa-forest-shrine",
-  "tier": "Weak",
+  "tier": "Early",
   "enemyIds": [
     "mill_tortoise",
     "acorn_drummer"

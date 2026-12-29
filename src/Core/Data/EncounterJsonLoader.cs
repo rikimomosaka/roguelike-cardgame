@@ -26,12 +26,12 @@ public static class EncounterJsonLoader
             string id = root.GetProperty("id").GetString()!;
             int act = root.GetProperty("act").GetInt32();
             string tierStr = root.GetProperty("tier").GetString()!;
-            EnemyTier tier = tierStr switch
+            EncounterGroup tier = tierStr switch
             {
-                "Weak" => EnemyTier.Weak,
-                "Strong" => EnemyTier.Strong,
-                "Elite" => EnemyTier.Elite,
-                "Boss" => EnemyTier.Boss,
+                "Early" or "Weak" => EncounterGroup.Early,
+                "Late" or "Strong" => EncounterGroup.Late,
+                "Elite" => EncounterGroup.Elite,
+                "Boss" => EncounterGroup.Boss,
                 _ => throw new EncounterJsonException($"tier \"{tierStr}\" は無効 (id={id})"),
             };
 
@@ -48,7 +48,7 @@ public static class EncounterJsonLoader
             var firstActPool = root.TryGetProperty("firstActPool", out var p) ? p.GetString() : FirstActPattern.Legacy.Id;
             if (firstActPool is null || FirstActPattern.Find(firstActPool) is null)
                 throw new EncounterJsonException($"{id} の第1層パターンが不明です（{firstActPool}）。");
-            return new EncounterDefinition(id, new EnemyPool(act, tier), enemyIds)
+            return new EncounterDefinition(id, new EncounterPool(act, tier), enemyIds)
             {
                 FirstActPool = firstActPool,
                 EventOnly = root.TryGetProperty("eventOnly", out var only) && only.GetBoolean()

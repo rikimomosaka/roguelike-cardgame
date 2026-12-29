@@ -37,7 +37,7 @@ public class EnemyCardPlannerTests
         new CardEffect("drawCards", EffectScope.Self, null, 1));
 
     private static EnemyDefinition CardGoblin(int energyPerTurn = 2, int drawPerTurn = 3) =>
-        new(EnemyId, "Card Goblin", "img", 30, new EnemyPool(1, EnemyTier.Weak),
+        new(EnemyId, "Card Goblin", "img", 30, new EnemyPool(1, EnemyTier.Normal),
             InitialMoveId: string.Empty,
             Moves: System.Array.Empty<MoveDefinition>(),
             Deck: new[]
@@ -59,7 +59,7 @@ public class EnemyCardPlannerTests
             enemies: new[] { enemy ?? CardGoblin() },
             encounters: new[]
             {
-                new EncounterDefinition("enc_card", new EnemyPool(1, EnemyTier.Weak), new[] { EnemyId }),
+                new EncounterDefinition("enc_card", new EncounterPool(1, EncounterGroup.Early), new[] { EnemyId }),
             });
 
     private static CombatActor EnemyActor() =>
@@ -352,7 +352,7 @@ public class EnemyCardPlannerTests
             enemies: new[] { CardGoblin(energyPerTurn: 2, drawPerTurn: 1) },
             encounters: new[]
             {
-                new EncounterDefinition("enc_card", new EnemyPool(1, EnemyTier.Weak), new[] { EnemyId }),
+                new EncounterDefinition("enc_card", new EncounterPool(1, EncounterGroup.Early), new[] { EnemyId }),
             });
         BattleState WithDrawOne(BattleState state) => state with
         {
@@ -447,7 +447,7 @@ public class EnemyCardPlannerTests
             enemies: new[] { CardGoblin() },
             encounters: new[]
             {
-                new EncounterDefinition("enc_card", new EnemyPool(1, EnemyTier.Weak), new[] { EnemyId }),
+                new EncounterDefinition("enc_card", new EncounterPool(1, EncounterGroup.Early), new[] { EnemyId }),
             });
         var state = StateWithEnemyDeck();
         var participant = Participant(state) with
@@ -505,7 +505,7 @@ public class EnemyCardPlannerTests
             enemies: new[] { enemy },
             encounters: new[]
             {
-                new EncounterDefinition("enc_card", new EnemyPool(1, EnemyTier.Weak), new[] { EnemyId }),
+                new EncounterDefinition("enc_card", new EncounterPool(1, EncounterGroup.Early), new[] { EnemyId }),
             });
 
     [Fact]
@@ -590,7 +590,7 @@ public class EnemyCardPlannerTests
         var catalog = BattleFixtures.MinimalCatalog(
             cards: new[] { BattleFixtures.Strike(), BattleFixtures.Defend(), Strike, Guard, slumber },
             enemies: new[] { enemy },
-            encounters: new[] { new EncounterDefinition("enc_card", new EnemyPool(1, EnemyTier.Weak), new[] { EnemyId }) });
+            encounters: new[] { new EncounterDefinition("enc_card", new EncounterPool(1, EncounterGroup.Early), new[] { EnemyId }) });
 
         var (started, _) = BattleEngine.Start(
             MakeRun("strike", "strike", "strike", "defend", "defend"), "enc_card", Rng(), catalog);
@@ -658,7 +658,7 @@ public class EnemyCardPlannerTests
         var catalog = BattleFixtures.MinimalCatalog(
             cards: new[] { BattleFixtures.Strike(), BattleFixtures.Defend(), Strike, Guard, ready },
             enemies: new[] { CardGoblin(energyPerTurn: 1, drawPerTurn: 1) },
-            encounters: new[] { new EncounterDefinition("enc_card", new EnemyPool(1, EnemyTier.Weak), new[] { EnemyId }) });
+            encounters: new[] { new EncounterDefinition("enc_card", new EncounterPool(1, EncounterGroup.Early), new[] { EnemyId }) });
         var state = StateWithEnemyDeck("e_ready", "e_strike", "e_guard");
         var enemyParticipant = state.EnemyParticipants[0] with { EnergyPerTurn = 1, DrawPerTurn = 1 };
         state = state with { EnemyParticipants = state.EnemyParticipants.SetItem(0, enemyParticipant) };
@@ -767,8 +767,8 @@ public class EnemyCardPlannerTests
         Deck: deck.Select(id => new CardInstance(id, false)).ToImmutableArray(),
         Backpack: BackpackState.Empty,
         ActiveBattle: null, ActiveReward: null,
-        EncounterQueueWeak: ImmutableArray<string>.Empty,
-        EncounterQueueStrong: ImmutableArray<string>.Empty,
+        EncounterQueueEarly: ImmutableArray<string>.Empty,
+        EncounterQueueLate: ImmutableArray<string>.Empty,
         EncounterQueueElite: ImmutableArray<string>.Empty,
         EncounterQueueBoss: ImmutableArray<string>.Empty,
         RewardRngState: new RoguelikeCardGame.Core.Rewards.RewardRngState(0, 0),

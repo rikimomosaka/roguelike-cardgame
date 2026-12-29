@@ -14,7 +14,7 @@ vi.mock('../../presentation', async original => ({
 }))
 vi.mock('../ui/kvHooks', async original => ({ ...await original<typeof import('../ui/kvHooks')>(), useKvSound: () => stand.sound, useSongAudible: () => true }))
 vi.mock('../../hooks/useCharacterCatalog', () => ({ useCharacterCatalog: () => ({ names: { default: 'セラ' }, catalog: null }) }))
-vi.mock('../../hooks/useSummonCardCatalog', () => ({ useSummonCardCatalog: () => ({ sources: { jaw_worm: { id: 'jaw_worm', name: 'ジョウワーム', imageId: 'jaw_worm', hp: 40, isEnemy: true, tier: 'Weak' } } }) }))
+vi.mock('../../hooks/useSummonCardCatalog', () => ({ useSummonCardCatalog: () => ({ sources: { jaw_worm: { id: 'jaw_worm', name: 'ジョウワーム', imageId: 'jaw_worm', hp: 40, isEnemy: true, tier: 'Normal' } } }) }))
 vi.mock('../ui/CardFace', () => ({ CardFace: ({ cardId }: { cardId: string }) => <i data-card={cardId} /> }))
 vi.mock('../run/LineUp', () => ({ LineUp: ({ figures, lying }: { figures: readonly Figure[]; lying?: boolean }) => <ul data-lying={lying}>{figures.map(({ key, id }) => <li key={key}>{id}</li>)}</ul> }))
 

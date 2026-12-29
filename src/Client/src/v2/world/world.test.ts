@@ -1,4 +1,5 @@
 // 世界の場所と、絵から見つける灯り。
+import { variantByName } from '../../presentation/eventScenery'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { cleanup, renderHook } from '@testing-library/react'
@@ -78,6 +79,26 @@ describe('場所', () => {
   /** ゲームに出るイベントの、景色。 */
   const events = readdirSync(EVENTS).filter(name => name.endsWith('.json'))
     .map(name => JSON.parse(readFileSync(join(EVENTS, name), 'utf8')) as { id: string; backgroundId?: string }).map(({ id, backgroundId }) => eventPlace(id, backgroundId))
+
+  events.push(...Array.from(variantByName.keys(), name => eventPlace(name)))
+
+  it('出現可能な地形とイベントの組ごとに専用の絵があり、登録に余りがない', () => {
+    const used = new Set<string>()
+    const variants = new Set(variantByName.keys())
+    for (const file of readdirSync(EVENTS).filter(name => name.endsWith('.json'))) {
+      const { id, backgroundId, tiers, firstActPool = 'legacy' } = JSON.parse(readFileSync(join(EVENTS, file), 'utf8'))
+      for (const [currentAct, first] of [[1, 'legacy'], [1, 'wa-forest-shrine'], [2, 'legacy'], [3, 'legacy']] as const) {
+        if (!tiers.includes(currentAct) || (currentAct === 1 && firstActPool !== 'common' && firstActPool !== first)) continue
+        const place = eventPlace(id, backgroundId, { currentAct, firstAct: { id: first, name: '' } })
+        const { art } = placeOf(place)
+        expect(existsSync(join('public', art)), art).toBe(true)
+        expect(used.has(art), art).toBe(false)
+        used.add(art)
+        variants.delete(place.split(':')[1])
+      }
+    }
+    expect([...variants]).toEqual([])
+  })
 
   it('どの場所にも、どのイベントにも、絵のファイルがある', () => {
     expect(events.length).toBeGreaterThan(25)

@@ -164,7 +164,7 @@ public class PartyMapRulesTests
 
         var loaded = RunStateSerializer.Deserialize(json.ToJsonString());
 
-        Assert.Equal(12, RunState.CurrentSchemaVersion);
+        Assert.Equal(13, RunState.CurrentSchemaVersion);
         Assert.Equal(3, Assert.Single(Member(loaded, "player:0").PendingBattleEffects).Attack);
         Assert.Equal(3, Assert.Single(loaded.PendingBattleEffects).Attack);
     }

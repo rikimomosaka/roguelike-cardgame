@@ -263,7 +263,7 @@ public sealed class RunsController : ControllerBase
 
         var afterWin = BattlePlaceholder.Win(s);
         var enc = _data.Encounters[afterWin.ActiveBattle!.EncounterId];
-        bool isBoss = enc.Pool.Tier == EnemyTier.Boss;
+        bool isBoss = enc.Pool.Tier == EncounterGroup.Boss;
 
         long elapsed = body is null ? 0 : Math.Clamp(body.ElapsedSeconds, 0, MaxElapsedSecondsPerRequest);
 
@@ -304,7 +304,7 @@ public sealed class RunsController : ControllerBase
             // 報酬の生成は Core（PartyNodeFlow）。パーティではその場にいる各自に 1 つずつ作る。
             updated = PartyNodeFlow.GenerateBattleRewards(
                 afterWin,
-                enc.Pool,
+                afterWin.ActiveBattle.RewardPool(enc),
                 _data.RewardTables.TryGetValue($"act{s.CurrentAct}", out var tbl) ? tbl : _data.RewardTables["act1"],
                 _data, rewardRng, enc.EnemyIds)
                 with { ActiveBattle = null, PlaySeconds = afterWin.PlaySeconds + elapsed, SavedAtUtc = DateTimeOffset.UtcNow };
@@ -529,29 +529,13 @@ public sealed class RunsController : ControllerBase
         if (s is null || s.Progress != RunProgress.InProgress || s.ActiveReward is null)
             return Problem(statusCode: StatusCodes.Status409Conflict, title: "報酬画面がありません。");
 
-        // EnemyPool の reconstruct: 現在ノードのタイル種別・行から再構築する。
-        // (battle 終了後は ActiveBattle == null なので EncounterId 参照不可。
-        //  CurrentNodeId = 戦闘ノード。MapNode.Row と TileKind から pool tier を復元する。)
+        var table = _data.RewardTables.TryGetValue($"act{s.CurrentAct}", out var tbl) ? tbl : _data.RewardTables["act1"];
         var map = _runStart.RehydrateMap(s.RngSeed, s.CurrentAct);
         var node = map.GetNode(s.CurrentNodeId);
         var effectiveKind = s.UnknownResolutions.TryGetValue(node.Id, out var resolved) ? resolved : node.Kind;
         if (effectiveKind is not (TileKind.Enemy or TileKind.Elite or TileKind.Boss))
-            return Problem(
-                statusCode: StatusCodes.Status409Conflict,
-                title: "カード報酬のリロールは戦闘報酬でのみ使用できます。");
-        var table = _data.RewardTables.TryGetValue($"act{s.CurrentAct}", out var tbl) ? tbl : _data.RewardTables["act1"];
-
-        EnemyPool pool;
-        if (effectiveKind == TileKind.Elite)
-            pool = new EnemyPool(s.CurrentAct, EnemyTier.Elite);
-        else if (effectiveKind == TileKind.Boss)
-            pool = new EnemyPool(s.CurrentAct, EnemyTier.Boss);
-        else
-        {
-            // TileKind.Enemy: row によって Weak / Strong を判定
-            var tier = node.Row < table.EnemyPoolRouting.WeakRowsThreshold ? EnemyTier.Weak : EnemyTier.Strong;
-            pool = new EnemyPool(s.CurrentAct, tier);
-        }
+            return Problem(statusCode: StatusCodes.Status409Conflict, title: "カード報酬のリロールは戦闘報酬でのみ使用できます。");
+        var pool = RewardActions.RerollPool(s);
 
         var rerollRng = RunMemberScope.MemberRng(s, memberId, RunRngPurpose.RewardReroll);
 

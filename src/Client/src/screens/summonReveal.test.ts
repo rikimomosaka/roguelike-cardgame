@@ -9,7 +9,7 @@ const meta: SummonCardCatalog = {
   sources: {
     jaw_worm: {
       id: 'jaw_worm', name: 'ジョウ・ワーム', imageId: 'jaw_worm', hp: 46, isEnemy: true,
-      descriptionTemplate: '召喚({hp}/46)', tier: 'Weak', baseCost: 1,
+      descriptionTemplate: '召喚({hp}/46)', tier: 'Normal', baseCost: 1,
     },
     slime_king: {
       id: 'slime_king', name: 'スライムキング', imageId: 'slime_king', hp: 200, isEnemy: true,
@@ -20,6 +20,14 @@ const meta: SummonCardCatalog = {
 }
 
 describe('buildSummonReveal', () => {
+  it('通常の運は0で、平均基本コストが小数でも演出には整数しか出さない', () => {
+    const source = { ...meta.sources.jaw_worm, baseCost: 1.33 }
+    const catalog = { ...meta, sources: { jaw_worm: source } }
+    const steps = buildSummonReveal('summon.jaw_worm.r2.c1.hf', catalog)!
+    expect(steps[0]).toMatchObject({ tierLabel: '通常', luck: 0 })
+    expect(steps[2]).toMatchObject({ cost: 1, baseCost: 2, luck: 1 })
+  })
+
   it('reveals who dropped, then rarity, cost, and each bonus from the top', () => {
     const steps = buildSummonReveal('summon.slime_king.r4.c2.hf.own_strength_1+own_draw_1', meta)!
 
@@ -38,7 +46,7 @@ describe('buildSummonReveal', () => {
 
     expect(steps.map(step => step.kind)).toEqual(['source', 'rarity', 'cost', 'noBonus'])
     expect(steps.every(step => step.luck === 0)).toBe(true)
-    expect(steps[0]).toMatchObject({ tierLabel: '通常（弱）' })
+    expect(steps[0]).toMatchObject({ tierLabel: '通常' })
     expect(steps[1]).toMatchObject({ label: 'コモン' })
     expect(revealHeat(steps, steps.length)).toBe(0)
   })

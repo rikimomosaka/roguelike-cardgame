@@ -76,12 +76,17 @@ public sealed partial class AdminTrial(AdminWorkspace workspace, IDungeonMapGene
         if (request.Potion != null && !data.Potions.ContainsKey(request.Potion))
             throw new InvalidDataException($"potions/{request.Potion} が反映候補にありません。");
         var inventory = request.Potion != null || request.Relic != null || startAct != null;
-        var pool = new EnemyPool(startAct ?? setup.Act, EnemyTier.Weak);
+        var pool = new EncounterPool(startAct ?? setup.Act, EncounterGroup.Early);
         if (request.Enemy is { } enemyIdToTest)
         {
             if (!data.Enemies.TryGetValue(enemyIdToTest, out var enemyToTest))
                 throw new InvalidDataException($"enemies/{enemyIdToTest} が反映候補にありません。");
-            pool = enemyToTest.Pool;
+            pool = new EncounterPool(enemyToTest.Pool.Act, enemyToTest.Pool.Tier switch
+            {
+                EnemyTier.Elite => EncounterGroup.Elite,
+                EnemyTier.Boss => EncounterGroup.Boss,
+                _ => EncounterGroup.Early
+            });
             encounter = "";
             if (!request.Normal)
             {
@@ -131,10 +136,10 @@ public sealed partial class AdminTrial(AdminWorkspace workspace, IDungeonMapGene
             run = run with
             {
                 CurrentNodeId = map.StartNodeId,
-                EncounterQueueWeak = EncounterQueue.Initialize(new(act, EnemyTier.Weak), data, queues),
-                EncounterQueueStrong = EncounterQueue.Initialize(new(act, EnemyTier.Strong), data, queues),
-                EncounterQueueElite = EncounterQueue.Initialize(new(act, EnemyTier.Elite), data, queues),
-                EncounterQueueBoss = EncounterQueue.Initialize(new(act, EnemyTier.Boss), data, queues)
+                EncounterQueueEarly = EncounterQueue.Initialize(new(act, EncounterGroup.Early), data, queues),
+                EncounterQueueLate = EncounterQueue.Initialize(new(act, EncounterGroup.Late), data, queues),
+                EncounterQueueElite = EncounterQueue.Initialize(new(act, EncounterGroup.Elite), data, queues),
+                EncounterQueueBoss = EncounterQueue.Initialize(new(act, EncounterGroup.Boss), data, queues)
             };
         }
         run = run with
@@ -226,9 +231,9 @@ public sealed partial class AdminTrial(AdminWorkspace workspace, IDungeonMapGene
             run = RunPartyAccess.CaptureRootIntoHost(run);
             if (run.ActiveBattle == null && request.Normal)
             {
-                var tile = pool.Tier switch { EnemyTier.Boss => TileKind.Boss, EnemyTier.Elite => TileKind.Elite, _ => TileKind.Enemy };
-                var row = pool.Tier == EnemyTier.Strong ? data.RewardTables[$"act{act}"].EnemyPoolRouting.WeakRowsThreshold : 0;
-                run = NodeEffectResolver.Resolve(run, tile, row, data,
+                var tile = pool.Tier switch { EncounterGroup.Boss => TileKind.Boss, EncounterGroup.Elite => TileKind.Elite, _ => TileKind.Enemy };
+                run = run with { NormalBattleCount = pool.Tier == EncounterGroup.Late ? RunConstants.EarlyNormalBattles : 0 };
+                run = NodeEffectResolver.Resolve(run, tile, 0, data,
                     new SystemRng(RunRngSeed.Derive(run.RngSeed, act, run.CurrentNodeId, RunRngPurpose.NodeContent)));
             }
             if (run.ActiveBattle == null) run = BattlePlaceholder.StartEncounter(run, encounter, data);
@@ -305,25 +310,27 @@ public sealed partial class AdminTrial(AdminWorkspace workspace, IDungeonMapGene
             var entry = data.Encounters[request.Encounter];
             if (entry.EventOnly)
                 throw new InvalidDataException("イベント限定の編成は、開始するイベントから試してください。");
-            var threshold = data.RewardTables[$"act{act}"].EnemyPoolRouting.WeakRowsThreshold;
             var destination = map.Nodes.FirstOrDefault(n => pool.Tier switch
             {
-                EnemyTier.Weak => n.Kind == TileKind.Enemy && n.Row < threshold,
-                EnemyTier.Strong => n.Kind == TileKind.Enemy && n.Row >= threshold,
-                EnemyTier.Elite => n.Kind == TileKind.Elite,
-                EnemyTier.Boss => n.Kind == TileKind.Boss,
+                EncounterGroup.Early or EncounterGroup.Late => n.Kind == TileKind.Enemy,
+                EncounterGroup.Elite => n.Kind == TileKind.Elite,
+                EncounterGroup.Boss => n.Kind == TileKind.Boss,
                 _ => false
             }) ?? throw new InvalidDataException("この地図に対象のマスがありません。シードを変えてください。");
             mapTarget = destination.Id;
             int previous = map.Nodes.First(n => n.OutgoingNodeIds.Contains(destination.Id)).Id;
-            run = run with { CurrentNodeId = previous, VisitedNodeIds = [previous] };
+            run = run with
+            {
+                CurrentNodeId = previous, VisitedNodeIds = [previous],
+                NormalBattleCount = pool.Tier == EncounterGroup.Late ? RunConstants.EarlyNormalBattles : 0
+            };
             if (!request.Normal)
             {
                 run = pool.Tier switch
                 {
-                    EnemyTier.Weak => run with { EncounterQueueWeak = [encounter] },
-                    EnemyTier.Strong => run with { EncounterQueueStrong = [encounter] },
-                    EnemyTier.Elite => run with { EncounterQueueElite = [encounter] },
+                    EncounterGroup.Early => run with { EncounterQueueEarly = [encounter] },
+                    EncounterGroup.Late => run with { EncounterQueueLate = [encounter] },
+                    EncounterGroup.Elite => run with { EncounterQueueElite = [encounter] },
                     _ => run with { EncounterQueueBoss = [encounter] }
                 };
             }
@@ -440,8 +447,8 @@ public sealed partial class AdminTrial(AdminWorkspace workspace, IDungeonMapGene
                 var rewardRng = new SystemRng(RunRngSeed.Derive(run.RngSeed, run.CurrentAct, run.CurrentNodeId, RunRngPurpose.BattleReward));
                 run = enc.Pool.Tier switch
                 {
-                    EnemyTier.Boss when run.CurrentAct == RunConstants.MaxAct => ActTransition.FinishRun(run, RunProgress.Cleared),
-                    EnemyTier.Boss => BossRewardFlow.Resolve(run, data, rewardRng, enc.EnemyIds),
+                    EncounterGroup.Boss when run.CurrentAct == RunConstants.MaxAct => ActTransition.FinishRun(run, RunProgress.Cleared),
+                    EncounterGroup.Boss => BossRewardFlow.Resolve(run, data, rewardRng, enc.EnemyIds),
                     _ => PartyNodeFlow.GenerateBattleRewards(run, enc.Pool, data.RewardTables[$"act{run.CurrentAct}"], data, rewardRng, enc.EnemyIds)
                 };
             }
@@ -457,7 +464,7 @@ public sealed partial class AdminTrial(AdminWorkspace workspace, IDungeonMapGene
             shopPrices = RunPartyAccess.EffectiveMembers(run).Select(m =>
                 PassiveModifiers.ApplyShopPriceMultiplier(1000, RunPartyAccess.ProjectMemberToRoot(run, m.MemberId), data)),
             tileKind = (actualEncounter == null ? pool : data.Encounters[actualEncounter].Pool).Tier switch
-                { EnemyTier.Boss => "Boss", EnemyTier.Elite => "Elite", _ => "Enemy" },
+                { EncounterGroup.Boss => "Boss", EncounterGroup.Elite => "Elite", _ => "Enemy" },
             firstHands = firstHands.Select(p => new { actor = p.Key, cards = p.Value }),
             display = request.Normal ? Controllers.AdminController.Display(candidate, provider.Current, workspace) : null,
             run.StatBonuses, run.PendingBattleEffects, candidate.Art

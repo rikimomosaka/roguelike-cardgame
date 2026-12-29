@@ -38,7 +38,7 @@ const meta = {
     cardAbilities: ['finisher', 'reprise', 'contingency'],
     contingencyTriggerTimings: ['TurnStart', 'BeforeEnemyAttack', 'ComboReached'],
     characterTraitTriggers: ['OnTurnStart', 'OnComboReached', 'OnContingencyTriggered', 'OnResonanceConsumed'],
-    selects: ['choose'], piles: ['hand'], tiers: ['Weak'], triggers: ['OnPlayCard'],
+    selects: ['choose'], piles: ['hand'], tiers: ['Normal'], triggers: ['OnPlayCard'],
     actions: ['draw'], amountSources: ['handCount'], eventEffectTypes: ['heal', 'gainCard'],
     eventConditionTypes: ['minHp'], eventRarities: ['common'], tileKinds: ['Enemy'],
     optionLabels: {

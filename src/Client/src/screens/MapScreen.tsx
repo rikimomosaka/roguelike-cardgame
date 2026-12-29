@@ -43,7 +43,7 @@ import {
   projectSnapshotToMember,
 } from '../party/partyView'
 import { AmbientScene } from '../components/ambient/AmbientScene'
-import { actScenery } from '../presentation/actScenery'
+import { mapConcept, actScenery } from '../presentation/actScenery'
 import type { ReactNode, SetStateAction } from 'react'
 import { getCurrentRun, heartbeat, moveToNode, returnHome } from '../api/runs'
 import {
@@ -1197,7 +1197,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onRunFinished }: 
         {eventVisible && activeEvent && (
           <EventScreen
             event={activeEvent}
-            useDedicatedArt={actScenery(snap.run)?.eventArt.get(activeEvent.eventId) === 'v2'}
+            variant={mapConcept(snap.run).events.get(activeEvent.eventId)?.name}
             bottleSpace={canFitBottle(snap.run.backpack)}
             votes={roomRun
               ? Object.fromEntries(Object.entries(roomEventPicksByChoice(rawSnap.run))

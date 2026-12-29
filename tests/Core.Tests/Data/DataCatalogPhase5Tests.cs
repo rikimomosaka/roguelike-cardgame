@@ -25,9 +25,10 @@ public class DataCatalogPhase5Tests
     {
         var cat = Load();
         Assert.True(cat.TryGetRewardTable("act1", out var rt));
-        Assert.Equal(100, rt!.Pools[EnemyTier.Elite].PotionBasePercent);
-        Assert.Equal(0, rt.Pools[EnemyTier.Boss].PotionBasePercent);
-        Assert.Equal(3, rt.EnemyPoolRouting.WeakRowsThreshold);
+        Assert.Equal(100, rt!.Pools[EncounterGroup.Elite].PotionBasePercent);
+        Assert.Equal(0, rt.Pools[EncounterGroup.Boss].PotionBasePercent);
+        Assert.Equal(100, rt.Pools[EncounterGroup.Early].GoldMin);
+        Assert.Equal(150, rt.Pools[EncounterGroup.Late].GoldMin);
     }
 
     [Fact]
@@ -45,10 +46,10 @@ public class DataCatalogPhase5Tests
     public void Encounters_CoverAllFourTiers()
     {
         var cat = Load();
-        Assert.Contains(cat.Encounters.Values, e => e.Pool.Tier == EnemyTier.Weak);
-        Assert.Contains(cat.Encounters.Values, e => e.Pool.Tier == EnemyTier.Strong);
-        Assert.Contains(cat.Encounters.Values, e => e.Pool.Tier == EnemyTier.Elite);
-        Assert.Contains(cat.Encounters.Values, e => e.Pool.Tier == EnemyTier.Boss);
+        Assert.Contains(cat.Encounters.Values, e => e.Pool.Tier == EncounterGroup.Early);
+        Assert.Contains(cat.Encounters.Values, e => e.Pool.Tier == EncounterGroup.Late);
+        Assert.Contains(cat.Encounters.Values, e => e.Pool.Tier == EncounterGroup.Elite);
+        Assert.Contains(cat.Encounters.Values, e => e.Pool.Tier == EncounterGroup.Boss);
     }
 
     [Fact]

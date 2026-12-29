@@ -1043,7 +1043,7 @@ public sealed class BattleController : ControllerBase
     {
         // beforeRun.ActiveBattle は Finalize 前の RunState から取得 (encounter 解決用)。
         var enc = _data.Encounters[beforeRun.ActiveBattle!.EncounterId];
-        bool isBoss = enc.Pool.Tier == EnemyTier.Boss;
+        bool isBoss = enc.Pool.Tier == EncounterGroup.Boss;
 
         var rewardRng = new SystemRng(RunRngSeed.Derive(
             beforeRun.RngSeed,
@@ -1077,7 +1077,7 @@ public sealed class BattleController : ControllerBase
             // 戦闘の報酬はデッキとの重複を許し、提示したカードは図鑑の「見た」に記録する。
             updated = PartyNodeFlow.GenerateBattleRewards(
                 afterFinalize,
-                enc.Pool,
+                beforeRun.ActiveBattle.RewardPool(enc),
                 _data.RewardTables.TryGetValue($"act{beforeRun.CurrentAct}", out var tbl)
                     ? tbl : _data.RewardTables["act1"],
                 _data, rewardRng,

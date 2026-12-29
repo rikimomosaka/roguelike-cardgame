@@ -290,7 +290,7 @@ public sealed class QueuedTurnChoiceContinuationTests
             "single-target-paused-enemy",
             "img_single_target_paused_enemy",
             20,
-            new EnemyPool(1, EnemyTier.Weak),
+            new EnemyPool(1, EnemyTier.Normal),
             "attack",
             [
                 new MoveDefinition(

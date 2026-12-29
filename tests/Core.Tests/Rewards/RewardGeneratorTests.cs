@@ -46,7 +46,7 @@ public class RewardGeneratorTests
     {
         var cat = Cat();
         var rt = cat.RewardTables["act1"];
-        var ctx = new RewardContext.FromEnemy(new EnemyPool(1, EnemyTier.Weak));
+        var ctx = new RewardContext.FromEnemy(new EncounterPool(1, EncounterGroup.Early));
         var (reward, _) = RewardGenerator.Generate(ctx, new RewardRngState(40, 0),
             StarterExclusions, rt, cat, new SystemRng(1), Sample());
         Assert.InRange(reward.Gold, 100, 200);
@@ -58,7 +58,7 @@ public class RewardGeneratorTests
     {
         var cat = Cat();
         var rt = cat.RewardTables["act1"];
-        var ctx = new RewardContext.FromEnemy(new EnemyPool(1, EnemyTier.Elite));
+        var ctx = new RewardContext.FromEnemy(new EncounterPool(1, EncounterGroup.Elite));
         for (int seed = 0; seed < 20; seed++)
         {
             var (r, _) = RewardGenerator.Generate(ctx, new RewardRngState(40, 0),
@@ -72,7 +72,7 @@ public class RewardGeneratorTests
     {
         var cat = Cat();
         var rt = cat.RewardTables["act1"];
-        var ctx = new RewardContext.FromEnemy(new EnemyPool(1, EnemyTier.Boss));
+        var ctx = new RewardContext.FromEnemy(new EncounterPool(1, EncounterGroup.Boss));
         for (int seed = 0; seed < 20; seed++)
         {
             var (r, _) = RewardGenerator.Generate(ctx, new RewardRngState(40, 0),
@@ -86,7 +86,7 @@ public class RewardGeneratorTests
     {
         var cat = Cat();
         var rt = cat.RewardTables["act1"];
-        var ctx = new RewardContext.FromEnemy(new EnemyPool(1, EnemyTier.Weak));
+        var ctx = new RewardContext.FromEnemy(new EncounterPool(1, EncounterGroup.Early));
         for (int seed = 0; seed < 10; seed++)
         {
             var (r, _) = RewardGenerator.Generate(ctx, new RewardRngState(40, 0),
@@ -115,7 +115,7 @@ public class RewardGeneratorTests
     {
         var cat = Cat();
         var rt = cat.RewardTables["act1"];
-        var ctx = new RewardContext.FromEnemy(new EnemyPool(1, EnemyTier.Weak));
+        var ctx = new RewardContext.FromEnemy(new EncounterPool(1, EncounterGroup.Early));
 
         var (_, next1) = RewardGenerator.Generate(ctx, new RewardRngState(100, 0),
             StarterExclusions, rt, cat, new SystemRng(0), Sample());
@@ -131,7 +131,7 @@ public class RewardGeneratorTests
     {
         var cat = Cat();
         var rt = cat.RewardTables["act1"];
-        var ctx = new RewardContext.FromEnemy(new EnemyPool(1, EnemyTier.Weak));
+        var ctx = new RewardContext.FromEnemy(new EncounterPool(1, EncounterGroup.Early));
 
         bool sawAny = false;
         for (int seed = 0; seed < 50; seed++)
@@ -155,7 +155,7 @@ public class RewardGeneratorTests
         for (int trial = 0; trial < 50; trial++)
         {
             var (reward, _) = RewardGenerator.Generate(
-                new RewardContext.FromEnemy(new EnemyPool(1, EnemyTier.Elite)),
+                new RewardContext.FromEnemy(new EncounterPool(1, EncounterGroup.Elite)),
                 rngState, ImmutableArray.Create("strike", "defend"), rt, catalog, rng, Sample());
             foreach (var id in reward.CardChoices)
             {
@@ -173,7 +173,7 @@ public class RewardGeneratorTests
         var rng = new SequentialRng(42UL);
         var rngState = new RewardRngState(0, 0);
         var (reward, _) = RewardGenerator.Generate(
-            new RewardContext.FromEnemy(new EnemyPool(1, EnemyTier.Boss)),
+            new RewardContext.FromEnemy(new EncounterPool(1, EncounterGroup.Boss)),
             rngState, ImmutableArray<string>.Empty, rt, catalog, rng, Sample());
         foreach (var id in reward.CardChoices)
         {
@@ -183,15 +183,15 @@ public class RewardGeneratorTests
 
     // 報酬の出所は、画面がカードパックの表紙を選ぶのに使う。戦闘は、カードの候補を引く表（通常・強敵・ボス）で分ける。
     [Theory]
-    [InlineData(EnemyTier.Weak, RewardSource.Battle)]
-    [InlineData(EnemyTier.Strong, RewardSource.Battle)]
-    [InlineData(EnemyTier.Elite, RewardSource.Elite)]
-    [InlineData(EnemyTier.Boss, RewardSource.Boss)]
-    public void GenerateFromEnemy_RecordsSourceByTier_AndClassPool(EnemyTier tier, RewardSource expected)
+    [InlineData(EncounterGroup.Early, RewardSource.Battle)]
+    [InlineData(EncounterGroup.Late, RewardSource.Battle)]
+    [InlineData(EncounterGroup.Elite, RewardSource.Elite)]
+    [InlineData(EncounterGroup.Boss, RewardSource.Boss)]
+    public void GenerateFromEnemy_RecordsSourceByTier_AndClassPool(EncounterGroup tier, RewardSource expected)
     {
         var catalog = Cat();
         var (reward, _) = RewardGenerator.Generate(
-            new RewardContext.FromEnemy(new EnemyPool(1, tier)),
+            new RewardContext.FromEnemy(new EncounterPool(1, tier)),
             new RewardRngState(40, 0), ImmutableArray<string>.Empty,
             catalog.RewardTables["act1"], catalog, new SequentialRng(7UL), Sample());
 
@@ -331,7 +331,7 @@ public class RewardGeneratorTests
             .ToDictionary(kv => kv.Key, kv => kv.Value);
         var catalog = baseCat with { Cards = augmentedCards };
         var rt = catalog.RewardTables["act1"];
-        var ctx = new RewardContext.FromEnemy(new EnemyPool(1, EnemyTier.Weak));
+        var ctx = new RewardContext.FromEnemy(new EncounterPool(1, EncounterGroup.Early));
         for (int seed = 0; seed < 50; seed++)
         {
             var (reward, _) = RewardGenerator.Generate(ctx, new RewardRngState(40, 0),
@@ -351,7 +351,7 @@ public class RewardGeneratorTests
         var s = MakeRunStateWithRelics(fake, "extra_choices");
 
         var (reward, _) = RewardGenerator.Generate(
-            new RewardContext.FromEnemy(new EnemyPool(1, EnemyTier.Weak)),
+            new RewardContext.FromEnemy(new EncounterPool(1, EncounterGroup.Early)),
             s.RewardRngState,
             ImmutableArray<string>.Empty,
             fake.RewardTables["act1"],
@@ -371,7 +371,7 @@ public class RewardGeneratorTests
         var s = MakeRunStateWithRelics(fake, "fewer_choices");
 
         var (reward, _) = RewardGenerator.Generate(
-            new RewardContext.FromEnemy(new EnemyPool(1, EnemyTier.Weak)),
+            new RewardContext.FromEnemy(new EncounterPool(1, EncounterGroup.Early)),
             s.RewardRngState,
             ImmutableArray<string>.Empty,
             fake.RewardTables["act1"],
@@ -399,7 +399,7 @@ public class RewardGeneratorTests
         var catalog = BaseCatalog with { Cards = reducedCards };
 
         var picks = RewardGenerator.RegenerateCardChoicesForReward(
-            new EnemyPool(1, EnemyTier.Weak),
+            new EncounterPool(1, EncounterGroup.Early),
             s.RewardRngState,
             ImmutableArray<string>.Empty,
             catalog.RewardTables["act1"],
@@ -421,7 +421,7 @@ public class RewardGeneratorTests
         var catalog = BaseCatalog with { Cards = reducedCards };
 
         var picks = RewardGenerator.RegenerateCardChoicesForReward(
-            new EnemyPool(1, EnemyTier.Weak),
+            new EncounterPool(1, EncounterGroup.Early),
             s.RewardRngState,
             ImmutableArray<string>.Empty,
             catalog.RewardTables["act1"],
@@ -443,7 +443,7 @@ public class RewardGeneratorTests
         var catalog = BaseCatalog with { Cards = reducedCards };
 
         var (reward, _) = RewardGenerator.Generate(
-            new RewardContext.FromEnemy(new EnemyPool(1, EnemyTier.Weak)),
+            new RewardContext.FromEnemy(new EncounterPool(1, EncounterGroup.Early)),
             s.RewardRngState,
             ImmutableArray<string>.Empty,
             catalog.RewardTables["act1"],
@@ -465,11 +465,11 @@ public class RewardGeneratorTests
         var s = Sample();
 
         var expected = RewardGenerator.RegenerateCardChoicesForReward(
-            new EnemyPool(1, EnemyTier.Weak), s.RewardRngState,
+            new EncounterPool(1, EncounterGroup.Early), s.RewardRngState,
             ImmutableArray<string>.Empty, BaseCatalog.RewardTables["act1"], BaseCatalog,
             new SequentialRng(99UL), s);
         var actual = RewardGenerator.RegenerateCardChoicesForReward(
-            new EnemyPool(1, EnemyTier.Weak), s.RewardRngState,
+            new EncounterPool(1, EncounterGroup.Early), s.RewardRngState,
             ImmutableArray<string>.Empty, reversedCatalog.RewardTables["act1"], reversedCatalog,
             new SequentialRng(99UL), s);
 
@@ -482,7 +482,7 @@ public class RewardGeneratorTests
         // T7 用に切り出した helper の単体動作確認
         var s = Sample(); // relic 無し
         var picks = RewardGenerator.RegenerateCardChoicesForReward(
-            new EnemyPool(1, EnemyTier.Weak),
+            new EncounterPool(1, EncounterGroup.Early),
             s.RewardRngState,
             ImmutableArray<string>.Empty,
             BaseCatalog.RewardTables["act1"],
@@ -506,7 +506,7 @@ public class RewardGeneratorTests
         var run = Sample();
 
         var picks = RewardGenerator.RegenerateCardChoicesForReward(
-            new EnemyPool(1, EnemyTier.Weak),
+            new EncounterPool(1, EncounterGroup.Early),
             run.RewardRngState,
             ImmutableArray<string>.Empty,
             catalog.RewardTables["act1"],
@@ -530,7 +530,7 @@ public class RewardGeneratorTests
         var run = Sample();
 
         var picks = RewardGenerator.RegenerateUniversalCardChoices(
-            new EnemyPool(1, EnemyTier.Weak),
+            new EncounterPool(1, EncounterGroup.Early),
             run.RewardRngState,
             ImmutableArray<string>.Empty,
             catalog.RewardTables["act1"],

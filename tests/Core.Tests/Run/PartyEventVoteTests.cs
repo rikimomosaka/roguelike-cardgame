@@ -103,7 +103,7 @@ public class PartyEventVoteTests
                 : Vote(run, member.MemberId, Fight);
         Assert.NotNull(run.ActiveBattle);
         var won = PartyNodeFlow.GenerateBattleRewards(run with { ActiveBattle = null },
-            new EnemyPool(1, EnemyTier.Weak), Catalog.RewardTables["act1"], Catalog, new SequentialRng(9UL));
+            new EncounterPool(1, EncounterGroup.Early), Catalog.RewardTables["act1"], Catalog, new SequentialRng(9UL));
         foreach (var seat in won.PartyMembers)
         {
             var view = RunPartyAccess.ProjectMemberToRoot(won, seat.MemberId);

@@ -64,7 +64,7 @@ public class EnemyAttackingResolverBuffDebuffHealTests
 
     private static EnemyDefinition EnemyWithMove(
         string id, string moveId, MoveKind kind, params CardEffect[] effects) =>
-        new(id, id, $"img_{id}", 30, new EnemyPool(1, EnemyTier.Weak),
+        new(id, id, $"img_{id}", 30, new EnemyPool(1, EnemyTier.Normal),
             moveId,
             new[] {
                 new MoveDefinition(moveId, kind, effects, moveId)

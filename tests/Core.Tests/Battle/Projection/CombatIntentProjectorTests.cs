@@ -567,7 +567,7 @@ public sealed class CombatIntentProjectorTests
             id,
             id,
             Hp: 30,
-            Pool: new EnemyPool(1, EnemyTier.Weak),
+            Pool: new EnemyPool(1, EnemyTier.Normal),
             InitialMoveId: moves.First().Id,
             Moves: moves);
 }

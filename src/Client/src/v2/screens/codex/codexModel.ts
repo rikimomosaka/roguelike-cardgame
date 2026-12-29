@@ -187,8 +187,8 @@ export function byRarity<T>(items: readonly T[], rarityOf: (item: T) => CardRari
 
 // ---------------------------------------------------------------- 敵
 
-export const TIER_NAME: Readonly<Record<EnemyTier, string>> = { Weak: '通常（弱）', Strong: '通常（強）', Elite: '強敵', Boss: 'ボス' }
-export const TIER_ORDER: readonly EnemyTier[] = ['Weak', 'Strong', 'Elite', 'Boss']
+export const TIER_NAME: Readonly<Record<EnemyTier, string>> = { Normal: '通常', Elite: '強敵', Boss: 'ボス' }
+export const TIER_ORDER: readonly EnemyTier[] = ['Normal', 'Elite', 'Boss']
 
 /** 敵タイプの分からない相手（カタログに無い）の棚の名前。 */
 export const UNKNOWN_TIER = '分類の分からないもの'
@@ -197,7 +197,7 @@ export type Foe = { id: string; known: boolean; enemy: EnemyCatalogEntryDto | nu
 export type FoeShelf = { tier: EnemyTier | null; foes: Foe[] }
 
 /**
- * 敵タイプ（通常の弱・通常の強・強敵・ボス）ごとの棚。棚の中は、層の順（codex/foeLayers.ts）・ID の順。
+ * 敵タイプ（通常・強敵・ボス）ごとの棚。棚の中は、層の順（codex/foeLayers.ts）・ID の順。
  * 層は棚にしない（2026-12-29〜。層は、絞り込みで選ぶ）。タイプの分からない相手は、最後の棚。
  */
 export function foeShelves(allIds: readonly string[], encountered: readonly string[], catalog: Readonly<Record<string, EnemyCatalogEntryDto>> | null): FoeShelf[] {

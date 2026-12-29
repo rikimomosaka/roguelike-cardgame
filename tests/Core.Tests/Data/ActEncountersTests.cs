@@ -13,7 +13,7 @@ public class ActEncountersTests
     public void HasAtLeastOneEncounterPerTier(int act)
     {
         var cat = EmbeddedDataLoader.LoadCatalog();
-        foreach (var tier in new[] { EnemyTier.Weak, EnemyTier.Strong, EnemyTier.Elite, EnemyTier.Boss })
+        foreach (var tier in new[] { EncounterGroup.Early, EncounterGroup.Late, EncounterGroup.Elite, EncounterGroup.Boss })
         {
             var any = cat.Encounters.Values.Any(e => e.Pool.Act == act && e.Pool.Tier == tier);
             Assert.True(any, $"act {act} tier {tier} encounter missing");

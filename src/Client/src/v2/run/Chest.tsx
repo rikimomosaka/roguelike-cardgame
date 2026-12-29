@@ -3,6 +3,7 @@
 // 一瞬静まってから、ふたが開いて金貨が噴き上がり、レリックが光の筋の中へ浮かぶ。途中でもう一度押すと、すぐに開く。
 // 開く直前だけ、まわりの灯りが弱まり、開いた瞬間に、中の物の色が近い壁から遠い壁へ広がる。
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
+import type { ChestDesign } from '../../presentation/actScenery'
 import { usePresentationSettings } from '../../presentation'
 import { relicIcon } from '../../presentation/assets'
 import { CHEST, chestBeats, chestIdle, chestPose, paintChest, type ChestPose } from '../fx/chestPaint'
@@ -30,6 +31,7 @@ const WALL_MS = { first: 90, step: 70 } as const
 type Phase = 'idle' | 'opening' | 'open'
 
 type Props = {
+  design?: ChestDesign
   luck: Luck
   gold: number
   /** 中のレリック。受け取ったら null（箱は開いたまま残る）。 */
@@ -40,7 +42,7 @@ type Props = {
   onOpened: () => void
 }
 
-export function Chest({ luck, gold, relicId, opened, fxRef, onOpened }: Props) {
+export function Chest({ design, luck, gold, relicId, opened, fxRef, onOpened }: Props) {
   const { effectiveMotionLevel: motion } = usePresentationSettings()
   const sound = useKvSound()
   const timers = useTimers()
@@ -59,7 +61,7 @@ export function Chest({ luck, gold, relicId, opened, fxRef, onOpened }: Props) {
     const field = { width: CHEST.width, height: CHEST.height, out: new Uint32Array(image.data.buffer) }
     const show = (pose: ChestPose) => {
       field.out.fill(0)
-      paintChest(field, pose)
+      paintChest(field, pose, design)
       ctx.putImageData(image, 0, 0)
     }
     const wide: ChestPose = { ...chestPose(Number.MAX_SAFE_INTEGER, luck), ...(spent ? { tone: 'gold', leak: 0.36 } : {}) }
@@ -83,7 +85,7 @@ export function Chest({ luck, gold, relicId, opened, fxRef, onOpened }: Props) {
     }
     frame = window.requestAnimationFrame(step)
     return () => window.cancelAnimationFrame(frame)
-  }, [luck, motion, phase, spent])
+  }, [design, luck, motion, phase, spent])
 
   /** 箱の口と床の、舞台の上での位置。 */
   const mouth = useCallback(() => {

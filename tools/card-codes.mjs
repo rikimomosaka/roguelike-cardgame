@@ -26,7 +26,7 @@ const TYPE_LETTER = { Attack: 'A', Skill: 'S', Power: 'P', Unit: 'U', Status: 'J
 const SCOPE_NAME = {
   W: '汎用', K: '共有', P: '専用', D: '初期デッキ', V: '特別枠（Legend 等）', H: '商人限定', N: '戦闘中の生成',
 }
-const TIER_LETTER = { Weak: 'Z', Strong: 'Z', Elite: 'F', Boss: 'B' }
+const TIER_LETTER = { Normal: 'Z', Weak: 'Z', Strong: 'Z', Elite: 'F', Boss: 'B' }
 
 // 報酬は枠ごとのタイプ数ではなく、同じクラスの共有を全て含むときの選択肢で数える。
 const CLASS_TARGET = 20

@@ -24,16 +24,16 @@ public static class RewardTableJsonLoader
             var r = doc.RootElement;
             string id = r.GetProperty("id").GetString()!;
 
-            var pools = new Dictionary<EnemyTier, RewardPoolEntry>();
+            var pools = new Dictionary<EncounterGroup, RewardPoolEntry>();
             var poolsEl = r.GetProperty("pools");
             foreach (var kv in poolsEl.EnumerateObject())
             {
-                EnemyTier tier = kv.Name switch
+                EncounterGroup tier = kv.Name switch
                 {
-                    "weak" => EnemyTier.Weak,
-                    "strong" => EnemyTier.Strong,
-                    "elite" => EnemyTier.Elite,
-                    "boss" => EnemyTier.Boss,
+                    "early" or "weak" => EncounterGroup.Early,
+                    "late" or "strong" => EncounterGroup.Late,
+                    "elite" => EncounterGroup.Elite,
+                    "boss" => EncounterGroup.Boss,
                     _ => throw new RewardTableJsonException($"pools.\"{kv.Name}\" は無効"),
                 };
                 var p = kv.Value;
@@ -75,10 +75,7 @@ public static class RewardTableJsonLoader
                 ec.GetProperty("initialBonus").GetInt32(),
                 ec.GetProperty("perBattleIncrement").GetInt32());
 
-            var ep = r.GetProperty("enemyPoolRouting");
-            var epCfg = new EnemyPoolRoutingConfig(ep.GetProperty("weakRowsThreshold").GetInt32());
-
-            return new RewardTable(id, pools, nonBattle, pdCfg, ecCfg, epCfg);
+            return new RewardTable(id, pools, nonBattle, pdCfg, ecCfg);
         }
     }
 }

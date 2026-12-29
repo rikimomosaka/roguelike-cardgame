@@ -22,7 +22,7 @@ function metaWith(actions: string[], labels: Record<string, string> = {}): DevCo
     sides: ['enemy', 'ally'],
     selects: ['random', 'choose', 'all'],
     piles: ['hand', 'draw', 'discard', 'exhaust'],
-    tiers: ['Weak', 'Strong', 'Elite', 'Boss'],
+    tiers: ['Normal', 'Elite', 'Boss'],
     triggers: ['OnPlayCard', 'Passive'],
     actions,
     amountSources: ['handCount'],

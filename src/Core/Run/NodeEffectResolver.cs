@@ -20,8 +20,12 @@ public static class NodeEffectResolver
     public static RunState Resolve(
         RunState state, TileKind kind, int currentRow, DataCatalog data, IRng rng)
     {
+        // 保存済みのマスを再開しても入場時のレリックを再発動しない。
+        if (state.LastNormalNodeId == state.CurrentNodeId && (state.ActiveBattle != null || state.ActiveReward != null)
+            && kind is TileKind.Enemy or TileKind.Unknown)
+            return state;
         if (PartyNodeFlow.IsParty(state))
-            return ResolveParty(state, kind, currentRow, data, rng);
+            return ResolveParty(state, kind, data, rng);
 
         // 前のマスの未完了状態をクリア（次のマスに入った時点で閉じる）
         state = state with
@@ -34,8 +38,8 @@ public static class NodeEffectResolver
         };
 
         var next = kind == TileKind.Unknown
-            ? ResolveUnknownAndDispatch(state, currentRow, data, rng)
-            : ResolveConcreteKind(state, kind, currentRow, data, rng);
+            ? ResolveUnknownAndDispatch(state, data, rng)
+            : ResolveConcreteKind(state, kind, data, rng);
 
         // Unknown is dispatched directly to its concrete kind, so this fires once per
         // public Resolve call rather than once for Unknown and again for the result.
@@ -48,7 +52,7 @@ public static class NodeEffectResolver
     /// 乱数はスロット順（ホストが最初）に引く。
     /// </summary>
     private static RunState ResolveParty(
-        RunState state, TileKind kind, int currentRow, DataCatalog data, IRng rng)
+        RunState state, TileKind kind, DataCatalog data, IRng rng)
     {
         state = PartyNodeFlow.ForEachMember(state, member => member with
         {
@@ -66,10 +70,10 @@ public static class NodeEffectResolver
         var next = concrete switch
         {
             TileKind.Enemy or TileKind.Elite or TileKind.Boss =>
-                ResolveConcreteKind(state, concrete, currentRow, data, rng),
+                ResolveConcreteKind(state, concrete, data, rng),
             TileKind.Event => StartPartyEvent(state, data, rng),
             _ => PartyNodeFlow.ForEachMember(
-                state, member => ResolveConcreteKind(member, concrete, currentRow, data, rng)),
+                state, member => ResolveConcreteKind(member, concrete, data, rng)),
         };
 
         return PartyNodeFlow.ForEachMember(
@@ -87,7 +91,7 @@ public static class NodeEffectResolver
     }
 
     private static RunState ResolveConcreteKind(
-        RunState state, TileKind kind, int currentRow, DataCatalog data, IRng rng)
+        RunState state, TileKind kind, DataCatalog data, IRng rng)
     {
         string rewardTableId = $"act{state.CurrentAct}";
         if (!data.RewardTables.TryGetValue(rewardTableId, out var table))
@@ -99,12 +103,11 @@ public static class NodeEffectResolver
             TileKind.Start => state with {
                 ActiveActStartRelicChoice = ActStartActions.GenerateChoices(state, state.CurrentAct, data, rng),
             },
-            TileKind.Enemy => BattlePlaceholder.Start(state,
-                RouteEnemyPool(table, state.CurrentAct, currentRow), data, rng),
+            TileKind.Enemy => NormalBattles.Start(state, data, rng),
             TileKind.Elite => BattlePlaceholder.Start(state,
-                new EnemyPool(state.CurrentAct, EnemyTier.Elite), data, rng),
+                new EncounterPool(state.CurrentAct, EncounterGroup.Elite), data, rng),
             TileKind.Boss => BattlePlaceholder.Start(state,
-                new EnemyPool(state.CurrentAct, EnemyTier.Boss), data, rng),
+                new EncounterPool(state.CurrentAct, EncounterGroup.Boss), data, rng),
             TileKind.Rest => NonBattleRelicEffects.ApplyOnEnterRestSite(
                 state with { ActiveRestPending = true }, data),
             TileKind.Merchant => StartMerchant(state, data, rng),
@@ -120,11 +123,11 @@ public static class NodeEffectResolver
     /// 全 weight 0 の fallback は元 config の weights を使う (defensive)。
     /// </summary>
     private static RunState ResolveUnknownAndDispatch(
-        RunState state, int currentRow, DataCatalog data, IRng rng)
+        RunState state, DataCatalog data, IRng rng)
     {
         var (resolvedState, resolvedKind) = ResolveUnknownKind(state, data, rng);
         // resolved kind で dispatch (resolved は Unknown 以外なので無限ループなし)
-        return ResolveConcreteKind(resolvedState, resolvedKind, currentRow, data, rng);
+        return ResolveConcreteKind(resolvedState, resolvedKind, data, rng);
     }
 
     /// <summary>「？」マスの中身を決める（決まっていればその値）。決めた結果は全員で共有する。</summary>
@@ -154,14 +157,6 @@ public static class NodeEffectResolver
         };
 
         return (newState, resolved);
-    }
-
-    private static EnemyPool RouteEnemyPool(RewardTable table, int act, int row)
-    {
-        var tier = row < table.EnemyPoolRouting.WeakRowsThreshold
-            ? EnemyTier.Weak
-            : EnemyTier.Strong;
-        return new EnemyPool(act, tier);
     }
 
     private static RunState StartTreasure(RunState s, RewardTable table, DataCatalog data, IRng rng)

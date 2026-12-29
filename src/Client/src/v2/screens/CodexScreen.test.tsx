@@ -40,7 +40,7 @@ vi.mock('../../hooks/useEnemyCatalog', () => {
   // vow_lion は、森の祠に出る相手（patterns が wa-forest-shrine）。ほかの第1層の相手は、従来の第1層。
   // 行動の枠: 蝙蝠は 3 つとも設定なし（項目ごと無い）、鬼は戦技だけ、獅子は 3 つとも、騎士は 3 つとも空（空の並び・null・名前の無い技）。
   const catalog = Object.fromEntries([
-    foe('bat', '蝙蝠', 'Weak', ['bite']),
+    foe('bat', '蝙蝠', 'Normal', ['bite']),
     foe('ogre', '鬼', 'Elite', [], 1, { tacticalSkill: skill('金棒の構え', '自身に[N:6]ブロック。', { triggerKind: 'turnCycle', triggerText: '3ターンごとに使用', periodTurns: 3, firstTurn: 3 }), ultimateSkill: null }),
     foe('ghost', '亡霊', 'Elite'),
     foe('vow_lion', '獅子', 'Boss', ['wall'], 1, {
@@ -142,7 +142,7 @@ describe('棚のある頁', () => {
   it('タブの名前は「エネミー」。棚は敵タイプごとで、「第1層」「第2層」のような層の見出しは無い', async () => {
     await open('エネミー')
     expect(screen.queryByRole('tab', { name: /モンスター/ })).not.toBeInTheDocument()
-    expect(shelfNames()).toEqual(['通常（弱）', '強敵', 'ボス'])
+    expect(shelfNames()).toEqual(['通常', '強敵', 'ボス'])
     // 棚の中は層の順（第1層の亡霊・鬼、第2層の騎士）。
     expect(niches()).toEqual(['蝙蝠', 'まだ出会っていない', '鬼', '騎士', '獅子'])
     expect(within(screen.getByRole('navigation', { name: 'エネミー' })).queryByRole('heading', { name: /第.層/ })).not.toBeInTheDocument()
@@ -152,7 +152,7 @@ describe('棚のある頁', () => {
     await open('エネミー')
     expect(group('層で絞る').getAllByRole('button').map(button => button.textContent)).toEqual(['森の祠', '第1層', '第2層'])
     pick('層で絞る', '第1層')
-    expect(shelfNames()).toEqual(['通常（弱）', '強敵'])
+    expect(shelfNames()).toEqual(['通常', '強敵'])
     expect(niches()).toEqual(['蝙蝠', 'まだ出会っていない', '鬼'])
     pick('層で絞る', '森の祠')
     expect(shelfNames()).toEqual(['ボス'])

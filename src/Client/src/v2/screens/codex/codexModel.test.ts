@@ -113,22 +113,22 @@ describe('foeShelves', () => {
       layers: [act], patterns: act === 1 ? [(id === 'vow_lion' || id === 'wax_moth') ? 'wa-forest-shrine' : 'legacy'] : [] })
   // vow_lion・wax_moth は、森の祠に出る相手（patterns が wa-forest-shrine）。
   const enemies = Object.fromEntries([
-    enemy('dragon', 2, 'Boss'), enemy('bat', 1, 'Weak'), enemy('ogre', 1, 'Elite'), enemy('ant', 3, 'Weak'), enemy('knight', 2, 'Strong'), enemy('vow_lion', 1, 'Boss'),
-    enemy('wax_moth', 1, 'Weak'),
+    enemy('dragon', 2, 'Boss'), enemy('bat', 1, 'Normal'), enemy('ogre', 1, 'Elite'), enemy('ant', 3, 'Normal'), enemy('knight', 2, 'Normal'), enemy('vow_lion', 1, 'Boss'),
+    enemy('wax_moth', 1, 'Normal'),
   ].map(foe => [foe.id, foe]))
 
   it('敵タイプごとの棚に分け（弱い順）、棚の中は層の順（森の祠・第1層・第2層・第3層）に並べる', () => {
     const shelves = foeShelves(['dragon', 'ogre', 'bat', 'ant', 'knight', 'vow_lion', 'wax_moth'], ['bat'], enemies)
     expect(shelves.map(shelf => [shelf.tier, shelf.foes.map(foe => foe.id)])).toEqual([
-      ['Weak', ['wax_moth', 'bat', 'ant']], ['Strong', ['knight']], ['Elite', ['ogre']], ['Boss', ['vow_lion', 'dragon']],
+      ['Normal', ['wax_moth', 'bat', 'knight', 'ant']], ['Elite', ['ogre']], ['Boss', ['vow_lion', 'dragon']],
     ])
-    expect(shelves[0].foes.map(foe => foe.layers)).toEqual([['shrine'], ['act1'], ['act3']])
+    expect(shelves[0].foes.map(foe => foe.layers)).toEqual([['shrine'], ['act1'], ['act2'], ['act3']])
     expect(shelves[0].foes.filter(foe => foe.known).map(foe => foe.id)).toEqual(['bat'])
   })
 
   it('カタログに無い敵は、タイプも層も決めず、最後の棚に置く', () => {
     const shelves = foeShelves(['ghost', 'bat'], [], enemies)
-    expect(shelves.map(shelf => shelf.tier)).toEqual(['Weak', null])
+    expect(shelves.map(shelf => shelf.tier)).toEqual(['Normal', null])
     expect(shelves[1].foes[0]).toMatchObject({ id: 'ghost', enemy: null, layers: [] })
   })
 })

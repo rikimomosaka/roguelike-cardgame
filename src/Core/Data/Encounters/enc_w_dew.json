@@ -2,7 +2,7 @@
   "id": "enc_w_dew",
   "act": 1,
   "firstActPool": "wa-forest-shrine",
-  "tier": "Weak",
+  "tier": "Early",
   "enemyIds": [
     "wax_moth",
     "dew_toad"

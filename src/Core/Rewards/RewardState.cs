@@ -35,7 +35,7 @@ public enum NonBattleRewardKind { Event, Treasure }
 
 public abstract record RewardContext
 {
-    public sealed record FromEnemy(EnemyPool Pool) : RewardContext;
+    public sealed record FromEnemy(EncounterPool Pool) : RewardContext;
     public sealed record FromNonBattle(NonBattleRewardKind Kind) : RewardContext;
 }
 
@@ -54,7 +54,8 @@ public sealed record RewardState(
     // サモンカード（倒した敵が落とした物。ほかの報酬とは別枠で、受け取らずに進んでもよい）。null は落ちなかった。
     string? SummonCardId = null,
     bool SummonCardClaimed = true,
-    RewardSource Source = RewardSource.Battle);
+    RewardSource Source = RewardSource.Battle,
+    EncounterGroup? BattleGroup = null);
 
 public sealed record RewardRngState(
     int PotionChancePercent,

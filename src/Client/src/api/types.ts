@@ -1017,7 +1017,7 @@ export type BattleActionResponseDto = {
   autoEntries?: BattleReplayEntryDto[] | null
 }
 
-export type EnemyTier = 'Weak' | 'Strong' | 'Elite' | 'Boss'
+export type EnemyTier = 'Normal' | 'Elite' | 'Boss'
 
 export type EnemyCatalogEntryDto = {
   id: string

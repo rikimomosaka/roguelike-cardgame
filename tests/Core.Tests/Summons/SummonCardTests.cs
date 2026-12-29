@@ -15,6 +15,43 @@ public class SummonCardTests
 {
     private static readonly DataCatalog Catalog = EmbeddedDataLoader.LoadCatalog();
 
+    [Fact]
+    public void Former_normal_tiers_share_drops_rarity_and_cost_for_the_same_rolls()
+    {
+        int hits = 0;
+        for (int seed = 0; seed < 150; seed++)
+        {
+            string? Roll(string enemy) => SummonDropRoller.Roll(Catalog, [enemy], CardPoolClass.Striker, new SystemRng(seed));
+            var worm = Roll("jaw_worm");
+            var bandit = Roll("bandit");
+            Assert.Equal(worm is null, bandit is null);
+            if (worm is null) continue;
+            hits++;
+            Assert.True(SummonCardId.TryParse(worm, out var a));
+            Assert.True(SummonCardId.TryParse(bandit!, out var b));
+            Assert.Equal(a.Rarity, b.Rarity);
+            Assert.Equal(a.Cost, b.Cost);
+        }
+        Assert.InRange(hits, 1, 149);
+    }
+
+    [Fact]
+    public void Old_settings_merge_both_keys_and_prefer_an_explicit_normal_value()
+    {
+        var config = SummonConfig.Parse("""
+            {
+              "dropPercentByTier":{"Strong":10,"Weak":20},
+              "baseCostByTier":{"Weak":1,"Normal":1.33,"Strong":2},
+              "minRarityByTier":{"Strong":"Rare","Weak":"Common"},
+              "rarityWeights":{}, "costReductionPercentByRarity":{}, "bonusCountByRarity":{}, "bonuses":[]
+            }
+            """);
+        Assert.Single(config.DropPercentByTier);
+        Assert.Equal(15, config.DropPercentByTier[EnemyTier.Normal]);
+        Assert.Equal(1.33, config.BaseCostByTier[EnemyTier.Normal]);
+        Assert.Equal(CardRarity.Common, config.MinRarityByTier[EnemyTier.Normal]);
+    }
+
     private static SummonConfig Config(
         double dropPercent,
         CardRarity rarity,
@@ -24,7 +61,7 @@ public class SummonCardTests
         {
             DropPercentByTier = new Dictionary<EnemyTier, double>
             {
-                [EnemyTier.Weak] = dropPercent, [EnemyTier.Strong] = dropPercent,
+                [EnemyTier.Normal] = dropPercent,
                 [EnemyTier.Elite] = dropPercent, [EnemyTier.Boss] = dropPercent,
             },
             RarityWeights = new Dictionary<CardRarity, int> { [rarity] = 1 },
@@ -170,8 +207,7 @@ public class SummonCardTests
     {
         var config = Catalog.Summons;
 
-        Assert.Equal(20, config.DropPercentByTier[EnemyTier.Weak]);
-        Assert.Equal(10, config.DropPercentByTier[EnemyTier.Strong]);
+        Assert.Equal(13.4, config.DropPercentByTier[EnemyTier.Normal]);
         Assert.Equal(5, config.DropPercentByTier[EnemyTier.Elite]);
         Assert.Equal(2.5, config.DropPercentByTier[EnemyTier.Boss]);
         Assert.Equal((0, 0), config.BonusCountByRarity[CardRarity.Common]);
@@ -201,7 +237,8 @@ public class SummonCardTests
         Assert.True(SummonCardId.TryParse(id!, out var spec));
         Assert.Equal("jaw_worm", spec.SourceId);
         Assert.Equal(CardRarity.Common, spec.Rarity);
-        Assert.Equal(catalog.Summons.BaseCostByTier[EnemyTier.Weak], spec.Cost);
+        Assert.Equal(1.33, catalog.Summons.BaseCostByTier[EnemyTier.Normal]);
+        Assert.InRange(spec.Cost, 1, 2);
         Assert.Null(spec.CurrentHp);
         Assert.Empty(spec.BonusIds);
     }
@@ -307,12 +344,11 @@ public class SummonCardTests
 
         Assert.Equal(CardRarity.Rare, config.MinRarityByTier[EnemyTier.Elite]);
         Assert.Equal(CardRarity.Epic, config.MinRarityByTier[EnemyTier.Boss]);
-        Assert.False(config.MinRarityByTier.ContainsKey(EnemyTier.Weak));
-        Assert.False(config.MinRarityByTier.ContainsKey(EnemyTier.Strong));
+        Assert.Equal(CardRarity.Common, config.MinRarityByTier[EnemyTier.Normal]);
     }
 
     [Theory]
-    [InlineData(EnemyTier.Weak, CardRarity.Common)]
+    [InlineData(EnemyTier.Normal, CardRarity.Common)]
     [InlineData(EnemyTier.Elite, CardRarity.Rare)]
     [InlineData(EnemyTier.Boss, CardRarity.Epic)]
     public void The_rarity_is_drawn_only_from_what_the_tier_allows(EnemyTier tier, CardRarity lowest)

@@ -2,7 +2,7 @@
   "id": "enc_s_wind",
   "act": 1,
   "firstActPool": "wa-forest-shrine",
-  "tier": "Strong",
+  "tier": "Late",
   "enemyIds": [
     "orchid_reaper",
     "vane_chick"

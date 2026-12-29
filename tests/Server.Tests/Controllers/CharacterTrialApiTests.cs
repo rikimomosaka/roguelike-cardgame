@@ -1,6 +1,8 @@
+using System.Linq;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Threading.Tasks;
+using RoguelikeCardGame.Core.Battle.Statuses;
 using RoguelikeCardGame.Server.Tests.Fixtures;
 using Xunit;
 
@@ -83,8 +85,13 @@ public class CharacterTrialApiTests(TempDataFactory factory) : IClassFixture<Tem
         var state = result.GetProperty("state");
         Assert.Equal(id, state.GetProperty("participants")[0].GetProperty("characterId").GetString());
         Assert.Equal(draw, state.GetProperty("hand").GetArrayLength());
-        // この3人は対象カードの有無で使用を制限しない。
-        if (id is "guardian_baldo" or "enhancer_ceres" or "guardian_mireille" or "enhancer_lyra")
+        // 序盤の編成によっては、登場時からリリスが奪えるバフを持っている。
+        var target = state.GetProperty("targetEnemyIndex");
+        var statuses = state.GetProperty("enemies")[target.ValueKind == JsonValueKind.Null ? 0 : target.GetInt32()]
+            .GetProperty("statuses");
+        bool canSteal = id == "enhancer_lilith" && StatusDefinition.All.Any(status =>
+            status.Kind == StatusKind.Buff && statuses.TryGetProperty(status.Id, out var value) && value.GetInt32() > 0);
+        if (canSteal || id is "guardian_baldo" or "enhancer_ceres" or "guardian_mireille" or "enhancer_lyra")
         {
             Assert.Equal(JsonValueKind.Null, state.GetProperty("skillRestrictions").ValueKind);
             Assert.Equal(JsonValueKind.Null, state.GetProperty("participants")[0].GetProperty("skillRestrictions").ValueKind);

@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Hosting;
 using RoguelikeCardGame.Core.Battle.Statuses;
+using RoguelikeCardGame.Core.Battle.Definitions;
 using RoguelikeCardGame.Core.Battle.Definitions.Loaders;
 using RoguelikeCardGame.Core.Cards;
 using RoguelikeCardGame.Core.Data;
@@ -58,7 +59,7 @@ public sealed class DevContentController : ControllerBase
                 sides = new[] { "enemy", "ally" },
                 selects = new[] { "random", "choose", "all" },
                 piles = new[] { "hand", "draw", "discard", "exhaust" },
-                tiers = new[] { "Weak", "Strong", "Elite", "Boss" },
+                tiers = new[] { "Normal", "Elite", "Boss" },
                 triggers = ContentAuthoringCatalog.Triggers,
                 actions = ContentAuthoringCatalog.EffectActions,
                 amountSources = ContentAuthoringCatalog.AmountSources,
@@ -313,9 +314,17 @@ public sealed class DevContentController : ControllerBase
     {
         var encounter = EncounterJsonLoader.Parse(json);
         var enemies = string.Join(" / ", encounter.EnemyIds);
+        var group = encounter.Pool.Tier switch
+        {
+            EncounterGroup.Early => "序盤グループ",
+            EncounterGroup.Late => "後半グループ",
+            EncounterGroup.Elite => "強敵",
+            EncounterGroup.Boss => "ボス",
+            _ => throw new ArgumentOutOfRangeException()
+        };
         return new
         {
-            description = $"Act {encounter.Pool.Act} / {encounter.Pool.Tier}\n出現: {enemies}",
+            description = $"Act {encounter.Pool.Act} / {group}\n出現: {enemies}",
             upgradedDescription = (string?)null,
         };
     }

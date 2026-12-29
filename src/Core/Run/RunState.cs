@@ -29,8 +29,8 @@ public sealed record RunState(
     BackpackState Backpack,
     BattlePlaceholderState? ActiveBattle,
     RewardState? ActiveReward,
-    ImmutableArray<string> EncounterQueueWeak,
-    ImmutableArray<string> EncounterQueueStrong,
+    ImmutableArray<string> EncounterQueueEarly,
+    ImmutableArray<string> EncounterQueueLate,
     ImmutableArray<string> EncounterQueueElite,
     ImmutableArray<string> EncounterQueueBoss,
     RewardRngState RewardRngState,
@@ -63,8 +63,13 @@ public sealed record RunState(
 
     int DiscardUsesSoFar = 0)
 {
-    /// <summary>JSON スキーマバージョン。v12 = ゴールドを10倍の単位へ換算。</summary>
-    public const int CurrentSchemaVersion = 12;
+    /// <summary>JSON スキーマバージョン。v13 = 通常戦の回数・遭遇区分と抽選列の改名。</summary>
+    public const int CurrentSchemaVersion = 13;
+
+    // 層内で共有。経路は一方向なので、再開時は直近のマスだけ照合すればよい。
+    public int NormalBattleCount { get; init; }
+    public int? LastNormalNodeId { get; init; }
+    public string? LastNormalEncounterId { get; init; }
 
     // 旧セーブは項目がないため従来のまま。新規ランだけファクトリで既定を設定する。
     public string FirstActPatternId { get; init; } = FirstActPattern.Legacy.Id;
@@ -103,8 +108,8 @@ public sealed record RunState(
         ulong rngSeed,
         int startNodeId,
         ImmutableDictionary<int, TileKind> unknownResolutions,
-        ImmutableArray<string> encounterQueueWeak,
-        ImmutableArray<string> encounterQueueStrong,
+        ImmutableArray<string> encounterQueueEarly,
+        ImmutableArray<string> encounterQueueLate,
         ImmutableArray<string> encounterQueueElite,
         ImmutableArray<string> encounterQueueBoss,
         DateTimeOffset nowUtc,
@@ -141,8 +146,8 @@ public sealed record RunState(
             Backpack: catalog.InitialBackpack,
             ActiveBattle: null,
             ActiveReward: null,
-            EncounterQueueWeak: encounterQueueWeak,
-            EncounterQueueStrong: encounterQueueStrong,
+            EncounterQueueEarly: encounterQueueEarly,
+            EncounterQueueLate: encounterQueueLate,
             EncounterQueueElite: encounterQueueElite,
             EncounterQueueBoss: encounterQueueBoss,
             RewardRngState: new RewardRngState(
@@ -186,8 +191,8 @@ public sealed record RunState(
         ulong rngSeed,
         int startNodeId,
         ImmutableDictionary<int, TileKind> unknownResolutions,
-        ImmutableArray<string> encounterQueueWeak,
-        ImmutableArray<string> encounterQueueStrong,
+        ImmutableArray<string> encounterQueueEarly,
+        ImmutableArray<string> encounterQueueLate,
         ImmutableArray<string> encounterQueueElite,
         ImmutableArray<string> encounterQueueBoss,
         DateTimeOffset nowUtc,
@@ -208,8 +213,8 @@ public sealed record RunState(
             rngSeed,
             startNodeId,
             unknownResolutions,
-            encounterQueueWeak,
-            encounterQueueStrong,
+            encounterQueueEarly,
+            encounterQueueLate,
             encounterQueueElite,
             encounterQueueBoss,
             nowUtc,
@@ -270,6 +275,7 @@ public sealed record RunState(
     {
         if (FirstActPattern.Find(FirstActPatternId) is null)
             return $"不明な第1層パターンです（{FirstActPatternId}）。";
+        if (NormalBattleCount < 0) return "NormalBattleCount must be nonnegative";
         if (SchemaVersion != CurrentSchemaVersion)
             return $"SchemaVersion must be {CurrentSchemaVersion} (got {SchemaVersion})";
         if (VisitedNodeIds.IsDefault) return "VisitedNodeIds must not be default";

@@ -1,1 +1,1 @@
-{ "id": "enc_s_bandit", "act": 1, "tier": "Strong", "enemyIds": ["bandit"], "firstActPool": "legacy" }
+{ "id": "enc_s_bandit", "act": 1, "tier": "Early", "enemyIds": ["bandit"], "firstActPool": "legacy" }

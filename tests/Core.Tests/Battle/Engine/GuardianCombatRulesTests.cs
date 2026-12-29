@@ -319,7 +319,7 @@ public class GuardianCombatRulesTests
             "Goblin",
             "img_goblin",
             20,
-            new EnemyPool(1, EnemyTier.Weak),
+            new EnemyPool(1, EnemyTier.Normal),
             "all",
             [new MoveDefinition("all", MoveKind.Attack, effects, "all")]);
 

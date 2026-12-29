@@ -23,19 +23,19 @@ public class NodeEffectResolverTests
         var rng = new SystemRng(1);
         return s with
         {
-            EncounterQueueWeak = EncounterQueue.Initialize(
-                new EnemyPool(s.CurrentAct, EnemyTier.Weak), cat, rng),
-            EncounterQueueStrong = EncounterQueue.Initialize(
-                new EnemyPool(s.CurrentAct, EnemyTier.Strong), cat, rng),
+            EncounterQueueEarly = EncounterQueue.Initialize(
+                new EncounterPool(s.CurrentAct, EncounterGroup.Early), cat, rng),
+            EncounterQueueLate = EncounterQueue.Initialize(
+                new EncounterPool(s.CurrentAct, EncounterGroup.Late), cat, rng),
             EncounterQueueElite = EncounterQueue.Initialize(
-                new EnemyPool(s.CurrentAct, EnemyTier.Elite), cat, rng),
+                new EncounterPool(s.CurrentAct, EncounterGroup.Elite), cat, rng),
             EncounterQueueBoss = EncounterQueue.Initialize(
-                new EnemyPool(s.CurrentAct, EnemyTier.Boss), cat, rng),
+                new EncounterPool(s.CurrentAct, EncounterGroup.Boss), cat, rng),
         };
     }
 
     [Fact]
-    public void Resolve_Enemy_WeakRow_StartsBattleWithWeakPool()
+    public void Resolve_Enemy_StartsBattleFromEarlyPool()
     {
         var cat = EmbeddedDataLoader.LoadCatalog();
         var s = FreshWithQueues(cat);
@@ -95,26 +95,20 @@ public class NodeEffectResolverTests
     }
 
     [Fact]
-    public void Resolve_Enemy_UsesCurrentActWeakRowThreshold()
+    public void Resolve_Enemy_UsesCurrentActCountEvenInFirstRow()
     {
         var cat = EmbeddedDataLoader.LoadCatalog();
-        var tables = cat.RewardTables.ToDictionary(kv => kv.Key, kv => kv.Value);
-        tables["act2"] = tables["act2"] with
-        {
-            EnemyPoolRouting = new EnemyPoolRoutingConfig(WeakRowsThreshold: 0),
-        };
-        cat = cat with { RewardTables = tables };
         var s = TestRunStates.FreshDefault(cat) with
         {
-            CurrentAct = 2,
-            EncounterQueueWeak = ImmutableArray.Create("enc_w_act2_grunt"),
-            EncounterQueueStrong = ImmutableArray.Create("enc_s_act2_brute"),
+            CurrentAct = 2, NormalBattleCount = 2,
+            EncounterQueueEarly = ImmutableArray.Create("enc_w_act2_grunt"),
+            EncounterQueueLate = ImmutableArray.Create("enc_s_act2_mixed"),
         };
 
         var next = NodeEffectResolver.Resolve(
             s, TileKind.Enemy, currentRow: 1, cat, new SequentialRng(1UL));
 
-        Assert.Equal("enc_s_act2_brute", next.ActiveBattle!.EncounterId);
+        Assert.Equal("enc_s_act2_mixed", next.ActiveBattle!.EncounterId);
     }
 
     [Fact]

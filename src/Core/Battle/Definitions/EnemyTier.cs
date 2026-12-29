@@ -1,10 +1,9 @@
 namespace RoguelikeCardGame.Core.Battle.Definitions;
 
-/// <summary>敵の強さ区分。</summary>
+/// <summary>敵個体の分類。従来の強敵・ボスの番号を保持する。</summary>
 public enum EnemyTier
 {
-    Weak   = 0,
-    Strong = 1,
+    Normal = 0,
     Elite  = 2,
     Boss   = 3,
 }

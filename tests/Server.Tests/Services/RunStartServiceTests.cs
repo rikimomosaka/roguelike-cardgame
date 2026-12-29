@@ -32,7 +32,7 @@ public class RunStartServiceTests
         var loaded = RunStateSerializer.Deserialize(saved);
         Assert.Equal(id, loaded.FirstActPatternId);
         Assert.Equal(id, RunSnapshotDtoMapper.From(loaded, map, data).Run.FirstAct.Id);
-        var ids = loaded.EncounterQueueWeak.Concat(loaded.EncounterQueueStrong)
+        var ids = loaded.EncounterQueueEarly.Concat(loaded.EncounterQueueLate)
             .Concat(loaded.EncounterQueueElite).Concat(loaded.EncounterQueueBoss).ToArray();
         Assert.Equal(count, ids.Distinct().Count());
         Assert.All(ids, key => Assert.Equal(id, data.Encounters[key].FirstActPool));
@@ -42,8 +42,8 @@ public class RunStartServiceTests
         Assert.True(old.Remove("firstActPatternId"));
         var resumed = RunStateSerializer.Deserialize(old.ToJsonString());
         Assert.Equal("legacy", resumed.FirstActPatternId);
-        Assert.Equal(state.EncounterQueueWeak.ToArray(), resumed.EncounterQueueWeak.ToArray());
-        Assert.Equal(state.EncounterQueueStrong.ToArray(), resumed.EncounterQueueStrong.ToArray());
+        Assert.Equal(state.EncounterQueueEarly.ToArray(), resumed.EncounterQueueEarly.ToArray());
+        Assert.Equal(state.EncounterQueueLate.ToArray(), resumed.EncounterQueueLate.ToArray());
         Assert.Equal(state.EncounterQueueElite.ToArray(), resumed.EncounterQueueElite.ToArray());
         Assert.Equal(state.EncounterQueueBoss.ToArray(), resumed.EncounterQueueBoss.ToArray());
     }

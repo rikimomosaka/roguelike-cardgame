@@ -37,7 +37,7 @@ public static class BossRewardFlow
             table = catalog.RewardTables["act1"];
 
         var (reward, newRng) = RewardGenerator.Generate(
-            new RewardContext.FromEnemy(new EnemyPool(state.CurrentAct, EnemyTier.Boss)),
+            new RewardContext.FromEnemy(new EncounterPool(state.CurrentAct, EncounterGroup.Boss)),
             state.RewardRngState,
             ImmutableArray.Create("strike", "defend"),
             table, catalog, rng, state);

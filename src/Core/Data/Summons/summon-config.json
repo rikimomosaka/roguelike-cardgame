@@ -1,11 +1,11 @@
 {
   "dropPercentByTier": {
-    "Weak": 20,
-    "Strong": 10,
+    "Normal": 13.4,
     "Elite": 5,
     "Boss": 2.5
   },
   "minRarityByTier": {
+    "Normal": "Common",
     "Elite": "Rare",
     "Boss": "Epic"
   },
@@ -16,8 +16,7 @@
     "Legendary": 2
   },
   "baseCostByTier": {
-    "Weak": 1,
-    "Strong": 2,
+    "Normal": 1.33,
     "Elite": 3,
     "Boss": 3
   },

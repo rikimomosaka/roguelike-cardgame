@@ -524,12 +524,12 @@ public static class EventResolver
         if (!filtered && reward.Pool == EventCardPool.Universal)
         {
             picks = RewardGenerator.RegenerateUniversalCardChoices(
-                new EnemyPool(s.CurrentAct, EnemyTier.Weak), s.RewardRngState, excl, rt, catalog, rng, s);
+                new EncounterPool(s.CurrentAct, EncounterGroup.Early), s.RewardRngState, excl, rt, catalog, rng, s);
         }
         else if (!filtered && reward.Pool == EventCardPool.Class)
         {
             picks = RewardGenerator.RegenerateCardChoicesForReward(
-                new EnemyPool(s.CurrentAct, EnemyTier.Weak), s.RewardRngState, excl, rt, catalog, rng, s);
+                new EncounterPool(s.CurrentAct, EncounterGroup.Early), s.RewardRngState, excl, rt, catalog, rng, s);
         }
         else
         {

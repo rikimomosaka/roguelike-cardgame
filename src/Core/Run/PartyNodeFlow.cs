@@ -33,7 +33,7 @@ public static class PartyNodeFlow
     /// 不在で CPU が代わっているメンバーにも作るが、受け取らないまま進む。
     /// </summary>
     public static RunState GenerateBattleRewards(
-        RunState run, EnemyPool pool, RewardTable table, DataCatalog data, IRng rng,
+        RunState run, EncounterPool pool, RewardTable table, DataCatalog data, IRng rng,
         IReadOnlyList<string>? defeatedEnemyIds = null)
     {
         ArgumentNullException.ThrowIfNull(run);

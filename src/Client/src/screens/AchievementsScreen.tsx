@@ -1243,16 +1243,14 @@ function BestiaryTile({ kind, id, isDiscovered, displayName, description, rarity
 type EnemyTierFilter = 'all' | EnemyTier
 
 const ENEMY_TIER_LABEL: Record<EnemyTier, string> = {
-  Weak: '通常（弱）',
-  Strong: '通常（強）',
+  Normal: '通常',
   Elite: '強敵',
   Boss: 'ボス',
 }
 
 const ENEMY_TIER_FILTERS: { value: EnemyTierFilter; label: string }[] = [
   { value: 'all', label: '全て' },
-  { value: 'Weak', label: ENEMY_TIER_LABEL.Weak },
-  { value: 'Strong', label: ENEMY_TIER_LABEL.Strong },
+  { value: 'Normal', label: ENEMY_TIER_LABEL.Normal },
   { value: 'Elite', label: ENEMY_TIER_LABEL.Elite },
   { value: 'Boss', label: ENEMY_TIER_LABEL.Boss },
 ]
@@ -1262,7 +1260,7 @@ function expandEnemyDeck(enemy: EnemyCatalogEntryDto): string[] {
 }
 
 function tierOrder(tier: EnemyTier | undefined): number {
-  return tier === 'Weak' ? 0 : tier === 'Strong' ? 1 : tier === 'Elite' ? 2 : tier === 'Boss' ? 3 : 9
+  return tier === 'Normal' ? 0 : tier === 'Elite' ? 2 : tier === 'Boss' ? 3 : 9
 }
 
 function MonstersTab({ allIds, discovered }: { allIds: string[]; discovered: Set<string> }) {

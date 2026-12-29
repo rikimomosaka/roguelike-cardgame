@@ -38,6 +38,9 @@ public class ActTransitionTests
         var cat = EmbeddedDataLoader.LoadCatalog();
         var s = TestRunStates.FreshDefault(cat) with
         {
+            NormalBattleCount = 3,
+            LastNormalNodeId = 3,
+            LastNormalEncounterId = "enc_s_river",
             CurrentHp = 10,
             VisitedNodeIds = ImmutableArray.Create(1, 2, 3),
             CurrentNodeId = 3,
@@ -50,6 +53,11 @@ public class ActTransitionTests
         var newMap = FakeMap(999);
         var next = ActTransition.AdvanceAct(s, oldMap, newMap, cat, new SystemRng(1));
         Assert.Equal(2, next.CurrentAct);
+        Assert.Equal(0, next.NormalBattleCount);
+        Assert.Null(next.LastNormalNodeId);
+        Assert.Null(next.LastNormalEncounterId);
+        var battle = NodeEffectResolver.Resolve(next, TileKind.Enemy, 10, cat, new SystemRng(2));
+        Assert.Equal(EncounterGroup.Early, battle.ActiveBattle!.Group);
         Assert.Equal(s.MaxHp, next.CurrentHp);
         Assert.Equal(999, next.CurrentNodeId);
         Assert.Empty(next.VisitedNodeIds);

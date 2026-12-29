@@ -79,15 +79,15 @@ public static class RewardGenerator
     }
 
     /// <summary>戦闘の報酬の出所。カードの候補を引く表（通常・強敵・ボス）と同じ分け方。</summary>
-    private static RewardSource SourceOf(EnemyTier tier) => tier switch
+    private static RewardSource SourceOf(EncounterGroup tier) => tier switch
     {
-        EnemyTier.Elite => RewardSource.Elite,
-        EnemyTier.Boss => RewardSource.Boss,
+        EncounterGroup.Elite => RewardSource.Elite,
+        EncounterGroup.Boss => RewardSource.Boss,
         _ => RewardSource.Battle,
     };
 
     private static (RewardState, RewardRngState) GenerateFromEnemy(
-        EnemyPool pool, RewardRngState rngState,
+        EncounterPool pool, RewardRngState rngState,
         ImmutableArray<string> excl, RewardTable table, DataCatalog data, IRng rng,
         RunState runState)  // Phase 10.6.B T5
     {
@@ -143,7 +143,7 @@ public static class RewardGenerator
             PotionId: potionId, PotionClaimed: potionId is null,
             CardChoices: picks,
             CardStatus: picks.IsEmpty ? CardRewardStatus.Claimed : CardRewardStatus.Pending,
-            Source: SourceOf(pool.Tier));
+            Source: SourceOf(pool.Tier), BattleGroup: pool.Tier);
         return (reward, newRng);
     }
 
@@ -154,7 +154,7 @@ public static class RewardGenerator
     /// rewardCardChoicesBonus modifier を考慮した枚数で抽選。
     /// </summary>
     public static ImmutableArray<string> RegenerateCardChoicesForReward(
-        EnemyPool pool, RewardRngState rngState,
+        EncounterPool pool, RewardRngState rngState,
         ImmutableArray<string> exclusions,
         RewardTable table, DataCatalog data, IRng rng,
         RunState runState) =>
@@ -174,7 +174,7 @@ public static class RewardGenerator
     /// by event rewards and intentionally does not mutate <see cref="RewardRngState"/>.
     /// </summary>
     public static ImmutableArray<string> RegenerateUniversalCardChoices(
-        EnemyPool pool, RewardRngState rngState,
+        EncounterPool pool, RewardRngState rngState,
         ImmutableArray<string> exclusions,
         RewardTable table, DataCatalog data, IRng rng,
         RunState runState) =>
@@ -189,7 +189,7 @@ public static class RewardGenerator
             CardPoolRules.IsUniversalRewardFor);
 
     private static ImmutableArray<string> RegenerateCardChoices(
-        EnemyPool pool, RewardRngState rngState,
+        EncounterPool pool, RewardRngState rngState,
         ImmutableArray<string> exclusions,
         RewardTable table, DataCatalog data, IRng rng,
         RunState runState,

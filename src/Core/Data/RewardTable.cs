@@ -5,11 +5,10 @@ namespace RoguelikeCardGame.Core.Data;
 
 public sealed record RewardTable(
     string Id,
-    IReadOnlyDictionary<EnemyTier, RewardPoolEntry> Pools,
+    IReadOnlyDictionary<EncounterGroup, RewardPoolEntry> Pools,
     IReadOnlyDictionary<string, NonBattleEntry> NonBattle, // "event", "treasure"
     PotionDynamicConfig PotionDynamic,
-    EpicChanceConfig EpicChance,
-    EnemyPoolRoutingConfig EnemyPoolRouting);
+    EpicChanceConfig EpicChance);
 
 public sealed record RewardPoolEntry(
     int GoldMin,
@@ -26,5 +25,3 @@ public sealed record NonBattleEntry(int GoldMin, int GoldMax);
 public sealed record PotionDynamicConfig(int InitialPercent, int Step, int Min, int Max);
 
 public sealed record EpicChanceConfig(int InitialBonus, int PerBattleIncrement);
-
-public sealed record EnemyPoolRoutingConfig(int WeakRowsThreshold);

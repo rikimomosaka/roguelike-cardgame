@@ -20,7 +20,7 @@ const meta: DevContentEnums = {
   sides: ['enemy', 'ally'],
   selects: ['random', 'choose', 'all'],
   piles: ['hand', 'draw', 'discard', 'exhaust'],
-  tiers: ['Weak', 'Strong', 'Elite', 'Boss'],
+  tiers: ['Normal', 'Elite', 'Boss'],
   triggers: ['OnPlayCard', 'Passive'],
   actions: [
     'attack', 'block', 'buff', 'debuff', 'draw', 'gainEnergy', 'gainComboGauge',
@@ -32,6 +32,7 @@ const meta: DevContentEnums = {
   eventRarities: ['common', 'uncommon', 'rare'],
   tileKinds: ['Enemy', 'Rest', 'Event'],
   optionLabels: {
+    'tiers:Normal': '通常', 'tiers:Elite': '強敵', 'tiers:Boss': 'ボス',
     'actions:attack': '攻撃', 'actions:block': 'ブロック', 'actions:buff': 'バフ', 'actions:debuff': 'デバフ',
     'actions:draw': 'ドロー', 'actions:gainEnergy': 'エナジー獲得',
     'actions:gainComboGauge': 'ゲージ獲得',
@@ -91,6 +92,23 @@ describe('段階5の所持品',()=>{
 })
 
 describe('StructuredJsonEditor', () => {
+  it.each([
+    ['enemies', 'Weak', 'Normal', ['Normal', 'Elite', 'Boss']],
+    ['enemies', 'Strong', 'Normal', ['Normal', 'Elite', 'Boss']],
+    ['encounters', 'Weak', 'Early', ['Early', 'Late', 'Elite', 'Boss']],
+    ['encounters', 'Strong', 'Late', ['Early', 'Late', 'Elite', 'Boss']],
+  ] as const)('%s の旧区分 %s を読み替え、新しい選択肢だけ表示する', (contentKind, tier, current, options) => {
+    const view = render(
+      <StructuredJsonEditor contentKind={contentKind} meta={meta} value={{ tier }} onChange={vi.fn()} references={{}} />,
+    )
+    const select = within(view.container).getByRole('option', { name: /強敵/ }).closest('select')!
+    expect(select.value).toBe(current)
+    expect(Array.from(select.options, option => option.value)).toEqual(options)
+    if (contentKind === 'encounters') {
+      expect(Array.from(select.options, option => option.label)).toEqual(['序盤グループ', '後半グループ', '強敵', 'ボス'])
+    }
+  })
+
   it('starts a potion with a target and copies the base effects into an independent upgrade', () => {
     const onChange = vi.fn()
     const props = { meta, references: {}, contentKind: 'potions', onChange }

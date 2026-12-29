@@ -2,7 +2,7 @@
   "id": "enc_s_watering",
   "act": 1,
   "firstActPool": "wa-forest-shrine",
-  "tier": "Strong",
+  "tier": "Early",
   "enemyIds": [
     "sap_gardener"
   ]

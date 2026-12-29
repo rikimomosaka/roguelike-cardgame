@@ -42,7 +42,7 @@ public class EnemyAttackingResolverTests
 
     private static EnemyDefinition EnemyWithAttackEffects(
         string id, params CardEffect[] effects) =>
-        new(id, id, $"img_{id}", 30, new EnemyPool(1, EnemyTier.Weak), "attack",
+        new(id, id, $"img_{id}", 30, new EnemyPool(1, EnemyTier.Normal), "attack",
             new[] { new MoveDefinition("attack", MoveKind.Attack, effects, "attack") });
 
     [Fact] public void Enemy_attack_scope_all_hits_hero()
@@ -196,7 +196,7 @@ public class EnemyAttackingResolverTests
     [Fact] public void Per_effect_immediate_fire_with_two_attacks()
     {
         var twoHits = new EnemyDefinition(
-            "twohit", "Two Hit", "img", 30, new EnemyPool(1, EnemyTier.Weak), "double",
+            "twohit", "Two Hit", "img", 30, new EnemyPool(1, EnemyTier.Normal), "double",
             new[] {
                 new MoveDefinition("double", MoveKind.Attack,
                     new[] {
@@ -225,7 +225,7 @@ public class EnemyAttackingResolverTests
     [Fact] public void Enemy_block_self_increments_own_block()
     {
         var defender = new EnemyDefinition(
-            "defender", "Defender", "img", 30, new EnemyPool(1, EnemyTier.Weak), "guard",
+            "defender", "Defender", "img", 30, new EnemyPool(1, EnemyTier.Normal), "guard",
             new[] {
                 new MoveDefinition("guard", MoveKind.Defend,
                     new[] { new CardEffect("block", EffectScope.Self, null, 5) },
@@ -251,7 +251,7 @@ public class EnemyAttackingResolverTests
             new[] { new CardEffect("attack", EffectScope.All, EffectSide.Enemy, 1) },
             "a");
         var def = new EnemyDefinition(
-            "alt", "Alt", "img", 30, new EnemyPool(1, EnemyTier.Weak), "a",
+            "alt", "Alt", "img", 30, new EnemyPool(1, EnemyTier.Normal), "a",
             new[] { moveA, moveB });
         var hero = BattleFixtures.Hero();
         var enemy = new CombatActor("e1", "alt", ActorSide.Enemy, 0, 30, 30,

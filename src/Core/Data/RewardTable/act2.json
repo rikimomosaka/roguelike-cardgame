@@ -1,9 +1,9 @@
 {
   "id": "act2",
   "pools": {
-    "weak":   { "gold": [100, 200], "potionBase": 40,
+    "early":  { "gold": [100, 200], "potionBase": 40,
                 "rarityDist": { "common": 60, "rare": 37, "epic": 3 } },
-    "strong": { "gold": [150, 250], "potionBase": 40,
+    "late":   { "gold": [150, 250], "potionBase": 40,
                 "rarityDist": { "common": 60, "rare": 37, "epic": 3 } },
     "elite":  { "gold": [250, 350], "potionBase": 100,
                 "rarityDist": { "common": 0, "rare": 70, "epic": 30 } },
@@ -16,6 +16,5 @@
     "treasure": { "gold": [400, 550] }
   },
   "potionDynamic": { "initialPercent": 40, "step": 10, "min": 0, "max": 100 },
-  "epicChance":    { "initialBonus": 0, "perBattleIncrement": 1 },
-  "enemyPoolRouting": { "weakRowsThreshold": 3 }
+  "epicChance":    { "initialBonus": 0, "perBattleIncrement": 1 }
 }

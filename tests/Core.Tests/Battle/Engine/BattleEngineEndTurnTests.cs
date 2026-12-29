@@ -263,11 +263,11 @@ public class BattleEngineEndTurnTests
         // 敵 move が noop（攻撃なし）→ EndTurn 中は hero 生存、TurnStart で毒死
         var noopMove = new MoveDefinition("noop", MoveKind.Unknown, System.Array.Empty<CardEffect>(), "noop");
         var goblinDef = new EnemyDefinition("goblin", "Goblin", "img_goblin",
-            100, new EnemyPool(1, EnemyTier.Weak), "noop", new[] { noopMove });
+            100, new EnemyPool(1, EnemyTier.Normal), "noop", new[] { noopMove });
 
         var cards = new[] { BattleFixtures.Strike() };
         var enemies = new[] { goblinDef };
-        var encs = new[] { new EncounterDefinition("enc_test", new EnemyPool(1, EnemyTier.Weak), new[] { "goblin" }) };
+        var encs = new[] { new EncounterDefinition("enc_test", new EncounterPool(1, EncounterGroup.Early), new[] { "goblin" }) };
         var catalog = BattleFixtures.MinimalCatalog(cards, enemies, encs);
 
         var s = MakeState(hero, ImmutableArray.Create(goblin)) with

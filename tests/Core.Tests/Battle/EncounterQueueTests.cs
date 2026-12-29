@@ -17,7 +17,7 @@ public class EncounterQueueTests
     public void Initialize_ContainsAllEncountersOfThatPool()
     {
         var cat = Cat();
-        var pool = new EnemyPool(1, EnemyTier.Weak);
+        var pool = new EncounterPool(1, EncounterGroup.Early);
         var q = EncounterQueue.Initialize(pool, cat, new SystemRng(42));
         var expected = cat.Encounters.Values.Where(e => e.Pool == pool && e.InRotation(FirstActPattern.Default)).Select(e => e.Id).OrderBy(s => s).ToArray();
         var actual = q.OrderBy(s => s).ToArray();
@@ -25,14 +25,14 @@ public class EncounterQueueTests
     }
 
     [Theory]
-    [InlineData(EnemyTier.Weak, 5, 8)]
-    [InlineData(EnemyTier.Strong, 9, 10)]
-    [InlineData(EnemyTier.Elite, 3, 4)]
-    [InlineData(EnemyTier.Boss, 3, 3)]
-    public void First_act_draws_only_new_formations(EnemyTier tier, int formations, int enemies)
+    [InlineData(EncounterGroup.Early, 9, 12)]
+    [InlineData(EncounterGroup.Late, 5, 6)]
+    [InlineData(EncounterGroup.Elite, 3, 4)]
+    [InlineData(EncounterGroup.Boss, 3, 3)]
+    public void First_act_draws_only_new_formations(EncounterGroup tier, int formations, int enemies)
     {
         var cat = Cat();
-        var pool = new EnemyPool(1, tier);
+        var pool = new EncounterPool(1, tier);
         var ids = EncounterQueue.Initialize(pool, cat, new SystemRng(42));
         Assert.Equal(formations, ids.Length);
         var active = ids.SelectMany(id => cat.Encounters[id].EnemyIds).Distinct().ToArray();
@@ -44,10 +44,16 @@ public class EncounterQueueTests
         foreach (var id in active)
         {
             var enemy = cat.Enemies[id];
-            Assert.Equal(pool, enemy.Pool);
+            Assert.Equal(pool.Act, enemy.Pool.Act);
+            Assert.Equal(tier switch
+            {
+                EncounterGroup.Boss => EnemyTier.Boss,
+                EncounterGroup.Elite => EnemyTier.Elite,
+                _ => EnemyTier.Normal
+            }, enemy.Pool.Tier);
             Assert.Equal(10, enemy.EffectiveDeck.Sum(e => e.Count));
             Assert.Equal(enemy.DrawPerTurn, enemy.EnergyPerTurn);
-            Assert.Equal(tier switch { EnemyTier.Boss => 3, EnemyTier.Elite => 2, _ => 1 },
+            Assert.Equal(tier switch { EncounterGroup.Boss => 3, EncounterGroup.Elite => 2, _ => 1 },
                 enemy.EffectiveDeck.Count(e => e.CardId.StartsWith($"enemy_{id}_", System.StringComparison.Ordinal)));
         }
     }
@@ -56,7 +62,7 @@ public class EncounterQueueTests
     public void Initialize_SameSeed_SameOrder()
     {
         var cat = Cat();
-        var pool = new EnemyPool(1, EnemyTier.Strong);
+        var pool = new EncounterPool(1, EncounterGroup.Late);
         var a = EncounterQueue.Initialize(pool, cat, new SystemRng(7));
         var b = EncounterQueue.Initialize(pool, cat, new SystemRng(7));
         Assert.Equal(a.AsEnumerable(), b.AsEnumerable());

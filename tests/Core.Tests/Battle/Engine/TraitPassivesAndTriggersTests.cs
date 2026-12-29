@@ -204,8 +204,8 @@ public sealed class TraitPassivesAndTriggersTests
         var run = RoguelikeCardGame.Core.Run.RunState.NewSoloRun(
             catalog, rngSeed: 1UL, startNodeId: 0,
             unknownResolutions: ImmutableDictionary<int, RoguelikeCardGame.Core.Map.TileKind>.Empty,
-            encounterQueueWeak: ImmutableArray<string>.Empty,
-            encounterQueueStrong: ImmutableArray<string>.Empty,
+            encounterQueueEarly: ImmutableArray<string>.Empty,
+            encounterQueueLate: ImmutableArray<string>.Empty,
             encounterQueueElite: ImmutableArray<string>.Empty,
             encounterQueueBoss: ImmutableArray<string>.Empty,
             nowUtc: System.DateTimeOffset.UnixEpoch,

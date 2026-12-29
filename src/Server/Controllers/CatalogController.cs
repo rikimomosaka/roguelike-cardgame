@@ -95,9 +95,9 @@ public sealed class CatalogController : ControllerBase
         int HandLimit = 0,
         IReadOnlyList<UnitDeckEntryDto>? Deck = null,
         IReadOnlyList<string>? OpeningActions = null,
-        // 図鑑表示用: 生息地（幕）・ポジション（Weak/Strong/Elite/Boss）・説明。
+        // 図鑑表示用: 生息地（幕）・ポジション（Normal/Elite/Boss）・説明。
         int Act = 0,
-        string Tier = "Weak",
+        string Tier = "Normal",
         string? Description = null)
     {
         // Act は敵定義の生息地。絞り込みには実際に編成に含まれる層と第1層のパターンを使う。
@@ -225,7 +225,7 @@ public sealed class CatalogController : ControllerBase
             if (!_data.TryGetCard(probeId, out var probe)) return;
             string template = CardTextFormatter.Format(probe, upgraded: false)
                 .Replace($"({hp}/{hp})", "({hp}/" + hp + ")", StringComparison.Ordinal);
-            int baseCost = tier is { } t && _data.Summons.BaseCostByTier.TryGetValue(t, out int byTier) ? byTier : 1;
+            double baseCost = tier is { } t && _data.Summons.BaseCostByTier.TryGetValue(t, out var byTier) ? byTier : 1;
             int minRarity = tier is { } floorTier && _data.Summons.MinRarityByTier.TryGetValue(floorTier, out var floor)
                 ? (int)floor : (int)CardRarity.Common;
             sources[id] = new SummonSourceDto(id, name, imageId, hp, isEnemy, template, tier?.ToString(), baseCost, minRarity,
