@@ -338,6 +338,8 @@ button.kv-bandslot:is(:hover, :focus-visible) { outline: none; box-shadow: 0 0 0
    色は、名前（金）と必ず見分けが付く水色に決め打ちする。主人公の色に合わせる --kv-crystal は使わない（赤い石の人では橙になり、金と見分けにくい）。 */
 .kv-ability__cost { flex: 0 1 auto; min-width: 0; font-size: var(--kv-fs-xs); line-height: 1.35; color: #5ce1ff; white-space: nowrap; }
 .kv-ability__desc { font-size: var(--kv-fs-sm); line-height: 1.55; }
+/* 設定が無い欄（図鑑のエネミーの「なし」）: 枠と見出しはそのままで、名前の字だけを、技名の金ではない色にする（ある・無いが、色でも分かる）。 */
+.kv-ability[data-empty] .kv-ability__name { color: var(--kv-text-soft); }
 
 /* サモンカードの持ち込みの枠（screens/CarrySlot.tsx）: 開始のボタンの左に 1 行（特性・戦技・奥義の欄を狭めない）。持ち込んだ札の決まり・「準備中」の注意は、その下に小さく 1 行だけ（全文は、選ぶ窓に書く）。 */
 .kv-carry { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 8px; padding: 3px 4px 3px 11px; background: rgba(7, 10, 28, 0.38); box-shadow: inset 0 0 0 2px rgba(188, 148, 255, 0.3); color: var(--kv-text-soft); }

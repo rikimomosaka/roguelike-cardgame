@@ -1,11 +1,14 @@
 // src/Client/src/v2/screens/codex/FoePage.tsx
 // 図鑑・エネミー（2026-12-29 に「モンスター」から変更）: 左に敵タイプごとの棚（層で絞れる）、真ん中に姿、右に能力と行動のカード。
+// 右の頁の行動は、上から「登場時行動 → 戦技 → 奥義 → 行動デッキ」。上の 3 つは、どの相手でも必ず出る枠で、設定が無ければ「なし」と書く。
 import { useMemo, useState } from 'react'
 import type { BestiaryDto, EnemyTier } from '../../../api/types'
 import { CardArtOwnerProvider } from '../../../components/CardArtOwner'
 import { useCardCatalog } from '../../../hooks/useCardCatalog'
 import { useEnemyCatalog } from '../../../hooks/useEnemyCatalog'
 import { actorMetrics, actorSheet } from '../../../presentation/assets'
+import { foeSkillsOf } from '../../battle/foeSkills'
+import { Ability } from '../../ui/Ability'
 import { CardFace } from '../../ui/CardFace'
 import { DeckShelf } from '../../ui/DeckShelf'
 import { PixelHero } from '../../ui/PixelHero'
@@ -22,6 +25,11 @@ const WIDE = 104
 const ACT_SCALE = [1.04, 1.5] as const
 
 const WINDOWLIGHT = { from: 1, color: 'rgba(170, 205, 255, 0.95)' } as const
+
+/** 設定が無い枠に書く字。 */
+const NONE = 'なし'
+/** 登場時行動の次に並ぶ枠（戦技、奥義の順）。見た目は、ユニットの頁の戦技・奥義と同じ部品（ui/Ability.tsx）。 */
+const SKILL_SLOTS = [{ id: 'tactical', kind: '戦技' }, { id: 'ultimate', kind: '奥義' }] as const
 
 const tierName = (tier: EnemyTier | null) => (tier ? TIER_NAME[tier] : UNKNOWN_TIER)
 
@@ -46,6 +54,8 @@ export function FoePage({ bestiary }: { bestiary: BestiaryDto }) {
   const selected = met.find(foe => foe.id === picked) ?? met[0] ?? null
   const enemy = selected?.enemy
   const opening = enemy?.openingActions ?? []
+  // 名前の無い技は、設定なしとして扱う（戦闘の頭上の札と同じ決まり。foeSkills.ts）。図鑑には、ゲージ・ターンの今の値は無い。
+  const skills = enemy ? foeSkillsOf(enemy, 0) : []
   const deck = deckIds(enemy?.deck)
 
   return (
@@ -94,12 +104,24 @@ export function FoePage({ bestiary }: { bestiary: BestiaryDto }) {
             <StatLine hp={enemy.hp} attack={enemy.attack} defense={enemy.defense} energy={enemy.energyPerTurn} draw={enemy.drawPerTurn} />
             <CardArtOwnerProvider owner={enemy.imageId ? { kind: 'enemies', imageId: enemy.imageId } : null}>
               <div className="kv-foe__acts kv-scroll" key={enemy.id}>
-                {opening.length > 0 && (
-                  <section aria-label="登場時行動">
-                    <h3>登場時行動</h3>
-                    <DeckShelf most={ACT_SCALE}>{scale => opening.map((id, index) => <CardFace key={index} cardId={id} scale={scale} />)}</DeckShelf>
+                {/* 行動デッキの上の 3 つの枠。どの相手でも、この順で必ず出す（設定が無い枠は「なし」）。 */}
+                <div className="kv-select__abilities kv-foe__slots">
+                  <section className="kv-ability kv-foe__opening" aria-label="登場時行動" data-empty={opening.length === 0 ? 'true' : undefined}>
+                    <header>
+                      <span className="kv-ability__kind"><i className="kv-gem" data-tone="gold" aria-hidden="true" />登場時行動</span>
+                      {opening.length === 0 && <span className="kv-ability__title"><span className="kv-ability__name">{NONE}</span></span>}
+                    </header>
+                    {opening.length > 0 && <DeckShelf most={ACT_SCALE}>{scale => opening.map((id, index) => <CardFace key={index} cardId={id} scale={scale} />)}</DeckShelf>}
                   </section>
-                )}
+                  {SKILL_SLOTS.map(({ id, kind }) => {
+                    const skill = skills.find(one => one.id === id)
+                    return (
+                      <section key={id} className="kv-foe__slot" aria-label={kind}>
+                        <Ability kind={kind} name={skill?.name ?? NONE} cost={skill?.triggerText || undefined} text={skill?.description ?? ''} cardNames={names} empty={!skill} />
+                      </section>
+                    )
+                  })}
+                </div>
                 <section aria-label="行動デッキ">
                   <h3>行動デッキ<small>{deck.length}枚</small></h3>
                   <DeckShelf most={ACT_SCALE}>
