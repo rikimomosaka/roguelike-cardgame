@@ -2,14 +2,14 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CardCatalogEntry } from '../../api/catalog'
-import type { BestiaryCharacterDto, BestiaryDto, EnemyCatalogEntryDto } from '../../api/types'
+import type { BestiaryCharacterDto, BestiaryDto, EnemyCatalogEntryDto, EnemySkillDto } from '../../api/types'
 import { CodexScreen } from './CodexScreen'
 
 const books = vi.hoisted(() => ({ bestiary: null as unknown }))
 vi.mock('../../api/bestiary', () => ({ getBestiary: vi.fn(async () => books.bestiary) }))
 vi.mock('../../api/history', () => ({ getHistory: vi.fn(async () => []) }))
 vi.mock('../../context/AccountContext', () => ({ useAccount: () => ({ accountId: 'alice' }) }))
-vi.mock('../ui/CardFace', () => ({ CardFace: ({ cardId }: { cardId: string }) => <i data-card={cardId} />, CardTerms: () => null }))
+vi.mock('../ui/CardFace', () => ({ CardFace: ({ cardId }: { cardId: string }) => <i data-card={cardId} />, CardTerms: () => null, CardNote: () => null }))
 vi.mock('../../hooks/useCardCatalog', () => {
   const card = (id: string, name: string, over: Partial<CardCatalogEntry> = {}) => [id, {
     id, name, displayName: null, rarity: 1, cardType: 'Attack', cost: 1, upgradedCost: null, upgradable: true, description: '敵単体に[N:6]アタック。', upgradedDescription: null,
@@ -28,13 +28,27 @@ vi.mock('../../hooks/useRelicCatalog', () => {
   return { useRelicCatalog: () => ({ names: {}, catalog }) }
 })
 vi.mock('../../hooks/useEnemyCatalog', () => {
-  const foe = (id: string, name: string, tier: EnemyCatalogEntryDto['tier'], deck: string[] = [], act = 1) =>
+  const foe = (id: string, name: string, tier: EnemyCatalogEntryDto['tier'], deck: string[] = [], act = 1, over: Partial<EnemyCatalogEntryDto> = {}) =>
     [id, { id, name, imageId: id, hp: 10, initialMoveId: '', heightTier: 1, act, tier,
       layers: [act], patterns: act === 1 ? [id === 'vow_lion' ? 'wa-forest-shrine' : 'legacy'] : [],
-      deck: deck.map(cardId => ({ cardId, count: 1, upgraded: false, priority: 0 })) }] as const
+      deck: deck.map(cardId => ({ cardId, count: 1, upgraded: false, priority: 0 })), ...over }] as const
+  // 図鑑に届く戦技・奥義（戦闘中の値 planned・ready・nextTurn・turnsRemaining は null）。
+  const skill = (name: string, description: string, over: Partial<EnemySkillDto>): EnemySkillDto => ({
+    name, description, triggerKind: 'gauge', triggerText: '', gaugeCost: null, periodTurns: null, firstTurn: null, effects: [],
+    planned: null, ready: null, nextTurn: null, turnsRemaining: null, ...over,
+  })
   // vow_lion は、森の祠に出る相手（patterns が wa-forest-shrine）。ほかの第1層の相手は、従来の第1層。
+  // 行動の枠: 蝙蝠は 3 つとも設定なし（項目ごと無い）、鬼は戦技だけ、獅子は 3 つとも、騎士は 3 つとも空（空の並び・null・名前の無い技）。
   const catalog = Object.fromEntries([
-    foe('bat', '蝙蝠', 'Weak', ['bite']), foe('ogre', '鬼', 'Elite'), foe('ghost', '亡霊', 'Elite'), foe('vow_lion', '獅子', 'Boss'), foe('knight', '騎士', 'Elite', [], 2),
+    foe('bat', '蝙蝠', 'Weak', ['bite']),
+    foe('ogre', '鬼', 'Elite', [], 1, { tacticalSkill: skill('金棒の構え', '自身に[N:6]ブロック。', { triggerKind: 'turnCycle', triggerText: '3ターンごとに使用', periodTurns: 3, firstTurn: 3 }), ultimateSkill: null }),
+    foe('ghost', '亡霊', 'Elite'),
+    foe('vow_lion', '獅子', 'Boss', ['wall'], 1, {
+      openingActions: ['jab', 'cut'],
+      tacticalSkill: skill('護りの輪', '自身に[N:8]ブロック。', { triggerKind: 'turnCycle', triggerText: '4ターンごとに使用', periodTurns: 4, firstTurn: 4 }),
+      ultimateSkill: skill('三重の誓約', '敵全体に[N:5]アタック。', { triggerText: 'ゲージ8で使用', gaugeCost: 8 }),
+    }),
+    foe('knight', '騎士', 'Elite', [], 2, { openingActions: [], tacticalSkill: null, ultimateSkill: skill('', '', { triggerText: 'ゲージ5で使用', gaugeCost: 5 }) }),
   ])
   return { useEnemyCatalog: () => ({ names: {}, catalog }) }
 })
@@ -163,6 +177,70 @@ describe('棚のある頁', () => {
     expect(document.querySelector('.kv-foe .kv-select__class')).toHaveTextContent('森の祠')
     click(screen.getByRole('button', { name: '騎士' }))
     expect(document.querySelector('.kv-foe .kv-select__class')).toHaveTextContent('第2層')
+  })
+
+  describe('エネミーの行動の枠（登場時行動・戦技・奥義）', () => {
+    const acts = () => document.querySelector<HTMLElement>('.kv-foe__acts')!
+    /** 行動の欄の中の並び（上から）。 */
+    const order = () => [...acts().querySelectorAll('section')].map(node => node.getAttribute('aria-label'))
+    const slot = (name: string) => within(acts()).getByRole('region', { name })
+    const slotCards = (name: string) => [...slot(name).querySelectorAll<HTMLElement>('[data-card]')].map(node => node.dataset.card)
+    /** 枠に書いてある字（技名・条件・説明）。 */
+    const words = (name: string) => ({
+      name: slot(name).querySelector('.kv-ability__name')?.textContent ?? null,
+      when: slot(name).querySelector('.kv-ability__cost')?.textContent ?? null,
+      text: slot(name).querySelector('.kv-ability__desc')?.textContent ?? null,
+    })
+    const NONE = { name: 'なし', when: null, text: null }
+    const foePick = (name: string) => click(within(screen.getByRole('navigation', { name: 'エネミー' })).getByRole('button', { name }))
+
+    it('どの相手でも、行動デッキの上に 3 つの枠が、登場時行動 → 戦技 → 奥義の順で出る', async () => {
+      await open('エネミー')
+      for (const name of ['蝙蝠', '鬼', '獅子', '騎士']) {
+        foePick(name)
+        expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument()
+        expect(order()).toEqual(['登場時行動', '戦技', '奥義', '行動デッキ'])
+        // 枠の見出しは、設定の有無にかかわらず、いつも同じ字。
+        expect([...acts().querySelectorAll('.kv-foe__slots .kv-ability__kind')].map(node => node.textContent)).toEqual(['登場時行動', '戦技', '奥義'])
+      }
+    })
+
+    it('設定が無い枠には「なし」と書く（項目が無い・空の並び・null・名前の無い技のどれでも）', async () => {
+      await open('エネミー')
+      for (const name of ['蝙蝠', '騎士']) {
+        foePick(name)
+        expect(slotCards('登場時行動')).toEqual([])
+        expect(slot('登場時行動')).toHaveTextContent(/^登場時行動なし$/)
+        expect(words('戦技')).toEqual(NONE)
+        expect(words('奥義')).toEqual(NONE)
+        expect(acts().querySelectorAll('.kv-foe__slots [data-empty]')).toHaveLength(3)
+      }
+    })
+
+    it('3 つとも設定がある相手は、登場時行動をカードの絵で記載順に、戦技・奥義を技名・発動条件・説明で出す', async () => {
+      await open('エネミー')
+      foePick('獅子')
+      expect(slotCards('登場時行動')).toEqual(['jab', 'cut'])
+      expect(slot('登場時行動')).not.toHaveTextContent('なし')
+      // 説明の [N:8] は、カードの文と同じく、数だけを出す。
+      expect(words('戦技')).toEqual({ name: '護りの輪', when: '4ターンごとに使用', text: '自身に8ブロック。' })
+      expect(words('奥義')).toEqual({ name: '三重の誓約', when: 'ゲージ8で使用', text: '敵全体に5アタック。' })
+      expect(acts().querySelectorAll('.kv-foe__slots [data-empty]')).toHaveLength(0)
+      // 行動デッキは、今までどおり、枠の下。
+      expect([...within(acts()).getByRole('region', { name: '行動デッキ' }).querySelectorAll<HTMLElement>('[data-card]')].map(node => node.dataset.card)).toEqual(['wall'])
+    })
+
+    it('一部だけ設定がある相手は、ある枠に中身、無い枠に「なし」。相手を替えると、枠の中身も替わる', async () => {
+      await open('エネミー')
+      foePick('鬼')
+      expect(slot('登場時行動')).toHaveTextContent(/^登場時行動なし$/)
+      expect(words('戦技')).toEqual({ name: '金棒の構え', when: '3ターンごとに使用', text: '自身に6ブロック。' })
+      expect(words('奥義')).toEqual(NONE)
+      foePick('獅子')
+      expect(words('奥義').name).toBe('三重の誓約')
+      foePick('蝙蝠')
+      expect(words('戦技')).toEqual(NONE)
+    })
   })
 
   it('まだ出会っていない相手は、同じ絵の黒い影で出る（同じ置き方）。押せない', async () => {
