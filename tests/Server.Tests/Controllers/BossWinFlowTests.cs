@@ -52,7 +52,7 @@ public class BossWinFlowTests : IClassFixture<TempDataFactory>
 
         // 3. BattlePlaceholder.Start で Boss 戦闘を開始する
         var rng = new SystemRng(42);
-        var withBattle = BattlePlaceholder.Start(injected, new EnemyPool(act, EnemyTier.Boss), catalog, rng);
+        var withBattle = BattlePlaceholder.Start(injected, new EncounterPool(act, EncounterGroup.Boss), catalog, rng);
 
         await repo.SaveAsync(accountId, withBattle, CancellationToken.None);
         return client;

@@ -26,7 +26,7 @@ public class LegendaryBossRewardTests
             ImmutableArray<string>.Empty, ImmutableArray<string>.Empty,
             new DateTimeOffset(2026, 12, 6, 0, 0, 0, TimeSpan.Zero)) with { CharacterId = characterId };
 
-    private static List<ImmutableArray<string>> Roll(string characterId, int act, EnemyTier tier, int runs, RewardTable? table = null)
+    private static List<ImmutableArray<string>> Roll(string characterId, int act, EncounterGroup tier, int runs, RewardTable? table = null)
     {
         var rt = table ?? Catalog.RewardTables[$"act{act}"];
         var run = RunAs(characterId);
@@ -34,7 +34,7 @@ public class LegendaryBossRewardTests
         for (ulong seed = 1; seed <= (ulong)runs; seed++)
         {
             var (reward, _) = RewardGenerator.Generate(
-                new RewardContext.FromEnemy(new EnemyPool(act, tier)),
+                new RewardContext.FromEnemy(new EncounterPool(act, tier)),
                 new RewardRngState(0, 0), ImmutableArray<string>.Empty, rt, Catalog, new SequentialRng(seed), run);
             results.Add(reward.CardChoices);
         }
@@ -50,10 +50,10 @@ public class LegendaryBossRewardTests
     public void Every_act_boss_table_rolls_legendaries_at_five_percent_per_slot(int act)
     {
         var table = Catalog.RewardTables[$"act{act}"];
-        Assert.Equal(5, table.Pools[EnemyTier.Boss].LegendaryPercent);
-        Assert.Equal(0, table.Pools[EnemyTier.Weak].LegendaryPercent);
-        Assert.Equal(0, table.Pools[EnemyTier.Strong].LegendaryPercent);
-        Assert.Equal(0, table.Pools[EnemyTier.Elite].LegendaryPercent);
+        Assert.Equal(5, table.Pools[EncounterGroup.Boss].LegendaryPercent);
+        Assert.Equal(0, table.Pools[EncounterGroup.Early].LegendaryPercent);
+        Assert.Equal(0, table.Pools[EncounterGroup.Late].LegendaryPercent);
+        Assert.Equal(0, table.Pools[EncounterGroup.Elite].LegendaryPercent);
     }
 
     [Theory]
@@ -66,7 +66,7 @@ public class LegendaryBossRewardTests
         var eligible = Catalog.Cards.Values.Where(c => CardPoolRules.IsLegendRewardFor(c, Catalog.Characters[characterId]));
         Assert.Equal(allowed.Order(), eligible.Select(c => c.Id).Order());
 
-        var rolls = Roll(characterId, 1, EnemyTier.Boss, 3000);
+        var rolls = Roll(characterId, 1, EncounterGroup.Boss, 3000);
         var seen = rolls.SelectMany(r => r).Where(IsLegendary).ToHashSet();
 
         Assert.Equal(allowed.Order(), seen.Order());
@@ -83,10 +83,10 @@ public class LegendaryBossRewardTests
     }
 
     [Theory]
-    [InlineData(EnemyTier.Weak)]
-    [InlineData(EnemyTier.Strong)]
-    [InlineData(EnemyTier.Elite)]
-    public void Other_battles_never_offer_legendaries(EnemyTier tier)
+    [InlineData(EncounterGroup.Early)]
+    [InlineData(EncounterGroup.Late)]
+    [InlineData(EncounterGroup.Elite)]
+    public void Other_battles_never_offer_legendaries(EncounterGroup tier)
     {
         Assert.DoesNotContain(Roll("striker_cain", 1, tier, 500).SelectMany(r => r), IsLegendary);
     }
@@ -96,10 +96,10 @@ public class LegendaryBossRewardTests
     {
         var baseTable = Catalog.RewardTables["act1"];
         var pools = baseTable.Pools.ToDictionary(p => p.Key, p => p.Value);
-        pools[EnemyTier.Boss] = pools[EnemyTier.Boss] with { LegendaryPercent = 100 };
+        pools[EncounterGroup.Boss] = pools[EncounterGroup.Boss] with { LegendaryPercent = 100 };
         var table = baseTable with { Pools = pools };
 
-        Assert.All(Roll("striker_cain", 1, EnemyTier.Boss, 20, table), choices =>
+        Assert.All(Roll("striker_cain", 1, EncounterGroup.Boss, 20, table), choices =>
         {
             Assert.Equal(3, choices.Distinct().Count());
             Assert.All(choices, id => Assert.True(IsLegendary(id)));
@@ -110,7 +110,7 @@ public class LegendaryBossRewardTests
             .Where(c => c.PoolClass == CardPoolClass.Universal && c.Rarity == CardRarity.Legendary)
             .Select(c => c.Id).ToImmutableArray();
         var result = RewardGenerator.RegenerateCardChoicesForReward(
-            new EnemyPool(1, EnemyTier.Boss), new RewardRngState(0, 0), excluded, table,
+            new EncounterPool(1, EncounterGroup.Boss), new RewardRngState(0, 0), excluded, table,
             Catalog, new SequentialRng(1UL), RunAs("striker_cain"));
         Assert.Equal(3, result.Length);
         Assert.Contains("striker_legend_peerless", result);

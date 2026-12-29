@@ -120,7 +120,7 @@ public class CatalogControllerTests : IClassFixture<TempDataFactory>
         Assert.Equal(JsonValueKind.Array, jw.GetProperty("openingActions").ValueKind);
         // 図鑑用: 生息地（幕）とポジション。
         Assert.Equal(1, jw.GetProperty("act").GetInt32());
-        Assert.Equal("Weak", jw.GetProperty("tier").GetString());
+        Assert.Equal("Normal", jw.GetProperty("tier").GetString());
     }
 
     [Fact]

@@ -61,7 +61,7 @@ public class PartyNodeFlowTests
     public void Battle_rewards_are_generated_for_every_member()
     {
         var run = AllHuman(PartyRun(Trio));
-        var pool = new EnemyPool(1, EnemyTier.Weak);
+        var pool = new EncounterPool(1, EncounterGroup.Early);
 
         var after = PartyNodeFlow.GenerateBattleRewards(
             run, pool, Catalog.RewardTables["act1"], Catalog, new SequentialRng(9UL));
@@ -89,7 +89,7 @@ public class PartyNodeFlowTests
     public void Solo_battle_reward_matches_the_old_generation()
     {
         var run = PartyRun("default");
-        var pool = new EnemyPool(1, EnemyTier.Weak);
+        var pool = new EncounterPool(1, EncounterGroup.Early);
         var table = Catalog.RewardTables["act1"];
 
         var (reward, newRng) = RewardGenerator.Generate(
@@ -188,7 +188,7 @@ public class PartyNodeFlowTests
         var run = PartyRun(Trio);
 
         var rewarded = PartyNodeFlow.GenerateBattleRewards(
-            run, new EnemyPool(1, EnemyTier.Weak), Catalog.RewardTables["act1"], Catalog, new SequentialRng(9UL));
+            run, new EncounterPool(1, EncounterGroup.Early), Catalog.RewardTables["act1"], Catalog, new SequentialRng(9UL));
         Assert.All(rewarded.PartyMembers, m => Assert.NotNull(m.ActiveReward));
 
         Assert.All(Resolve(run, TileKind.Merchant).PartyMembers, m => Assert.NotNull(m.ActiveMerchant));
@@ -200,7 +200,7 @@ public class PartyNodeFlowTests
     public void Absent_members_do_not_take_optional_things()
     {
         var run = PartyNodeFlow.GenerateBattleRewards(
-            PartyRun(Trio), new EnemyPool(1, EnemyTier.Weak), Catalog.RewardTables["act1"], Catalog, new SequentialRng(9UL));
+            PartyRun(Trio), new EncounterPool(1, EncounterGroup.Early), Catalog.RewardTables["act1"], Catalog, new SequentialRng(9UL));
         var before = Member(run, "player:1");
 
         var settled = PartyNodeFlow.SettleAbsentMembers(run, Catalog, new SequentialRng(4UL));
@@ -358,7 +358,7 @@ public class PartyNodeFlowTests
         var (map, run, target) = OnTheMap();
         // 報酬を出した後で player:1 が抜けた（CPU に替わった）。
         run = PartyNodeFlow.GenerateBattleRewards(
-            AllHuman(run), new EnemyPool(1, EnemyTier.Weak), Catalog.RewardTables["act1"], Catalog, new SequentialRng(9UL));
+            AllHuman(run), new EncounterPool(1, EncounterGroup.Early), Catalog.RewardTables["act1"], Catalog, new SequentialRng(9UL));
         run = WithMember(run, "player:1", m => m with { ControlMode = RunMemberControlMode.Cpu });
         run = WithMember(run, "player:2", m => m with { ActiveReward = null });
         run = RunPartyAccess.ProjectMemberToRoot(

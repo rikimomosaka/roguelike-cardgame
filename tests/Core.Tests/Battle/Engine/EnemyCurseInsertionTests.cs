@@ -32,7 +32,7 @@ public class EnemyCurseInsertionTests
         new CardEffect("addCard", EffectScope.All, EffectSide.Enemy, 2, Pile: "draw", CardRefId: "test_curse"));
 
     private static EnemyDefinition HexGoblin(params string[] openingActions) =>
-        new(EnemyId, "Hex Goblin", "img", 30, new EnemyPool(1, EnemyTier.Weak),
+        new(EnemyId, "Hex Goblin", "img", 30, new EnemyPool(1, EnemyTier.Normal),
             InitialMoveId: string.Empty,
             Moves: System.Array.Empty<MoveDefinition>(),
             Deck: new[] { new UnitDeckEntry("e_hex") },
@@ -51,7 +51,7 @@ public class EnemyCurseInsertionTests
             enemies: new[] { enemy ?? HexGoblin() },
             encounters: new[]
             {
-                new EncounterDefinition("enc_hex", new EnemyPool(1, EnemyTier.Weak), new[] { EnemyId }),
+                new EncounterDefinition("enc_hex", new EncounterPool(1, EncounterGroup.Early), new[] { EnemyId }),
             });
 
     private static IRng Rng() => new FakeRng(new int[200], new double[0]);

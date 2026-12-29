@@ -66,7 +66,7 @@ public static class BattleFixtures
     // ===== EnemyDefinition factories =====
 
     public static EnemyDefinition GoblinDef(int hp = 20, int attack = 5) =>
-        new("goblin", "Goblin", "img_goblin", hp, new EnemyPool(1, EnemyTier.Weak),
+        new("goblin", "Goblin", "img_goblin", hp, new EnemyPool(1, EnemyTier.Normal),
             "swing",
             new[] {
                 new MoveDefinition("swing", MoveKind.Attack,
@@ -75,7 +75,7 @@ public static class BattleFixtures
             });
 
     public static EncounterDefinition SingleGoblinEncounter() =>
-        new("enc_test", new EnemyPool(1, EnemyTier.Weak), new[] { "goblin" });
+        new("enc_test", new EncounterPool(1, EncounterGroup.Early), new[] { "goblin" });
 
     // ===== UnitDefinition factory =====
 

@@ -23,7 +23,7 @@ public class EnemyJsonLoaderTests
         Assert.Equal("e1", def.Id);
         Assert.Equal(42, def.Hp);
         Assert.Equal(1, def.Pool.Act);
-        Assert.Equal(EnemyTier.Weak, def.Pool.Tier);
+        Assert.Equal(EnemyTier.Normal, def.Pool.Tier);
         Assert.Equal("a", def.InitialMoveId);
         Assert.Single(def.Moves);
     }

@@ -87,7 +87,7 @@ public sealed class DisruptionRuntimeTests
             "Disrupted",
             "disrupted_enemy",
             30,
-            new EnemyPool(1, EnemyTier.Weak),
+            new EnemyPool(1, EnemyTier.Normal),
             move.Id,
             [move]);
         var enemy = WithStatus(
@@ -179,7 +179,7 @@ public sealed class DisruptionRuntimeTests
             "Intent Disrupted",
             "intent_disrupted",
             30,
-            new EnemyPool(1, EnemyTier.Weak),
+            new EnemyPool(1, EnemyTier.Normal),
             move.Id,
             [move]);
         var disrupted = WithStatus(
@@ -283,7 +283,7 @@ public sealed class DisruptionRuntimeTests
             "swing");
         var definition = new EnemyDefinition(
             "disrupted_enemy", "Disrupted", "disrupted_enemy", 30,
-            new EnemyPool(1, EnemyTier.Weak), move.Id, [move]);
+            new EnemyPool(1, EnemyTier.Normal), move.Id, [move]);
         var enemy = WithStatus(
             BattleFixtures.Goblin(moveId: move.Id) with { DefinitionId = definition.Id },
             BattleStatusIds.Disruption,

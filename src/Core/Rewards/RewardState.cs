@@ -35,7 +35,7 @@ public enum NonBattleRewardKind { Event, Treasure }
 
 public abstract record RewardContext
 {
-    public sealed record FromEnemy(EnemyPool Pool) : RewardContext;
+    public sealed record FromEnemy(EncounterPool Pool) : RewardContext;
     public sealed record FromNonBattle(NonBattleRewardKind Kind) : RewardContext;
 }
 

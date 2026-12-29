@@ -38,7 +38,7 @@ public class SummonRewardTests
 
     private static RunState Rewarded(RunState run, DataCatalog catalog, params string[] defeated) =>
         PartyNodeFlow.GenerateBattleRewards(
-            run, new EnemyPool(1, EnemyTier.Weak), catalog.RewardTables["act1"], catalog,
+            run, new EncounterPool(1, EncounterGroup.Early), catalog.RewardTables["act1"], catalog,
             new SequentialRng(5UL), defeated);
 
     [Fact]

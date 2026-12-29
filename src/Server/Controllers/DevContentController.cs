@@ -58,7 +58,7 @@ public sealed class DevContentController : ControllerBase
                 sides = new[] { "enemy", "ally" },
                 selects = new[] { "random", "choose", "all" },
                 piles = new[] { "hand", "draw", "discard", "exhaust" },
-                tiers = new[] { "Weak", "Strong", "Elite", "Boss" },
+                tiers = new[] { "Normal", "Elite", "Boss" },
                 triggers = ContentAuthoringCatalog.Triggers,
                 actions = ContentAuthoringCatalog.EffectActions,
                 amountSources = ContentAuthoringCatalog.AmountSources,

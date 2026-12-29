@@ -20,7 +20,7 @@ public class EnemyDefinitionTests
         Name: "テスト敵",
         ImageId: "test",
         Hp: hp,
-        Pool: new EnemyPool(1, EnemyTier.Weak),
+        Pool: new EnemyPool(1, EnemyTier.Normal),
         InitialMoveId: "m1",
         Moves: SampleMoves);
 
@@ -43,7 +43,7 @@ public class EnemyDefinitionTests
     {
         var def = Sample();
         Assert.Equal(1, def.Pool.Act);
-        Assert.Equal(EnemyTier.Weak, def.Pool.Tier);
+        Assert.Equal(EnemyTier.Normal, def.Pool.Tier);
     }
 
     [Fact]

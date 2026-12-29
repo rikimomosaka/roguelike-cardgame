@@ -9,7 +9,7 @@ namespace RoguelikeCardGame.Core.Battle;
 
 public static class BattlePlaceholder
 {
-    public static RunState Start(RunState state, EnemyPool pool, DataCatalog data, IRng rng)
+    public static RunState Start(RunState state, EncounterPool pool, DataCatalog data, IRng rng)
     {
         if (state.ActiveBattle is not null)
             throw new InvalidOperationException("ActiveBattle already present");
@@ -61,12 +61,12 @@ public static class BattlePlaceholder
     }
 
     private static (ImmutableArray<string> queue, Func<RunState, ImmutableArray<string>, RunState> updater)
-        SelectQueue(RunState s, EnemyPool pool) => pool.Tier switch
+        SelectQueue(RunState s, EncounterPool pool) => pool.Tier switch
         {
-            EnemyTier.Weak => (s.EncounterQueueWeak, (st, q) => st with { EncounterQueueWeak = q }),
-            EnemyTier.Strong => (s.EncounterQueueStrong, (st, q) => st with { EncounterQueueStrong = q }),
-            EnemyTier.Elite => (s.EncounterQueueElite, (st, q) => st with { EncounterQueueElite = q }),
-            EnemyTier.Boss => (s.EncounterQueueBoss, (st, q) => st with { EncounterQueueBoss = q }),
+            EncounterGroup.Early => (s.EncounterQueueWeak, (st, q) => st with { EncounterQueueWeak = q }),
+            EncounterGroup.Late => (s.EncounterQueueStrong, (st, q) => st with { EncounterQueueStrong = q }),
+            EncounterGroup.Elite => (s.EncounterQueueElite, (st, q) => st with { EncounterQueueElite = q }),
+            EncounterGroup.Boss => (s.EncounterQueueBoss, (st, q) => st with { EncounterQueueBoss = q }),
             _ => throw new ArgumentOutOfRangeException(nameof(pool))
         };
 }

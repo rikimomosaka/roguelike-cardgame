@@ -179,7 +179,7 @@ public sealed class PhasePlayCardTests
         const string enemyId = "phase_goblin";
         var enemyStrike = Def("e_phase_strike", CardType.Attack, 1,
             new CardEffect("attack", EffectScope.Single, EffectSide.Enemy, 3));
-        var enemyDef = new EnemyDefinition(enemyId, "Phase Goblin", "img", 30, new EnemyPool(1, EnemyTier.Weak),
+        var enemyDef = new EnemyDefinition(enemyId, "Phase Goblin", "img", 30, new EnemyPool(1, EnemyTier.Normal),
             InitialMoveId: string.Empty,
             Moves: System.Array.Empty<MoveDefinition>(),
             Deck: new[] { new UnitDeckEntry("e_phase_strike") },
@@ -188,7 +188,7 @@ public sealed class PhasePlayCardTests
         var catalog = BattleFixtures.MinimalCatalog(
             cards: new[] { BattleFixtures.Strike(), BattleFixtures.Defend(), enemyStrike },
             enemies: new[] { enemyDef },
-            encounters: new[] { new EncounterDefinition("enc_phase", new EnemyPool(1, EnemyTier.Weak), new[] { enemyId }) });
+            encounters: new[] { new EncounterDefinition("enc_phase", new EncounterPool(1, EncounterGroup.Early), new[] { enemyId }) });
         var source = new CombatSource(CombatSourceKind.CardEffect, null, "goblin_inst_0", "goblin_inst_0",
             DefinitionId: "e_phase_strike", InstanceId: "e_card_0");
         var enemy = BattleFixtures.Goblin(hp: 30) with

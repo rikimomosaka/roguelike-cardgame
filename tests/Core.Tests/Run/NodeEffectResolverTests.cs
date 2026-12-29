@@ -24,13 +24,13 @@ public class NodeEffectResolverTests
         return s with
         {
             EncounterQueueWeak = EncounterQueue.Initialize(
-                new EnemyPool(s.CurrentAct, EnemyTier.Weak), cat, rng),
+                new EncounterPool(s.CurrentAct, EncounterGroup.Early), cat, rng),
             EncounterQueueStrong = EncounterQueue.Initialize(
-                new EnemyPool(s.CurrentAct, EnemyTier.Strong), cat, rng),
+                new EncounterPool(s.CurrentAct, EncounterGroup.Late), cat, rng),
             EncounterQueueElite = EncounterQueue.Initialize(
-                new EnemyPool(s.CurrentAct, EnemyTier.Elite), cat, rng),
+                new EncounterPool(s.CurrentAct, EncounterGroup.Elite), cat, rng),
             EncounterQueueBoss = EncounterQueue.Initialize(
-                new EnemyPool(s.CurrentAct, EnemyTier.Boss), cat, rng),
+                new EncounterPool(s.CurrentAct, EncounterGroup.Boss), cat, rng),
         };
     }
 

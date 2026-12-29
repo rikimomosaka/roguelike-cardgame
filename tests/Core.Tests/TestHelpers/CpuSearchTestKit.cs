@@ -53,7 +53,7 @@ internal static class CpuSearchTestKit
     {
         var enemyCardList = (enemyCards ?? System.Array.Empty<CardDefinition>()).ToArray();
         var enemy = new EnemyDefinition(
-            EnemyId, "Search Enemy", "img", 30, new EnemyPool(1, EnemyTier.Weak),
+            EnemyId, "Search Enemy", "img", 30, new EnemyPool(1, EnemyTier.Normal),
             InitialMoveId: string.Empty,
             Moves: System.Array.Empty<MoveDefinition>(),
             Deck: enemyCardList.Length == 0

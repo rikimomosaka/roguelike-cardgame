@@ -6,10 +6,8 @@ namespace RoguelikeCardGame.Core.Tests.Battle.Definitions;
 public class EnemyTierTests
 {
     [Fact]
-    public void Weak_value_is_zero() => Assert.Equal(0, (int)EnemyTier.Weak);
-
-    [Fact]
-    public void Strong_value_is_one() => Assert.Equal(1, (int)EnemyTier.Strong);
+    public void Only_three_character_tiers() =>
+        Assert.Equal(new[] { "Normal", "Elite", "Boss" }, System.Enum.GetNames<EnemyTier>());
 
     [Fact]
     public void Elite_value_is_two() => Assert.Equal(2, (int)EnemyTier.Elite);

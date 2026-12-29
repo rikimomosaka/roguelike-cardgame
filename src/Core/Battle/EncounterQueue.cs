@@ -14,7 +14,7 @@ namespace RoguelikeCardGame.Core.Battle;
 /// </summary>
 public static class EncounterQueue
 {
-    public static ImmutableArray<string> Initialize(EnemyPool pool, DataCatalog data, IRng rng,
+    public static ImmutableArray<string> Initialize(EncounterPool pool, DataCatalog data, IRng rng,
         FirstActPattern? pattern = null)
     {
         pattern ??= FirstActPattern.Default;

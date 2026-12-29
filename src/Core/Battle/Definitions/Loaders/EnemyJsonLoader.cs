@@ -179,8 +179,7 @@ public static class EnemyJsonLoader
 
     private static EnemyTier ParseTier(string s, string? id) => s switch
     {
-        "Weak"   => EnemyTier.Weak,
-        "Strong" => EnemyTier.Strong,
+        "Normal" or "Weak" or "Strong" => EnemyTier.Normal,
         "Elite"  => EnemyTier.Elite,
         "Boss"   => EnemyTier.Boss,
         _ => throw new EnemyJsonException($"tier の値 \"{s}\" は無効です (enemy id={id})。"),

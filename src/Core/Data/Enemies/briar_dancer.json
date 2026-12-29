@@ -5,7 +5,7 @@
   "hp": 20,
   "act": 1,
   "heightTier": 4,
-  "tier": "Weak",
+  "tier": "Normal",
   "attack": 5,
   "defense": 2,
   "initialEnergy": 0,

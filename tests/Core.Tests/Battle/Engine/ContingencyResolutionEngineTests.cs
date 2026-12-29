@@ -424,7 +424,7 @@ public sealed class ContingencyResolutionEngineTests
             "multi",
             "img_multi",
             20,
-            new EnemyPool(1, EnemyTier.Weak),
+            new EnemyPool(1, EnemyTier.Normal),
             "double",
             [
                 new MoveDefinition(
@@ -519,7 +519,7 @@ public sealed class ContingencyResolutionEngineTests
             "blocked-attacker",
             "img_blocked_attacker",
             20,
-            new EnemyPool(1, EnemyTier.Weak),
+            new EnemyPool(1, EnemyTier.Normal),
             "attack",
             [
                 new MoveDefinition(

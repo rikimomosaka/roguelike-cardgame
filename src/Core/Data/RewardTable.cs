@@ -5,7 +5,7 @@ namespace RoguelikeCardGame.Core.Data;
 
 public sealed record RewardTable(
     string Id,
-    IReadOnlyDictionary<EnemyTier, RewardPoolEntry> Pools,
+    IReadOnlyDictionary<EncounterGroup, RewardPoolEntry> Pools,
     IReadOnlyDictionary<string, NonBattleEntry> NonBattle, // "event", "treasure"
     PotionDynamicConfig PotionDynamic,
     EpicChanceConfig EpicChance,

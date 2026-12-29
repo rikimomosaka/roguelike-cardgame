@@ -95,9 +95,9 @@ public sealed class CatalogController : ControllerBase
         int HandLimit = 0,
         IReadOnlyList<UnitDeckEntryDto>? Deck = null,
         IReadOnlyList<string>? OpeningActions = null,
-        // 図鑑表示用: 生息地（幕）・ポジション（Weak/Strong/Elite/Boss）・説明。
+        // 図鑑表示用: 生息地（幕）・ポジション（Normal/Elite/Boss）・説明。
         int Act = 0,
-        string Tier = "Weak",
+        string Tier = "Normal",
         string? Description = null)
     {
         // Act は敵定義の生息地。絞り込みには実際に編成に含まれる層と第1層のパターンを使う。

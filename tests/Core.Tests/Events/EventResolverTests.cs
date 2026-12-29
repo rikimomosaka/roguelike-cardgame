@@ -353,7 +353,7 @@ public class EventResolverTests
         RewardTable table, int common, int rare, int epic)
     {
         var pools = table.Pools.ToDictionary(kv => kv.Key, kv => kv.Value);
-        pools[EnemyTier.Weak] = pools[EnemyTier.Weak] with
+        pools[EncounterGroup.Early] = pools[EncounterGroup.Early] with
         {
             CommonPercent = common,
             RarePercent = rare,

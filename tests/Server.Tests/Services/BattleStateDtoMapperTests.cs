@@ -597,7 +597,7 @@ public class BattleStateDtoMapperTests : IClassFixture<TempDataFactory>
                 "DTO Projection Enemy",
                 "dto_projection_enemy",
                 Hp: 30,
-                Pool: new EnemyPool(1, EnemyTier.Weak),
+                Pool: new EnemyPool(1, EnemyTier.Normal),
                 InitialMoveId: move.Id,
                 Moves: new[] { move });
             var enemies = new Dictionary<string, EnemyDefinition>(baseCatalog.Enemies)

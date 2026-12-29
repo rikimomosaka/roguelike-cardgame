@@ -225,7 +225,7 @@ internal sealed class CpuEvaluationContext
                 && (card.IsUpgraded ? def.UpgradedEffects ?? def.Effects : def.Effects).Any(e => e.Action == "brewItem"));
             context.Boss = perspective == ActorSide.Ally && context.CanSpendItems
                 && catalog.Encounters.TryGetValue(root.EncounterId, out var encounter)
-                && encounter.Pool.Tier == Definitions.EnemyTier.Boss;
+                && encounter.Pool.Tier == Definitions.EncounterGroup.Boss;
             context.BrewEnergy = context.CanSpendItems && catalog.TryGetCharacter(participant.CharacterId, out var hero)
                 && hero.Trait?.AllClauses().Any(c => c.Clause.Trigger == CharacterTraitTrigger.OnBrewedItemUsed
                     && c.Clause.Effects.Any(e => e.Action == "gainEnergy" && e.Amount > 0)) == true;

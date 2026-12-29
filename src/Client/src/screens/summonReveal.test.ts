@@ -9,7 +9,7 @@ const meta: SummonCardCatalog = {
   sources: {
     jaw_worm: {
       id: 'jaw_worm', name: 'ジョウ・ワーム', imageId: 'jaw_worm', hp: 46, isEnemy: true,
-      descriptionTemplate: '召喚({hp}/46)', tier: 'Weak', baseCost: 1,
+      descriptionTemplate: '召喚({hp}/46)', tier: 'Normal', baseCost: 1,
     },
     slime_king: {
       id: 'slime_king', name: 'スライムキング', imageId: 'slime_king', hp: 200, isEnemy: true,
@@ -38,7 +38,7 @@ describe('buildSummonReveal', () => {
 
     expect(steps.map(step => step.kind)).toEqual(['source', 'rarity', 'cost', 'noBonus'])
     expect(steps.every(step => step.luck === 0)).toBe(true)
-    expect(steps[0]).toMatchObject({ tierLabel: '通常（弱）' })
+    expect(steps[0]).toMatchObject({ tierLabel: '通常' })
     expect(steps[1]).toMatchObject({ label: 'コモン' })
     expect(revealHeat(steps, steps.length)).toBe(0)
   })

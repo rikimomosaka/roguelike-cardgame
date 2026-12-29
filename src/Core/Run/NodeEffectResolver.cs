@@ -102,9 +102,9 @@ public static class NodeEffectResolver
             TileKind.Enemy => BattlePlaceholder.Start(state,
                 RouteEnemyPool(table, state.CurrentAct, currentRow), data, rng),
             TileKind.Elite => BattlePlaceholder.Start(state,
-                new EnemyPool(state.CurrentAct, EnemyTier.Elite), data, rng),
+                new EncounterPool(state.CurrentAct, EncounterGroup.Elite), data, rng),
             TileKind.Boss => BattlePlaceholder.Start(state,
-                new EnemyPool(state.CurrentAct, EnemyTier.Boss), data, rng),
+                new EncounterPool(state.CurrentAct, EncounterGroup.Boss), data, rng),
             TileKind.Rest => NonBattleRelicEffects.ApplyOnEnterRestSite(
                 state with { ActiveRestPending = true }, data),
             TileKind.Merchant => StartMerchant(state, data, rng),
@@ -156,12 +156,12 @@ public static class NodeEffectResolver
         return (newState, resolved);
     }
 
-    private static EnemyPool RouteEnemyPool(RewardTable table, int act, int row)
+    private static EncounterPool RouteEnemyPool(RewardTable table, int act, int row)
     {
         var tier = row < table.EnemyPoolRouting.WeakRowsThreshold
-            ? EnemyTier.Weak
-            : EnemyTier.Strong;
-        return new EnemyPool(act, tier);
+            ? EncounterGroup.Early
+            : EncounterGroup.Late;
+        return new EncounterPool(act, tier);
     }
 
     private static RunState StartTreasure(RunState s, RewardTable table, DataCatalog data, IRng rng)

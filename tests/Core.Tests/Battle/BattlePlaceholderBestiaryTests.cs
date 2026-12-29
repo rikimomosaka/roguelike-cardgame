@@ -15,7 +15,7 @@ public class BattlePlaceholderBestiaryTests
     {
         var cat = EmbeddedDataLoader.LoadCatalog();
         var state = TestRunStates.FreshDefault(cat);
-        var pool = new EnemyPool(1, EnemyTier.Weak);
+        var pool = new EncounterPool(1, EncounterGroup.Early);
         state = state with { EncounterQueueWeak = EncounterQueue.Initialize(pool, cat, new SystemRng(42)) };
 
         var after = BattlePlaceholder.Start(state, pool, cat, new SystemRng(42));

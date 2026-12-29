@@ -20,7 +20,7 @@ const meta: DevContentEnums = {
   sides: ['enemy', 'ally'],
   selects: ['random', 'choose', 'all'],
   piles: ['hand', 'draw', 'discard', 'exhaust'],
-  tiers: ['Weak', 'Strong', 'Elite', 'Boss'],
+  tiers: ['Normal', 'Elite', 'Boss'],
   triggers: ['OnPlayCard', 'Passive'],
   actions: [
     'attack', 'block', 'buff', 'debuff', 'draw', 'gainEnergy', 'gainComboGauge',

@@ -23,8 +23,7 @@ public class EnemySkillTests
                 Assert.Single(skills, s => s.GaugeCost.HasValue);
                 Assert.Single(skills, s => s.PeriodTurns.HasValue);
             }
-            if (enemy.Pool.Tier == EnemyTier.Strong) Assert.True(skills.Length <= 1);
-            if (enemy.Pool.Tier == EnemyTier.Weak) Assert.Empty(skills);
+            if (enemy.Pool.Tier == EnemyTier.Normal) Assert.True(skills.Length <= 1);
             Assert.DoesNotContain(skills, s => s.PeriodTurns == 1);
             if (enemy.Id != "act3_boss")
                 Assert.DoesNotContain(skills.SelectMany(s => s.Effects), e => e.Amount >= 999);

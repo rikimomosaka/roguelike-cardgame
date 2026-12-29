@@ -1043,7 +1043,7 @@ public sealed class BattleController : ControllerBase
     {
         // beforeRun.ActiveBattle は Finalize 前の RunState から取得 (encounter 解決用)。
         var enc = _data.Encounters[beforeRun.ActiveBattle!.EncounterId];
-        bool isBoss = enc.Pool.Tier == EnemyTier.Boss;
+        bool isBoss = enc.Pool.Tier == EncounterGroup.Boss;
 
         var rewardRng = new SystemRng(RunRngSeed.Derive(
             beforeRun.RngSeed,

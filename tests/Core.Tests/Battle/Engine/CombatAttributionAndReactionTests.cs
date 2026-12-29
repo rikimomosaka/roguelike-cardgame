@@ -488,7 +488,7 @@ public class CombatAttributionAndReactionTests
     {
         var definition = new EnemyDefinition(
             "ritualist", "Ritualist", "ritualist", 12,
-            new EnemyPool(1, EnemyTier.Weak), "prepare",
+            new EnemyPool(1, EnemyTier.Normal), "prepare",
             new[]
             {
                 new MoveDefinition("prepare", MoveKind.Buff,
@@ -532,7 +532,7 @@ public class CombatAttributionAndReactionTests
     {
         var definition = new EnemyDefinition(
             "volatile", "Volatile", "volatile", 3,
-            new EnemyPool(1, EnemyTier.Weak), "rupture",
+            new EnemyPool(1, EnemyTier.Normal), "rupture",
             new[]
             {
                 new MoveDefinition("rupture", MoveKind.Attack,

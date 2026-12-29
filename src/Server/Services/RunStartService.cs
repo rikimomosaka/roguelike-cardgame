@@ -126,8 +126,8 @@ public sealed class RunStartService
         // NodeEffectResolver.Resolve が Unknown マスに踏み込んだ時点で解決し cache に追記する。
         var resolutions = ImmutableDictionary<int, TileKind>.Empty;
         // Encounter 用に seed+2..+5 を割り当てる (seed+1 は以前 UnknownResolver で使用していたが不要になった)。
-        ImmutableArray<string> Queue(EnemyTier tier, int offset) =>
-            EncounterQueue.Initialize(new EnemyPool(1, tier), catalog, new SystemRng(unchecked(seed + offset)), Pattern);
+        ImmutableArray<string> Queue(EncounterGroup tier, int offset) =>
+            EncounterQueue.Initialize(new EncounterPool(1, tier), catalog, new SystemRng(unchecked(seed + offset)), Pattern);
 
         var state = RunState.NewPartyRun(
             catalog,
@@ -135,10 +135,10 @@ public sealed class RunStartService
             rngSeed: unchecked((ulong)(uint)seed),
             startNodeId: map.StartNodeId,
             unknownResolutions: resolutions,
-            encounterQueueWeak: Queue(EnemyTier.Weak, 2),
-            encounterQueueStrong: Queue(EnemyTier.Strong, 3),
-            encounterQueueElite: Queue(EnemyTier.Elite, 4),
-            encounterQueueBoss: Queue(EnemyTier.Boss, 5),
+            encounterQueueWeak: Queue(EncounterGroup.Early, 2),
+            encounterQueueStrong: Queue(EncounterGroup.Late, 3),
+            encounterQueueElite: Queue(EncounterGroup.Elite, 4),
+            encounterQueueBoss: Queue(EncounterGroup.Boss, 5),
             nowUtc: _now());
         // NewPartyRun はホスト以外を「不在」で作る。1 つのアカウントで全員を動かすので、全員その場にいる扱いにする。
         state = state with

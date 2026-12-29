@@ -24,7 +24,7 @@ public class SummonCardTests
         {
             DropPercentByTier = new Dictionary<EnemyTier, double>
             {
-                [EnemyTier.Weak] = dropPercent, [EnemyTier.Strong] = dropPercent,
+                [EnemyTier.Normal] = dropPercent,
                 [EnemyTier.Elite] = dropPercent, [EnemyTier.Boss] = dropPercent,
             },
             RarityWeights = new Dictionary<CardRarity, int> { [rarity] = 1 },
@@ -170,8 +170,7 @@ public class SummonCardTests
     {
         var config = Catalog.Summons;
 
-        Assert.Equal(20, config.DropPercentByTier[EnemyTier.Weak]);
-        Assert.Equal(10, config.DropPercentByTier[EnemyTier.Strong]);
+        Assert.Equal(10, config.DropPercentByTier[EnemyTier.Normal]);
         Assert.Equal(5, config.DropPercentByTier[EnemyTier.Elite]);
         Assert.Equal(2.5, config.DropPercentByTier[EnemyTier.Boss]);
         Assert.Equal((0, 0), config.BonusCountByRarity[CardRarity.Common]);
@@ -201,7 +200,7 @@ public class SummonCardTests
         Assert.True(SummonCardId.TryParse(id!, out var spec));
         Assert.Equal("jaw_worm", spec.SourceId);
         Assert.Equal(CardRarity.Common, spec.Rarity);
-        Assert.Equal(catalog.Summons.BaseCostByTier[EnemyTier.Weak], spec.Cost);
+        Assert.Equal(catalog.Summons.BaseCostByTier[EnemyTier.Normal], spec.Cost);
         Assert.Null(spec.CurrentHp);
         Assert.Empty(spec.BonusIds);
     }
@@ -307,12 +306,11 @@ public class SummonCardTests
 
         Assert.Equal(CardRarity.Rare, config.MinRarityByTier[EnemyTier.Elite]);
         Assert.Equal(CardRarity.Epic, config.MinRarityByTier[EnemyTier.Boss]);
-        Assert.False(config.MinRarityByTier.ContainsKey(EnemyTier.Weak));
-        Assert.False(config.MinRarityByTier.ContainsKey(EnemyTier.Strong));
+        Assert.False(config.MinRarityByTier.ContainsKey(EnemyTier.Normal));
     }
 
     [Theory]
-    [InlineData(EnemyTier.Weak, CardRarity.Common)]
+    [InlineData(EnemyTier.Normal, CardRarity.Common)]
     [InlineData(EnemyTier.Elite, CardRarity.Rare)]
     [InlineData(EnemyTier.Boss, CardRarity.Epic)]
     public void The_rarity_is_drawn_only_from_what_the_tier_allows(EnemyTier tier, CardRarity lowest)

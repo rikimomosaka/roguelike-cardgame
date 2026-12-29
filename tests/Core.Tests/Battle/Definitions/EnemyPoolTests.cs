@@ -16,6 +16,6 @@ public class EnemyPoolTests
     [Fact]
     public void Two_pools_with_same_values_are_equal()
     {
-        Assert.Equal(new EnemyPool(1, EnemyTier.Weak), new EnemyPool(1, EnemyTier.Weak));
+        Assert.Equal(new EnemyPool(1, EnemyTier.Normal), new EnemyPool(1, EnemyTier.Normal));
     }
 }

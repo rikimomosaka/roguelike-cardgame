@@ -101,7 +101,7 @@ public class SummonBattleTests
     {
         // 旧ランは保存済みの抽選列・進行中の編成をそのまま参照する。
         var old = SoloRun(HurtWorm) with { EncounterQueueWeak = ["enc_w_jaw_worm", "enc_w_cave_bats"] };
-        old = BattlePlaceholder.Start(old, new EnemyPool(1, EnemyTier.Weak), Catalog, new SequentialRng(8));
+        old = BattlePlaceholder.Start(old, new EncounterPool(1, EncounterGroup.Early), Catalog, new SequentialRng(8));
         var save = System.Text.Json.Nodes.JsonNode.Parse(RunStateSerializer.Serialize(old))!.AsObject();
         Assert.True(save.Remove("firstActPatternId"));
         var loaded = RunStateSerializer.Deserialize(save.ToJsonString());
@@ -142,7 +142,7 @@ public class SummonBattleTests
             Assert.False(string.IsNullOrWhiteSpace(enemy.Description));
             Assert.False(string.IsNullOrWhiteSpace(enemy.SummonRole));
             var rewarded = PartyNodeFlow.GenerateBattleRewards(
-                SoloRun() with { SummonDropPercentOverride = 100 }, enemy.Pool, Catalog.RewardTables["act1"],
+                SoloRun() with { SummonDropPercentOverride = 100 }, Catalog.Encounters.Values.First(e => e.EnemyIds.Contains(id)).Pool, Catalog.RewardTables["act1"],
                 Catalog, new SequentialRng(5), [id]);
             var card = rewarded.ActiveReward!.SummonCardId;
             Assert.True(SummonCardId.TryParse(card, out var spec));

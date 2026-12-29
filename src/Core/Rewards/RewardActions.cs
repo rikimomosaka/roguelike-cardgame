@@ -45,7 +45,7 @@ public static class RewardActions
     /// </remarks>
     public static RunState Reroll(
         RunState s, DataCatalog catalog, IRng rng,
-        EnemyPool sourcePool, RewardTable table)
+        EncounterPool sourcePool, RewardTable table)
     {
         ArgumentNullException.ThrowIfNull(s);
         ArgumentNullException.ThrowIfNull(catalog);

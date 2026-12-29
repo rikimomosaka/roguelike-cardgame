@@ -38,10 +38,10 @@ public static class ActTransition
         }
 
         int nextAct = state.CurrentAct + 1;
-        var queueWeak = EncounterQueue.Initialize(new EnemyPool(nextAct, EnemyTier.Weak), catalog, rng);
-        var queueStrong = EncounterQueue.Initialize(new EnemyPool(nextAct, EnemyTier.Strong), catalog, rng);
-        var queueElite = EncounterQueue.Initialize(new EnemyPool(nextAct, EnemyTier.Elite), catalog, rng);
-        var queueBoss = EncounterQueue.Initialize(new EnemyPool(nextAct, EnemyTier.Boss), catalog, rng);
+        var queueWeak = EncounterQueue.Initialize(new EncounterPool(nextAct, EncounterGroup.Early), catalog, rng);
+        var queueStrong = EncounterQueue.Initialize(new EncounterPool(nextAct, EncounterGroup.Late), catalog, rng);
+        var queueElite = EncounterQueue.Initialize(new EncounterPool(nextAct, EncounterGroup.Elite), catalog, rng);
+        var queueBoss = EncounterQueue.Initialize(new EncounterPool(nextAct, EncounterGroup.Boss), catalog, rng);
 
         var oldActEntries = JourneyLogger.EntriesFor(state, oldMap);
         var existingLog = state.JourneyLog.IsDefault

@@ -26,10 +26,10 @@ public class NodeEffectResolverLazyUnknownTests
         return RunState.NewSoloRun(
             catalog, 1UL, 0,
             ImmutableDictionary<int, TileKind>.Empty,
-            encounterQueueWeak:   EncounterQueue.Initialize(new EnemyPool(1, EnemyTier.Weak),   catalog, rng),
-            encounterQueueStrong: EncounterQueue.Initialize(new EnemyPool(1, EnemyTier.Strong), catalog, rng),
-            encounterQueueElite:  EncounterQueue.Initialize(new EnemyPool(1, EnemyTier.Elite),  catalog, rng),
-            encounterQueueBoss:   EncounterQueue.Initialize(new EnemyPool(1, EnemyTier.Boss),   catalog, rng),
+            encounterQueueWeak:   EncounterQueue.Initialize(new EncounterPool(1, EncounterGroup.Early),   catalog, rng),
+            encounterQueueStrong: EncounterQueue.Initialize(new EncounterPool(1, EncounterGroup.Late), catalog, rng),
+            encounterQueueElite:  EncounterQueue.Initialize(new EncounterPool(1, EncounterGroup.Elite),  catalog, rng),
+            encounterQueueBoss:   EncounterQueue.Initialize(new EncounterPool(1, EncounterGroup.Boss),   catalog, rng),
             new System.DateTimeOffset(2026, 5, 4, 0, 0, 0, System.TimeSpan.Zero)
         ) with { CurrentNodeId = 42 };
     }

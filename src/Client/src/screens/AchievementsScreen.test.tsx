@@ -127,7 +127,7 @@ describe('AchievementsScreen', () => {
         id: 'jaw_worm', name: 'アギトムシ', imageId: 'jaw_worm', hp: 42,
         initialMoveId: 'chomp', heightTier: 3,
         attack: 7, defense: 5, energyPerTurn: 1, drawPerTurn: 3,
-        act: 1, tier: 'Weak', description: '顎で噛みつく虫。',
+        act: 1, tier: 'Normal', description: '顎で噛みつく虫。',
         deck: [{ cardId: 'strike', count: 2, upgraded: false, priority: 0 }],
         openingActions: [],
       },
@@ -619,7 +619,7 @@ describe('AchievementsScreen', () => {
     const cell = container.querySelector('.achievements__character-cell--monster')!
     expect(cell.querySelector('.actor-stats__item--attack')).toHaveTextContent('攻撃力7')
     expect(cell).toHaveTextContent('生息地：Act 1')
-    expect(cell).toHaveTextContent('ポジション：通常（弱）')
+    expect(cell).toHaveTextContent('ポジション：通常')
     expect(cell).toHaveTextContent('顎で噛みつく虫。')
     expect(cell).toHaveTextContent('登場時行動')
 

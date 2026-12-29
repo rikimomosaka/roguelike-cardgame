@@ -25,7 +25,7 @@ vi.mock('../ui/kvHooks', async original => ({ ...await original<typeof import('.
 
 const meta: SummonCardCatalog = {
   sources: {
-    jaw_worm: { id: 'jaw_worm', name: 'ジョウ・ワーム', imageId: 'jaw_worm', hp: 46, isEnemy: true, descriptionTemplate: '召喚({hp}/46)', tier: 'Weak', baseCost: 1 },
+    jaw_worm: { id: 'jaw_worm', name: 'ジョウ・ワーム', imageId: 'jaw_worm', hp: 46, isEnemy: true, descriptionTemplate: '召喚({hp}/46)', tier: 'Normal', baseCost: 1 },
   },
   bonuses: { weak_all: '敵全体に萎縮1を付与。', own_draw_1: '自身の召喚ユニットが1枚引く。' },
 }
@@ -78,7 +78,7 @@ describe('サモンカードの昇格', () => {
   it('全部決まってから、一度静まり、「昇格！」で開いて、レアリティ・コスト・追加効果が続けて書き換わる', () => {
     const { beats, onRevealed } = open(EPIC)
     const first = untilPromotion(beats)
-    expect(values()).toEqual(['ジョウ・ワーム通常（弱）', 'コモン', '1', 'なし'])
+    expect(values()).toEqual(['ジョウ・ワーム通常', 'コモン', '1', 'なし'])
     expect(floor().dataset.quiet).toBeUndefined()
 
     wait(260)
@@ -162,7 +162,7 @@ describe('サモンカードの昇格', () => {
     expect(stand.sound.duck.mock.lastCall?.[0]).toBe(1)
     expect(vi.mocked(world.hush).mock.lastCall).toEqual([0, 0])
     expect(floor().dataset.quiet).toBeUndefined()
-    expect(values()).toEqual(['ジョウ・ワーム通常（弱）', 'エピック', '0基本 1', '敵全体に萎縮1を付与。'])
+    expect(values()).toEqual(['ジョウ・ワーム通常', 'エピック', '0基本 1', '敵全体に萎縮1を付与。'])
     expect(take()).not.toBeNull()
     wait(3000)
     expect(onRevealed).toHaveBeenCalledTimes(1)
@@ -186,7 +186,7 @@ describe('サモンカードの昇格', () => {
       expect(document.querySelector('.kv-summon__chips, [data-rewrite]')).toBeNull()
       wait(1)
     }
-    expect(values()).toEqual(['ジョウ・ワーム通常（弱）', 'エピック', '0基本 1', '敵全体に萎縮1を付与。'])
+    expect(values()).toEqual(['ジョウ・ワーム通常', 'エピック', '0基本 1', '敵全体に萎縮1を付与。'])
     expect(world.hush).not.toHaveBeenCalled()
     calm.close()
 

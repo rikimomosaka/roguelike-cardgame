@@ -18,7 +18,7 @@ const summonMeta = vi.hoisted(() => ({
   sources: {
     jaw_worm: {
       id: 'jaw_worm', name: 'ジョウ・ワーム', imageId: 'jaw_worm', hp: 46, isEnemy: true,
-      descriptionTemplate: '召喚({hp}/46)', tier: 'Weak', baseCost: 1,
+      descriptionTemplate: '召喚({hp}/46)', tier: 'Normal', baseCost: 1,
     },
   },
   bonuses: {},

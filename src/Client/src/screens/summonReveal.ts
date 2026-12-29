@@ -20,12 +20,11 @@ export type SummonRevealStep =
   | { kind: 'noBonus'; luck: 0 }
 
 const TIER_LABELS: Record<string, string> = {
-  Weak: '通常（弱）',
-  Strong: '通常（強）',
+  Normal: '通常',
   Elite: '強敵',
   Boss: 'ボス',
 }
-const TIER_LUCK: Record<string, RevealLuck> = { Weak: 0, Strong: 1, Elite: 2, Boss: 3 }
+const TIER_LUCK: Record<string, RevealLuck> = { Normal: 0, Elite: 2, Boss: 3 }
 
 /** Core の CardRarity（Common=1 … Legendary=4）。 */
 export const REVEAL_RARITY_LABELS: Record<number, string> = {

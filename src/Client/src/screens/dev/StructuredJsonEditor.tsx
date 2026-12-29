@@ -447,7 +447,8 @@ export function StructuredJsonEditor({
     )
   }
 
-  const stringValue = typeof value === 'string' ? value : String(value ?? '')
+  const stringValue = propertyName === 'tier' && contentKind === 'enemies' && (value === 'Weak' || value === 'Strong')
+    ? 'Normal' : typeof value === 'string' ? value : String(value ?? '')
   const options = optionsFor(propertyName, context, path, meta, references, contentKind)
   if (options) {
     return (
@@ -1340,7 +1341,7 @@ function knownPropertiesFor(
     add('attack', 5)
     add('defense', 5)
     add('act', 1)
-    add('tier', 'Weak')
+    add('tier', 'Normal')
     add('description', '')
     add('energyPerTurn', 1)
     add('drawPerTurn', 1)
@@ -1485,7 +1486,7 @@ function optionsFor(
       ? choices('rarities', meta.rarities)
       : choices('eventRarities', meta.eventRarities)
     case 'act': case 'tiers': return choices('acts', [1, 2, 3])
-    case 'tier': return choices('tiers', meta.tiers)
+    case 'tier': return choices('tiers', contentKind === 'encounters' ? ['Weak', 'Strong', 'Elite', 'Boss'] : meta.tiers)
     case 'firstActPool': return [
       { value: 'wa-forest-shrine', label: '森の祠' },
       { value: 'legacy', label: '従来' },
@@ -1865,7 +1866,7 @@ function contextualFieldLabel(
   if (key === 'id' && contentKind==='characters' && 'effects' in parent && !('trigger' in parent)) return '技の枠'
   if (key === 'deck' && (contentKind==='units' || typeof parent.tier === 'string')) return '行動デッキ'
   if (key === 'act' && typeof parent.tier === 'string') return '生息地（層）'
-  if (key === 'tier') return contentKind==='enemies' ? '敵の強さ' : 'ポジション'
+  if (key === 'tier') return contentKind==='enemies' ? '敵の分類' : 'ポジション'
   if (contentKind === 'events') {
     if (key === 'weight' && Array.isArray(parent.effects) && !('label' in parent)) return '重み（大きいほど出やすい）'
     if (key === 'count' && parent.type === 'gainRelic') return '選択肢の数（選ぶ時）'

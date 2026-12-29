@@ -123,9 +123,9 @@ public sealed record SummonConfig(
         }
 
         return new SummonConfig(
-            ReadMap(root, "dropPercentByTier", name => ParseEnum<EnemyTier>(name, "dropPercentByTier"), v => v.GetDouble()),
+            ReadMap(root, "dropPercentByTier", name => name is "Weak" or "Strong" ? EnemyTier.Normal : ParseEnum<EnemyTier>(name, "dropPercentByTier"), v => v.GetDouble()),
             ReadMap(root, "rarityWeights", name => ParseEnum<CardRarity>(name, "rarityWeights"), v => v.GetInt32()),
-            ReadMap(root, "baseCostByTier", name => ParseEnum<EnemyTier>(name, "baseCostByTier"), v => v.GetInt32()),
+            ReadMap(root, "baseCostByTier", name => name is "Weak" or "Strong" ? EnemyTier.Normal : ParseEnum<EnemyTier>(name, "baseCostByTier"), v => v.GetInt32()),
             ReadMap(root, "costReductionPercentByRarity",
                 name => ParseEnum<CardRarity>(name, "costReductionPercentByRarity"), v => v.GetDouble()),
             bonusCounts,
@@ -133,7 +133,7 @@ public sealed record SummonConfig(
             root.TryGetProperty("minCost", out var minCostEl) ? minCostEl.GetInt32() : 0)
         {
             MinRarityByTier = root.TryGetProperty("minRarityByTier", out _)
-                ? ReadMap(root, "minRarityByTier", name => ParseEnum<EnemyTier>(name, "minRarityByTier"),
+                ? ReadMap(root, "minRarityByTier", name => name is "Weak" or "Strong" ? EnemyTier.Normal : ParseEnum<EnemyTier>(name, "minRarityByTier"),
                     v => ParseEnum<CardRarity>(v.GetString(), "minRarityByTier"))
                 : new Dictionary<EnemyTier, CardRarity>(),
         };
