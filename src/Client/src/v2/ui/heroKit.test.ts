@@ -140,21 +140,17 @@ describe('エナジーとパックのバッジ', () => {
     }
   })
 
-  it.each(everyone)('$id は通常8〜12色。使い切りで暗く、転相で二色が入れ替わる', ({ kit }) => {
-    const { energy, 'energy-low': low, 'energy-alt': alt } = drawKit(kit)
+  it.each(everyone)('$id は通常8〜12色。使い切りで暗く、形は同じ。位相で替える絵は作らない', ({ kit }) => {
+    const drawn = drawKit(kit)
+    const { energy, 'energy-low': low } = drawn
     const count = new Set(dots(energy).filter(Boolean)).size
     expect(count).toBeGreaterThanOrEqual(8)
     expect(count).toBeLessThanOrEqual(12)
     expect(energy.data).toEqual(drawBadge(kit).data)
     expect(silhouette(low)).toBe(silhouette(energy))
     expect(brightness(low)).toBeLessThan(brightness(energy))
-    expect(alt.data).toEqual(drawBadge({ ...kit, gem: kit.second, second: kit.gem }).data)
-  })
-
-  it('シオンの動と静は半回転でつながる', () => {
-    const { energy, 'energy-alt': calm } = drawKit(themeOf('striker_shion').kit)
-    expect(calm.data).not.toEqual(energy.data)
-    expect(dots(calm)).toEqual(dots(energy).slice().reverse())
+    // エナジーの絵は、ふだんと使い切りの 2 つだけ（静・動は、絵を替えずに、戦闘の画面がオーラで見せる。battle/Controls.tsx）。
+    expect(Object.keys(drawn).filter(name => name.startsWith('energy'))).toEqual(['energy', 'energy-low'])
   })
 })
 

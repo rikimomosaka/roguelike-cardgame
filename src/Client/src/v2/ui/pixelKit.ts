@@ -371,8 +371,6 @@ export function drawKit(theme: KitTheme = BASE.kit, mark: Mark | null = null) {
     /** その主人公の飾り（見出しやコンボの脇に置く）。 */
     crest: stamp(theme.corner, cornerPalette(theme)),
     energy: energy(gem, second), 'energy-low': energy(dull, { ...dull, body: mixPaint(dull.body, dull.deep, 0.5) }),
-    /** 二色の器の、色が入れ替わった姿（転相した時）。 */
-    'energy-alt': energy(second, gem),
     // 戦闘
     ...drawPlates(theme, mark ?? BASE.mark),
     shield: blockShield(SILVER, GEMS.crystal), 'shield-calm': blockShield(SILVER, { ...GEMS.crystal, body: '#3D7BFF', deep: '#1B3FB8' }), 'shield-motion': blockShield(SILVER, GEMS.ruby),

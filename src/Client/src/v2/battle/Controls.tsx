@@ -92,8 +92,10 @@ function LogButton({ onLog }: { onLog: (() => void) | null }) {
 
 export function PowerConsole({ state, skills, stage, theme, onSkill, onTrace, owner, noGauge = false, onLog }: PowerProps) {
   const { energy, energyPerTurn, comboGauge } = state
-  // 二色の玉の器は、今の位相の色を上にする（静だけ青が上）。転相のたびに半回りして、色が入れ替わる。
-  const orb = theme.kit.vessel !== 'orb' ? undefined : (owner ?? heroOf(state))?.phase === 'calm' ? 'calm' : 'motion'
+  // 二色の玉の器（シオン）は、位相がある間、その色のオーラをまとう（静 = 青、動 = 赤。battle.css の .kv-energy__aura）。器の絵そのものは、位相で変えない。
+  // 行動確認でほかの人の画面を見ている間は、見ている人（owner）の位相と、その人の器で決まる。
+  const phase = theme.kit.vessel === 'orb' ? (owner ?? heroOf(state))?.phase : undefined
+  const aura = phase === 'calm' || phase === 'motion' ? phase : undefined
   const energyTip = useTooltipTarget(useMemo<TooltipContent>(() => ({
     name: 'エナジー', statusLine: formatEnergyTooltipStatusLine(energy, energyPerTurn), desc: ENERGY_CARRYOVER_DESCRIPTION,
   }), [energy, energyPerTurn]))
@@ -109,8 +111,10 @@ export function PowerConsole({ state, skills, stage, theme, onSkill, onTrace, ow
   return (
     <div className="kv-power" style={at(fieldLayout(stage).left)}>
       {/* 揺れは、器の絵ではなく、数字も入ったこの親に付ける。 */}
-      <div className="kv-energy" data-empty={energy <= 0 ? 'true' : undefined} data-orb={orb} data-kv-motion="decor">
-        <i key={orb} className="kv-energy__gem" data-kv-motion="decor" aria-hidden="true" />
+      <div className="kv-energy" data-empty={energy <= 0 ? 'true' : undefined} data-phase={aura} data-kv-motion="decor">
+        {/* オーラは器の絵の下に敷く。転相のたびに作り直して、切り替わりの光を 1 回出す。 */}
+        {aura && <i key={aura} className="kv-energy__aura" data-kv-motion="decor" aria-hidden="true" />}
+        <i className="kv-energy__gem" aria-hidden="true" />
         <div className="kv-energy__num" {...energyTip} role="img" aria-label={`エナジー ${energy}/${energyPerTurn}`}>
           <PixelNumber key={energy} value={energy} dot={3} />
           <small>/{energyPerTurn}</small>
