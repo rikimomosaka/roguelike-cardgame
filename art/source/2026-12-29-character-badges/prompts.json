@@ -1,0 +1,246 @@
+{
+  "generator": "OpenAI ImageGen",
+  "selected": "badges-40.png",
+  "selectionSheet": "selection-sheet.png",
+  "notes": "各1案。全15点を採用。左上から行順、sourceBounds は原画の左・上・右・下（右下は含まない）。sampleSize に縮小し、役割別に減色。輪郭、細部、シオンの回転対称を調整した確定版は src/Client/src/v2/ui/badgePixels.ts。badges-40.png は通常色を各40角で同じ順に並べたもの。",
+  "images": [
+    {
+      "file": "sheet-01.png",
+      "origin": "exec-ce0d55f8-57b7-480e-b13f-234947ccec6b.png",
+      "transparent_background": true,
+      "seconds": 51.362,
+      "prompt": "Use case: stylized-concept. Generate a single production sprite sheet of EXACTLY FIFTEEN different tiny fantasy RPG energy badges. One wide landscape canvas, FIVE equal columns and THREE equal rows (5 across x 3 down). Full transparent background, clean spacing, absolutely NO text, NO numbers, NO frames around the cells. Think masterfully crafted 16-bit Japanese fantasy inventory art, bespoke enameled metal and luminous cut gemstones. Chunky crisp low resolution pixel art for 40x40 sprites, rich saturated jewel tones, striking stepped highlights from upper left, large connected clusters of flat color, dark near-black navy closed contours. NO gradients, bloom, shadows outside, loose particles or thin hairline detail. All fifteen fill the same 85% of their square cell, fully inside edges, separate and never touching. Each must be a distinct memorable SOLID PROFILE, tailored asymmetric shapes where appropriate, not a series of circular coins. Keep central 40% of each badge a QUIET SOLID MEDIUM-DEEP jewel-colored face for a future game number, NOT a hole, not a black empty center. Concentrate design details on the perimeter. No lettering, no characters, no faces, no paper cards.\nRead each row from left to right. Exactly THESE 5 badges on TOP row:\n1. A tall faceted cyan-blue summoning crystal with elegant gold and silver prongs cupping it from below. Vertical pointed silhouette.\n2. Sinister jagged ring of sweeping crimson thorns around fractured obsidian, glowing red rift.\n3. Scarlet sweeping slash afterimage curves around a crimson core, pierced diagonally by a bright silver sword with blade tip extending out at upper right, hilt bottom left.\n4. A clean round taiji vortex orb made of two equal swirling currents of royal blue and hot red in a strong S, one curl each. NO gold.\n5. Blood red crescent scythe with a broad ash-silver cutting edge curving over a dark ruby, broken heavy chain links hanging off the right.\nMIDDLE row, 5 badges:\n6. Noble pointed royal blue kite shield with thick gold rim, little gold cross high up and paired raised blue wings.\n7. Windswept turquoise small round buckler with silver crescent rim and one long mint feather streaming out to upper right. Dynamic diagonal.\n8. Chunky upright clenched iron fist with big rectangular knuckles, inset hexagonal amber stud on the broad gauntlet wrist.\n9. Brass compass with a north spike and emerald green dial surrounded by a sprig of fresh green leaves growing from the left.\n10. Tall red ruby lozenge diamond in gold, flanked on each side by a large interlocking gold ring. Silhouette of a horizontal chain.\nBOTTOM row, 5 badges:\n11. Round glass alchemist potion flask with cork, lime-green potion, cyan-blue glass, bubbles, a tiny spark and snowflake on shoulders.\n12. Distinct U shaped classical gold lyre with two curlicue arms, strings against a purple soundboard, rippling lavender soundwaves.\n13. A radiant golden sunrise lantern nestled in an open white lily, large swept white petals cradling the amber light, a fan of short sun rays above.\n14. Wide dark wine-red bat wings with scalloped edges embracing a dark magenta garnet drop, a flickering teal soul flame centered on top.\n15. Large plump rose pink heart jewel with a sky-blue and pink ribbon bow and two trailing tails behind it. Bigger pink loop on viewer's left.\nGrid 5x3. Preserve this exact order. All on true transparency.",
+      "grid": [
+        5,
+        3
+      ],
+      "candidates": [
+        {
+          "number": 1,
+          "id": "base",
+          "vessel": "gem",
+          "sourceBounds": [
+            40,
+            9,
+            305,
+            314
+          ],
+          "sampleSize": [
+            33,
+            36
+          ]
+        },
+        {
+          "number": 2,
+          "id": "foe",
+          "vessel": "thorn",
+          "sourceBounds": [
+            335,
+            2,
+            643,
+            309
+          ],
+          "sampleSize": [
+            36,
+            36
+          ]
+        },
+        {
+          "number": 3,
+          "id": "default",
+          "vessel": "flame",
+          "sourceBounds": [
+            646,
+            0,
+            965,
+            311
+          ],
+          "sampleSize": [
+            36,
+            35
+          ]
+        },
+        {
+          "number": 4,
+          "id": "striker_shion",
+          "vessel": "orb",
+          "sourceBounds": [
+            975,
+            12,
+            1269,
+            294
+          ],
+          "sampleSize": [
+            36,
+            36
+          ]
+        },
+        {
+          "number": 5,
+          "id": "striker_cain",
+          "vessel": "moon",
+          "sourceBounds": [
+            1290,
+            9,
+            1607,
+            309
+          ],
+          "sampleSize": [
+            36,
+            35
+          ]
+        },
+        {
+          "number": 6,
+          "id": "guardian_mireille",
+          "vessel": "shield",
+          "sourceBounds": [
+            9,
+            323,
+            332,
+            618
+          ],
+          "sampleSize": [
+            36,
+            34
+          ]
+        },
+        {
+          "number": 7,
+          "id": "guardian_sylvie",
+          "vessel": "gale",
+          "sourceBounds": [
+            336,
+            315,
+            644,
+            616
+          ],
+          "sampleSize": [
+            36,
+            36
+          ]
+        },
+        {
+          "number": 8,
+          "id": "guardian_baldo",
+          "vessel": "hex",
+          "sourceBounds": [
+            668,
+            322,
+            916,
+            614
+          ],
+          "sampleSize": [
+            32,
+            36
+          ]
+        },
+        {
+          "number": 9,
+          "id": "tactician_yuno",
+          "vessel": "leaf",
+          "sourceBounds": [
+            928,
+            319,
+            1262,
+            616
+          ],
+          "sampleSize": [
+            36,
+            34
+          ]
+        },
+        {
+          "number": 10,
+          "id": "tactician_theo",
+          "vessel": "harlequin",
+          "sourceBounds": [
+            1261,
+            324,
+            1617,
+            613
+          ],
+          "sampleSize": [
+            36,
+            36
+          ]
+        },
+        {
+          "number": 11,
+          "id": "tactician_arle",
+          "vessel": "flask",
+          "sourceBounds": [
+            22,
+            631,
+            293,
+            952
+          ],
+          "sampleSize": [
+            32,
+            36
+          ]
+        },
+        {
+          "number": 12,
+          "id": "enhancer_lyra",
+          "vessel": "harp",
+          "sourceBounds": [
+            304,
+            646,
+            642,
+            941
+          ],
+          "sampleSize": [
+            36,
+            35
+          ]
+        },
+        {
+          "number": 13,
+          "id": "enhancer_ceres",
+          "vessel": "lily",
+          "sourceBounds": [
+            619,
+            621,
+            912,
+            951
+          ],
+          "sampleSize": [
+            33,
+            36
+          ]
+        },
+        {
+          "number": 14,
+          "id": "enhancer_lilith",
+          "vessel": "bat",
+          "sourceBounds": [
+            914,
+            624,
+            1279,
+            942
+          ],
+          "sampleSize": [
+            36,
+            33
+          ]
+        },
+        {
+          "number": 15,
+          "id": "tutorial_tsukasa",
+          "vessel": "heart",
+          "sourceBounds": [
+            1262,
+            632,
+            1604,
+            950
+          ],
+          "sampleSize": [
+            36,
+            34
+          ]
+        }
+      ]
+    }
+  ]
+}
