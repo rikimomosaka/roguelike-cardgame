@@ -65,8 +65,11 @@ export function installStageFit(): () => void {
   // 本体の向きを変えた直後は、窓の大きさがまだ前のままの端末がある。少し待って、もう一度みんなに測り直してもらう（前からの動き。縦持ちの幕も、これで読み直す）。
   // 念のための 2 回目は、舞台を置ける大きさが変わっていた時だけ知らせる（変わっていないのに、つかんでいるカードを 2 度戻さない）。
   const onTurn = () => {
-    window.setTimeout(() => window.dispatchEvent(new Event('resize')), TURN_SETTLE_MS)
-    window.setTimeout(onView, TURN_RECHECK_MS)
+    // ホーム画面から起動した iPhone では、回転後に scrollY が負のまま残り、窓がずれることがある。
+    // 原点へ戻すとずれが解けるので、測り直す前に戻す（通常のスクロール位置は触らない）。
+    const settle = () => { if (window.scrollX < 0 || window.scrollY < 0) window.scrollTo(0, 0) }
+    window.setTimeout(() => { settle(); window.dispatchEvent(new Event('resize')) }, TURN_SETTLE_MS)
+    window.setTimeout(() => { settle(); onView() }, TURN_RECHECK_MS)
   }
 
   fit(true)

@@ -87,6 +87,11 @@ describe('見えている窓', () => {
     expect(readVisible({ innerWidth: 750, innerHeight: 390, visualViewport: view(750, 300, 0, 45) })).toEqual({ left: 0, top: 45, width: 750, height: 300 })
   })
 
+  it('ホーム画面起動で回転後に offset が負になっても、舞台を上へずらさない', () => {
+    expect(readVisible({ innerWidth: 852, innerHeight: 393, visualViewport: view(852, 393, 0, -59) })).toEqual({ left: 0, top: 0, width: 852, height: 393 })
+    expect(readVisible({ innerWidth: 852, innerHeight: 393, visualViewport: view(852, 393, -47, -59) })).toEqual({ left: 0, top: 0, width: 852, height: 393 })
+  })
+
   it('端数は切り捨てる（見えている所からはみ出さない）。誤差で 1 小さくはしない', () => {
     expect(readVisible({ innerWidth: 734, innerHeight: 305, visualViewport: view(733.67, 304.5) })).toEqual({ left: 0, top: 0, width: 733, height: 304 })
     expect(readVisible({ innerWidth: 750, innerHeight: 300, visualViewport: view(749.999, 299.9999) })).toEqual({ left: 0, top: 0, width: 750, height: 300 })

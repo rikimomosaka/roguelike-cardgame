@@ -59,7 +59,11 @@ export function readVisible(win: WindowLike): ViewportRect | null {
   const view = win.visualViewport
   if (!view || !usable(view.width) || !usable(view.height)) return { left: 0, top: 0, width: win.innerWidth, height: win.innerHeight }
   if (Math.abs(view.scale - 1) > 0.01) return null
-  return { left: finite(view.offsetLeft), top: finite(view.offsetTop), width: whole(view.width), height: whole(view.height) }
+  // ホーム画面から起動した iPhone では、縦→横の回転後に offsetTop がステータスバーの高さ分だけ
+  // 負になることがある（WebKit の窓のずれ）。そのまま枠の top に入れると舞台が上へずれて上が切れる。
+  // 見えている窓がレイアウトの窓より外（負の側）に出ることはないので、負は 0 に丸める。
+  const offset = (value: number): number => Math.max(0, finite(value))
+  return { left: offset(view.offsetLeft), top: offset(view.offsetTop), width: whole(view.width), height: whole(view.height) }
 }
 
 /** キーボードが出た、と見る低くなり方（前の高さの、この割合より低い）。アドレスの帯・タブの帯の出入りで低くなる分は、これより小さい。 */
