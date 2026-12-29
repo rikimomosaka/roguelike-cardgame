@@ -225,7 +225,7 @@ public sealed class CatalogController : ControllerBase
             if (!_data.TryGetCard(probeId, out var probe)) return;
             string template = CardTextFormatter.Format(probe, upgraded: false)
                 .Replace($"({hp}/{hp})", "({hp}/" + hp + ")", StringComparison.Ordinal);
-            int baseCost = tier is { } t && _data.Summons.BaseCostByTier.TryGetValue(t, out int byTier) ? byTier : 1;
+            double baseCost = tier is { } t && _data.Summons.BaseCostByTier.TryGetValue(t, out var byTier) ? byTier : 1;
             int minRarity = tier is { } floorTier && _data.Summons.MinRarityByTier.TryGetValue(floorTier, out var floor)
                 ? (int)floor : (int)CardRarity.Common;
             sources[id] = new SummonSourceDto(id, name, imageId, hp, isEnemy, template, tier?.ToString(), baseCost, minRarity,

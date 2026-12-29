@@ -48,7 +48,8 @@ export function buildSummonReveal(id: string | null | undefined, meta: SummonCar
   const source = meta.sources[spec.sourceId]
   if (!source) return null
   const tier = source.tier ?? ''
-  const baseCost = source.baseCost ?? spec.cost
+  // 基本コストが確率丸めのときは、減額前の最大値を演出の比較元にする。
+  const baseCost = Math.ceil(source.baseCost ?? spec.cost)
   const steps: SummonRevealStep[] = [
     {
       kind: 'source',
