@@ -8,7 +8,7 @@ import { midiToFreq } from './tones'
 /** v2 の効果音の名前。 */
 export type KvCue =
   | 'tap' | 'confirm' | 'back' | 'error' | 'open' | 'close' | 'letter' | 'wipe'
-  | 'cardPlay' | 'draw' | 'shuffle' | 'hit' | 'hitHeavy' | 'block' | 'blocked'
+  | 'cardPlay' | 'cardTouch' | 'cardPick' | 'cardDown' | 'draw' | 'shuffle' | 'hit' | 'hitHeavy' | 'block' | 'blocked'
   | 'heal' | 'buff' | 'debuff' | 'poison' | 'death' | 'energy' | 'turn' | 'ready'
   | 'victory' | 'defeat' | 'gold' | 'reward' | 'relic' | 'purchase' | 'move' | 'seal'
   | 'upgrade' | 'skill' | 'ultimate' | 'summon' | 'gather' | 'reveal0' | 'reveal1' | 'reveal2' | 'reveal3'
@@ -55,6 +55,7 @@ export function kvCue(id: KvCue, options: Partial<Omit<AudioCue, 'id' | 'src'>> 
  */
 export const CUE_LEVEL: Readonly<Record<KvCue, number>> = {
   tap: 13, confirm: 0, back: 5, error: 5, open: 7, close: 8, letter: 20, wipe: 5, cardPlay: 15, draw: 18, shuffle: 13, target: 16,
+  cardTouch: 14, cardPick: 14, cardDown: 6,
   swing: 16, hit: 0, hitHeavy: -2, block: 4, blocked: 13, heal: -5, buff: 2, debuff: 8, poison: 12, death: 0,
   energy: 1, turn: -3, ready: 5, skill: -3, ultimate: -5, summon: 0, gather: 8, victory: -5, defeat: 1,
   gold: 9, reward: -2, relic: 0, purchase: 6, move: -1, seal: -1, upgrade: 0, remove: 10,
@@ -121,7 +122,7 @@ export function playCombo(synth: Synth, out: AudioNode, t: number, combo: number
   if (level >= 3) synth.drum(out, 'crash', t, 0.06 + level * 0.03)
 }
 
-/** lift = 高さを何半音上げるか（続けて鳴らす金貨・槌・裂ける箔だけが使う）。 */
+/** lift = 高さを何半音上げるか（続けて鳴らす金貨・槌・裂ける箔と、手札の札に触れる・持ち上げる音だけが使う）。 */
 export function playCue(synth: Synth, out: AudioNode, t: number, cue: KvCue, lift = 0) {
   /** 矩形波で 1 音。 */
   const beep = (delay: number, midi: number, dur: number, vel: number, hold = dur * 0.4) => synth.chip(out, t + delay, { from: midiToFreq(midi), dur, vel, hold })
@@ -153,9 +154,41 @@ export function playCue(synth: Synth, out: AudioNode, t: number, cue: KvCue, lif
     // 景色が四角く崩れて、次の景色に組み替わる。
     case 'wipe': synth.noise(out, t, { grain: 'crunch', type: 'lowpass', from: 3600, to: 500, dur: 0.42, vel: 0.16, rise: 0.12 }); dots(14, 0.32, 1500, 380, 0.05); return
     case 'target': synth.chip(out, t, { wave: 'triangle', from: 1568, to: 1760, dur: 0.04, vel: 0.26 }); return
-    // ---- カード
-    case 'cardPlay': synth.noise(out, t, { from: 900, to: 4600, dur: 0.17, vel: 0.26, rise: 0.05 }); synth.chip(out, t + 0.03, { from: 523, to: 1046, dur: 0.1, vel: 0.1 }); return
-    case 'draw': synth.noise(out, t, { from: 3000, to: 6200, dur: 0.07, vel: 0.2, rise: 0.012 }); synth.chip(out, t, { wave: 'triangle', from: 1200, to: 1900, dur: 0.035, vel: 0.12 }); return
+    // ---- カード（紙の札の音。短く乾いた雑音が芯で、音程のある音は重ねない。使った時の音程は、コンボの音が受け持つ）
+    // 札を出す: 手から滑り出て（シュッ）、卓に置かれる（パシッ）。
+    case 'cardPlay':
+      synth.noise(out, t, { from: 1100, to: 5200, q: 1.2, dur: 0.13, vel: 0.26, rise: 0.06 })
+      synth.noise(out, t + 0.115, { grain: 'crunch', type: 'highpass', from: 2600, dur: 0.035, vel: 0.13, rise: 0.002 })
+      synth.drum(out, 'wood', t + 0.115, 0.06, 0.85)
+      synth.chip(out, t + 0.115, { wave: 'triangle', from: 250, to: 150, dur: 0.06, vel: 0.1 })
+      return
+    // 札の縁に指が触れて、はじく（手札の上をなぞると、続けて鳴る。lift で、札の場所ごとに高さを変える）。
+    case 'cardTouch': {
+      const up = 2 ** (lift / 12)
+      synth.noise(out, t, { from: 3400 * up, to: 2300 * up, q: 1.6, dur: 0.03, vel: 0.3, rise: 0.002 })
+      synth.drum(out, 'wood', t, 0.05, 1.5 * up)
+      return
+    }
+    // 札を持ち上げる: 紙が擦れて上がり（スッ）、指から縁が離れる（パ）。
+    case 'cardPick': {
+      const up = 2 ** (lift / 12)
+      synth.noise(out, t, { from: 1500 * up, to: 4800 * up, q: 1.1, dur: 0.07, vel: 0.26, rise: 0.035 })
+      synth.noise(out, t + 0.055, { grain: 'crunch', type: 'highpass', from: 3200, dur: 0.022, vel: 0.2, rise: 0.002 })
+      synth.drum(out, 'wood', t + 0.055, 0.1, 1.25 * up)
+      return
+    }
+    // 札を手札へ戻して置く: 低く短い、紙の当たり（トン）。
+    case 'cardDown':
+      synth.noise(out, t, { grain: 'crunch', type: 'lowpass', from: 1800, to: 500, dur: 0.06, vel: 0.3, rise: 0.002 })
+      synth.noise(out, t, { type: 'highpass', from: 4200, dur: 0.018, vel: 0.1, rise: 0.002 })
+      synth.chip(out, t, { wave: 'sine', from: 210, to: 120, dur: 0.05, vel: 0.2 })
+      return
+    // 山から札が滑り出て（シャッ）、縁が軽くはじける。
+    case 'draw':
+      synth.noise(out, t, { from: 2400, to: 5800, q: 1.1, dur: 0.075, vel: 0.2, rise: 0.02 })
+      synth.noise(out, t + 0.06, { grain: 'crunch', type: 'highpass', from: 3600, dur: 0.02, vel: 0.1, rise: 0.002 })
+      synth.drum(out, 'wood', t + 0.06, 0.05, 1.6)
+      return
     case 'shuffle': for (let i = 0; i < 6; i++) synth.noise(out, t + i * 0.042, { from: 2600 + i * 260, to: 5200, dur: 0.05, vel: 0.18, rise: 0.008 }); return
     case 'remove': synth.noise(out, t, { grain: 'crunch', type: 'highpass', from: 1200, to: 4800, dur: 0.42, vel: 0.12, rise: 0.05 }); dots(9, 0.3, 900, 260, 0.09); return
     // ---- 戦い

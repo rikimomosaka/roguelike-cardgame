@@ -1,4 +1,4 @@
-// 手札の触り方（押す・つかんで動かす・指で 2 度触る）と、バックパックから来る札のための席。
+// 手札の触り方（押す・つかんで動かす・指で 2 度触る）と、バックパックから来る札のための席、触った時の音。
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { HandGuest } from './Hand'
@@ -6,6 +6,8 @@ import { Hand } from './Hand'
 import { CARD, NOTE_GAP, fanLayout, hoverPose, metricsOf, playLine, noteSpot, poseTransform, tapPose } from './layout'
 import { card } from './testBattle'
 
+const stand = vi.hoisted(() => ({ sound: { se: vi.fn(), bgm: vi.fn(), stop: vi.fn(), duck: vi.fn(), combo: vi.fn() } }))
+vi.mock('../ui/kvHooks', async original => ({ ...await original<typeof import('../ui/kvHooks')>(), useKvSound: () => stand.sound }))
 vi.mock('../../hooks/useCardCatalog', () => {
   const entry = (name: string, cardType: string, over = {}) => ({ name, rarity: 1, cardType, cost: 1, upgradedCost: null, description: '', upgradedDescription: null, effects: [], ...over })
   const catalog = {
@@ -63,7 +65,13 @@ function drag(id: string, to: { clientX: number; clientY: number }) {
   fireEvent.click(slot(id))
 }
 
-beforeEach(() => { vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null) })
+/** 手札が鳴らした音（鳴らした順）。 */
+const heard = () => stand.sound.se.mock.calls.map(([cue]) => cue as string)
+
+beforeEach(() => {
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+  stand.sound.se.mockClear()
+})
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
@@ -234,6 +242,120 @@ describe('手札を使う', () => {
     drag('c1', FOE)
     expect(onAim).not.toHaveBeenCalled()
     expect(onPlay.mock.calls.every(([, { targetId }]) => (targetId as string | null | undefined) === undefined)).toBe(true)
+  })
+})
+
+describe('触った時の音', () => {
+  /** 触れる音どうしが、いつもの大きさで鳴るだけの間を置く。 */
+  const rest = () => { vi.advanceTimersByTime(400) }
+  const hover = (id: string) => fireEvent.pointerEnter(slot(id), { pointerType: 'mouse' })
+  const unhover = (id: string) => fireEvent.pointerLeave(slot(id), { pointerType: 'mouse' })
+
+  beforeEach(() => { vi.useFakeTimers() })
+  afterEach(() => { vi.useRealTimers() })
+
+  it('カーソルを合わせると、札に触れる音。同じ札の上にいる間は鳴り直さず、隣の札へ移ると鳴る（高さと左右は、札の席で決まる）', () => {
+    open()
+    hover('c1')
+    expect(stand.sound.se.mock.calls).toEqual([['cardTouch', { volume: 1, pan: -0.3, lift: -3 }]])
+    rest()
+    hover('c1')
+    expect(heard()).toEqual(['cardTouch'])
+    unhover('c1')
+    hover('c2')
+    expect(stand.sound.se.mock.lastCall).toEqual(['cardTouch', { volume: 1, pan: 0, lift: 0.4 }])
+    rest()
+    unhover('c2')
+    hover('c3')
+    expect(stand.sound.se.mock.lastCall).toEqual(['cardTouch', { volume: 1, pan: 0.3, lift: 2.7 }])
+    expect(heard()).toEqual(['cardTouch', 'cardTouch', 'cardTouch'])
+  })
+
+  it('手札の上を速く横切っても、音は重ならない（間引く）', () => {
+    open()
+    for (const id of ['c1', 'c2', 'c3', 'c2', 'c1']) {
+      hover(id)
+      vi.advanceTimersByTime(10)
+      unhover(id)
+    }
+    expect(heard()).toEqual(['cardTouch'])
+    // 間を置けば、また鳴る。
+    rest()
+    hover('c3')
+    expect(heard()).toEqual(['cardTouch', 'cardTouch'])
+  })
+
+  it('指の 1 度目は、札を持ち上げる音（触れる音ではない）。2 度目で使う時は、手札からは鳴らさない（使う音は、戦闘の進行が鳴らす）', () => {
+    const { onPlay } = open()
+    tap('c1', 'touch')
+    expect(stand.sound.se.mock.calls).toEqual([['cardPick', { volume: 1, pan: -0.3, lift: -1.5 }]])
+    rest()
+    tap('c1', 'touch')
+    expect(onPlay).toHaveBeenCalledTimes(1)
+    expect(heard()).toEqual(['cardPick'])
+    // マウスで押して使う時も、同じ。
+    rest()
+    tap('c2')
+    expect(onPlay).toHaveBeenCalledTimes(2)
+    expect(heard()).toEqual(['cardPick'])
+  })
+
+  it('つかむと、持ち上げる音が 1 度だけ。手札へ戻すと置く音、使った時は置く音を鳴らさない', () => {
+    const { onPlay } = open()
+    drag('c2', LOW)
+    expect(heard()).toEqual(['cardPick', 'cardDown'])
+    rest()
+    drag('c1', FOE)
+    expect(onPlay).toHaveBeenCalledTimes(1)
+    expect(heard()).toEqual(['cardPick', 'cardDown', 'cardPick'])
+    // 途中でやめた時も、手札へ戻る。
+    rest()
+    down('c3')
+    move(FOE)
+    fireEvent.keyDown(window, { key: 'Escape' })
+    up(FOE)
+    expect(heard()).toEqual(['cardPick', 'cardDown', 'cardPick', 'cardPick', 'cardDown'])
+    expect(heard()).not.toContain('cardPlay')
+  })
+
+  it('つかんでいる間は、ほかの札の上を通っても鳴らさない', () => {
+    open()
+    down('c1')
+    move(FOE)
+    rest()
+    hover('c2')
+    rest()
+    hover('c3')
+    expect(heard()).toEqual(['cardPick'])
+  })
+
+  it('指で長く押して立てた時も、持ち上げる音。そのままつかんでも、2 度は鳴らさない', () => {
+    open()
+    down('c1', 'touch')
+    act(() => { vi.advanceTimersByTime(500) })
+    expect(slot('c1')).toHaveAttribute('data-raised', 'true')
+    expect(heard()).toEqual(['cardPick'])
+    rest()
+    move(FOE)
+    expect(slot('c1')).toHaveAttribute('data-dragging', 'true')
+    expect(heard()).toEqual(['cardPick'])
+    up(LOW)
+    expect(heard()).toEqual(['cardPick', 'cardDown'])
+  })
+
+  it('右ボタンで強化した時の内容を見ると、札をめくる音が小さく鳴る', () => {
+    open()
+    fireEvent.pointerDown(slot('c1'), { pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 2 })
+    expect(stand.sound.se.mock.calls).toEqual([['flip', { volume: 0.5, pan: 0, lift: 0 }]])
+  })
+
+  it('自分の番ではない間は、つかめないので持ち上げる音は鳴らない。カーソルを合わせて読む時の音は鳴る', () => {
+    open({ locked: true })
+    drag('c1', FOE)
+    expect(heard()).toEqual([])
+    rest()
+    hover('c2')
+    expect(heard()).toEqual(['cardTouch'])
   })
 })
 
