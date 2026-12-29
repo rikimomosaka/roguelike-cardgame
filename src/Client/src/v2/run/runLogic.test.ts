@@ -255,7 +255,7 @@ describe('場面ごとの、世界の場所', () => {
 
   it('報酬は、手に入れた場所で受け取る', () => {
     expect(scenePlace(snapshot({}).run, 'Enemy', 'reward', false).place).toBe('field1')
-    expect(scenePlace(snapshot({}).run, 'Treasure', 'reward', false).place).toBe('treasure')
+    expect(scenePlace(snapshot({}).run, 'Treasure', 'reward', false).place).toBe('treasure_forest')
     expect(scenePlace(snapshot({ activeEvent: event }).run, 'Event', 'reward', false).place).toBe('event:x')
   })
 })

@@ -1,6 +1,7 @@
 // src/Client/src/v2/fx/chestPaint.ts
 // 宝箱を、ドットで打つ。中の物がよいほど、開くまでに何度も跳ね、すき間からもれる光の色が変わっていく。
 // 純粋関数だけ（いつ何を鳴らすか・どこに置くかは run/Chest.tsx）。
+import type { ChestDesign } from '../../presentation/actScenery'
 import { bayer, type Paint } from '../ui/pixelArt'
 import { LUCK_TONE, type Luck } from './luck'
 import { pack, TONE, type Field, type Tone } from './plot'
@@ -15,6 +16,12 @@ const WOOD = inks('#2b1310', '#43201a', '#653022', '#8a4a2c', '#b06a3a', '#d4935
 const GOLD = inks('#3d1f0c', '#7d4a17', '#c08428', '#eebb48', '#ffe596', '#fffdea')
 const VELVET = inks('#2c0916', '#4f1026', '#7d1d38', '#b23a52')
 
+const IRON = inks('#191824', '#35313a', '#545568', '#808391', '#adb7bd', '#e4ebd9')
+const BRONZE = inks('#271820', '#582821', '#934528', '#ba6534', '#dd9155', '#f8c481')
+const MOSS = inks('#152326', '#274331', '#477335', '#82953e', '#afc650')
+const CORD = inks('#341223', '#811629', '#c72b27', '#fc6741', '#ffbf86')
+const QUARTZ = inks('#161531', '#302b5a', '#394d99', '#378fba', '#74d9dc', '#d5fff7')
+const CINDER = inks('#211527', '#4d1d29', '#ac351e', '#eb622d', '#ffb247')
 const HALF = 35
 /** 箱の前の面の上の端と、ふたの下の端。 */
 const RIM = CHEST.footY - 34
@@ -40,16 +47,34 @@ const grain = (x: number, y: number) => {
 }
 
 /** 丸いふたと前板。端を斜めに落として、右の小口を暗くする。 */
-function skin(x: number, v: number, plank: number, light: number): number {
+function skin(design: ChestDesign, x: number, v: number, plank: number, light: number): number {
   const d = Math.abs(x)
   const side = d >= 30 ? (x < 0 ? 0.3 : -1.7) : (x < 0 ? 0.2 : -0.3)
+  if (design === 'shrine') {
+    if (d >= 29) return at(CORD, (d === 29 || d === 34 ? 3 : 1) + side)
+    if (d >= 17 && d < 22) return at(CORD, d === 17 || d === 21 ? 0 : (v + x + 80) % 4 === 0 ? 4 : 2)
+    const warp = (Math.floor((x + 40) / 4) + Math.floor(v / 3)) % 2 === 0
+    return at(WOOD, (warp ? [4, 3, 1][v % 3] : [2, 3, 3, 1][(x + 40) % 4]) + light + side)
+  }
+  if (design === 'cave') {
+    const facet = (d + Math.floor(v / 2)) % 13
+    if (d >= 24 && d <= 27) return at(GOLD, d - 23 + side)
+    return at(QUARTZ, (facet < 2 ? 3 : facet < 8 ? 2 : 1) + side + light * 0.62)
+  }
+  if (design === 'hell') {
+    const ridge = (d + v) % 11
+    const crack = Math.abs(d - (16 + Math.floor(v / 3) + [2, 1, 0, -1, 0, 1][v % 6]))
+    if (crack <= 1) return at(CINDER, crack === 0 ? 3 : 1)
+    return at(IRON, side + (ridge === 0 ? 2 : ridge < 5 ? 1 : 0) + light * 0.6)
+  }
   const band = d >= 24 ? d - 24 : d - 13
   if (band >= 0 && band < 7) {
     if (band === 0 || band === 6) return NIGHT
+    const metal = design === 'forest' ? IRON : GOLD
     const stud = Math.abs(v % 13 - 6) + Math.abs(band - 3)
-    if (stud <= 1) return at(GOLD, v % 13 <= 6 ? 5 : 0)
+    if (stud <= 1) return at(metal, v % 13 <= 6 ? 5 : 0)
     const bevel = x < 0 ? 6 - band : band
-    return at(GOLD, [0, 4, 3, 2.7, 2.3, 1][bevel] + light + side)
+    return at(metal, [0, 4, 3, 2.7, 2.3, 1][bevel] + light + side)
   }
   const row = v % plank
   if (row === plank - 1) return WOOD[0]
@@ -58,7 +83,9 @@ function skin(x: number, v: number, plank: number, light: number): number {
 }
 
 /** 箱を 1 つ打つ。 */
-export function paintChest(field: Field, { open, leak, tone, lean, hop }: ChestPose) {
+export function paintChest(field: Field, { open, leak, tone, lean, hop }: ChestPose, design: ChestDesign = 'basic') {
+  const metal = design === 'forest' || design === 'cave' ? IRON : design === 'hell' ? BRONZE : GOLD
+  const lidHeight = { basic: LID_ROWS, forest: 28, cave: 24, hell: 29, shrine: 20 }[design]
   const { footX, footY } = CHEST
   const [shine, light, body, deep] = TONE[tone]
   const plot = (x: number, y: number, color: number) => {
@@ -80,19 +107,19 @@ export function paintChest(field: Field, { open, leak, tone, lean, hop }: ChestP
       const width = v < 5 ? 7 - Math.floor(v / 2) : 5 + Math.floor((v - 5) / 2)
       for (let x = -width; x <= width; x++) {
         const edge = Math.abs(x) === width || v === 9
-        plot(sign * 26 + x, footY - 9 + v, edge ? NIGHT : at(GOLD, (v === 6 ? 4 : v < 5 ? 1 : 2) - x * 0.23))
+        plot(sign * 26 + x, footY - 9 + v, edge ? NIGHT : at(metal, (v === 6 ? 4 : v < 5 ? 1 : 2) - x * 0.23))
       }
     }
   }
 
   const lifting = Math.min(1, open / 0.45)
   const inside = Math.max(0, (open - 0.45) / 0.55)
-  const lidRows = Math.round(LID_ROWS - 13 * lifting)
+  const lidRows = Math.round(lidHeight - (lidHeight - 12) * lifting)
   const lidBottom = Math.round(RIM - 13 * lifting)
 
   // ---- 開いた後ろに立つ、ふたの裏（天鵞絨の張り）
   if (inside > 0) {
-    const rows = Math.round(9 + 21 * inside)
+    const rows = Math.round(9 + (lidHeight - 10) * inside)
     const bottom = RIM - 8
     for (let v = 0; v <= rows; v++) {
       const y = bottom - v
@@ -101,7 +128,7 @@ export function paintChest(field: Field, { open, leak, tone, lean, hop }: ChestP
       for (let x = -half - 1; x <= half + 1; x++) {
         const edge = Math.min(half - Math.abs(x), rows - v)
         const paint = Math.abs(x) > half || v === rows ? NIGHT
-          : edge < 1 ? at(GOLD, 4) : edge < 3 ? at(GOLD, x > 12 ? 1.6 : 2.8) : edge < 4 ? at(GOLD, 0.4)
+          : edge < 1 ? at(metal, 4) : edge < 3 ? at(metal, x > 12 ? 1.6 : 2.8) : edge < 4 ? at(GOLD, 0.4)
             // 菱形の刺し縫い。下から照らされるので、下ほど明るい。
             : at(VELVET, (1 - u) * 2.6 + ((x + v) % 8 === 0 || (x - v + 800) % 8 === 0 ? -0.9 : 0.3))
         plot(x, y, paint)
@@ -133,7 +160,7 @@ export function paintChest(field: Field, { open, leak, tone, lean, hop }: ChestP
     for (let x = -HALF + cut - 1; x <= HALF - cut; x++) {
       if (x < -HALF + cut || x >= HALF - cut) { plot(x, y, NIGHT); continue }
       const band = v < 4 ? [4.4, 3.4, 2.4, 1][v] : v >= 24 ? [4, 3, 2, 1, 0][v - 24] : -1
-      plot(x, y, band >= 0 ? at(GOLD, band + (x < -24 ? 0.6 : x > 22 ? -0.8 : 0)) : skin(x, v, 10, 0.3 - v * 0.04))
+      plot(x, y, band >= 0 ? at(metal, band + (x < -24 ? 0.6 : x > 22 ? -0.8 : 0)) : skin(design, x, v, 10, 0.3 - v * 0.04))
     }
   }
   for (let x = -HALF - 2; x < HALF + 2; x++) plot(x, footY - 5, NIGHT)
@@ -143,15 +170,65 @@ export function paintChest(field: Field, { open, leak, tone, lean, hop }: ChestP
     for (let v = 0; v < lidRows; v++) {
       const y = lidBottom - lidRows + v
       const u = v / (lidRows - 1)
-      const half = Math.round(HALF + 2 - 13 * Math.max(0, 1 - u / 0.52) ** 2)
+      const slope = design === 'shrine' ? Math.max(0, 5 - v)
+        : design === 'cave' ? Math.max(0, 14 - v) : design === 'hell' ? Math.max(0, 11 - v * 2)
+          : 13 * Math.max(0, 1 - u / 0.52) ** 2
+      const half = Math.round(HALF + 2 - slope)
       const from = Math.round(u * (LID_ROWS - 1))
       for (let x = -half - 1; x <= half; x++) {
         if (x < -half || x >= half || v === 0) { plot(x, y, NIGHT); continue }
         const rim = lidRows - 1 - v
-        const paint = rim < 4 ? at(GOLD, [1, 2.4, 3.6, 4.6][rim] + (x < -24 ? 0.4 : x > 22 ? -0.8 : 0))
-          : v === 1 ? at(GOLD, 4.4) : v === 2 ? at(GOLD, 2.4)
-            : skin(x, from, 8, u < 0.21 ? 1.2 : u < 0.32 ? 1.8 : 0.8 - u * 2)
+        const paint = rim < 4 ? at(metal, [1, 2.4, 3.6, 4.6][rim] + (x < -24 ? 0.4 : x > 22 ? -0.8 : 0))
+          : v === 1 ? at(metal, 4.4) : v === 2 ? at(metal, 2.4)
+            : skin(design, x, from, 8, u < 0.21 ? 1.2 : u < 0.32 ? 1.8 : 0.8 - u * 2)
         plot(x, y, paint)
+      }
+    }
+  }
+
+  // 口の上下は空けておき、光の段階が装飾に埋もれないようにする。
+  const crown = inside > 0 ? RIM - 8 - Math.round(9 + (lidHeight - 10) * inside) : lidBottom - lidRows
+  for (const sign of [-1, 1]) {
+    if (design === 'forest') {
+      // 苔の房と垂れ下がる蔓。開くと房はふたと一緒に奥へ動く。
+      for (let i = 0; i < 28; i++) {
+        const x = sign * (i + 3)
+        const y = crown + Math.max(0, i - 18) - Math.round(grain(i >> 1, sign) * 4)
+        const length = 5 + Math.round(grain(i >> 1, 3) * 5) + (i === 24 || i === 20 ? 6 : 0)
+        for (let j = 0; j < length; j++) {
+          plot(x, y + j, j === 0 || j === length - 1 ? NIGHT : at(MOSS, 4 - j / 2 + grain(i, j)))
+        }
+      }
+      for (let v = 0; v < 13; v++) {
+        plot(sign * 36, 58 + v, MOSS[2])
+        plot(sign * (37 + (v % 4 === 0 ? 1 : 0)), 58 + v, MOSS[v % 4])
+      }
+    } else if (design === 'shrine') {
+      // 組紐の結び目と、金の房。
+      for (let v = 0; v < 22; v++) {
+        const width = v < 9 ? 5 - Math.abs(v - 4) : v < 13 ? 1 : 2 + Math.floor((v - 13) / 3)
+        for (let x = -width; x <= width; x++) {
+          const ink = v === 13 || v === 14 ? GOLD : CORD
+          plot(sign * 19 + x, RIM + 1 + v, Math.abs(x) === width ? NIGHT : at(ink, 3 - (x & 1) - x / 3))
+        }
+      }
+      if (inside <= 0) for (let i = 0; i < 32; i++) for (let j = 0; j < 4; j++) {
+        plot(sign * i, lidBottom - 7 - Math.round(i * i / 160) + j, at(CORD, (i + j) % 4))
+      }
+    } else if (design === 'hell' || design === 'cave') {
+      // 水晶の群晶、または外へ曲がる角。胴にも一対を受ける。
+      const ice = design === 'cave'
+      for (const [base, x0, size] of [[crown + 12, 21, ice ? 22 : 18], [crown + 17, 30, ice ? 17 : 26], [79, 29, ice ? 17 : 21]]) {
+        for (let v = 0; v <= size; v++) {
+          const t = v / size
+          const mid = x0 + Math.round(ice ? 5 * t : 10 * t * t)
+          const radius = Math.round(ice ? Math.min(6, (size - v) * 0.7) : 7 * (1 - t))
+          for (let x = -radius; x <= radius; x++) {
+            const face = x < 0 ? 3 : 1
+            const shade = ice ? face + (t > 0.68 ? 1 : 0) + (x === -1 ? 1 : 0) : face - 1 + (v % 6 === 0 ? 1 : 0)
+            plot(sign * mid + x, base - v, Math.abs(x) === radius || v === 0 ? NIGHT : at(ice ? QUARTZ : BRONZE, shade))
+          }
+        }
       }
     }
   }

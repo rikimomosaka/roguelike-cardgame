@@ -1,7 +1,7 @@
 // src/Client/src/v2/run/scenePlace.ts
 // ランの今の場面が、世界のどこか（背景に出す場所と、その暗さ）を決める。純粋関数だけ。
 import type { RunSnapshotDto, RunStateDto, TileKind } from '../../api/types'
-import { actScenery, battleScenery } from '../../presentation/actScenery'
+import { actScenery, battleScenery, mapConcept } from '../../presentation/actScenery'
 import { actPlace, bossPlace, elitePlace, eventPlace, fieldPlace, relicPlace, type PlaceId } from '../world/places'
 import { currentNode, shownKind, type LayerKind } from './runLogic'
 
@@ -28,7 +28,10 @@ export function fieldsAhead(snapshot: RunSnapshotDto): PlaceId[] {
   const kinds: TileKind[] = here
     ? [here, ...map.nodes.filter(node => here.outgoingNodeIds.includes(node.id))].map(node => shownKind(node, run))
     : ['Enemy']
-  return [...new Set(kinds.map(kind => fightPlace(kind, run)))]
+  const ahead = kinds.map(kind => kind === 'Treasure' ? mapConcept(run).treasure : fightPlace(kind, run))
+  const event = runEventPlace(run)
+  if (event) ahead.push(event)
+  return [...new Set(ahead)]
 }
 
 export function scenePlace(run: RunStateDto, kind: TileKind, layer: LayerKind | null, inBattle: boolean): { place: PlaceId; dim: number } {
@@ -45,6 +48,6 @@ export function scenePlace(run: RunStateDto, kind: TileKind, layer: LayerKind | 
     case 'rest': return { place: 'camp', dim }
     // 報酬は、それを手に入れた場所で受け取る。
     // 宝箱の光が壁まで届くように、宝物室は暗くしない（もともと暗い絵）。
-    case 'reward': return kind === 'Treasure' && !story ? { place: 'treasure', dim: 0 } : { place: story ?? field, dim }
+    case 'reward': return kind === 'Treasure' && !story ? { place: mapConcept(run).treasure, dim: 0 } : { place: story ?? field, dim }
   }
 }

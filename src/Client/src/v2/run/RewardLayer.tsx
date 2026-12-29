@@ -2,6 +2,7 @@
 // 報酬。戦い終えた場所で、左に受け取る物、右にカードの候補を並べて見せる（窓を何枚も開かない）。
 // カードはパックを開けて 1 枚ずつめくり（CardDeal）、宝箱のマスでは、先に箱を開ける（Chest）。
 // 受け取る物が 1 つも無い報酬（イベントのカード報酬）では、左の窓を出さず、カードを真ん中に置く。
+import { mapConcept } from '../../presentation/actScenery'
 import { publicPlay } from '../../publicPlay'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { returnHome } from '../../api/runs'
@@ -263,7 +264,7 @@ export function RewardLayer({ tools, reward, clock, chest = false, desk, onClose
 
   return (
     <Scene title={chest ? '宝箱' : '報酬'} kind="reward" foot={foot}>
-      {chest && <Chest luck={relicLuck(relic?.rarity)} gold={reward.gold} relicId={relicOpen ? reward.relicId : null} opened={wasOpened} fxRef={fxRef} onOpened={openChest} />}
+      {chest && <Chest design={mapConcept(run).chest} luck={relicLuck(relic?.rarity)} gold={reward.gold} relicId={relicOpen ? reward.relicId : null} opened={wasOpened} fxRef={fxRef} onOpened={openChest} />}
       <div ref={layerRef} className="kv-reward" data-cards={reward.cardChoices.length > 0 ? 'true' : undefined} data-chest={chest ? 'true' : undefined} data-loot={hasLoot ? undefined : 'none'}>
         {!sealed && hasLoot && <section className="kv-reward__loot kv-win" aria-label="受け取る物">
           <ul>

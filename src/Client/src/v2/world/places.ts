@@ -87,7 +87,24 @@ const PLACES = {
     // 焚き火の光が地面いっぱいに黄色く飛んでいた（2026-12-25）。絵に描いてある、火のまわりの明るさに近づける。
     glare: { power: 0.5, reach: 0.72 },
   },
-  /** 宝箱のマス: 石造りの宝物室。箱は、空いた床の真ん中に置く。 */
+  // 箱の足元は舞台の (34%, 76%)。広い画面でも板の間・敷石を残す。
+  treasure_shrine: {
+    art: own('places', 'treasure_shrine'), focus: [0.43, 0.73], vanish: [0.59, 0.48], air: 'firefly', light: 0.82, noFire: true,
+    shaft: { x: 46, y: 0, turn: -33, spread: 20, color: [1, 0.75, 0.34], power: 0.18 },
+  },
+  treasure_forest: {
+    art: own('places', 'treasure_forest'), focus: [0.48, 0.64], vanish: [0.51, 0.46], air: 'dust', light: 0.87, noFire: true,
+    shaft: { x: 463, y: 0, turn: 38, spread: 21, color: [0.95, 0.8, 0.48], power: 0.21 },
+  },
+  treasure_cave: {
+    art: own('places', 'treasure_cave'), focus: [0.46, 0.7], vanish: [0.54, 0.51], air: 'spore', light: 0.93, noFire: true,
+    shaft: { x: 38, y: 38, turn: -46, spread: 17, color: [0.28, 0.69, 1], power: 0.22 },
+  },
+  treasure_hell: {
+    art: own('places', 'treasure_hell'), focus: [0.51, 0.59], vanish: [0.46, 0.47], air: 'ember', light: 0.91,
+    glare: { power: 0.65, reach: 0.8 },
+  },
+  /** 登録のない地形用の宝物室。 */
   treasure: {
     art: own('places', 'treasure_room'), focus: [0.5, 0.5], vanish: [0.52, 0.5], air: 'dust', light: 1.3, noFire: true,
     shaft: { x: 476, y: -10, turn: 34, spread: 20, color: [0.72, 0.66, 0.46], power: 0.4 },

@@ -15,13 +15,25 @@ const shrine = {
   } as Partial<Record<TileKind, string>>,
 } as const
 
-const patterns = { 'wa-forest-shrine': shrine, legacy: undefined } as const
 type Act = Pick<RunStateDto, 'currentAct' | 'firstAct'>
 
-export function actScenery({ currentAct, firstAct }: Act) {
-  return currentAct === 1 && firstAct && Object.hasOwn(patterns, firstAct.id)
-    ? patterns[firstAct.id as keyof typeof patterns]
-    : undefined
+// 新しい地形はここへ。箱の意匠・設置場所・イベントの絵を同じ行から選ぶ。
+const concepts = [
+  { act: 1, first: 'wa-forest-shrine', chest: 'shrine', treasure: 'treasure_shrine', scenery: shrine },
+  { act: 1, first: 'legacy', chest: 'forest', treasure: 'treasure_forest' },
+  { act: 2, chest: 'cave', treasure: 'treasure_cave' },
+  { act: 3, chest: 'hell', treasure: 'treasure_hell' },
+] as const
+const basic = { chest: 'basic', treasure: 'treasure' } as const
+
+export function mapConcept({ currentAct, firstAct }: Act) {
+  return concepts.find(entry => entry.act === currentAct && (!('first' in entry) || entry.first === (firstAct?.id ?? 'legacy'))) ?? basic
+}
+export type ChestDesign = ReturnType<typeof mapConcept>['chest']
+
+export function actScenery(run: Act) {
+  const concept = mapConcept(run)
+  return 'scenery' in concept ? concept.scenery : undefined
 }
 
 export function battleScenery(run: Act, kind: TileKind) {
