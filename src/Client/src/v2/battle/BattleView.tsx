@@ -32,6 +32,7 @@ import { ground, standOnGround } from '../world/drift'
 import { LIGHTS, world } from '../world/world'
 import { ActionLog } from './ActionLog'
 import { Actor } from './Actor'
+import { ActorCheck } from './ActorCheck'
 import { comboView, hasPlayableCard, heroOf, skillViews, ultimateNews, type SkillId } from './battleModel'
 import type { Cause, Topic } from './chronicle'
 import { ComboBadge } from './Combo'
@@ -45,6 +46,7 @@ import { EchoClone } from './EchoClone'
 import { Flights } from './Flights'
 import { FloatMark } from './FloatMark'
 import type { Lane } from './floats'
+import { foeSkillsOf, type FoeSkill } from './foeSkills'
 import type { BattleGuide, GuideAction } from './guide'
 import { Hand, type HandGuest } from './Hand'
 import { hudSpot } from './hudSpots'
@@ -61,6 +63,7 @@ import { RecordWindow } from './RecordWindow'
 import { battleSeats, characterOf, heroNameOf, waitingFor, type BattleCompany } from './seats'
 import { createStageFx } from './stageEffects'
 import '../styles/battle.css'
+import '../styles/check.css'
 
 type Props = {
   accountId: string
@@ -79,6 +82,7 @@ type Props = {
 const NO_USES: Record<string, number> = {}
 const NO_FLOATS: readonly LiveFloat[] = []
 const NO_LINKS: readonly CoverLink[] = []
+const NO_SKILLS: ReadonlyMap<string, readonly FoeSkill[]> = new Map()
 /** HP がこの割合を下回ると、曲に鼓動が入って、速くなる。 */
 const DANGER = 0.3
 /** 手が止まってから、曲が静まるまで（続けてカードを使っている間は、鳴り続ける）。 */
@@ -134,6 +138,8 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   const onSettled = guide?.onSettled
   const room = company?.room ?? null
   const tie = useMemo(() => room && { me: room.me, nameOf: room.nameOf }, [room])
+  /** 人の呼び方を決める材料（行動の記録・行動確認）。 */
+  const who = useMemo(() => ({ accountId, characters: characterNames, room }), [accountId, characterNames, room])
   const onControl = company?.onControl
   const onGone = room?.onGone
   const [director] = useState(() => new BattleDirector({
@@ -224,6 +230,8 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   const [topic, setTopic] = useState<Topic | null>(null)
   /** 行動の記録で、見ている人（null = 開いていない）。 */
   const [doer, setDoer] = useState<string | null>(null)
+  /** 行動確認の画面で、見ている人（null = 開いていない）。 */
+  const [checking, setChecking] = useState<string | null>(null)
 
   // 勝った時: 金の光が弾けて、しばらく瞬く。
   const won = snap.banner?.kind === 'victory' ? snap.banner.key : null
@@ -255,13 +263,16 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   const traceable = loggable && snap.record !== 'first'
   if (topic && !traceable) setTopic(null)
   if (doer !== null && !loggable) setDoer(null)
-  // 行動の記録を見ている間は、ほかの人の行動を流さずに待つ。
+  // 行動確認も同じ。ルームで、見ている間にターンが解決したら、閉じて戦場へ戻る。
+  if (checking !== null && (!loggable || snap.called)) setChecking(null)
+  // 行動の記録・行動確認を見ている間は、ほかの人の行動を流さずに待つ。
   const watching = doer !== null
+  const away = watching || checking !== null
   useEffect(() => {
-    if (!watching) return
+    if (!away) return
     director.lookAway()
     return director.lookBack
-  }, [director, watching])
+  }, [away, director])
 
   // 曲の様子: 自分の番で手が止まると静まり、カードを使うと全部が鳴る。
   const danger = !!hero && hero.currentHp > 0 && hero.currentHp / hero.maxHp <= DANGER
@@ -302,6 +313,13 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   // 予約したアタックで減る HP は、予約している間だけ出す（ターンの解決を流している間・前の行動の記録を見ている間は、もう減り始めているので出さない）。
   const reserving = !film.state && playing !== 'turn'
   const foeMarks = useMemo(() => scene ? foeOutlooksOf(scene, reserving) : null, [reserving, scene])
+  // 敵の戦技・奥義（サーバーが送って来た時だけ。主人公の分は、左下のゲージと戦技・奥義のボタンが出す）。
+  const foeSkills = useMemo(() => {
+    if (!scene) return NO_SKILLS
+    const lists = [...scene.enemies, ...scene.allies.filter(actor => actor.definitionId !== 'hero')]
+      .map(actor => [actor.instanceId, foeSkillsOf(actor, scene.turn)] as const).filter(([, list]) => list.length > 0)
+    return lists.length > 0 ? new Map(lists) : NO_SKILLS
+  }, [scene])
 
   // コンボがつながるたびに光が弾け、3 つ以上から切れると、数字が砕ける。動かす人を替えて数が変わった時は、何もしない。
   const comboSpace = useMemo(() => comboRoom(views, places, stage), [places, stage, views])
@@ -504,12 +522,22 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   const recordTip = usePressQuietTip(traceable ? RECORD_TIP : null)
   const logTip = usePressQuietTip(loggable ? LOG_TIP : null)
   const closeLog = useCallback(() => setDoer(null), [])
+  const openCheck = useCallback((actorId: string) => {
+    setVial(null)
+    setChecking(actorId)
+  }, [])
+  const closeCheck = useCallback(() => setChecking(null), [])
+  /** 行動確認から、その人の行動の記録へ移る（戦場で見直す）。 */
+  const replayFromCheck = useCallback((actorId: string) => {
+    setChecking(null)
+    setDoer(actorId)
+  }, [])
 
   const cancelVial = useCallback(() => setVial(null), [])
   const openPile = useCallback((id: PileTab) => setPile(id), [])
 
   // 1〜9・0: 手札、E: READY、Q: 戦技、W: 奥義、A: AUTO。Esc: 狙うのをやめる。
-  const windowOpen = !!pack || !!pile || !!topic || watching || choosing || (!!state && needsSorting(state.backpack)) || snap.trouble !== null
+  const windowOpen = !!pack || !!pile || !!topic || away || choosing || (!!state && needsSorting(state.backpack)) || snap.trouble !== null
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return
@@ -554,6 +582,9 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   const targetEnemy = filming || state.targetEnemyIndex === null ? undefined : state.enemies[state.targetEnemyIndex]?.instanceId
   const targetAlly = filming || state.targetAllyIndex === null ? undefined : state.allies[state.targetAllyIndex]?.instanceId
   const alliesAlive = state.allies.filter(actor => actor.currentHp > 0).length
+  // 「行動確認」は、選んでいる敵と、選んでいる味方（味方が 1 人なら、その人）の頭上に出す。記録を見られる時だけ（自分の番で、ほかの事をしていない時）。
+  const checkable = loggable && !topic && !away
+  const chosenAlly = targetAlly ?? (alliesAlive === 1 ? state.allies.find(actor => actor.currentHp > 0)?.instanceId : undefined)
   /**
    * 足元に魔法陣が出る人。1 つの側に 1 人だけで、選んでいる相手を表す。カードを構えて誰かを指している間は、その人へ移る。
    * 瓶を使う相手を押して選ぶ間だけは、選べる人みんなに出す。
@@ -611,7 +642,8 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
                   action={shown.action?.actorId === view.id ? actionText : null} words={floatsOf(view.id, 'head')}
                   cover={badges.get(view.id) ?? null} coverQuiet={!!vial || !!aim} outlook={outlook?.heroId === view.id ? outlook : null} foe={view.side === 'Enemy' ? foeMarks?.get(view.id) ?? null : null}
                   onPick={vial ? (selectable ? pick : null) : open && (view.side === 'Enemy' || alliesAlive > 1) ? pick : null}
-                  onTrace={traceable ? traceActor : null} />
+                  onTrace={traceable ? traceActor : null} skills={foeSkills.get(view.id) ?? null}
+                  onCheck={checkable && view.id === (view.side === 'Enemy' ? targetEnemy : chosenAlly) ? openCheck : null} />
               )
             })}
             {clone && cloned && home && (
@@ -691,8 +723,11 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
             top={recordTop} whoIsAt={point => whoIsAt(point, 'both')} onTrace={traceLight} />
         )}
         {doer !== null && (
-          <ActionLog state={state} scene={scene} names={{ accountId, characters: characterNames, room }} doerId={doer} seat={seat} onDoer={setDoer} onClose={closeLog} projector={projector} stage={stage}
+          <ActionLog state={state} scene={scene} names={who} doerId={doer} seat={seat} onDoer={setDoer} onClose={closeLog} projector={projector} stage={stage}
             top={recordTop} whoIsAt={point => whoIsAt(point, 'both')} subscribe={subscribe} called={snap.called} />
+        )}
+        {checking !== null && (
+          <ActorCheck state={state} actorId={checking} names={who} onActor={setChecking} onClose={closeCheck} onReplay={replayFromCheck} subscribe={subscribe} />
         )}
         {(pack || (needsSorting(state.backpack) && myTurn && !snap.busy)) && !vial && (
           <BackpackWindow bag={state.backpack} battle boardSize={stage.compact ? PALM_BOARD.battle : undefined} potionUsesThisTurn={state.potionUsesThisTurn} initialId={pack?.initialId} locked={lockedReason ?? undefined}

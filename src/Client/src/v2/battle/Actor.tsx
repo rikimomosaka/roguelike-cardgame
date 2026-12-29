@@ -22,6 +22,7 @@ import { sameBadge, type CoverBadge } from './cover'
 import { CoverMark } from './CoverMarks'
 import type { ActorCue, LiveFloat } from './director'
 import { FloatMark } from './FloatMark'
+import { foeSkillLabel, meterLine, meterText, sameFoeSkills, type FoeSkill } from './foeSkills'
 import { rowsUsed } from './floats'
 import { anchorsOf, SPRITE, SPRITE_FOOT } from './heads'
 import { outlookLabel, outlookMarks, outlookTip, reservedLossLabel, reservedLossTip, sameFoeOutlook, sameOutlook, trendLine, type FoeOutlook, type Outlook } from './outlook'
@@ -70,6 +71,10 @@ type Props = {
   onPick: ((id: string) => void) | null
   /** 体力の棒を押すと、前のターンの記録が開く（見られる時だけ渡す。毎回同じ関数）。 */
   onTrace: ((id: string) => void) | null
+  /** 敵の戦技・奥義（サーバーが送って来た時だけ。頭上の予告の上に、名前とゲージ・次に発動するターンを出す。決まりは foeSkills.ts）。 */
+  skills?: readonly FoeSkill[] | null
+  /** 選んでいる人の頭上に「行動確認」を出す（押せる時だけ渡す。毎回同じ関数）。 */
+  onCheck?: ((id: string) => void) | null
 }
 
 const KO_MS = 940
@@ -223,21 +228,58 @@ function Life({ demo, side, full, shield, incoming, onTrace }: { demo: Character
 const HEAD_BAR = 60, WORD_LINE = 26
 
 /** 上に入りきらない時に、予告の上へ重ねて下げる分（顔・体力の棒までは下げない）。奥の列の人は、体力の棒の上の 1 段（予告と状態）から上へ積む。 */
-function sinkOf(place: Place, intents: readonly IntentDemo[], words: readonly LiveFloat[]): number {
+function sinkOf(place: Place, intents: readonly IntentDemo[], words: readonly LiveFloat[], top: number): number {
   const lines = (place.above === undefined ? Math.max(0, ...intents.map(intent => intent.attack ? toAttackIntentSummarySegments(intent.attack).length : 1)) : 1) * INTENT_LINE
   const foot = place.above === undefined ? place.headY : place.ground - place.above - LIFE_LINE * place.tag
-  const room = (foot - (place.roof ?? HEAD_BAR)) / place.tag - 6 - lines
+  const room = (foot - (place.roof ?? HEAD_BAR)) / place.tag - 6 - lines - top
   const need = Math.max(1, rowsUsed(words)) * WORD_LINE
   return Math.round(Math.min(lines, Math.max(0, need - room)))
 }
 
-function Words({ place, intents, words }: { place: Place; intents: readonly IntentDemo[]; words: readonly LiveFloat[] }) {
+/** top = 予告の上に積んだ、戦技・奥義の札と「行動確認」の高さ（字は、その上から積む）。 */
+function Words({ place, intents, words, top }: { place: Place; intents: readonly IntentDemo[]; words: readonly LiveFloat[]; top: number }) {
   if (words.length === 0) return null
   return (
-    <span className="kv-actor__words" aria-hidden="true" style={{ '--kv-sink': `${sinkOf(place, intents, words)}px` } as CSSProperties}>
+    <span className="kv-actor__words" aria-hidden="true" style={{ '--kv-sink': `${sinkOf(place, intents, words, top)}px` } as CSSProperties}>
       {words.map(item => <FloatMark key={item.key} item={item} hurt={false} />)}
     </span>
   )
+}
+
+// ---------------------------------------------------------------- 頭上の予告の上: 敵の戦技・奥義と「行動確認」
+
+/** 札 1 枚と「行動確認」の高さ（間も入れた数。拡大する前。styles/check.css の .kv-foeskill・.kv-actor__check と同じ）。 */
+const SKILL_LINE = 22, CHECK_LINE = 32
+
+/** 予告の上に積む物の高さ。 */
+const topOf = (skills: number, check: boolean) => skills * SKILL_LINE + (check ? CHECK_LINE : 0)
+
+/**
+ * 敵の戦技・奥義 1 つ（宝石は、味方のゲージの目印と同じ: 戦技 = 水晶、奥義 = 金）。名前の右に、ゲージ型は「今/要る数」、周期型は「あとNターン」。
+ * 発動する時（ゲージが貯まった・このターン）は、数を金色にする。説明は、ポップに出す。
+ */
+function FoeSkillTag({ skill }: { skill: FoeSkill }) {
+  const { meter } = skill
+  const tip = useTooltipTarget(useMemo(() => ({
+    name: `${skill.kind}「${skill.name}」`, statusLine: meterText(meter) ? `(${meterText(meter)})` : undefined,
+    desc: [skill.description, meterLine(meter)].filter(Boolean).join('\n'),
+  }), [meter, skill.description, skill.kind, skill.name]))
+  const due = meter !== null && (meter.mode === 'gauge' ? meter.now >= meter.max : meter.left <= 0)
+  return (
+    <span className="kv-foeskill" data-skill={skill.id} data-due={due ? 'true' : undefined} {...tip} role="img" aria-label={foeSkillLabel(skill)}>
+      <i aria-hidden="true" />
+      <span className="kv-foeskill__name">{skill.name}</span>
+      {meter?.mode === 'gauge' && <PixelNumber key={meter.now} value={`${meter.now}/${meter.max}`} tone="gold" />}
+      {meter?.mode === 'cycle' && <small>{meterText(meter)}</small>}
+    </span>
+  )
+}
+
+const CHECK_TIP = { name: '行動確認', desc: '押すと画面が切り替わり、このキャラの山札・捨札・ゲージ・これまでの行動を見られる。' }
+
+function CheckButton({ name, onPress }: { name: string; onPress: () => void }) {
+  const tip = usePressQuietTip(CHECK_TIP)
+  return <button type="button" className="kv-btn kv-btn--small kv-actor__check" data-kv-sound="on" {...tip} aria-label={`${name}の行動確認`} onClick={onPress}>行動確認</button>
 }
 
 // ---------------------------------------------------------------- 1 人
@@ -263,9 +305,10 @@ function Frame({ children, place, ...data }: { children: ReactNode; place: Place
 /** 字の並びは毎回作り直されるので、中身で比べる（ほかの人の字が出るたびに、全員を描き直さない）。 */
 const sameWords = (a: readonly LiveFloat[], b: readonly LiveFloat[]) => a.length === b.length && a.every((item, index) => item === b[index])
 const same = (before: Props, after: Props) => sameWords(before.words, after.words) && sameBadge(before.cover, after.cover) && sameOutlook(before.outlook, after.outlook) && sameFoeOutlook(before.foe, after.foe)
-  && (Object.keys(after) as (keyof Props)[]).every(key => key === 'words' || key === 'cover' || key === 'outlook' || key === 'foe' || Object.is(before[key], after[key]))
+  && sameFoeSkills(before.skills, after.skills)
+  && (Object.keys(after) as (keyof Props)[]).every(key => key === 'words' || key === 'cover' || key === 'outlook' || key === 'foe' || key === 'skills' || Object.is(before[key], after[key]))
 
-export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, skipped, targeted, circled, aim, act, hit, dashTo, resting, plate, tint, led, action, words, cover, coverQuiet, outlook, foe, onPick, onTrace }: Props) {
+export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, skipped, targeted, circled, aim, act, hit, dashTo, resting, plate, tint, led, action, words, cover, coverQuiet, outlook, foe, onPick, onTrace, skills, onCheck }: Props) {
   const { catalog: cards } = useCardCatalog()
   const { effectiveMotionLevel: level } = usePresentationSettings()
   // 出てきた時から倒れている（途中から続けた）キャラと、演出を省略した間に倒れたキャラは、崩れる動きを見せない（後からも）。
@@ -309,6 +352,16 @@ export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, sk
   const sprite = <Sprite demo={demo} side={side} slot={slot} dead={dead} resting={resting} act={act} hurt={hurt} />
   // かばわれている印は、頭上の物（予告・体力）のいちばん上に、頭の真上へ出す。
   const mark = cover ? <CoverMark badge={cover} quiet={coverQuiet === true} /> : null
+  // 予告の上に積む物: 敵の戦技・奥義の札と、選んでいる人の「行動確認」。字とかばう印は、その上へ上げる（--kv-top）。
+  const tags = skills ?? []
+  const checkable = !!onCheck
+  const topHeight = topOf(tags.length, checkable)
+  const stack = topHeight > 0 && (
+    <div className="kv-actor__top" data-flow={above === undefined ? undefined : 'true'}>
+      {onCheck && <CheckButton name={demo.charName ?? demo.name} onPress={() => onCheck(id)} />}
+      {tags.map(skill => <FoeSkillTag key={skill.key} skill={skill} />)}
+    </div>
+  )
 
   return (
     <Frame place={place} data-side={side} data-phase={demo.phase} data-target={targeted && !dead ? 'true' : undefined} data-aim={aim ?? undefined}
@@ -340,9 +393,10 @@ export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, sk
           {(demo.disruption ?? 0) > 0 && <span className="kv-actor__dizzy" style={{ left: headX, top: headTop - 2 }} aria-hidden="true"><i /><i /><i /></span>}
           {above === undefined ? (
             <>
-              <div className="kv-actor__over" data-covered={mark ? 'true' : undefined} style={{ left: headX, bottom: -headTop + 6, maxWidth: Math.max(112, Math.round(place.overRoom) - 6) }}>
+              <div className="kv-actor__over" data-covered={mark ? 'true' : undefined} style={{ left: headX, bottom: -headTop + 6, maxWidth: Math.max(112, Math.round(place.overRoom) - 6), '--kv-top': topHeight > 0 ? `${topHeight}px` : undefined } as CSSProperties}>
                 {plans}
-                <Words place={place} intents={demo.intents ?? []} words={words} />
+                {stack}
+                <Words place={place} intents={demo.intents ?? []} words={words} top={topHeight} />
                 {mark}
               </div>
               <div className="kv-actor__under">
@@ -353,8 +407,9 @@ export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, sk
             </>
           ) : (
             <div className="kv-actor__under" data-above="true" data-covered={mark ? 'true' : undefined} style={{ left: headX, bottom: above }}>
-              <Words place={place} intents={demo.intents ?? []} words={words} />
+              <Words place={place} intents={demo.intents ?? []} words={words} top={topHeight} />
               {mark}
+              {stack}
               {(plans.length > 0 || demo.buffs.length > 0 || lined) && (
                 <div className="kv-actor__line">
                   {/* 盾がある時は、盾と印を先に置いて 1 段目に残す（入りきらない予告のほうを上の段へ）。 */}
