@@ -478,6 +478,27 @@ export type CombatActorDto = {
   intent: IntentDto | null
   /** 操作する主人公によって異なる場合だけ、サーバーで計算した敵の予告。 */
   intentByMember?: Record<string, IntentDto>
+  /** 敵の戦技・奥義（持たない敵・送らないサーバーでは、無いか空。画面は、ある時だけ出す。読むのは v2/battle/foeSkills.ts）。 */
+  skills?: EnemySkillDto[] | null
+}
+
+/**
+ * 敵の戦技・奥義 1 件。ボス・中ボスは、戦技と奥義の両方を持てる。
+ * ゲージ型（mode = gauge）は gauge が gaugeMax に届くと発動して、ゲージを使う。周期型（mode = turnCycle）は cycleTurns ターンごとに発動する。
+ */
+export type EnemySkillDto = {
+  /** technique = 戦技、ultimate = 奥義。 */
+  kind: 'technique' | 'ultimate'
+  name: string
+  /** 説明の文（カードの説明と同じ書き方）。 */
+  description?: string | null
+  mode: 'gauge' | 'turnCycle'
+  /** ゲージ型: 今のゲージと、発動に要るゲージ。 */
+  gauge?: number | null
+  gaugeMax?: number | null
+  /** 周期型: 何ターンごとか（例 3）と、次に発動するターンの番号（BattleStateDto.turn と同じ数え方）。 */
+  cycleTurns?: number | null
+  nextTurn?: number | null
 }
 
 export type PackPosition = { x: number; y: number; rotation?: number }
