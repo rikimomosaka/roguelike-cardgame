@@ -67,7 +67,7 @@ test('one player leads two heroes: relics, hands and AUTO per hero, and rewards 
   await turn(page, 2)
 
   // 前のターンにだれが何をしたかは、「行動の記録」に残っている（2 人とも）。
-  await page.getByRole('button', { name: '行動の記録', exact: true }).click()
+  await page.getByRole('button', { name: 'LOG（行動の記録）', exact: true }).click()
   const log = page.getByRole('dialog', { name: '行動の記録' })
   await log.getByRole('group', { name: 'だれの行動を見るか' }).getByRole('button', { name: new RegExp(SHION) }).click()
   await expect(log.locator('.kv-rec__chip').first()).toBeVisible()
@@ -143,7 +143,7 @@ test('two people gather by number: votes, each other\'s cards, and a guest who d
   expect((await hand(host.page)).filter(id => before.includes(id))).toEqual([])
   await guest.page.keyboard.press('1')
   await expect.poll(async () => (await hand(guest.page)).includes(before[0])).toBe(false)
-  await host.page.getByRole('button', { name: '行動の記録', exact: true }).click()
+  await host.page.getByRole('button', { name: 'LOG（行動の記録）', exact: true }).click()
   const log = host.page.getByRole('dialog', { name: '行動の記録' })
   await log.getByRole('group', { name: 'だれの行動を見るか' }).getByRole('button', { name: new RegExp(`${guest.id}|${SHION}`) }).click()
   await expect(log.locator('.kv-rec__chip[data-kind="card"]').first()).toBeVisible()

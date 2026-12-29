@@ -22,9 +22,8 @@ import { themeOf } from '../ui/heroThemes'
 import { useKitOver } from '../ui/useKit'
 import { Toast } from '../ui/kv'
 import { useLessonArt } from '../ui/lessonArt'
-import { useKvSound, usePressQuietTip } from '../ui/kvHooks'
+import { useKvSound } from '../ui/kvHooks'
 import { PartyStrip, PartyWait } from '../ui/PartyStrip'
-import { PixelNumber } from '../ui/PixelNumber'
 import { wakeRelic } from '../ui/relicWake'
 import { preloadCloseups } from '../ui/standing'
 import { PALM_BOARD, useStageSize } from '../ui/useStageSize'
@@ -34,7 +33,7 @@ import { LIGHTS, world } from '../world/world'
 import { ActionLog } from './ActionLog'
 import { Actor } from './Actor'
 import type { Face } from './ActorFace'
-import { comboView, hasPlayableCard, heroOf, skillViews, ultimateNews, type SkillId } from './battleModel'
+import { comboView, hasPlayableCard, heroOf, skillViews, ultimateNews, type BattleTurn, type SkillId } from './battleModel'
 import type { Cause, Topic } from './chronicle'
 import { ComboBadge } from './Combo'
 import { cloneSpot } from './clone'
@@ -64,7 +63,8 @@ import { Projector } from './projector'
 import { RecordWindow } from './RecordWindow'
 import { battleSeats, characterOf, heroNameOf, waitingFor, type BattleCompany } from './seats'
 import { createStageFx } from './stageEffects'
-import { deskLookOf, WATCH_LOCK, watchableOf, watchedFoeSkills, watchedSkills } from './takeover'
+import { StatusList } from './StatusList'
+import { deskLookOf, usesGauge, WATCH_LOCK, watchableOf, watchedFoeSkills, watchedSkills } from './takeover'
 import { TakeoverBar } from './TakeoverBar'
 import { useTakeover } from './useTakeover'
 import '../styles/battle.css'
@@ -82,6 +82,8 @@ type Props = {
   guide?: BattleGuide
   /** 何人かで戦う時の、旅の画面とのつなぎ。 */
   company?: BattleCompany
+  /** 今見せているターン（上の帯の真ん中の「TURN N」。旅の帯が出す）。戦闘を離れたら null。 */
+  onTurn?: (turn: BattleTurn | null) => void
 }
 
 const NO_USES: Record<string, number> = {}
@@ -97,8 +99,6 @@ const SORT_FIRST = '外の品を片付けてください'
 /** 足元から体力の棒の下までと、記録の窓までの間。 */
 const LIFE_END = 34
 const RECORD_GAP = 6
-const RECORD_TIP = { name: '前のターンの記録', desc: '押すと、直前のターンに起きた事を、元から順にたどれる。' }
-const LOG_TIP = { name: '行動の記録', desc: '味方と敵が使ったカード・ポーション・戦技・奥義を、ターンごとに見られる。選ぶと、戦場でもう一度見せる。' }
 /** ほかの人が使った札を出す高さ: 頭の上へこれだけ。ただし、上に並ぶ隊の札には掛けない。 */
 const ASIDE_RISE = 104
 const ASIDE_TOP = 176
@@ -119,7 +119,7 @@ function resourcesOf(state: BattleStateDto, actor: CombatActorDto) {
   return enemy && { handCount: enemy.handCount, energy: enemy.energy, energyPerTurn: enemy.energyPerTurn, drawPerTurn: enemy.drawPerTurn }
 }
 
-export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolved, guide, company }: Props) {
+export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolved, guide, company, onTurn }: Props) {
   const stage = useStageSize()
   const sound = useKvSound()
   const { effectiveMotionLevel: motion, flashesEnabled } = usePresentationSettings()
@@ -234,6 +234,10 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   const [topic, setTopic] = useState<Topic | null>(null)
   /** 行動の記録で、見ている人（null = 開いていない）。 */
   const [doer, setDoer] = useState<string | null>(null)
+  /** 状態の一覧（「etc…」を押した人。null = 開いていない）。 */
+  const [listed, setListed] = useState<string | null>(null)
+  const openStatuses = useCallback((id: string) => setListed(id), [])
+  const closeStatuses = useCallback(() => setListed(null), [])
 
   // 勝った時: 金の光が弾けて、しばらく瞬く。
   const won = snap.banner?.kind === 'victory' ? snap.banner.key : null
@@ -255,6 +259,8 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   const cpu = participant?.controllerKind === 'Cpu'
   const showing = playing === 'turn' || playing === 'auto' || playing === 'start'
   const choosing = !!state?.pendingCardPlay
+  // 状態の一覧は、ターンの解決が始まったら閉じる（解決は、戦場で見せる）。
+  if (listed !== null && showing) setListed(null)
   const myTurn = !!state && state.phase === 'PlayerInput' && state.outcome === 'Pending' && !showing
   const open = myTurn && !ready && !cpu && !choosing && !fallen
   // かばう（ガーディアンのクラス特性）: かばう相手は、ガーディアンを動かす人が選択状態にしている味方（専用のボタンは無い。決まりは cover.ts）。
@@ -285,6 +291,11 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
     director.lookAway()
     return director.lookBack
   }, [away, director])
+  // 上の帯の真ん中の「TURN N」（旅の帯が出す）。行動の記録を見せ直している間は、そのターン。行動確認の間は、旅の帯の代わりに出る帯（TakeoverBar）が出す。
+  const turnShown = scene?.turn ?? null
+  const turnFilm = film.state !== null && !taking
+  useEffect(() => { onTurn?.(turnShown === null ? null : { turn: turnShown, film: turnFilm }) }, [onTurn, turnFilm, turnShown])
+  useEffect(() => () => onTurn?.(null), [onTurn])
 
   // 曲の様子: 自分の番で手が止まると静まり、カードを使うと全部が鳴る。
   const danger = !!hero && hero.currentHp > 0 && hero.currentHp / hero.maxHp <= DANGER
@@ -552,10 +563,12 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
     fx.current?.comet(start, bodyOf(target), { tone: 'gold', life: 380, arc: -60 })
     fx.current?.ring(bodyOf(target), { tone: 'gold', from: 12, radius: 70, delay: 360 })
   }, [flashesEnabled, motion])
-  // ボタンが引っ込む間は、出したままの説明も消す。
-  const recordTip = usePressQuietTip(traceable ? RECORD_TIP : null)
-  const logTip = usePressQuietTip(loggable ? LOG_TIP : null)
   const closeLog = useCallback(() => setDoer(null), [])
+  /** LOG から「前のターン」の記録（何が何を起こしたか）へ移る。 */
+  const logToRecord = useCallback(() => {
+    setDoer(null)
+    setTopic('all')
+  }, [])
   /** 解除する。山の窓を開いていたら、一緒に閉じる（その人の山を、自分の画面に残さない）。 */
   const closeCheck = useCallback(() => {
     setPile(null)
@@ -566,7 +579,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   const openPile = useCallback((id: PileTab) => setPile(id), [])
 
   // 1〜9・0: 手札、E: READY、Q: 戦技、W: 奥義、A: AUTO。Esc: 狙うのをやめる。
-  const windowOpen = !!pack || !!pile || !!topic || away || choosing || (!!state && needsSorting(state.backpack)) || snap.trouble !== null
+  const windowOpen = !!pack || !!pile || !!topic || listed !== null || away || choosing || (!!state && needsSorting(state.backpack)) || snap.trouble !== null
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return
@@ -575,8 +588,8 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
         setVial(null)
         return
       }
-      // 行動確認は、Esc で解除する（山の窓を開いている間は、先にその窓が閉じる）。
-      if (event.key === 'Escape' && taking && !pile) {
+      // 行動確認は、Esc で解除する（山の窓・状態の一覧を開いている間は、先にその窓が閉じる）。
+      if (event.key === 'Escape' && taking && !pile && listed === null) {
         event.preventDefault()
         closeCheck()
         return
@@ -597,7 +610,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [accountId, castSkill, closeCheck, pile, playCard, pressAuto, pressReady, state, taking, vial, windowOpen])
+  }, [accountId, castSkill, closeCheck, listed, pile, playCard, pressAuto, pressReady, state, taking, vial, windowOpen])
 
   // ------------------------------------------------------------ 描く
 
@@ -624,7 +637,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   const alliesAlive = table.allies.filter(actor => actor.currentHp > 0).length
   // 「行動確認」は、選んでいる敵と、選んでいる味方の頭上に出す。操作しているキャラには出さない（自分の画面で全部見える）。席（カードの記録）を持たない人にも出さない（takeover.ts）。
   // 出すのは、記録を見られる時だけ（自分の番で、ほかの事をしていない時）。行動確認の間は、見ている人の頭上に「解除」を出す。
-  const checkable = loggable && !topic && !away && !pack && !pile && !snap.busy && !snap.autoReserved && playing === null && !needsSorting(state.backpack)
+  const checkable = loggable && !topic && !away && !pack && !pile && listed === null && !snap.busy && !snap.autoReserved && playing === null && !needsSorting(state.backpack)
   const checkOf = (view: ActorView) => {
     if (watch) return view.id === watch.actorId ? closeCheck : null
     if (!checkable || view.id !== (view.side === 'Enemy' ? targetEnemy : targetAlly)) return null
@@ -662,6 +675,8 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   /** 記録の窓の上の端。 */
   const recordTop = Math.round(fieldLayout(stage).ground + 10 + (LIFE_END - 10) * tag + RECORD_GAP)
   const waiting = room && (room.notice ?? waitingFor(state, { playing, ready, fallen, host: room.host }))
+  /** 状態の一覧を開いている人（倒れた・いなくなった時は、閉じる）。 */
+  const listedView = listed !== null ? views.find(view => view.id === listed && !view.dead && view.demo.buffs.length > 0) : undefined
 
   return (
     // 「攻撃の基本」などの絵違いは、今見ている人の物で出す: ふだんは操作しているキャラ、行動確認の間は、見ている主人公。敵と、敵を呼んだ仲間の札は、その敵のドット絵で出す。
@@ -697,7 +712,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
                   cover={badges.get(view.id) ?? null} coverQuiet={!!vial || !!aim} outlook={outlook?.heroId === view.id && (!watch || watchedHero) ? outlook : null} foe={view.side === 'Enemy' ? foeMarks?.get(view.id) ?? null : null}
                   onPick={taking ? null : vial ? (selectable ? pick : null) : open && (view.side === 'Enemy' || alliesAlive > 1) ? pick : null}
                   onTrace={traceable ? traceActor : null}
-                  onCheck={checkOf(view)} ceiling={checkCeiling(place, stage)} watched={watch?.actorId === view.id} />
+                  onCheck={checkOf(view)} ceiling={checkCeiling(place)} watched={watch?.actorId === view.id} onStatuses={openStatuses} />
               )
             })}
             {clone && cloned && home && (
@@ -730,7 +745,8 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
         {/* ここから下の手元の道具は、行動確認の間、見ている人の物を映す（table）。読めるが、使えない（lockedReason・各操作の入口）。 */}
         <ComboBadge state={table} combo={comboView(table, taking ? watchedActor : undefined)} room={comboSpace} stage={stage} />
         <PowerConsole state={table} skills={deskSkills} stage={stage} theme={deskTheme} onSkill={castSkill} onTrace={traceable ? () => setTopic('gauge') : null} owner={taking ? watchedActor : undefined}
-          noGauge={taking && !watchedHero && deskSkills.length === 0} />
+          noGauge={taking && !watchedHero && !usesGauge(deskSkills)}
+          onLog={guide || taking ? undefined : loggable && hero ? () => setDoer(hero.instanceId) : null} />
         <Pile id="draw" count={counts?.drawPileCount ?? table.drawPile.length} stage={stage} onOpen={counts ? undefined : openPile} />
         <Pile id="exhaust" count={counts?.exhaustPileCount ?? table.exhaustPile.length} stage={stage} onOpen={counts ? undefined : openPile} />
         <Pile id="discard" count={counts?.discardPileCount ?? table.discardPile.length} stage={stage} onOpen={counts ? undefined : openPile} />
@@ -754,11 +770,6 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
           <TakeoverBar watch={watch} name={watchName} face={watchFace} desk={deskLook.kind} hiddenHand={counts?.handCount ?? 0} onToggle={take.toggle} onRestart={take.restart} onBack={take.back} onForward={take.forward}
             onRetry={take.retry} onClose={closeCheck} />
         )}
-        <div className="kv-turnbar">
-          {traceable && <button type="button" className="kv-btn kv-btn--small" {...recordTip} onClick={() => setTopic('all')}>前のターン</button>}
-          {loggable && hero && <button type="button" className="kv-btn kv-btn--small" aria-label="行動の記録" {...logTip} onClick={() => setDoer(hero.instanceId)}><span>行動<span>の記録</span></span></button>}
-          <p className="kv-turnmark" aria-label={taking ? `ターン ${state.turn} の${watchName}の画面を見ています` : filming ? `ターン ${scene.turn} の行動を見ています` : `ターン ${state.turn}`}><span aria-hidden="true">{(filming || taking) && <em>{taking ? '行動確認' : '再生中'}</em>}ターン<PixelNumber key={scene.turn} value={scene.turn} /></span></p>
-        </div>
         {cpu && participant?.pendingControllerKind !== 'Human' && !showing && !fallen && !taking && (
           <button type="button" className="kv-btn kv-btn--key kv-takeback" onClick={() => { if (room) room.onTakeBack(); else director.takeBack() }}>手動に戻す</button>
         )}
@@ -793,8 +804,9 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
         )}
         {doer !== null && (
           <ActionLog state={state} scene={scene} names={who} doerId={doer} seat={seat} onDoer={setDoer} onClose={closeLog} projector={projector} stage={stage}
-            top={recordTop} whoIsAt={point => whoIsAt(point, 'both')} subscribe={subscribe} called={snap.called} />
+            top={recordTop} whoIsAt={point => whoIsAt(point, 'both')} subscribe={subscribe} called={snap.called} onTrace={traceable ? logToRecord : null} />
         )}
+        {listedView && <StatusList name={listedView.demo.charName ?? listedView.demo.name} buffs={listedView.demo.buffs} onClose={closeStatuses} />}
         {(pack || (needsSorting(state.backpack) && myTurn && !snap.busy)) && !vial && !taking && (
           <BackpackWindow bag={state.backpack} battle boardSize={stage.compact ? PALM_BOARD.battle : undefined} potionUsesThisTurn={state.potionUsesThisTurn} initialId={pack?.initialId} locked={lockedReason ?? undefined}
             onEdit={director.editPack} onUse={(id) => { const item = state.backpack.items.find(entry => entry.id === id); if (item) drinkVial(item) }}

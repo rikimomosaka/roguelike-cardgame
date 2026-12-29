@@ -75,7 +75,23 @@ test('a first visit opens the pixel-fantasy UI, and the same battle goes on in t
   page.on('request', request => {
     if (request.method() !== 'GET' && request.url().includes('/battle')) commands.push(request.url())
   })
-  await page.getByRole('button', { name: '前のターン', exact: true }).click()
+  // 入口は、エナジーと山札の間の「LOG」（行動の記録）の窓の見出し。右上の「前のターン」「行動の記録」「ターン」は無くした。
+  await expect(page.locator('.kv-turnbar, .kv-turnmark, .kv-head__heart')).toHaveCount(0)
+  const logButton = page.getByRole('button', { name: 'LOG（行動の記録）', exact: true })
+  const boxOf = async (selector: string) => (await page.locator(selector).first().boundingBox())!
+  const [energyBox, logBox, drawBox] = [await boxOf('.kv-energy'), await boxOf('.kv-logbtn'), await boxOf('.kv-pile[data-pile="draw"]')]
+  expect(energyBox.y + energyBox.height).toBeLessThanOrEqual(logBox.y + 1)
+  expect(logBox.y + logBox.height).toBeLessThanOrEqual(drawBox.y + 1)
+  // 上の帯の真ん中に「TURN 2」。
+  const stageBox = await boxOf('.kv-stage')
+  const turnBox = await boxOf('.kv-head__turn')
+  expect(Math.abs(turnBox.x + turnBox.width / 2 - (stageBox.x + stageBox.width / 2))).toBeLessThan(3)
+  await logButton.click()
+  const log = page.getByRole('dialog', { name: '行動の記録' })
+  await expect(log.getByRole('heading', { name: 'ターン1' })).toBeVisible()
+  await expect(log.getByRole('heading', { name: 'ターン2' })).toBeVisible()
+  await shot(page, '07-log')
+  await log.getByRole('button', { name: '前のターン', exact: true }).click()
   const record = page.getByRole('dialog', { name: 'ターン1に起きた事' })
   await expect(record.locator('.kv-rec__plate').first()).toBeVisible()
   await record.locator('.kv-rec__plate').first().click()

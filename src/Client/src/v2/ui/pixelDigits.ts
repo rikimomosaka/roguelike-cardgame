@@ -1,5 +1,5 @@
 // src/Client/src/v2/ui/pixelDigits.ts
-// 大きな数と、コンボの英字（COMBO・MAX・NEXT・ANY）・READY・攻撃を防いだ時の GUARD／JUST GUARD に使う、2 ドットの太さの字。色は上から下へ変わり、まわりに夜色の縁が付く。
+// 大きな数と、コンボの英字（COMBO・MAX・NEXT・ANY）・READY・上の帯の TURN・攻撃を防いだ時の GUARD／JUST GUARD に使う、2 ドットの太さの字。色は上から下へ変わり、まわりに夜色の縁が付く。
 import { bitmap, copy, dot, mixPaint, outline, type Bitmap, type Paint } from './pixelArt'
 
 const GLYPHS = {

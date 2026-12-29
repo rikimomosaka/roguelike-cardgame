@@ -7,6 +7,7 @@ import { CardStatProvider } from '../../components/CardStatRefs'
 import { useAudio } from '../../audio'
 import { useAccount } from '../../context/AccountContext'
 import { usePresentationSettings } from '../../presentation'
+import type { BattleTurn } from '../battle/battleModel'
 import { BattleView } from '../battle/BattleView'
 import { readyVoice } from '../audio/voice'
 import { FxCanvas } from '../fx/FxCanvas'
@@ -70,6 +71,7 @@ export function LessonScreen({ onExit }: { onExit: () => void }) {
   /** menu = 設定（音の行と「終了」）。quit = 終了するかを確かめる窓。 */
   const [panel, setPanel] = useState<'menu' | 'quit' | 'hero' | 'deck' | null>(null)
   const [hp, setHp] = useState<{ current: number; max: number } | null>(null)
+  const [turn, setTurn] = useState<BattleTurn | null>(null)
   /** 案内の帯を、下に出している（押す所が、上の方にある）。 */
   const [low, setLow] = useState(false)
   const placeBand = useCallback((box: Box | null) => setLow(now => bandLow(box, stageNow(), now)), [])
@@ -182,14 +184,14 @@ export function LessonScreen({ onExit }: { onExit: () => void }) {
               </Scene>
             )}
             {trip && scene === 'battle' && (
-              <BattleView accountId={accountId} snapshot={trip} kind="Elite" onReady={lesson.battleShown} onHp={setHp} onResolved={nothing} guide={coach} />
+              <BattleView accountId={accountId} snapshot={trip} kind="Elite" onReady={lesson.battleShown} onHp={setHp} onResolved={nothing} guide={coach} onTurn={setTurn} />
             )}
             {tools && scene === 'reward' && (
               <RewardLayer tools={tools} reward={reward} clock={NO_CLOCK} desk={desk} onClose={() => lesson.notNow('leave')}
                 onDealt={lesson.cardsDealt} onRevealed={lesson.summonRevealed} onPassed={lesson.summonPassed} />
             )}
             {run && scene !== 'arrive' && scene !== 'farewell' && (
-              <RunHeader run={run} hp={scene === 'battle' ? hp : null} inBattle={scene === 'battle'}
+              <RunHeader run={run} hp={scene === 'battle' ? hp : null} inBattle={scene === 'battle'} turn={scene === 'battle' ? turn : null}
                 onHero={() => setPanel('hero')} onDeck={() => setPanel('deck')} onPack={() => lesson.notNow('pack')} onMenu={openMenu} />
             )}
 

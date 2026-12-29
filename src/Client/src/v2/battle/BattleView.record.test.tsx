@@ -7,11 +7,11 @@ import type { BattleStateDto, CombatSourceDto, RunSnapshotDto } from '../../api/
 import { TooltipHost } from '../../components/Tooltip'
 import { BattleView } from './BattleView'
 import type { BattleGuide } from './guide'
-import { actor, card, participant, response, state, step } from './testBattle'
+import { actor, card, journalOf, participant, response, state, step } from './testBattle'
 
 vi.mock('../../api/battle', () => ({
   autoPlayBattle: vi.fn(), createBattleCommandId: (kind: string) => `id-${kind}`, editBattleBackpack: vi.fn(), endTurn: vi.fn(),
-  finalizeBattle: vi.fn(), getBattle: vi.fn(), playCard: vi.fn(), resolveCardChoice: vi.fn(), setBattleController: vi.fn(),
+  finalizeBattle: vi.fn(), getBattle: vi.fn(), getBattleReplay: vi.fn(), playCard: vi.fn(), resolveCardChoice: vi.fn(), setBattleController: vi.fn(),
   setBattleReady: vi.fn(), setBattleTarget: vi.fn(), startBattle: vi.fn(), usePotion: vi.fn(), useTacticalSkill: vi.fn(), useUltimateSkill: vi.fn(),
 }))
 vi.mock('../../hooks/useCardCatalog', () => {
@@ -56,10 +56,12 @@ const pass = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync
 const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)]
 const lit = () => all('[data-kv-lit]').map(({ dataset }) => dataset.actorId ?? dataset.instanceId)
 /** サーバーへ送った命令の数（状態を読むだけの物は数えない）。 */
-const sent = () => Object.entries(mocked).reduce((sum, [name, fn]) => sum + (vi.isMockFunction(fn) && name !== 'getBattle' ? fn.mock.calls.length : 0), 0)
+const sent = () => Object.entries(mocked).reduce((sum, [name, fn]) => sum + (vi.isMockFunction(fn) && !/^getBattle/.test(name) ? fn.mock.calls.length : 0), 0)
 
 async function open(current: BattleStateDto, guide?: BattleGuide) {
   mocked.getBattle.mockResolvedValue(current)
+  // 「前のターン」へは、LOG の窓を通って行く。その窓が読む行動の記録は、空でよい。
+  mocked.getBattleReplay.mockResolvedValue(journalOf([]))
   render(
     <TooltipHost>
       <div className="kv-stage kv-app"><BattleView accountId="player" snapshot={SNAPSHOT} kind="Enemy" onReady={vi.fn()} onHp={vi.fn()} onResolved={vi.fn()} guide={guide} /></div>
@@ -79,7 +81,11 @@ const press = (target: Element, at = { clientX: 5, clientY: 5 }) => {
   fireEvent.pointerUp(target, at)
   fireEvent.click(target, at)
 }
-const readOf = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
+const readOf = (name: string | RegExp) => {
+  // 「前のターン」は、左下の「LOG」の窓の見出しから開く（右上のボタンは無くした）。
+  if (name === '前のターン') fireEvent.click(screen.getByRole('button', { name: 'LOG（行動の記録）' }))
+  fireEvent.click(screen.getByRole('button', { name }))
+}
 
 beforeEach(() => {
   vi.useFakeTimers()

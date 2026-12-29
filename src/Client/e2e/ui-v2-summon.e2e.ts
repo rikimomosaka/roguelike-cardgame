@@ -119,7 +119,7 @@ test('a summoned ally stands behind the hero without moving anyone, and acts in 
   await watchTurn(page, page.locator(`.kv-actor[data-actor-id="${unit.id}"]`), 'ally')
 
   // 呼んだターンの中で、もう行動を決めている。
-  await page.getByRole('button', { name: '行動の記録', exact: true }).click()
+  await page.getByRole('button', { name: 'LOG（行動の記録）', exact: true }).click()
   const log = page.getByRole('dialog', { name: '行動の記録' })
   await log.getByRole('group', { name: 'だれの行動を見るか' }).getByRole('button').nth(1).click()
   await expect(log.locator('.kv-rec__chip').first()).toBeVisible()

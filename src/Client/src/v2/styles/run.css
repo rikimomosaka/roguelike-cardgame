@@ -36,8 +36,12 @@
 .kv-head__face:is(:hover, :focus-visible) > .kv-seatface { box-shadow: 0 0 0 2px var(--kv-gold-hi); }
 .kv-head__face:active { translate: 0 2px; }
 .kv-head__hp { display: flex; align-items: center; gap: 8px; }
-.kv-head__heart { width: 26px; height: 24px; background: var(--kv-heart) center / 26px 24px no-repeat; }
-.kv-head__hp[data-low] .kv-head__heart { animation: kv-pulse 700ms steps(2, jump-none) infinite; }
+/* 戦闘中: 帯の真ん中に「TURN N」（2026-12-29〜。前は、戦場の右上に「ターン N」）。押す物ではないので、下のレリックの説明を邪魔しない。帯の下の縁（8px）を除いた真ん中に置く。 */
+.kv-head__gap { flex: none; height: 1px; pointer-events: none; }
+.kv-head__turn { position: absolute; left: 50%; top: 23px; translate: -50% -50%; margin: 0; pointer-events: none; font-size: 16px; line-height: 1; white-space: nowrap; }
+.kv-head__turn > span { display: flex; align-items: center; gap: 8px; }
+.kv-head__turn .kv-digits:last-child { animation: kv-stamp 220ms steps(4) both; }
+.kv-head__turn em { font-style: normal; color: var(--kv-gold-hi); text-shadow: var(--kv-outline); }
 /* 数字は、棒の真ん中に重ねる（戦場の体力と同じ見せ方）。 */
 .kv-head__life { position: relative; display: block; width: 176px; }
 .kv-head__life > .kv-hp { display: block; height: 20px; }
@@ -489,6 +493,8 @@
 .kv-pack:hover > .kv-pack__art { filter: brightness(1.1); }
 .kv-pack:active > .kv-pack__art { scale: 0.985; }
 .kv-pack:focus-visible { outline: 2px solid var(--kv-crystal); outline-offset: 6px; }
+/* 先バレ: 中にエピック以上がある袋の、まわりに立つ気配（出るかどうかは packShow.ts の PACK_TELL_ODDS）。袋の絵とは別の層で、袋の後ろに置く。袋が降りきるころに出る。 */
+.kv-pack__aura { position: absolute; z-index: -1; pointer-events: none; image-rendering: pixelated; animation: kv-fade 320ms steps(5) backwards 420ms; }
 
 /* 札。袋の後ろから口の上へ出て、席へ広がる。めくれる時は、裏が横につぶれてから、表が開く（長さは packShow.ts と合わせる）。 */
 .kv-deal { position: relative; }

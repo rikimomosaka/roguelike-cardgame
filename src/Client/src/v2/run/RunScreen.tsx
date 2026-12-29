@@ -25,6 +25,7 @@ import { useRoom } from '../../room/RoomContext'
 import { isMyMemberHandedOver, isRoomHost, isRoomRun, seatColor, seatName } from '../../room/roomView'
 import { hasUnclaimedReward } from '../../screens/rewardPresentation'
 import type { KvTrack } from '../audio/songs'
+import type { BattleTurn } from '../battle/battleModel'
 import { BattleView } from '../battle/BattleView'
 import { toStage } from '../battle/grip'
 import type { BattleCompany } from '../battle/seats'
@@ -155,6 +156,7 @@ export function RunScreen({ snapshot: initial, ended, onExitToHub, onFinished, o
   const [veiled, setVeiled] = useState(opening)
   const battleReady = useRef<(() => void) | null>(null)
   const [battleHp, setBattleHp] = useState<Hp | null>(null)
+  const [battleTurn, setBattleTurn] = useState<BattleTurn | null>(null)
   const [windowHost, setWindowHost] = useState<HTMLElement | null>(null)
   /** ルーム: 様子を見ている人。 */
   const [inspected, setInspected] = useState<{ id: string; hp?: Hp } | null>(null)
@@ -600,7 +602,7 @@ export function RunScreen({ snapshot: initial, ended, onExitToHub, onFinished, o
             onReopen={() => setDismissals(current => ({ ...current, [viewed]: NONE_DISMISSED }))} />
         )}
         {battleOn && (
-          <BattleView accountId={accountId} snapshot={snapshot} kind={kind} onReady={notifyBattleReady} onHp={setBattleHp} onResolved={leaveBattle} company={company} />
+          <BattleView accountId={accountId} snapshot={snapshot} kind={kind} onReady={notifyBattleReady} onHp={setBattleHp} onResolved={leaveBattle} company={company} onTurn={setBattleTurn} />
         )}
         {layer === 'relic' && run.activeActStartRelicChoice && (
           <ActStartLayer key={`scene:${viewed}`} tools={tools} relicIds={run.activeActStartRelicChoice.relicIds} onClose={() => closeLayer('relic')} />
@@ -631,7 +633,7 @@ export function RunScreen({ snapshot: initial, ended, onExitToHub, onFinished, o
             </>
           )} />
         )}
-        <RunHeader key={`head:${viewed}`} run={run} hp={battleOn ? battleHp : null} inBattle={battleOn} heldRelics={heldRelics} heldDeck={heldDeck} heldPack={heldPack}
+        <RunHeader key={`head:${viewed}`} run={run} hp={battleOn ? battleHp : null} inBattle={battleOn} turn={battleOn ? battleTurn : null} heldRelics={heldRelics} heldDeck={heldDeck} heldPack={heldPack}
           onHero={() => setPanel('hero')} onDeck={() => setPanel('deck')} onPack={() => setPanel('pack')} onMenu={() => setPanel('menu')}
           onMap={canPeek ? toggleMap : undefined} mapOpen={peeking} />
         {(panel === 'hero' || panel === 'deck') && <DeckViewer key={panel} run={run} start={panel} onClose={() => setPanel(null)} />}

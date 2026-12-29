@@ -50,13 +50,13 @@ function SkillButton({ skill, onUse, onAim, hotkey }: SkillProps) {
     onPointerLeave: (event: PointerEvent) => { if (event.pointerType !== 'mouse') onAim(null) },
   }
   return (
-    <button type="button" className="kv-skill" {...tip} {...aim} data-skill={skill.id} data-usable={hotkey && reason === null ? 'true' : undefined}
-      aria-disabled={!hotkey || reason !== null ? true : undefined} aria-label={`${skill.kind}「${skill.name}」 ゲージ${skill.gaugeCost}${reason ? ` ${reason}` : ''}`}
+    <button type="button" className="kv-skill" {...tip} {...aim} data-skill={skill.id} data-usable={hotkey && reason === null ? 'true' : undefined} data-due={skill.note && reason === null ? 'true' : undefined}
+      aria-disabled={!hotkey || reason !== null ? true : undefined} aria-label={`${skill.kind}「${skill.name}」 ゲージ${skill.gaugeCost}${reason ? ` ${reason}` : skill.note ? ` ${skill.note}` : ''}`}
       aria-keyshortcuts={hotkey} onClick={() => onUse(skill.id)}>
       {/* 左の座に、要るゲージの数。 */}
       <span className="kv-skill__cost" aria-hidden="true"><PixelNumber value={skill.gaugeCost} /></span>
       <span className="kv-skill__text">
-        <small>{skill.kind}</small>
+        <small>{skill.kind}{skill.note && <em>{skill.note}</em>}</small>
         <span className="kv-skill__name" data-long={skill.name.length > 6 ? 'very' : skill.name.length > 5 ? 'true' : undefined}>{skill.name}</span>
       </span>
     </button>
@@ -75,9 +75,22 @@ type PowerProps = {
   owner?: CombatActorDto
   /** ゲージを出さない（行動確認で、ゲージを使う戦技・奥義を持たない敵や、呼んだ仲間の画面を見ている時）。 */
   noGauge?: boolean
+  /** LOG（行動の記録）のボタン。エナジーと山札の間に置く。null = 出すが、今は開けない。省く = 出さない（チュートリアル・行動確認の間）。 */
+  onLog?: (() => void) | null
 }
 
-export function PowerConsole({ state, skills, stage, theme, onSkill, onTrace, owner, noGauge = false }: PowerProps) {
+const LOG_TIP: TooltipContent = { name: 'LOG（行動の記録）', desc: '味方と敵が使ったカード・ポーション・戦技・奥義を、ターンごとに見られる。選ぶと、戦場でもう一度見せる。「前のターン」の記録も、ここから開ける。' }
+
+/** エナジーと山札の間の「LOG」。開けない間（ターンの解決を流している間など）は、暗くして、押しても何も起きない。 */
+function LogButton({ onLog }: { onLog: (() => void) | null }) {
+  const tip = usePressQuietTip(onLog ? LOG_TIP : null)
+  return (
+    <button type="button" className="kv-logbtn" data-kv-sound={onLog ? 'on' : 'off'} {...tip} aria-label="LOG（行動の記録）" aria-disabled={onLog ? undefined : true}
+      onClick={onLog ?? undefined}>LOG</button>
+  )
+}
+
+export function PowerConsole({ state, skills, stage, theme, onSkill, onTrace, owner, noGauge = false, onLog }: PowerProps) {
   const { energy, energyPerTurn, comboGauge } = state
   // 二色の玉の器は、今の位相の色を上にする（静だけ青が上）。転相のたびに半回りして、色が入れ替わる。
   const orb = theme.kit.vessel !== 'orb' ? undefined : (owner ?? heroOf(state))?.phase === 'calm' ? 'calm' : 'motion'
@@ -103,6 +116,7 @@ export function PowerConsole({ state, skills, stage, theme, onSkill, onTrace, ow
           <small>/{energyPerTurn}</small>
         </div>
       </div>
+      {onLog !== undefined && <LogButton onLog={onLog} />}
       <div className="kv-skills" role="group" aria-label="戦技と奥義" data-kv-sound="off">
         {skills.map(skill => <SkillButton key={skill.id} skill={skill} onUse={onSkill} onAim={setAimed} hotkey={owner ? undefined : skill.id === 'tactical' ? 'q' : 'w'} />)}
       </div>

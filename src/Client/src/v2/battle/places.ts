@@ -95,6 +95,41 @@ const CHIP_STEP = 34
 export const chipStep = (count: number, width: number) =>
   count > 1 ? Math.min(CHIP_STEP, Math.floor((width - CHIP) / (count - 1))) : CHIP_STEP
 
+/** 重ねて詰める時の、いちばん狭い間（これより詰めると、隣の印の絵と数が読めない）。 */
+export const CHIP_TIGHT = 22
+/** 入りきらない時に、右の端に出す「etc…」の幅と、その左の印との間（battle.css の .kv-status--more）。 */
+export const ETC_WIDTH = 38
+const ETC_GAP = 2
+
+/**
+ * 状態の印の並べ方（2026-12-29〜）。そのキャラの幅（width）に入る間は、今までどおり全部を 1 段に並べる（多い時は、CHIP_TIGHT まで重ねて詰める）。
+ * それでも入らない時は、入る数だけ出して、右の端を「etc…」にする（押すと、全部の一覧）。「etc…」も入れて、幅を超えない。
+ * lead = 先頭に並べるブロックの盾の数（0 か 1）。shown = 出す印の数、step = 印の間、more = 「etc…」に隠れた数（0 = 全部出ている）。
+ */
+export function statusFit(count: number, width: number, lead = 0): { shown: number; step: number; more: number } {
+  const all = count + lead
+  if (all <= 1 || (all - 1) * CHIP_TIGHT + CHIP <= width) return { shown: count, step: chipStep(all, width), more: 0 }
+  const room = width - ETC_GAP - ETC_WIDTH
+  const fit = Math.max(lead, Math.floor((room - CHIP) / CHIP_TIGHT) + 1)
+  const shown = Math.max(0, Math.min(count - 1, fit - lead))
+  return { shown, step: Math.max(CHIP_TIGHT, chipStep(shown + lead, room)), more: count - shown }
+}
+
+/** 頭上の予告を 1 行に収める時に、字と字の間を詰める上限（px）と、それでも入らない時に字幅を縮める下限。 */
+export const PLAN_SQUEEZE_MAX = 4
+export const PLAN_SCALE_MIN = 0.6
+
+/**
+ * 頭上の予告は、いくつあっても 1 行（2026-12-29〜。折り返さない）。そのキャラの幅（room）を超える時は、まず字と字の間を詰める。
+ * natural = 詰めない時の幅、slots = 間を 1px 詰めると縮む幅（= 詰められる間の数）。squeeze = 間 1 つあたりに詰める px、scale = それでも入らない時の字幅の倍率（下限つき）。
+ */
+export function planFit(natural: number, slots: number, room: number): { squeeze: number; scale: number } {
+  if (natural <= room || natural <= 0) return { squeeze: 0, scale: 1 }
+  const squeeze = slots > 0 ? Math.min(PLAN_SQUEEZE_MAX, Math.ceil((natural - room) / slots * 2) / 2) : 0
+  const width = natural - squeeze * slots
+  return { squeeze, scale: width <= room ? 1 : Math.max(PLAN_SCALE_MIN, Math.floor(room / width * 100) / 100) }
+}
+
 /** 主人公が何人も並ぶ時に、間から見えている奥の人を押せるように空けておく幅。 */
 const PEEK = 34
 
@@ -105,8 +140,6 @@ const HEAD_GAP = 6
 
 /** 舞台の上の帯の下の端。 */
 export const HEAD_BAR = 60
-/** 右上の帯（前のターン・行動の記録・ターン）の、下の端と、舞台の右の端からの幅。小さい画面では、ボタンが大きい。 */
-const TURN_BAR = { desk: { foot: 96, width: 360 }, palm: { foot: 116, width: 480 } } as const
 /** 上の物と「行動確認」の間。 */
 const CEILING_GAP = 4
 
@@ -117,9 +150,8 @@ export const checkLine = (tag: number): number => tag > 1 ? 38 : 32
  * 頭上の「行動確認」が入ってはいけない所の下端（舞台の px）: 上の帯の下。何人もいる時は、上に並ぶ隊の札の下（roof）。
  * 頭が右上の帯の下に来る人は、その帯の下（どれも、戦場より手前にあって、重なると押せない）。
  */
-export function checkCeiling(place: Pick<Place, 'headX' | 'roof'>, stage: Size): number {
-  const bar = stage.compact ? TURN_BAR.palm : TURN_BAR.desk
-  return Math.max(place.roof ?? HEAD_BAR, place.headX > stage.width - bar.width ? bar.foot : HEAD_BAR) + CEILING_GAP
+export function checkCeiling(place: Pick<Place, 'roof'>): number {
+  return Math.max(place.roof ?? HEAD_BAR, HEAD_BAR) + CEILING_GAP
 }
 
 /**
