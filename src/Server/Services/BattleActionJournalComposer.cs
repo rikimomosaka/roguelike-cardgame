@@ -340,7 +340,21 @@ internal static class BattleActionJournalComposer
                     revision = Math.Max(revision, action.RevisionAfter);
                     continue;
                 }
-                if (action.SkillId is { } skillId)
+                BattleAbilityDecisionSnapshot? enemyAbility = null;
+                if (action.SkillId is { } enemySkillId
+                    && BattleParticipantAccess.TryGetEnemy(stateBefore, action.ParticipantId, out var enemyParticipant))
+                {
+                    // 敵の技はカード同様に予約。対象・予定と前後の敵資源を同じ経路で記録する。
+                    var enemy = catalog.Enemies[enemyParticipant.CharacterId];
+                    var skill = enemySkillId == BattleEngine.TacticalSkillId ? enemy.TacticalSkill : enemy.UltimateSkill;
+                    var used = action.Events.First(e => e.Kind == BattleEventKind.UseCharacterSkill);
+                    enemyAbility = new BattleAbilityDecisionSnapshot(
+                        enemySkillId, used.SkillName ?? skill?.Name ?? enemySkillId, "characterSkill",
+                        skill is null ? "" : CharacterAbilityTextFormatter.FormatEnemySkill(skill,
+                            CardActorContext.Empty with { Catalog = catalog }),
+                        EnergyCost: 0, ComboGaugeCost: used.Amount ?? 0, UsesBefore: 0, UsesPerTurn: 1);
+                }
+                else if (action.SkillId is { } skillId)
                 {
                     // CPU が使った戦技・奥義（2026-12-08〜）: 人が使った時と同じ形の記録にする（カード無し・技の情報つき）。
                     drafts.Add(CharacterSkill(
@@ -368,7 +382,7 @@ internal static class BattleActionJournalComposer
                         action.TargetEnemyIndex,
                         action.TargetAllyIndex)
                     : action.TargetActorInstanceIds;
-                var cardDecision = SnapshotCpuCard(action, catalog);
+                var cardDecision = enemyAbility is null ? SnapshotCpuCard(action, catalog) : null;
                 int? comboCountAfter = action.Events.FirstOrDefault(entry =>
                     entry.Kind == BattleEventKind.PlayCard
                     && string.Equals(
@@ -391,7 +405,9 @@ internal static class BattleActionJournalComposer
                 drafts.Add(new BattleActionDraft(
                     Turn: action.Turn > 0 ? action.Turn : stateBefore.Turn,
                     CommandId: $"{commandPrefix}:cpu:{journalOrdinal++}",
-                    Kind: "playCard",
+                    Kind: enemyAbility is null ? "playCard" : "useCharacterSkill",
+                    Ability: enemyAbility,
+                    Note: action.SkillId,
                     ParticipantId: action.ParticipantId,
                     ActorInstanceId: action.ActorInstanceId,
                     RevisionBefore: action.RevisionBefore,
@@ -419,9 +435,9 @@ internal static class BattleActionJournalComposer
                         stateBefore,
                         sourceParticipant,
                         catalog,
-                        actionKind: "card",
-                        actionDefinitionId: cardDecision.DefinitionId,
-                        actionDisplayName: cardDecision.DisplayName),
+                        actionKind: enemyAbility?.Kind ?? "card",
+                        actionDefinitionId: enemyAbility?.DefinitionId ?? cardDecision!.DefinitionId,
+                        actionDisplayName: enemyAbility?.DisplayName ?? cardDecision!.DisplayName),
                     ComboCountAfter: comboCountAfter));
                 revision = Math.Max(revision, action.RevisionAfter);
                 continue;
@@ -710,7 +726,7 @@ internal static class BattleActionJournalComposer
                 : entry.Amount,
             StatusId: entry.Kind is BattleEventKind.ApplyStatus
                 or BattleEventKind.RemoveStatus ? entry.Note : null,
-            Description: entry.Note,
+            Description: entry.SkillName ?? entry.Note,
             ActualHpLoss: entry.ActualHpLoss,
             BlockedAmount: entry.BlockedAmount,
             BlockImpact: entry.BlockImpact,

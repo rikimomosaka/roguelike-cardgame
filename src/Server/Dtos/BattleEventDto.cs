@@ -20,7 +20,8 @@ public sealed record BattleEventDto(
     int? ComboCountAfter = null,
     BattlePileSnapshotDto? Piles = null,
     string? ClassTraitNotice = null,
-    BlockImpactDto? BlockImpact = null);
+    BlockImpactDto? BlockImpact = null,
+    string? SkillName = null);
 
 public sealed record BlockImpactDto(string? Kind, int Damage, int Block, int Consumed);
 

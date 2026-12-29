@@ -106,6 +106,8 @@
 
 ## 5. 行動決定と最終解決
 
+敵の戦技・奥義は[敵の計画の再生](current-enemy-card-ai-spec.md#11-敵の行動再生開発確認用)に含む。行動種別は味方と同じ `useCharacterSkill`。カードは null、`ability.displayName` が技名、`intents` がその技で加わった予定。敵の手札を含む前後状態はその敵の再生用に限る。
+
 戦闘情報を次の3層へ分離する。
 
 1. `CommittedAction`: 使用カード、支払、対象、選択、使用回数など確定済みの過去。

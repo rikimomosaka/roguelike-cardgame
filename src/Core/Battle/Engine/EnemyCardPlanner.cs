@@ -199,10 +199,79 @@ internal static class EnemyCardPlanner
 
             result = StartTurn(result, participant, actor, def, rng, catalog, events);
             result = Plan(result, enemyId, def, rng, catalog, session, events, actions);
+            if (result.Outcome == RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending)
+                result = PlanSkills(result, enemyId, def, events, actions);
             if (result.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending)
                 break;
         }
         return (result with { EnemyPlanningActions = actions.ToImmutable() }, events);
+    }
+
+    private static BattleState PlanSkills(
+        BattleState state, string enemyId, EnemyDefinition def,
+        List<BattleEvent> events, ImmutableArray<CpuCommittedAction>.Builder actions)
+    {
+        if (def.TacticalSkill is null && def.UltimateSkill is null) return state;
+        if (FindEnemy(state, enemyId) is not { IsAlive: true, Side: ActorSide.Enemy } actor
+            || SleepRules.CharacterSkillsRestricted(actor)
+            || !TryGetParticipant(state, enemyId, out var participant))
+            return state;
+
+        // カードの計画で得たゲージまで使える。奥義の分を先に確保し、予約順は戦技→奥義。
+        int gauge = participant.ComboGauge;
+        var ultimate = def.UltimateSkill;
+        if (ultimate?.CanPayOrDue(state.Turn, gauge) != true) ultimate = null;
+        if (def.TacticalSkill is { } tactical
+            && tactical.CanPayOrDue(state.Turn, gauge - (ultimate?.GaugeCost ?? 0)))
+            Reserve(BattleEngine.TacticalSkillId, tactical);
+        if (ultimate != null) Reserve(BattleEngine.UltimateSkillId, ultimate);
+        return state;
+
+        void Reserve(string id, EnemySkillDefinition skill)
+        {
+            var before = state;
+            var actorBefore = actor;
+            int cost = skill.GaugeCost ?? 0;
+            participant = participant with
+            {
+                ComboGauge = participant.ComboGauge - cost,
+                UsedCharacterSkillIdsThisTurn = participant.UsedCharacterSkillIdsThisTurn.Add(id),
+                CharacterSkillUsesThisTurn = participant.CharacterSkillUsesThisTurn.SetItem(id, 1),
+            };
+            state = ReplaceParticipant(state, participant);
+            var projected = BattleParticipantAccess.ProjectDetachedToRoot(state, participant);
+            var source = BattleEngine.CharacterSkillSource(actor, id);
+            var planned = actor.PlannedEffects.ToBuilder();
+            for (int i = 0; i < skill.Effects.Count; i++)
+            {
+                var effect = skill.Effects[i];
+                if (projected.ComboCount < effect.ComboMin || projected.MaxComboThisTurn < effect.MaxComboMin
+                    || !EffectConditionEvaluator.IsMet(projected, actor, effect)) continue;
+                planned.Add(new PlannedCardEffect(EffectApplier.ResolveAmountAtUse(effect, projected, actor),
+                    source with { EffectIndex = i, Scope = effect.Scope.ToString().ToLowerInvariant() }));
+            }
+            actor = actor with { PlannedEffects = planned.ToImmutable() };
+            state = ReplaceEnemy(state, enemyId, _ => actor);
+
+            var use = new BattleEvent(BattleEventKind.UseCharacterSkill, 0, enemyId,
+                Amount: cost, Note: id, Source: source) { SkillName = skill.Name };
+            ImmutableArray<BattleEvent> skillEvents = cost == 0 ? [use] :
+                [use, new BattleEvent(BattleEventKind.ComboGaugeChanged, 1, enemyId,
+                    Amount: -cost, Note: $"remaining={participant.ComboGauge}", Source: source)];
+            foreach (var e in skillEvents) events.Add(e with { Order = events.Count });
+            actions.Add(new CpuCommittedAction(participant.ParticipantId, enemyId, "", "", 0,
+                null, null, skill.TriggerText, skillEvents)
+            {
+                SkillId = id,
+                Turn = state.Turn,
+                RevisionBefore = before.ActionRevision,
+                RevisionAfter = state.ActionRevision,
+                StateBefore = before,
+                StateAfter = state,
+                IntentDelta = BuildPlannedIntentDelta(before, actorBefore, actor),
+                PlanningOrdinal = actions.Count,
+            });
+        }
     }
 
     private static BattleState StartTurn(

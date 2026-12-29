@@ -12,6 +12,18 @@ public sealed record EnemySkillDefinition(
     int? PeriodTurns = null,
     int? FirstTurn = null)
 {
+    /// <summary>指定ターン以降に周期が来る最初のターン。戦闘の絶対ターンで数える。</summary>
+    public long? NextTurn(int turn)
+    {
+        if (PeriodTurns is not int period) return null;
+        long first = FirstTurn ?? period;
+        if (turn <= first) return first;
+        return first + (turn - first + period - 1) / period * period;
+    }
+
+    public bool CanPayOrDue(int turn, int gauge) =>
+        GaugeCost is int cost ? gauge >= cost : NextTurn(turn) == turn;
+
     public string TriggerText => GaugeCost is int cost
         ? $"ゲージ{cost}で使用"
         : FirstTurn is int first && first != PeriodTurns

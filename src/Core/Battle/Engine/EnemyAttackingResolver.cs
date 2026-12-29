@@ -175,6 +175,7 @@ internal static class EnemyAttackingResolver
                     continue;
             }
             string? announcedCardInstanceId = null;
+            var announcedSkills = new HashSet<string>();
             // 位相の使用時判定は、予約したカードごとに最初の効果を実行する前に 1 回だけ行う。
             var phaseJudgedCardKeys = new HashSet<string>(System.StringComparer.Ordinal);
             // 攪乱の失敗判定も予約したカードごとに 1 回（非攻撃と攻撃に分かれて並んでも同じ結果を使う）。
@@ -200,7 +201,17 @@ internal static class EnemyAttackingResolver
                 currentEnemyState = refreshedAtEffectStart;
 
                 // 使ったカードが切り替わる時にカード名の演出用イベントを出す。
-                if (plannedSources is not null)
+                if (plannedSources?[effectIndex] is { Kind: CombatSourceKind.CharacterSkill, DefinitionId: { } skillId } skillSource)
+                {
+                    // 技の支払いは計画済み。カードの位相判定や攪乱を行わず、最初の効果で一度だけ告知する。
+                    if (announcedSkills.Add(skillId))
+                    {
+                        var skill = skillId == BattleEngine.TacticalSkillId ? def.TacticalSkill : def.UltimateSkill;
+                        events.Add(new BattleEvent(BattleEventKind.UseCharacterSkill, order++, enemyId,
+                            Amount: skill?.GaugeCost ?? 0, Note: skillId, Source: skillSource) { SkillName = skill?.Name });
+                    }
+                }
+                else if (plannedSources is not null)
                 {
                     var cardSource = plannedSources[effectIndex];
                     string cardKey = cardSource.InstanceId ?? cardSource.DefinitionId ?? "";

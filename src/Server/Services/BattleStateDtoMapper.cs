@@ -737,6 +737,7 @@ internal static class BattleStateDtoMapper
             Amount: battleEvent.Amount,
             CardId: battleEvent.CardId,
             Note: battleEvent.Note,
+            SkillName: battleEvent.SkillName,
             BlockedAmount: battleEvent.BlockedAmount,
             BlockImpact: ToBlockImpactDto(battleEvent.BlockImpact),
             HitIndex: battleEvent.HitIndex,
