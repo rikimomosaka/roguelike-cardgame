@@ -13,7 +13,7 @@ public sealed record EnemySkillDefinition(
     int? FirstTurn = null)
 {
     /// <summary>指定ターン以降に周期が来る最初のターン。戦闘の絶対ターンで数える。</summary>
-    public long? NextTurn(int turn)
+    public long? NextTurn(long turn)
     {
         if (PeriodTurns is not int period) return null;
         long first = FirstTurn ?? period;

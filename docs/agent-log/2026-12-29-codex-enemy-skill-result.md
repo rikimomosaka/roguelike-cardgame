@@ -20,3 +20,24 @@
 - `CharacterSkill` を発生源にし、敵の再生には `useCharacterSkill` と技名・前後の資源・予定を記録。計画時は `UseCharacterSkill` と消費時のみ負の `ComboGaugeChanged`（`remaining=N`）。ライブは最初の効果で使用を1回告知し、再課金しない。カード固有の攪乱・位相判定は適用しない。
 - ラン保存 v12 は遭遇の情報を保存し、戦闘途中のリソースは `BattleSessionStore` のメモリ上にある。新しい保存項目や移行は不要。予約は既存の `PlannedEffects`、ゲージは `EnemyParticipants`、周期は共有の `Turn` から求める。
 - Core の敵計画・休眠など47件、Server の再生・管理画面25件、技名と前後の資源を確認する再生テスト追加後に Server の再生・参加者24件合格。各回は対象が一部重複。
+
+### 項目3　画面担当 Claude への DTO 申し送り
+
+戦闘は `BattleStateDto.enemies[]`（`CombatActorDto`）、図鑑は `GET /api/v1/catalog/enemies` の ID ごとの `EnemyCatalogEntryDto`。既存の型・意味は変更していない。Client 側は並行作業に合わせ未変更。Server の戦闘 DTO・図鑑・ルーム再生など45件合格。
+
+|場所 / フィールド|JSON 型|意味・null 条件|
+|---|---|---|
+|戦闘 `gauge`, `gaugeMax`|number または null|カード制御の敵の計画後の残量、上限10。参加者生成前は0。味方・旧 Move は null|
+|戦闘・図鑑 `tacticalSkill`, `ultimateSkill`|object または null|戦技と奥義。未設定・味方は null。以下はそれぞれの中のフィールド|
+|`name`, `description`|string|名前、効果データから生成した書式付き文面。条件文は別|
+|`triggerKind`, `triggerText`|string|`"gauge"` または `"turnCycle"` と「ゲージ4で使用」「3ターンごとに使用」などの生成文|
+|`gaugeCost`|number または null|必要量＝消費量。周期型は null|
+|`periodTurns`, `firstTurn`|number または null|周期、初回の絶対ターン（省略時は周期）。ゲージ型は null|
+|`planned`|boolean または null|生存しており当ターンに技の戦場効果を予約中。図鑑は null。発動予定の強調にはこれを使う|
+|`ready`|boolean または null|ゲージ型は生存・使用制限なし・現在値で支払える。支払い直後は false でも予約あり。周期型は planned と同じ。図鑑は null|
+|`nextTurn`, `turnsRemaining`|number または null|周期型の絶対ターンと残りターン。予約中は現在ターンと0、封印等で飛んだ時は次の周期。ゲージ型・図鑑は null|
+|`effects`|object[]|定義順、1撃1件。各要素の `action` と `scope` は string、`side` は string または null（自身）。`amount` は number。参照量なら `amountSource`（string）、倍率指定なら `amountScalePercent`（number）、各々指定なしは null。`statusChanges` は `{name: string, amount: number}[]`、状態変化以外は空|
+|戦闘 `intent`|既存オブジェクトまたは null|補正後の合計。技を含むので二重加算しない。攻撃は `attackSingle` / `attackRandom` / `attackAll` と各 `…Hits`、ほか `block` / `hasBuff` / `hasDebuff` / `hasHeal`|
+|イベント `skillName`|string または null|敵の `UseCharacterSkill` で技名、ほか null。`note` は `tactical` / `ultimate`。再生では `ability.displayName`・`ability.description`、`source.actionDisplayName` も使用可|
+
+**味方の確認**　既存の `participants[]` から `actorInstanceId` で対応を取り、`drawPile.length`、`discardPile.length`、`discardPile`（カード配列）、`comboGauge`（数値）が取れる。山札は枚数だけで足りる。山順の追加公開なし。ライブの `enemyParticipants` は既存の枚数などの概要のみ。

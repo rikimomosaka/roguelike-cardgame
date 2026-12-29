@@ -54,6 +54,12 @@
 
 ## 2. 戦闘中の状態
 
+戦闘 `enemies[]` の `gauge` / `gaugeMax` はカード制御の敵の現在値 / 上限10。味方・旧 Move は null。戦闘と敵図鑑で `tacticalSkill` / `ultimateSkill` を返す（未設定は null）。
+
+- 共通は `name`、自動効果文 `description`、`triggerKind`（`gauge` / `turnCycle`）、`triggerText`、`gaugeCost` または `periodTurns` と既定値補完済みの `firstTurn`、定義値の `effects`（1撃1件）。
+- 戦闘では `planned` が当ターンの予約の有無。ゲージ型の `ready` は現在値で支払えるか。支払い後は `planned=true` でも `ready=false` になり得る。周期型の `ready` は予約中か。`nextTurn` は周期の来る絶対ターン、`turnsRemaining` はそこまでの差。予約中なら当ターンと0、封印などで飛ばした回は次の周期を指す。図鑑では動的な4項目は null。
+- 補正後の攻撃・回数・ブロックなどの合計は従来の `intent` を使う。技の分も含むので足し直さない。
+
 - 敵ごとのカード資源は `BattleState.EnemyParticipants`（`BattleParticipantState`）に持つ。
   味方の `Participants` とは別で、Ready 同期・人間コマンド・root ミラーには参加しない。
 - 予約した戦場効果は `CombatActor.PlannedEffects`（使用順、使用時に AmountSource 確定済み）。

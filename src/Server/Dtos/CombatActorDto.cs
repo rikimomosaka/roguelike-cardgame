@@ -38,4 +38,8 @@ public sealed record CombatActorDto(
     /// <summary>パーティ内で威力が異なる時だけ。通信なしで操作する主人公を切り替えるための予告。</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyDictionary<string, IntentDto>? IntentByMember { get; init; }
+    public int? Gauge { get; init; }
+    public int? GaugeMax { get; init; }
+    public EnemySkillDto? TacticalSkill { get; init; }
+    public EnemySkillDto? UltimateSkill { get; init; }
 }

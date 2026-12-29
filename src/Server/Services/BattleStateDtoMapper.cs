@@ -439,6 +439,17 @@ internal static class BattleStateDtoMapper
             }
             if (variants != null && variants.Values.All(value => value == intent)) variants = null;
         }
+        EnemyDefinition? enemy = null;
+        int? gauge = null;
+        if (actor.Side == ActorSide.Enemy && data.TryGetEnemy(actor.DefinitionId, out enemy)
+            && enemy.IsCardControlled)
+        {
+            gauge = state.EnemyParticipants.IsDefaultOrEmpty ? 0
+                : state.EnemyParticipants.FirstOrDefault(p => p.ActorInstanceId == actor.InstanceId)?.ComboGauge ?? 0;
+        }
+        EnemySkillDto? Skill(EnemySkillDefinition? skill, string id) => skill is null ? null :
+            EnemySkillDto.From(skill, CardActorContext.Empty with { Catalog = data },
+                EnemySkillProjection.Project(skill, id, actor, state.Turn, gauge ?? 0));
         return new CombatActorDto(
             InstanceId: actor.InstanceId,
             DefinitionId: actor.DefinitionId,
@@ -471,6 +482,10 @@ internal static class BattleStateDtoMapper
             PreserveBlockThisTurn: actor.PreserveBlockThisTurn)
         {
             IntentByMember = variants,
+            Gauge = gauge,
+            GaugeMax = gauge.HasValue ? BattleEngine.MaxComboGauge : null,
+            TacticalSkill = Skill(enemy?.TacticalSkill, BattleEngine.TacticalSkillId),
+            UltimateSkill = Skill(enemy?.UltimateSkill, BattleEngine.UltimateSkillId),
         };
     }
 
