@@ -239,11 +239,30 @@ html[data-compact] .kv-status.kv-status--more::before { content: ''; position: a
 .kv-energy { position: absolute; left: 0; top: -26px; width: 80px; height: 80px; animation: kv-sway 2400ms steps(3, jump-none) infinite; }
 .kv-energy[data-empty] { animation: none; }
 .kv-energy__gem { position: absolute; left: 0; top: 0; width: 80px; height: 80px; background: var(--kv-energy) center / 80px 80px no-repeat; image-rendering: pixelated; }
-.kv-energy[data-empty] .kv-energy__gem { background-image: var(--kv-energy-low); }
-/* 転相: 二色の玉が半回りして、上の色が入れ替わる（逆さにした新しい絵は、前の絵と同じ姿なので、つながって見える）。 */
-.kv-energy[data-orb='calm']:not([data-empty]) .kv-energy__gem { background-image: var(--kv-energy-alt); }
-.kv-energy[data-orb]:not([data-empty]) .kv-energy__gem { animation: kv-orb-turn 420ms steps(7) both; }
-@keyframes kv-orb-turn { from { rotate: -180deg; } }
+.kv-energy[data-empty] :is(.kv-energy__gem, .kv-energy__aura) { background-image: var(--kv-energy-low); }
+/* 位相のオーラ（静・動を持つ器だけ。battle/Controls.tsx）: 器の絵は位相で変えない（回さない・色も替えない）。
+   器と同じ絵を真下に敷き、その形に沿って 1 ドット（2px）ずつの光を 2 段重ねる。内の段は位相の色そのまま、外の段は同じ色の 55%（角は重なりで自然に薄くなる）。
+   静 = 青 #3A80F5、動 = 赤 #E93B36。明滅はこの層だけで、器の絵と数字は動かさない。 */
+.kv-energy[data-phase='calm'] { --kv-phase: #3A80F5; --kv-phase-far: rgba(58, 128, 245, 0.55); --kv-phase-hi: #9DC0FA; --kv-phase-ms: 2400ms; }
+.kv-energy[data-phase='motion'] { --kv-phase: #E93B36; --kv-phase-far: rgba(233, 59, 54, 0.55); --kv-phase-hi: #F49D9B; --kv-phase-ms: 1200ms; }
+/* 1 段 = 上下左右へ 1 ドットずつ影を落とす（重ねると、斜めも含めて形が 1 ドット太る）。 */
+.kv-energy[data-phase] {
+  --kv-phase-ring: drop-shadow(2px 0 0 var(--kv-phase)) drop-shadow(-2px 0 0 var(--kv-phase)) drop-shadow(0 2px 0 var(--kv-phase)) drop-shadow(0 -2px 0 var(--kv-phase));
+  --kv-phase-ring-far: drop-shadow(2px 0 0 var(--kv-phase-far)) drop-shadow(-2px 0 0 var(--kv-phase-far)) drop-shadow(0 2px 0 var(--kv-phase-far)) drop-shadow(0 -2px 0 var(--kv-phase-far));
+  --kv-phase-ring-hi: drop-shadow(2px 0 0 var(--kv-phase-hi)) drop-shadow(-2px 0 0 var(--kv-phase-hi)) drop-shadow(0 2px 0 var(--kv-phase-hi)) drop-shadow(0 -2px 0 var(--kv-phase-hi));
+}
+/* 明滅は、静 = ゆっくり（2.4 秒）、動 = 速め（1.2 秒）。濃さ 100% → 85% → 70% を、こまで行き来する。 */
+.kv-energy__aura { position: absolute; left: 0; top: 0; width: 80px; height: 80px; pointer-events: none; background: var(--kv-energy) center / 80px 80px no-repeat; image-rendering: pixelated;
+  filter: var(--kv-phase-ring) var(--kv-phase-ring-far);
+  animation: kv-energy-aura-in 240ms step-end both, kv-energy-aura-breathe var(--kv-phase-ms) steps(3, jump-none) 240ms infinite; }
+/* 使い切り: 器は暗い絵のまま。オーラは内の 1 段だけを 60% の濃さで残して、明滅を止める（位相の色は見分けられる）。 */
+.kv-energy[data-empty] .kv-energy__aura { opacity: 0.6; filter: var(--kv-phase-ring); animation: kv-energy-aura-in 240ms step-end both; }
+/* 転相した瞬間: 新しい色のオーラが、明るい色で 1 段ひろく出てから、いつもの姿へ落ち着く（こまで切り替える。途中の半端な幅は出さない）。 */
+@keyframes kv-energy-aura-in {
+  0% { filter: var(--kv-phase-ring-hi) var(--kv-phase-ring) var(--kv-phase-ring-far); }
+  50% { filter: var(--kv-phase-ring-hi) var(--kv-phase-ring-far); }
+}
+@keyframes kv-energy-aura-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
 .kv-energy__num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-top: 4px; cursor: help; }
 .kv-energy__num .kv-digits { animation: kv-stamp 200ms steps(4) both; }
 .kv-energy__num small { align-self: flex-end; margin: 0 -6px 24px -1px; font-size: 16px; line-height: 1; color: var(--kv-text); text-shadow: var(--kv-outline); }
@@ -760,7 +779,7 @@ html[data-compact] .kv-battle[data-reading] .kv-packrow { transform: translateX(
 
 /* ---------------------------------------------------------- 動きを控えめに・なし */
 
-html[data-motion='reduced'] .kv-stage :is(.kv-actor__still, .kv-actor__over, .kv-energy, .kv-energy__gem, .kv-skill, .kv-ready, .kv-actor__dizzy i, .kv-hand__card::before, .kv-packcell, .kv-packcell img, .kv-combo__num, .kv-flight__item, .kv-keep:not([data-sprung])) { animation: none !important; }
+html[data-motion='reduced'] .kv-stage :is(.kv-actor__still, .kv-actor__over, .kv-energy, .kv-energy__aura, .kv-skill, .kv-ready, .kv-actor__dizzy i, .kv-hand__card::before, .kv-packcell, .kv-packcell img, .kv-combo__num, .kv-flight__item, .kv-keep:not([data-sprung])) { animation: none !important; }
 html[data-motion='reduced'] .kv-stage .kv-float { animation-name: kv-float-calm; animation-timing-function: linear; }
 html:is([data-motion='reduced'], [data-motion='off']) .kv-stage .kv-float[data-just]::before, html:is([data-motion='reduced'], [data-motion='off']) .kv-stage .kv-float[data-just]::after { display: none; }
 html[data-motion='reduced'] .kv-stage .kv-banner__word b { animation: kv-fade 200ms steps(4) both; }

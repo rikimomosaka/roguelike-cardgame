@@ -2,12 +2,13 @@
 import { readFileSync } from 'node:fs'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { CombatActorDto } from '../../api/types'
 import { TooltipHost } from '../../components/Tooltip'
-import { themeOf } from '../ui/heroThemes'
+import { BASE, FOE, HERO_THEMES, themeOf, type HeroTheme } from '../ui/heroThemes'
 import { Pile, PowerConsole, TurnControls } from './Controls'
 import { hudSpot } from './hudSpots'
 import type { SkillView } from './battleModel'
-import { state } from './testBattle'
+import { actor, state } from './testBattle'
 
 const css = readFileSync('src/v2/styles/battle.css', 'utf8').replaceAll('\r\n', '\n')
 const open = (energy: number) => {
@@ -67,6 +68,121 @@ describe('エナジーの器と数字', () => {
     } finally {
       Reflect.deleteProperty(Element.prototype, 'animate')
     }
+  })
+})
+
+describe('位相のオーラ（静・動を持つ器 = シオンのエナジー）', () => {
+  const shion = themeOf('striker_shion')
+  type Look = { phase?: CombatActorDto['phase']; energy?: number; theme?: HeroTheme; owner?: CombatActorDto }
+  const desk = ({ phase, energy = 3, theme = shion, owner }: Look = {}) => (
+    <TooltipHost>
+      <div className="kv-stage"><div className="kv-battle">
+        <PowerConsole state={state({ energy, energyPerTurn: 3, allies: [actor('hero', { definitionId: 'hero', phase })] })} skills={[]} stage={{ width: 1280, height: 720 }}
+          theme={theme} onSkill={vi.fn()} onTrace={null} owner={owner} />
+      </div></div>
+    </TooltipHost>
+  )
+  const read = (container: HTMLElement) => {
+    const vessel = container.querySelector<HTMLElement>('.kv-energy')!
+    return { vessel, gem: vessel.querySelector<HTMLElement>('.kv-energy__gem')!, aura: vessel.querySelector<HTMLElement>('.kv-energy__aura') }
+  }
+  /** battle.css の決まりを、セレクターと中身に分ける（@keyframes の中は、こまの % がセレクターになる）。 */
+  const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector.trim(), body }))
+  const bodyOf = (selector: string) => rules.find(rule => rule.selector === selector)?.body ?? ''
+
+  it('静でも動でも、器の絵は同じ物のまま。位相で切り替わるのは、オーラの色だけ', () => {
+    const { container, rerender } = render(desk({ phase: 'calm' }))
+    const calm = read(container)
+    expect([calm.vessel.dataset.phase, calm.vessel.dataset.empty]).toEqual(['calm', undefined])
+    expect(calm.aura).not.toBeNull()
+    rerender(desk({ phase: 'motion' }))
+    const motion = read(container)
+    expect(motion.vessel.dataset.phase).toBe('motion')
+    expect(motion.aura).not.toBeNull()
+    // 器の絵は作り直さない（回さない・動かさない）。オーラは作り直して、切り替わりの光を 1 回出す。
+    expect(motion.gem).toBe(calm.gem)
+    expect(motion.aura).not.toBe(calm.aura)
+    // オーラは器の絵の下（先に置く）。押す所ではない。
+    expect([...motion.vessel.children].map(node => node.className.split(' ')[0])).toEqual(['kv-energy__aura', 'kv-energy__gem', 'kv-energy__num'])
+    expect(bodyOf('.kv-energy__aura')).toContain('pointer-events: none')
+  })
+
+  it('器の絵は、ふだんの絵と使い切りの絵の 2 つだけ。位相で替える絵も、回す動きも無い', () => {
+    const gem = rules.filter(rule => rule.selector.includes('.kv-energy__gem'))
+    expect(gem.length).toBeGreaterThan(0)
+    expect([...new Set(gem.flatMap(rule => [...rule.body.matchAll(/var\((--[\w-]+)\)/g)].map(([, name]) => name)))].sort()).toEqual(['--kv-energy', '--kv-energy-low'])
+    expect(gem.filter(rule => /data-phase|data-orb/.test(rule.selector) || /animation|rotate|transform|filter/.test(rule.body))).toEqual([])
+    expect(css).not.toMatch(/energy-alt|kv-orb-turn|data-orb/)
+  })
+
+  it('オーラの色は、静 = 青 #3A80F5、動 = 赤 #E93B36。どちらの位相でも出る', () => {
+    expect(bodyOf(".kv-energy[data-phase='calm']")).toContain('--kv-phase: #3A80F5;')
+    expect(bodyOf(".kv-energy[data-phase='motion']")).toContain('--kv-phase: #E93B36;')
+    // 内の段は位相の色そのまま、外の段はその色を薄めた物。どちらの位相も、同じ決まりで出す。
+    expect(bodyOf('.kv-energy__aura')).toContain('filter: var(--kv-phase-ring) var(--kv-phase-ring-far);')
+    expect(bodyOf('.kv-energy[data-phase]')).toMatch(/--kv-phase-ring: (drop-shadow\([^)]*var\(--kv-phase\)\)\s*){4};/)
+  })
+
+  it('使い切り: 器は暗い絵、オーラは弱めて残す（位相の色は分かる）', () => {
+    for (const phase of ['calm', 'motion'] as const) {
+      const { vessel, aura } = read(render(desk({ phase, energy: 0 })).container)
+      expect([vessel.dataset.empty, vessel.dataset.phase]).toEqual(['true', phase])
+      expect(aura).not.toBeNull()
+      cleanup()
+    }
+    expect(bodyOf('.kv-energy[data-empty] :is(.kv-energy__gem, .kv-energy__aura)')).toContain('background-image: var(--kv-energy-low);')
+    const weak = bodyOf('.kv-energy[data-empty] .kv-energy__aura')
+    const opacity = Number(/opacity: ([\d.]+);/.exec(weak)?.[1])
+    expect(opacity).toBeGreaterThanOrEqual(0.4)
+    expect(opacity).toBeLessThan(1)
+    // 光は内の 1 段だけ。明滅はしない。
+    expect(weak).toContain('filter: var(--kv-phase-ring);')
+    expect(weak).not.toContain('kv-energy-aura-breathe')
+  })
+
+  it('位相が無い間は、オーラを出さない', () => {
+    const { container, rerender } = render(desk({ phase: 'none' }))
+    expect([read(container).vessel.dataset.phase, read(container).aura]).toEqual([undefined, null])
+    rerender(desk())
+    expect([read(container).vessel.dataset.phase, read(container).aura]).toEqual([undefined, null])
+  })
+
+  it('シオン以外（ほかの主人公・敵向けの姿・呼んだ仲間の元の姿）は、位相があってもオーラを出さず、今までどおり', () => {
+    const others = [BASE, FOE, ...HERO_THEMES].filter(theme => theme !== shion)
+    expect(others).toHaveLength(HERO_THEMES.length + 1)
+    const { container, rerender } = render(desk({ phase: 'calm', theme: BASE }))
+    for (const theme of others) {
+      for (const phase of ['calm', 'motion'] as const) {
+        rerender(desk({ phase, theme }))
+        const { vessel, aura } = read(container)
+        expect([theme.id, vessel.dataset.phase, aura]).toEqual([theme.id, undefined, null])
+        expect([...vessel.children].map(node => node.className.split(' ')[0])).toEqual(['kv-energy__gem', 'kv-energy__num'])
+      }
+    }
+  })
+
+  it('行動確認でほかの人の画面を見ている間は、見ている人の位相と器で決まる', () => {
+    // 自分（動のシオン）が、静のシオンを見ている。
+    const { container, rerender } = render(desk({ phase: 'motion', owner: actor('h2', { definitionId: 'hero', phase: 'calm' }) }))
+    expect(read(container).vessel.dataset.phase).toBe('calm')
+    // 位相の無いシオンを見ている: 自分の位相は出さない。
+    rerender(desk({ phase: 'motion', owner: actor('h2', { definitionId: 'hero' }) }))
+    expect([read(container).vessel.dataset.phase, read(container).aura]).toEqual([undefined, null])
+    // 位相のある敵・ほかの主人公を見ている: その人の器には、オーラが無い。
+    for (const theme of [FOE, themeOf('striker_cain')]) {
+      rerender(desk({ phase: 'motion', theme, owner: actor('e1', { phase: 'calm' }) }))
+      expect([read(container).vessel.dataset.phase, read(container).aura]).toEqual([undefined, null])
+    }
+  })
+
+  it('動きを減らす設定では、明滅と切り替わりの光を止めて、止まったオーラだけを残す。数字ごとの揺れは、親のまま', () => {
+    const { container } = render(desk({ phase: 'calm' }))
+    expect(read(container).aura?.dataset.kvMotion).toBe('decor')
+    const still = rules.find(rule => rule.selector.startsWith("html[data-motion='reduced'] .kv-stage :is(") && rule.selector.includes('.kv-energy__aura'))
+    expect(still?.body).toContain('animation: none !important')
+    // 明滅するのは、オーラの層だけ（器の絵と数字は、明滅しない）。
+    expect(rules.filter(rule => rule.body.includes('kv-energy-aura-breathe')).map(rule => rule.selector)).toEqual(['.kv-energy__aura'])
+    expect(bodyOf('.kv-energy')).toContain('animation: kv-sway')
   })
 })
 
