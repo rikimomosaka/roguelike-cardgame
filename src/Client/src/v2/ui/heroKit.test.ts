@@ -134,6 +134,26 @@ describe('エナジーとパックのバッジ', () => {
     }
   })
 
+  it('セラの残光は分身の斬撃と同じ青、実体は銀。使い切りで残光も暗くなる', () => {
+    const kit = themeOf('default').kit
+    const low = dots(drawKit(kit)['energy-low'])
+    for (const size of [37, 40]) {
+      const pixels = dots(drawBadge(kit, size))
+      for (const color of TONE.azure) expect(pixels).toContain(color)
+      expect(pixels).toContain(TONE.silver[1])
+    }
+    for (const color of TONE.azure) expect(low).not.toContain(color)
+  })
+
+  it('羽根を除いたシルヴィの小盾は丸く、泡を除いたアルルの瓶は縦長', () => {
+    const span = (line: string) => line.replace(/^\.+|\.+$/g, '').length
+    const height = (rows: readonly string[]) => span(rows.map(row => row[20]).join(''))
+    const { gale, flask } = BADGE_PIXELS
+    // 羽根は左上に、瓶の外の泡は上半分にある。
+    expect(span(gale[20])).toBe(height(gale))
+    expect(Math.max(...flask.slice(20).map(span))).toBeLessThan(height(flask))
+  })
+
   it.each(everyone)('$id は全サイズで縁が閉じ、中央が塗られ、外周に余白がある', ({ kit }) => {
     const rows = BADGE_PIXELS[kit.vessel]
     expect(rows).toHaveLength(40)

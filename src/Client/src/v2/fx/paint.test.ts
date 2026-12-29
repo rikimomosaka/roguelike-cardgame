@@ -207,16 +207,16 @@ describe('カードパック', () => {
     }).join(' ')]))
     expect(prints).toMatchInlineSnapshot(`
       {
-        "default": "e0441d49 efe4460f",
+        "default": "e0441d49 1339dd1b",
         "enhancer_ceres": "aea361ac 37cd3b72",
         "enhancer_lilith": "6f624939 d6c692bd",
         "enhancer_lyra": "0c6d6035 4ff25ea9",
         "guardian_baldo": "fb2981a7 c25268e4",
         "guardian_mireille": "393c41c8 d9484cee",
-        "guardian_sylvie": "f2d2a432 17b5bbb4",
+        "guardian_sylvie": "f2d2a432 ee88cf86",
         "striker_cain": "63806c1c e191fb91",
         "striker_shion": "4a54df0e daa7700f",
-        "tactician_arle": "ffdff63c 8767d41f",
+        "tactician_arle": "ffdff63c 23540a0d",
         "tactician_theo": "fe0d16e2 69b5e502",
         "tactician_yuno": "d5ddb857 6d042df1",
         "tutorial_tsukasa": "e49729d7 418c6881",
