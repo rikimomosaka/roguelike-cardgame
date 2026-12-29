@@ -2,7 +2,7 @@
 // 戦闘の操作まわり。左: エナジーの器・戦技と奥義・ゲージ・山札。右: READY・AUTO・除外と捨札。
 // コンボの数は Combo.tsx、バックパックと収納済みの品は PackShelf.tsx。
 import { useMemo, useState, type CSSProperties, type FocusEvent, type MouseEvent, type PointerEvent, type TouchEvent } from 'react'
-import type { BattleStateDto } from '../../api/types'
+import type { BattleStateDto, CombatActorDto } from '../../api/types'
 import { useTooltipTarget, type TooltipContent } from '../../components/Tooltip'
 import { battleIcon } from '../../presentation/assets'
 import { COMBO_GAUGE_DESCRIPTION, COMBO_GAUGE_MAX } from '../../screens/battleScreen/comboSkillPresentation'
@@ -27,7 +27,7 @@ type SkillProps = {
   onUse: (id: SkillView['id']) => void
   /** カーソルを合わせた・フォーカスした・指で押さえている間、その技（離れたら null）。ゲージに、使うと減る分を出す。 */
   onAim: (id: SkillView['id'] | null) => void
-  hotkey: string
+  hotkey?: string
 }
 
 function SkillButton({ skill, onUse, onAim, hotkey }: SkillProps) {
@@ -50,8 +50,8 @@ function SkillButton({ skill, onUse, onAim, hotkey }: SkillProps) {
     onPointerLeave: (event: PointerEvent) => { if (event.pointerType !== 'mouse') onAim(null) },
   }
   return (
-    <button type="button" className="kv-skill" {...tip} {...aim} data-skill={skill.id} data-usable={reason === null ? 'true' : undefined}
-      aria-disabled={reason !== null ? true : undefined} aria-label={`${skill.kind}「${skill.name}」 ゲージ${skill.gaugeCost}${reason ? ` ${reason}` : ''}`}
+    <button type="button" className="kv-skill" {...tip} {...aim} data-skill={skill.id} data-usable={hotkey && reason === null ? 'true' : undefined}
+      aria-disabled={!hotkey || reason !== null ? true : undefined} aria-label={`${skill.kind}「${skill.name}」 ゲージ${skill.gaugeCost}${reason ? ` ${reason}` : ''}`}
       aria-keyshortcuts={hotkey} onClick={() => onUse(skill.id)}>
       {/* 左の座に、要るゲージの数。 */}
       <span className="kv-skill__cost" aria-hidden="true"><PixelNumber value={skill.gaugeCost} /></span>
@@ -71,12 +71,14 @@ type PowerProps = {
   onSkill: (id: SkillView['id']) => void
   /** ゲージを押すと、前のターンの増減が開く（見られる時だけ渡す）。 */
   onTrace: (() => void) | null
+  /** この道具の持ち主（省くと、操作している主人公）。行動確認で、ほかの人の画面を見ている時に渡す。 */
+  owner?: CombatActorDto
 }
 
-export function PowerConsole({ state, skills, stage, theme, onSkill, onTrace }: PowerProps) {
+export function PowerConsole({ state, skills, stage, theme, onSkill, onTrace, owner }: PowerProps) {
   const { energy, energyPerTurn, comboGauge } = state
   // 二色の玉の器は、今の位相の色を上にする（静だけ青が上）。転相のたびに半回りして、色が入れ替わる。
-  const orb = theme.kit.vessel !== 'orb' ? undefined : heroOf(state)?.phase === 'calm' ? 'calm' : 'motion'
+  const orb = theme.kit.vessel !== 'orb' ? undefined : (owner ?? heroOf(state))?.phase === 'calm' ? 'calm' : 'motion'
   const energyTip = useTooltipTarget(useMemo<TooltipContent>(() => ({
     name: 'エナジー', statusLine: formatEnergyTooltipStatusLine(energy, energyPerTurn), desc: ENERGY_CARRYOVER_DESCRIPTION,
   }), [energy, energyPerTurn]))
@@ -100,7 +102,7 @@ export function PowerConsole({ state, skills, stage, theme, onSkill, onTrace }: 
         </div>
       </div>
       <div className="kv-skills" role="group" aria-label="戦技と奥義" data-kv-sound="off">
-        {skills.map(skill => <SkillButton key={skill.id} skill={skill} onUse={onSkill} onAim={setAimed} hotkey={skill.id === 'tactical' ? 'q' : 'w'} />)}
+        {skills.map(skill => <SkillButton key={skill.id} skill={skill} onUse={onSkill} onAim={setAimed} hotkey={owner ? undefined : skill.id === 'tactical' ? 'q' : 'w'} />)}
       </div>
       <div className="kv-gauge" {...gaugeTip} role="meter" aria-label="ゲージ" aria-valuemin={0} aria-valuemax={COMBO_GAUGE_MAX} aria-valuenow={comboGauge}
         data-spend={spend > 0 ? spend : undefined} aria-valuetext={spend > 0 ? `${comboGauge}（使うと${comboGauge - spend}）` : undefined}>
@@ -181,11 +183,11 @@ const PILE_DESC: Readonly<Record<PileId, string>> = {
   exhaust: 'この戦闘ではもう使わないカードが置かれる。',
 }
 
-export function Pile({ id, count, stage, onOpen }: { id: PileId; count: number; stage: Size; onOpen: (id: PileId) => void }) {
+export function Pile({ id, count, stage, onOpen }: { id: PileId; count: number; stage: Size; onOpen?: (id: PileId) => void }) {
   const tip = usePressQuietTip(useMemo<TooltipContent>(() => ({ name: PILE_NAME[id], statusLine: `(${count}枚)`, desc: PILE_DESC[id] }), [count, id]))
   return (
     <button type="button" className="kv-pile" {...tip} data-pile={id} data-empty={count === 0 ? 'true' : undefined} style={at(fieldLayout(stage).piles[id])}
-      onClick={() => onOpen(id)} aria-label={`${PILE_NAME[id]} ${count}枚`}>
+      onClick={() => onOpen?.(id)} aria-disabled={onOpen ? undefined : true} aria-label={`${PILE_NAME[id]} ${count}枚`}>
       {id === 'exhaust' ? <img src={battleIcon('pile_exhaust')} alt="" draggable={false} width={32} height={32} /> : <i className="kv-backs" data-pile={id} aria-hidden="true" />}
       <PixelNumber key={count} value={count} />
     </button>

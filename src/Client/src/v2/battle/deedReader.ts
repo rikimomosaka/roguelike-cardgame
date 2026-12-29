@@ -1,5 +1,5 @@
 // src/Client/src/v2/battle/deedReader.ts
-// 1 人の、1 ターン分の行動の記録を、サーバーから読む（読むだけ。命令は送らない）。行動の記録の窓（ActionLog）と、行動確認の画面（ActorCheck）が使う。
+// 行動の記録の窓（ActionLog）用に、1 人の、1 ターン分の行動の記録を、サーバーから読む。
 import { getBattleReplay } from '../../api/battle'
 import { deedsOf, type Deed, type Doer } from './deeds'
 

@@ -1,5 +1,5 @@
 // src/Client/src/v2/battle/logPeople.ts
-// 行動の記録に並べる人（味方、敵の順）と、その顔。行動の記録の窓（ActionLog）と、行動確認の画面（ActorCheck）が使う。
+// 行動の記録に並べる人（味方、敵の順）と、その顔。行動の記録の窓（ActionLog）が使う。
 import { useMemo } from 'react'
 import type { BattleStateDto } from '../../api/types'
 import { useCharacterCatalog } from '../../hooks/useCharacterCatalog'

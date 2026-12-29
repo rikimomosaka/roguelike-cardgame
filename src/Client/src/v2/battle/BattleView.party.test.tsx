@@ -7,7 +7,7 @@ import type { BattleReplayDto, BattleReplayEntryDto, BattleStateDto, RunSnapshot
 import { TooltipHost } from '../../components/Tooltip'
 import { BattleView } from './BattleView'
 import type { BattleCompany, BattleRoom } from './seats'
-import { actor, crew, intent, response, type Seat } from './testBattle'
+import { actor, crew, entryOf, intent, response, type Seat } from './testBattle'
 
 vi.mock('../../api/battle', () => ({
   advanceBattle: vi.fn(), autoPlayBattle: vi.fn(), createBattleCommandId: (kind: string) => `id-${kind}`, editBattleBackpack: vi.fn(), endTurn: vi.fn(),
@@ -214,6 +214,37 @@ describe('ルーム', () => {
   beforeEach(() => {
     signals.clear()
     mocked.getBattleReplay.mockResolvedValue(replay([], 3))
+  })
+
+  it('他席の途中までの行動を再生中に全員 READY。自動で解除し、自分の画面で解決を迎える', async () => {
+    const before = two({ targetAllyIndex: 1, isReady: true }, { hand: ['b1', 'b2'] }, { targetAllyIndex: 1 })
+    const live = two({ targetAllyIndex: 1, isReady: true }, {}, { targetAllyIndex: 1, actionRevision: 8 })
+    const next = two({ hand: ['a3'] }, { hand: ['b3'] }, { turn: 2, actionRevision: 10 })
+    const onInspect = vi.fn()
+    await open(live, room({ onInspect }))
+    mocked.getBattleReplay.mockResolvedValueOnce(replay([entryOf(3, {
+      participantId: 'b', actorInstanceId: 'h-b', stateBefore: before, stateAfter: live,
+    })], 3))
+    fireEvent.click(button('あいての行動確認'))
+    await pass(10)
+    expect(hand()).toEqual(['b1', 'b2'])
+    expect(document.querySelector('.kv-take__who')?.textContent).toContain('あいての画面')
+    fireEvent.click(button(/^あいて（カイン）の様子を見る/))
+    expect(onInspect).not.toHaveBeenCalled()
+    fireEvent.click(button('再生'))
+    await pass(5)
+    mocked.getBattle.mockResolvedValue(next)
+    mocked.getBattleReplay.mockResolvedValue(replay([entryOf(4, {
+      kind: 'resolveTurn', viewKind: 'resolution', isResolution: true, participantId: null, actorInstanceId: null, card: null,
+      revisionAfter: 10, stateBefore: live, stateAfter: next,
+    })], 4))
+    await tell(4)
+    await pass(10)
+    expect(document.querySelector('.kv-take')).toBeNull()
+    expect(document.querySelector('.kv-actor__check')).toBeNull()
+    await pass(10000)
+    expect(hand()).toEqual(['a3'])
+    expect(mocked.setBattleReady).not.toHaveBeenCalled()
   })
 
   it('札には席の名前が出て、押すとその人の様子が開く。操作は自分の席のまま', async () => {

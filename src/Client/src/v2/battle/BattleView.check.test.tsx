@@ -1,9 +1,9 @@
 // 選んでいる人の「行動確認」から、その人の画面を開いて戻る所と、敵の戦技・奥義の表示（サーバーの DTO を流し込む）。
 // 戦闘の画面と進行役は本物。差し替えるのは、サーバーとのやり取り・図鑑・音だけ。
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as api from '../../api/battle'
-import type { BattleReplayEntryDto, BattleStateDto, EnemySkillDto, RunSnapshotDto } from '../../api/types'
+import type { BattleStateDto, EnemySkillDto, RunSnapshotDto } from '../../api/types'
 import { TooltipHost } from '../../components/Tooltip'
 import { BattleView } from './BattleView'
 import type { BattleGuide } from './guide'
@@ -63,24 +63,45 @@ function battle(over: Partial<BattleStateDto> = {}, foeSkills?: typeof SKILLS | 
     ],
   }
 }
-const RECORDS: Record<string, readonly BattleReplayEntryDto[]> = {
-  'p1:1': [entryOf(1, { card: usedCard('slash', '斬撃', { description: '敵単体に[N:6]アタック。' }) })],
-  'enemy:e1:1': [entryOf(3, { participantId: 'enemy:e1', actorInstanceId: 'e1', card: usedCard('slam', '体当たり') })],
+function withAlly(cpu = true) {
+  const live = battle({ allies: [actor('hero'), actor('friend', { slotIndex: 1, definitionId: cpu ? 'wisp' : 'hero' })], targetAllyIndex: 1 })
+  const partner = participant(live, {
+    participantId: 'p2', actorInstanceId: 'friend', ownerPlayerSlot: cpu ? null : 1, controllerKind: cpu ? 'Cpu' : 'Human',
+    hand: [card('f1', { cardDefinitionId: 'guard' }), card('f2', { cardDefinitionId: 'slash' })], energy: 2, comboGauge: 6,
+    characterId: cpu ? '' : 'default', targetEnemyIndex: 1, targetAllyIndex: 1,
+  })
+  return { ...live, participants: [{ ...live.participants![0], targetAllyIndex: 1 }, partner] }
 }
 
+function enemyTurn() {
+  const frame = (ids: string[]) => {
+    const live = battle({}, SKILLS)
+    const foe = participant(live, {
+      actorInstanceId: 'e1', participantId: 'enemy:e1', controllerKind: 'Cpu', ownerPlayerSlot: null,
+      hand: ids.map(id => card(id, { cardDefinitionId: 'slam' })), energy: ids.length, energyPerTurn: 2, comboGauge: 2,
+    })
+    return { ...live, participants: [...live.participants!, foe] }
+  }
+  const play = (sequence: number, before: string[], after: string[]) => entryOf(sequence, {
+    participantId: 'enemy:e1', actorInstanceId: 'e1', turn: 2, stateBefore: frame(before), stateAfter: frame(after),
+    card: usedCard('slam', '体当たり', { cardInstanceId: before[0] }),
+  })
+  return journalOf([play(2, ['y'], []), play(1, ['x', 'y'], ['y'])])
+}
+
+const hand = () => all('.kv-hand__slot').map(slot => slot.dataset.instanceId)
+const targets = () => all('.kv-actor[data-target]').map(node => node.dataset.actorId)
+const status = () => all('.kv-take__now')[0].textContent
 const pass = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms) })
 const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)]
 const checks = () => screen.queryAllByRole('button', { name: /の行動確認$/ }).map(button => button.getAttribute('aria-label'))
 const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
-const sheet = () => screen.getByRole('dialog', { name: '行動確認' })
-const tabs = () => within(sheet()).getAllByRole('tab').map(tab => tab.textContent)
-const rows = () => all('.kv-check .kv-record__rows > section').map(row => `${row.querySelector('h3')?.textContent}: ${[...row.querySelectorAll('.kv-rec__chip')].map(chip => chip.textContent).join('、') || row.querySelector('.kv-rec__when')?.textContent}`)
 /** サーバーへ送った命令の数（読むだけの物は数えない）。 */
 const sent = () => Object.entries(mocked).reduce((sum, [name, fn]) => sum + (vi.isMockFunction(fn) && !/^getBattle/.test(name) ? fn.mock.calls.length : 0), 0)
 
 async function open({ current = battle(), guide }: { current?: BattleStateDto; guide?: BattleGuide } = {}) {
   mocked.getBattle.mockResolvedValue(current)
-  mocked.getBattleReplay.mockImplementation((_, { participantId, turn } = {}) => Promise.resolve(journalOf([...RECORDS[`${participantId}:${turn}`] ?? []])))
+  mocked.getBattleReplay.mockResolvedValue(journalOf([]))
   render(
     <TooltipHost>
       <div className="kv-stage kv-app"><BattleView accountId="player" snapshot={SNAPSHOT} kind="Enemy" onReady={vi.fn()} onHp={vi.fn()} onResolved={vi.fn()} guide={guide} /></div>
@@ -104,9 +125,9 @@ afterEach(() => {
 })
 
 describe('「行動確認」のボタン', () => {
-  it('選んでいる敵と、選んでいる味方にだけ出る。選んでいない敵には出ない', async () => {
+  it('操作中の主人公には出ず、選択中の敵にだけ出る', async () => {
     await open()
-    expect(checks()).toEqual(['セラの行動確認', 'スライムの行動確認'])
+    expect(checks()).toEqual(['スライムの行動確認'])
     expect(all('.kv-actor[data-actor-id="e2"] .kv-actor__check')).toHaveLength(0)
   })
 
@@ -115,7 +136,7 @@ describe('「行動確認」のボタン', () => {
     mocked.setBattleTarget.mockResolvedValue(battle({ targetEnemyIndex: 1 }))
     fireEvent.click(all('.kv-actor[data-actor-id="e2"] .kv-actor__hit')[0])
     await pass(50)
-    expect(checks()).toEqual(['セラの行動確認', 'コウモリの行動確認'])
+    expect(checks()).toEqual(['コウモリの行動確認'])
   })
 
   it('練習の戦闘と、記録の窓を開いている間は、出さない', async () => {
@@ -129,97 +150,164 @@ describe('「行動確認」のボタン', () => {
   })
 })
 
-describe('味方の行動確認', () => {
-  it('名前・HP・ゲージと戦技・奥義、手札・山札・捨札・除外の中身が見られる', async () => {
-    await open()
-    press('セラの行動確認')
-    await pass(50)
-    const profile = within(sheet()).getByLabelText('今の様子')
-    expect(profile.textContent).toContain('セラ')
-    expect(within(profile).getByRole('meter', { name: 'HP' }).getAttribute('aria-valuenow')).toBe('40')
-    expect(within(profile).getByRole('meter', { name: 'ゲージ' }).getAttribute('aria-valuenow')).toBe('4')
-    const skills = all('.kv-check__skill').map(row => [row.dataset.skill, row.dataset.due ?? 'no', row.textContent])
-    expect(skills[0].slice(0, 2)).toEqual(['tactical', 'true'])
-    expect(skills[0][2]).toContain('瞬歩')
-    expect(skills[0][2]).toContain('ゲージ 3/3')
-    expect(skills[1].slice(0, 2)).toEqual(['ultimate', 'no'])
-    expect(skills[1][2]).toContain('ゲージ 4/6')
-    expect(tabs()).toEqual(['手札 1', '山札 2', '捨札 1', '除外 0', '行動履歴'])
-    expect(all('.kv-check__shelf .kv-cardslot')).toHaveLength(1)
-    fireEvent.click(within(sheet()).getByRole('tab', { name: /^山札/ }))
-    expect(all('.kv-check__shelf .kv-cardslot')).toHaveLength(2)
-    expect(sheet().textContent).toContain('引く順番は分かりません')
-    fireEvent.click(within(sheet()).getByRole('tab', { name: /^除外/ }))
-    expect(sheet().textContent).toContain('除外されたカードはありません。')
-  })
-
-  it('行動履歴は、行動の記録と同じ並び。選ぶと中身が出て、「戦場で見直す」で行動の記録へ移る', async () => {
-    await open()
-    press('セラの行動確認')
-    fireEvent.click(within(sheet()).getByRole('tab', { name: '行動履歴' }))
-    await pass(50)
-    expect(rows()).toEqual(['ターン2: 行動なし', 'ターン1: 斬撃'])
-    fireEvent.click(within(sheet()).getByRole('button', { name: '斬撃' }))
-    expect(all('.kv-check .kv-rec__detail')[0].textContent).toContain('敵単体に6アタック。')
-    press('戦場で見直す')
-    await pass(50)
-    expect(screen.queryByRole('dialog', { name: '行動確認' })).toBeNull()
-    expect(screen.getByRole('dialog', { name: '行動の記録' })).toBeTruthy()
-    expect(all('.kv-record--log .kv-rec__chip').map(chip => chip.textContent)).toEqual(['斬撃'])
-  })
-
-  it('見ている間は何も送らず、キーも効かない。閉じると、選んでいる相手も戦いもそのままで、続けて操作できる', async () => {
-    await open()
-    const before = sent()
-    press('セラの行動確認')
-    await pass(50)
+describe('行動確認は戦場ごと切り替わる', () => {
+  it.each([true, false])('CPU 召喚と別の席の主人公。行動がなければ今の手札で静止し、操作できない（CPU=%s）', async cpu => {
+    await open({ current: withAlly(cpu) })
+    expect(all('[data-actor-id="hero"] .kv-actor__check')).toHaveLength(0)
+    const selected = targets()
+    fireEvent.click(all('[data-actor-id="friend"] .kv-actor__check')[0])
+    await pass(20)
+    expect(mocked.getBattleReplay).toHaveBeenCalledWith('player', { participantId: 'p2', actorInstanceId: 'friend', turn: 2 })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(status()).toContain('行動なし')
+    expect(screen.getByRole('button', { name: '再生' }).hasAttribute('disabled')).toBe(true)
+    expect(hand()).toEqual(['f1', 'f2'])
+    expect(targets()).toContain('e2')
+    expect(screen.getByLabelText('エナジー 2/3')).toBeTruthy()
+    expect(screen.getByRole('meter', { name: 'ゲージ' }).getAttribute('aria-valuenow')).toBe('6')
+    expect(all('.kv-turnbox, .kv-auto, .kv-ready, .kv-gauge__trace')).toHaveLength(0)
+    expect(screen.queryByRole('button', { name: '全員 READY' })).toBeNull()
+    for (const element of all('.kv-hand__slot, .kv-skill, .kv-seat, .kv-actor__hit, .kv-packrow__bag')) fireEvent.click(element)
     for (const key of ['1', 'e', 'a', 'q', 'w']) fireEvent.keyDown(document.body, { key })
     await pass(500)
-    expect(sent()).toBe(before)
+    expect(sent()).toBe(0)
+    expect(screen.queryByRole('dialog')).toBeNull()
     fireEvent.keyDown(window, { key: 'Escape' })
     await pass(50)
-    expect(screen.queryByRole('dialog')).toBeNull()
     expect(all('.kv-battle')[0].dataset.turn).toBe('mine')
-    expect(all('.kv-actor[data-actor-id="e1"]')[0].dataset.target).toBe('true')
-    expect(checks()).toEqual(['セラの行動確認', 'スライムの行動確認'])
+    expect(hand()).toEqual(['h1'])
+    expect(targets()).toEqual(selected)
     mocked.playCard.mockResolvedValue(response(battle({ hand: [] })))
     fireEvent.keyDown(document.body, { key: '1' })
     await pass(50)
     expect(mocked.playCard).toHaveBeenCalledTimes(1)
   })
-})
 
-describe('敵の行動確認', () => {
-  it('今の様子と、枚数、図鑑と同じ行動デッキ、これまでの行動が見られる（手札と山札の中身は出さない）', async () => {
+  it('敵の行動前の手札から 1 手送り・戻し・停止・通し再生。途中の解除後も手札は元のまま', async () => {
     await open()
+    mocked.getBattleReplay.mockResolvedValue(enemyTurn())
     press('スライムの行動確認')
+    await pass(10)
+    expect(all('.kv-take__who')[0].textContent).toContain('スライムの画面')
+    expect(hand()).toEqual(['x', 'y'])
+    expect(screen.getByLabelText('エナジー 2/2')).toBeTruthy()
+    press('山札 2枚')
+    expect(screen.getByRole('dialog', { name: '山札' })).toBeTruthy()
+    fireEvent.keyDown(window, { key: 'Escape' })
     await pass(50)
-    const profile = within(sheet()).getByLabelText('今の様子')
-    expect(profile.textContent).toContain('スライム')
-    expect(within(profile).getByRole('meter', { name: 'HP' }).getAttribute('aria-valuenow')).toBe('12')
-    // 数字はドット絵の数字で出る（字は aria-label に入る）。
-    const stat = (row: Element) => `${row.querySelector('dt')?.textContent}${row.querySelector('.kv-digits')?.getAttribute('aria-label')}${row.querySelector('dd small')?.textContent ?? ''}`
-    expect(all('.kv-check__stats > div').map(stat)).toEqual(['エナジー1/1', 'ドロー1', '手札2枚', '山札3枚', '捨札0枚', '除外0枚'])
-    expect(all('.kv-check__buffs > li')).toHaveLength(1)
-    // 戦技・奥義が届いていない敵には、その欄を出さない。
-    expect(within(sheet()).queryByLabelText('ゲージと戦技・奥義')).toBeNull()
-    expect(tabs()).toEqual(['行動デッキ 4', '行動履歴'])
-    expect(all('.kv-check__card').map(one => one.querySelector('b')?.textContent ?? '×1')).toEqual(['×3', '×1'])
-    fireEvent.click(within(sheet()).getByRole('tab', { name: '行動履歴' }))
-    await pass(50)
-    expect(rows()).toEqual(['ターン2: 行動なし', 'ターン1: 体当たり'])
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(hand()).toEqual(['x', 'y'])
+    press('ひとつ後')
+    await pass(3000)
+    expect(hand()).toEqual(['y'])
+    expect(status()).toContain('1/2')
+    press('ひとつ前')
+    expect(hand()).toEqual(['x', 'y'])
+    press('再生')
+    await pass(10)
+    expect(hand()).toEqual(['y'])
+    press('一時停止')
+    await pass(2000)
+    expect(hand()).toEqual(['x', 'y'])
+    press('再生')
+    await pass(5000)
+    expect(hand()).toEqual([])
+    expect(status()).toContain('再生終了')
+    press('最初から')
+    expect(hand()).toEqual(['x', 'y'])
+    press('再生')
+    await pass(20)
+    press('解除')
+    await pass(5000)
+    expect(hand()).toEqual(['h1'])
+    expect(targets()).toEqual(['e1'])
+    expect(sent()).toBe(0)
+    press('行動の記録')
+    expect(screen.getByRole('dialog', { name: '行動の記録' })).toBeTruthy()
+    await pass(100)
   })
 
-  it('顔を押すと、その人に替わる。「戦闘に戻る」で閉じる', async () => {
-    await open()
-    press('スライムの行動確認')
+  it('召喚元の記録を飛ばし、呼んだ仲間の最初の手札からその人の手順を再生する', async () => {
+    const first = withAlly()
+    const last = withAlly()
+    last.participants[1].hand = [last.participants[1].hand[1]]
+    await open({ current: last })
+    mocked.getBattleReplay.mockResolvedValue(journalOf([
+      entryOf(1, { turn: 2, viewKind: 'externalEffect', card: null, stateBefore: battle(), stateAfter: first }),
+      entryOf(2, { turn: 2, actorInstanceId: 'friend', participantId: 'p2', card: usedCard('guard', '構え', { cardInstanceId: 'f1' }), stateBefore: first, stateAfter: last }),
+      entryOf(3, { turn: 2, actorInstanceId: 'friend', participantId: 'p2', viewKind: 'feedState', kind: 'ready', card: null }),
+    ]))
+    fireEvent.click(all('[data-actor-id="friend"] .kv-actor__check')[0])
     await pass(50)
-    fireEvent.click(within(sheet()).getByRole('button', { name: 'コウモリ' }))
-    expect(within(sheet()).getByLabelText('今の様子').textContent).toContain('コウモリ')
-    // 行動デッキが届いていない敵は、行動履歴だけ。
-    expect(tabs()).toEqual(['行動履歴'])
-    fireEvent.click(within(sheet()).getByRole('button', { name: '戦闘に戻る' }))
+    expect(status()).toContain('0/1')
+    expect(hand()).toEqual(['f1', 'f2'])
+    const angles = all('.kv-hand__card').map(node => Number(/rotate\(([-.\d]+)deg/.exec(node.style.transform)?.[1]))
+    expect(angles[0]).toBeLessThan(0)
+    expect(angles[1]).toBeGreaterThan(0)
+    press('再生')
+    await pass(3000)
+    expect(hand()).toEqual(['f2'])
+    press('解除')
+    expect(hand()).toEqual(['h1'])
+    expect(sent()).toBe(0)
+  })
+
+  it('別の主人公の対象変更とバックパックの操作も、実戦を変えずに 1 手ずつ映す', async () => {
+    const first = withAlly(false)
+    const middle = withAlly(false)
+    const last = withAlly(false)
+    first.participants[1].targetEnemyIndex = 0
+    last.participants[1].hand.push(card('packed', { cardDefinitionId: 'guard' }))
+    const who = { turn: 2, actorInstanceId: 'friend', participantId: 'p2', card: null }
+    await open({ current: last })
+    mocked.getBattleReplay.mockResolvedValue(journalOf([
+      entryOf(2, { ...who, kind: 'backpack', stateBefore: middle, stateAfter: last }),
+      entryOf(1, { ...who, kind: 'setTarget', stateBefore: first, stateAfter: middle }),
+    ]))
+    fireEvent.click(all('[data-actor-id="friend"] .kv-actor__check')[0])
+    await pass(50)
+    expect(status()).toContain('対象変更')
+    expect(targets()).toContain('e1')
+    press('ひとつ後')
+    await pass(500)
+    expect(targets()).toContain('e2')
+    expect(status()).toContain('バックパック')
+    press('ひとつ後')
+    await pass(500)
+    expect(hand()).toEqual(['f1', 'f2', 'packed'])
+    press('解除')
+    expect(targets()).toContain('e1')
+    expect(sent()).toBe(0)
+  })
+
+  it('行動のない敵では枚数だけを出し、自分の手札や山札を見せない。読込失敗時は再試行できる', async () => {
+    await open()
+    mocked.getBattleReplay.mockRejectedValueOnce(new Error('offline'))
+    press('スライムの行動確認')
+    await pass(10)
+    expect(status()).toContain('読み込み失敗')
+    press('もう一度')
+    await pass(10)
+    expect(hand()).toEqual([])
+    expect(status()).toContain('手札 2 枚（枚数のみ）')
+    press('山札 3枚')
     expect(screen.queryByRole('dialog')).toBeNull()
+    press('スライムの行動確認を解除')
+    expect(hand()).toEqual(['h1'])
+  })
+
+  it('解除前の返事が遅れても次の画面に混ざらない', async () => {
+    await open({ current: withAlly() })
+    let arrive!: (value: ReturnType<typeof enemyTurn>) => void
+    const later = new Promise<ReturnType<typeof enemyTurn>>(resolve => { arrive = resolve })
+    mocked.getBattleReplay.mockReturnValueOnce(later)
+    press('スライムの行動確認')
+    press('解除')
+    fireEvent.click(all('[data-actor-id="friend"] .kv-actor__check')[0])
+    arrive(enemyTurn())
+    await pass(50)
+    expect(hand()).toEqual(['f1', 'f2'])
+    expect(status()).toContain('行動なし')
   })
 })
 
@@ -255,25 +343,17 @@ describe('敵の戦技・奥義', () => {
     ])
     press('スライムの行動確認')
     await pass(50)
-    const part = within(sheet()).getByLabelText('ゲージと戦技・奥義')
-    expect([...part.querySelectorAll<HTMLElement>('.kv-check__skill')].map(row => [row.dataset.planned, row.textContent?.includes('このターン発動する。')])).toEqual([
-      ['true', true], ['true', true],
-    ])
+    expect(all('.kv-foeskill[data-planned]')).toHaveLength(2)
+    expect(all('.kv-skill')[0].textContent).toContain('粘液の壁')
   })
 
-  it('行動確認では、説明の文と、周期・次のターンまで見られる', async () => {
+  it('行動確認でも周期型は頭上、ゲージ型は頭上と左下に出る。押しても使わない', async () => {
     await open({ current: battle({}, SKILLS) })
     press('スライムの行動確認')
     await pass(50)
-    const part = within(sheet()).getByLabelText('ゲージと戦技・奥義')
-    const [technique, ultimate] = [...part.querySelectorAll<HTMLElement>('.kv-check__skill')].map(row => row.textContent ?? '')
-    expect(technique).toContain('戦技')
-    expect(technique).toContain('粘液の壁')
-    expect(technique).toContain('ゲージ 2/5')
-    expect(technique).toContain('自身に6ブロック。')
-    expect(ultimate).toContain('奥義')
-    expect(ultimate).toContain('大津波')
-    expect(ultimate).toContain('3ターンごとに発動。次はターン3（あと1ターン）。')
-    expect(ultimate).toContain('敵全体に12アタック。')
+    expect(screen.getByLabelText('奥義「大津波」 あと1ターン')).toBeTruthy()
+    expect(all('.kv-skill')).toHaveLength(1)
+    press(/^戦技「粘液の壁」 ゲージ5/)
+    expect(sent()).toBe(0)
   })
 })
