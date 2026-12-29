@@ -5,6 +5,7 @@ import type { BattleReplayEntryDto, BattleStateDto } from '../../api/types'
 import { projectStateForParticipant } from '../../screens/battleScreen/partyControl'
 import { BattleDirector, type DirectorDeps } from './director'
 import { armedTraps } from './keeps'
+import { deskOf, type Watched } from './takeover'
 
 export class Projector extends BattleDirector {
   /** 見せ始めた順の番号。後から始めた物があれば、前の物はそこで終わる。 */
@@ -24,16 +25,30 @@ export class Projector extends BattleDirector {
 
   /** 誰の目線で見せるか（主人公が何人もいる時の、手札や、保存した攻撃など）。 */
   private viewer: string | null = null
+  /** 行動確認: 画面ごと、この人の目線で映す（主人公でなくてもよい: 呼んだ仲間・敵）。null = 行動の記録の見せ直し（戦場だけ）。 */
+  private desk: Pick<Watched, 'participantId' | 'fallback'> | null = null
 
   sitAs(participantId: string | null, viewer = participantId) {
     this.seat = participantId
     this.viewer = viewer
+    this.desk = null
+  }
+
+  /** 行動確認: その人の席に着く。手札・エナジー・ゲージ・山・バックパックまで、その人の物にして映す（takeover.ts の deskOf）。 */
+  sitAt(desk: Pick<Watched, 'participantId' | 'fallback'>, viewer: string | null) {
+    this.seat = null
+    this.viewer = viewer
+    this.desk = desk
   }
 
   protected override view(state: BattleStateDto): BattleStateDto {
+    if (this.desk) return deskOf(state, this.desk, this.viewer)
     // 他の人の手札を見ても、敵の予告は操作中の主人公に対する威力。
     return projectStateForParticipant(state, this.seat, this.viewer)
   }
+
+  /** 手札ごと映している間は、使った札を、その手札の並びから出す。 */
+  protected override handShown(): boolean { return this.desk !== null }
 
   /** ある時点の戦場を、動かさずに出す。 */
   still(state: BattleStateDto) {
@@ -62,7 +77,16 @@ export class Projector extends BattleDirector {
       if (order !== this.order) return false
     }
     this.renew()
-    const screening = this.screen(entries).catch(() => {})
+    const screening = this.screen(entries).catch(() => {
+      // 演出を続けられない時も、行動確認の手数と表示を記録の終点にそろえる。
+      const after = entries.at(-1)?.stateAfter
+      if (this.desk && after && order === this.order && !this.disposed) {
+        this.cut()
+        this.releaseHeld()
+        const state = this.view(after)
+        this.patch({ state, traps: armedTraps(state), playing: null, step: null })
+      }
+    })
     this.screening = screening
     await screening
     if (this.screening === screening) this.screening = null

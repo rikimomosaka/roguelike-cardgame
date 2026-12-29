@@ -41,7 +41,8 @@ type Props = {
   activeId: number | null
   /** 投げて、今飛んでいる品。 */
   flying: ReadonlySet<number>
-  onOpen: (initialId?: number) => void
+  /** 行動確認中は品の説明だけ読める。 */
+  onOpen?: (initialId?: number) => void
   onUse: (item: PackItem) => void
   /** つかみ始める時に 1 度だけ聞く。false なら、つかませない。 */
   mayGrab: (item: PackItem) => boolean
@@ -224,7 +225,7 @@ export function PackShelf({ bag, uses, energy, stage, locked, activeId, flying, 
       swallow.current = false
       return
     }
-    if (item.card) onOpen(item.id)
+    if (item.card) onOpen?.(item.id)
     else onUse(item)
   }, [onOpen, onUse])
 
@@ -247,8 +248,8 @@ export function PackShelf({ bag, uses, energy, stage, locked, activeId, flying, 
 
   const bagTip = useTooltipTarget(useMemo<TooltipContent | null>(() => dragging ? null : ({
     name: 'バックパック', statusLine: `(${occupiedCellCount(bag)}/${bag.width * bag.height}マス)`,
-    desc: '押すと中を開く。上に並ぶ品は、押すか、つかんで動かして使える。\n別の品に重ねると調合、カードは手札の上で離すと加わる。',
-  }), [bag, dragging]))
+    desc: onOpen ? '押すと中を開く。上に並ぶ品は、押すか、つかんで動かして使える。\n別の品に重ねると調合、カードは手札の上で離すと加わる。' : '行動確認中は、上に並ぶ品の説明だけを読めます。',
+  }), [bag, dragging, onOpen]))
 
   return (
     <>
@@ -258,7 +259,7 @@ export function PackShelf({ bag, uses, energy, stage, locked, activeId, flying, 
           const turn = event.deltaY < 0 ? row.up : event.deltaY > 0 ? row.down : null
           if (turn && !dragging) setTurned({ ids, first: turn.to })
         }}>
-        <button type="button" className="kv-packrow__bag" {...bagTip} style={slotStyle(row.bag)} onClick={() => onOpen()} data-alert={sorting ? 'true' : undefined}
+        <button type="button" className="kv-packrow__bag" {...bagTip} style={slotStyle(row.bag)} onClick={() => onOpen?.()} aria-disabled={onOpen ? undefined : true} data-alert={sorting ? 'true' : undefined}
           aria-label={`バックパック ${occupiedCellCount(bag)}/${bag.width * bag.height}マス`}>
           <img src={relicIcon('wide_backpack')} alt="" draggable={false} width={32} height={32} />
           <span aria-hidden="true">{occupiedCellCount(bag)}/{bag.width * bag.height}</span>

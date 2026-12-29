@@ -73,8 +73,10 @@ type Props = {
   onTrace: ((id: string) => void) | null
   /** 敵の戦技・奥義（サーバーが送って来た時だけ。頭上の予告の上に、名前とゲージ・次に発動するターンを出す。決まりは foeSkills.ts）。 */
   skills?: readonly FoeSkill[] | null
-  /** 選んでいる人の頭上に「行動確認」を出す（押せる時だけ渡す。毎回同じ関数）。 */
+  /** 選んでいる人の頭上に「行動確認」を出す（押せる時だけ渡す。毎回同じ関数）。操作しているキャラには渡さない（自分の画面で全部見える）。 */
   onCheck?: ((id: string) => void) | null
+  /** 今、この人の画面を見ている（行動確認の間）。ボタンは「解除」になり、足元が光る。 */
+  watched?: boolean
 }
 
 const KO_MS = 940
@@ -276,11 +278,16 @@ function FoeSkillTag({ skill }: { skill: FoeSkill }) {
   )
 }
 
-const CHECK_TIP = { name: '行動確認', desc: '押すと画面が切り替わり、このキャラの山札・捨札・ゲージ・これまでの行動を見られる。' }
+const CHECK_TIP = { name: '行動確認', desc: '押すと、このキャラを操作している時の画面に切り替わる（手札・エナジー・ゲージまで）。このターンの行動を再生できる。見るだけで、操作はできない。' }
+const UNCHECK_TIP = { name: '解除', desc: '行動確認をやめて、自分の画面へ戻る。' }
 
-function CheckButton({ name, onPress }: { name: string; onPress: () => void }) {
-  const tip = usePressQuietTip(CHECK_TIP)
-  return <button type="button" className="kv-btn kv-btn--small kv-actor__check" data-kv-sound="on" {...tip} aria-label={`${name}の行動確認`} onClick={onPress}>行動確認</button>
+/** watched = 今、この人の画面を見ている（押すと解除する）。 */
+function CheckButton({ name, watched, onPress }: { name: string; watched: boolean; onPress: () => void }) {
+  const tip = usePressQuietTip(watched ? UNCHECK_TIP : CHECK_TIP)
+  return (
+    <button type="button" className="kv-btn kv-btn--small kv-actor__check" data-kv-sound="on" {...tip} aria-pressed={watched ? true : undefined}
+      aria-label={watched ? `${name}の行動確認を解除` : `${name}の行動確認`} onClick={onPress}>{watched ? '解除' : '行動確認'}</button>
+  )
 }
 
 // ---------------------------------------------------------------- 1 人
@@ -309,7 +316,7 @@ const same = (before: Props, after: Props) => sameWords(before.words, after.word
   && sameFoeSkills(before.skills, after.skills)
   && (Object.keys(after) as (keyof Props)[]).every(key => key === 'words' || key === 'cover' || key === 'outlook' || key === 'foe' || key === 'skills' || Object.is(before[key], after[key]))
 
-export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, skipped, targeted, circled, aim, act, hit, dashTo, resting, plate, tint, led, action, words, cover, coverQuiet, outlook, foe, onPick, onTrace, skills, onCheck }: Props) {
+export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, skipped, targeted, circled, aim, act, hit, dashTo, resting, plate, tint, led, action, words, cover, coverQuiet, outlook, foe, onPick, onTrace, skills, onCheck, watched = false }: Props) {
   const { catalog: cards } = useCardCatalog()
   const { effectiveMotionLevel: level } = usePresentationSettings()
   // 出てきた時から倒れている（途中から続けた）キャラと、演出を省略した間に倒れたキャラは、崩れる動きを見せない（後からも）。
@@ -359,14 +366,14 @@ export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, sk
   const topHeight = topOf(tags.length, checkable)
   const stack = topHeight > 0 && (
     <div className="kv-actor__top" data-flow={above === undefined ? undefined : 'true'}>
-      {onCheck && <CheckButton name={demo.charName ?? demo.name} onPress={() => onCheck(id)} />}
+      {onCheck && <CheckButton name={demo.charName ?? demo.name} watched={watched} onPress={() => onCheck(id)} />}
       {tags.map(skill => <FoeSkillTag key={skill.key} skill={skill} />)}
     </div>
   )
 
   return (
     <Frame place={place} data-side={side} data-phase={demo.phase} data-target={targeted && !dead ? 'true' : undefined} data-aim={aim ?? undefined}
-      data-dead={dead ? 'true' : undefined} data-arriving={arrival ? 'true' : undefined} data-acting={action ? 'true' : undefined} data-resting={resting ? 'true' : undefined} data-actor-id={id}>
+      data-dead={dead ? 'true' : undefined} data-arriving={arrival ? 'true' : undefined} data-acting={action ? 'true' : undefined} data-resting={resting ? 'true' : undefined} data-watched={watched ? 'true' : undefined} data-actor-id={id}>
       {led && !dead && !arrival && <span className="kv-actor__stand" aria-hidden="true" />}
       {!gone && !arrival && <span className="kv-actor__shadow" style={{ width: Math.round((demo.stage?.shadowWidth ?? 90) / 4) * 4 }} aria-hidden="true" />}
       {circled && !dead && !arrival && (

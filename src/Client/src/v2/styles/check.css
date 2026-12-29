@@ -1,5 +1,5 @@
 /* src/Client/src/v2/styles/check.css
-   行動確認（battle/ActorCheck.tsx）と、戦場のキャラの頭上に積む物（battle/Actor.tsx の「行動確認」のボタン・敵の戦技と奥義の札）。
+   行動確認（ほかの人の画面を見る。battle/TakeoverBar.tsx）と、戦場のキャラの頭上に積む物（battle/Actor.tsx の「行動確認」のボタン・敵の戦技と奥義の札）。
    battle.css の後に読む。舞台の中なので、vw・vh と画面幅の @media は使わない。 */
 
 /* ---------------------------------------------------------- 戦場: 頭上の予告の上に積む物 */
@@ -9,7 +9,7 @@
 .kv-actor__top { position: absolute; left: 50%; bottom: 100%; translate: -50% 0; display: grid; justify-items: center; gap: 0; width: max-content; }
 .kv-actor__top[data-flow] { position: static; translate: none; }
 
-/* 「行動確認」: 選んでいる人の頭上にだけ出る。戦場の物に重なるので、小さめに作る（小さい画面では、枠ごと --kv-tag 倍になる）。 */
+/* 「行動確認」: 選んでいる人の頭上にだけ出る。戦場の物に重なるので、小さめに作る（小さい画面では、枠ごと --kv-tag 倍になる）。見ている間は「解除」になる。 */
 .kv-btn.kv-actor__check { min-height: 28px; margin-bottom: 4px; padding: 0 10px 2px; font-size: 14px; line-height: 1.2; letter-spacing: 0; animation: kv-stamp 180ms steps(4) both; }
 html[data-ui='v2'][data-compact] .kv-btn.kv-actor__check { min-height: 28px; padding: 0 10px 2px; }
 /* 記録を見ている間・決着の後・だれかが札を使っている間は、出さない。 */
@@ -26,68 +26,45 @@ html[data-ui='v2'][data-compact] .kv-btn.kv-actor__check { min-height: 28px; pad
 .kv-foeskill[data-due] > small { color: var(--kv-gold-hi); }
 .kv-foeskill[data-planned] { background: rgba(96, 66, 6, 0.88); }
 .kv-foeskill[data-planned] > small { color: var(--kv-gold-hi); font-weight: 700; }
-.kv-check__skill[data-planned] { box-shadow: inset 0 0 0 2px var(--kv-gold); background: rgba(96, 66, 6, 0.35); }
 .kv-actor[data-aim] .kv-foeskill { pointer-events: none; }
 
-/* ---------------------------------------------------------- 行動確認の画面 */
+/* ---------------------------------------------------------- 行動確認: ほかの人の画面を見ている間 */
 
-/* 山の一覧（.kv-bag）と同じ大きさの窓。左に今の様子、右にカードとこれまでの行動。 */
-.kv-check { display: grid; grid-template: auto minmax(0, 1fr) / 332px minmax(0, 1fr); gap: 10px 20px; width: 1112px; height: 672px; padding: 14px 20px 16px; }
-.kv-check > .kv-sheet__close { top: 12px; right: 14px; }
-.kv-check__head { grid-column: 1 / -1; display: flex; align-items: center; gap: 18px; min-width: 0; min-height: 38px; padding-right: 150px; }
-.kv-check__head > h2 { flex: none; margin: 0; font-size: var(--kv-fs-xl); font-weight: 400; line-height: 1.2; color: var(--kv-gold-hi); text-shadow: var(--kv-shade); }
-.kv-check__head .kv-record__topics > button { padding: 0 3px; }
+/* 自分の旅の帯（デッキ・メニューなど）を隠し、同じ位置に再生と解除を置く。 */
+.kv-run:has(> .kv-battle[data-take]) > .kv-head { display: none; }
+.kv-battle[data-take] .kv-hand[data-locked] .kv-hand__slot .kv-hand__card { filter: none; }
+.kv-take { position: absolute; z-index: 36; inset: 4px 12px auto; display: flex; align-items: center; gap: 18px; padding: 3px 10px;
+  font-size: 18px; line-height: 1.2; white-space: nowrap; box-shadow: 0 0 0 2px var(--kv-gold-hi), 0 0 0 4px var(--kv-night); animation: kv-rise 160ms steps(4) both; }
+.kv-take[data-side='Enemy'] { box-shadow: 0 0 0 2px var(--kv-ruby-hi), 0 0 0 4px var(--kv-night); }
+.kv-take p { margin: 0; }
+.kv-take__who { flex: none; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.kv-take__who > span { display: flex; align-items: baseline; gap: 2px; min-width: 0; }
+.kv-take__who b { max-width: 176px; overflow: hidden; font-weight: 400; text-overflow: ellipsis; color: var(--kv-gold-hi); }
+.kv-take[data-side='Enemy'] .kv-take__who b { color: var(--kv-ruby-hi); }
+.kv-take__who small { margin-left: 8px; padding: 1px 6px 2px; background: rgba(7, 10, 28, 0.62); font-size: 14px; color: var(--kv-text-soft); }
+.kv-take > .kv-reelbar { margin-left: 0; }
+.kv-take > .kv-reelbar > .kv-btn--key { min-width: 124px; }
+.kv-take__now { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 16px; color: var(--kv-text-soft); }
+.kv-take__now b { font-weight: 400; color: var(--kv-text); }
+.kv-take__now em { max-width: 220px; overflow: hidden; font-style: normal; text-overflow: ellipsis; color: var(--kv-gold-hi); }
+.kv-take__now small { overflow: hidden; font-size: inherit; text-overflow: ellipsis; }
+.kv-take__close { flex: none; min-width: 80px; margin-left: auto; }
 
-.kv-check__profile { display: grid; align-content: start; gap: 10px; min-height: 0; padding-right: 10px; font-size: var(--kv-fs-sm); }
-.kv-check__name { display: flex; align-items: center; gap: 10px; min-width: 0; margin: 0; font-size: var(--kv-fs-lg); font-weight: 400; line-height: 1.2; color: var(--kv-text); }
-.kv-check__name > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.kv-check__name > small { flex: none; font-size: var(--kv-fs-sm); color: var(--kv-text-soft); }
-.kv-check__stats { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; margin: 0; }
-.kv-check__stats > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 26px; border-bottom: 2px dotted var(--kv-line); }
-.kv-check__stats dt { color: var(--kv-text-soft); white-space: nowrap; }
-.kv-check__stats dd { display: flex; align-items: center; gap: 2px; margin: 0; }
-.kv-check__stats dd small { font-size: var(--kv-fs-xs); color: var(--kv-text-soft); }
-.kv-check__stats dd[data-phase='calm'] { color: #8fd0ff; }
-.kv-check__stats dd[data-phase='motion'] { color: #ff9a8a; }
-
-.kv-check__part { display: grid; gap: 6px; }
-.kv-check__part > h4 { margin: 0; padding-bottom: 2px; border-bottom: 2px solid var(--kv-line); font-size: var(--kv-fs-xs); font-weight: 400; color: var(--kv-text-soft); }
-.kv-check__part p { margin: 0; line-height: 1.45; }
-.kv-check__gauge { display: flex; align-items: center; justify-content: space-between; }
-/* 戦技・奥義の 1 つ: 宝石・種類・名前、右にゲージか次のターン。貯まった・このターンの物は、金の線。 */
-.kv-check__skill { display: grid; gap: 2px; padding: 4px 6px 6px; background: rgba(7, 10, 28, 0.42); box-shadow: inset 0 0 0 2px var(--kv-line); }
-.kv-check__skill[data-due] { box-shadow: inset 0 0 0 2px var(--kv-gold); }
-.kv-check__skill > p:first-child { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.kv-check__skill > p:first-child > i { flex: none; width: 14px; height: 14px; background: var(--kv-gem) center / 14px 14px no-repeat; image-rendering: pixelated; }
-.kv-check__skill[data-skill='ultimate'] > p:first-child > i { background-image: var(--kv-gem-gold); }
-.kv-check__skill > p:first-child > small { flex: none; font-size: var(--kv-fs-xs); color: var(--kv-text-soft); }
-.kv-check__skill > p:first-child > b { min-width: 0; overflow: hidden; font-weight: 400; white-space: nowrap; text-overflow: ellipsis; color: var(--kv-text); }
-.kv-check__skill > p:first-child > span { flex: none; margin-left: auto; font-size: var(--kv-fs-xs); white-space: nowrap; color: var(--kv-gold-hi); }
-.kv-check__text { font-size: var(--kv-fs-xs); }
-
-.kv-check__buffs { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.kv-check__buffs > li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 8px; align-items: start; }
-.kv-check__buffs .kv-icon { width: 32px; height: 32px; }
-.kv-check__buffs p { display: grid; gap: 0; }
-.kv-check__buffs b { font-weight: 400; color: var(--kv-text); }
-.kv-check__buffs li[data-kind='debuff'] b { color: #ffb3c0; }
-.kv-check__buffs span { font-size: var(--kv-fs-xs); line-height: 1.4; color: var(--kv-text-soft); }
-
-.kv-check__main { display: grid; grid-template-rows: auto auto minmax(0, 1fr); align-content: start; gap: 8px; min-width: 0; min-height: 0; padding-left: 18px; border-left: 2px dotted var(--kv-line); }
-.kv-check__tabs { justify-self: start; }
-.kv-check__note { margin: 0; font-size: 14px; }
-.kv-check__shelf { grid-row: 3; min-height: 0; }
-.kv-check__card { position: relative; }
-.kv-check__card > b { position: absolute; right: -6px; bottom: -6px; z-index: 1; min-width: 32px; padding: 0 4px 1px; background: var(--kv-well); box-shadow: 0 0 0 2px var(--kv-silver), 0 0 0 4px var(--kv-night); font-size: var(--kv-fs-md); font-weight: 400; line-height: 22px; text-align: center; pointer-events: none; }
-
-/* これまでの行動: 並びは、行動の記録の窓（.kv-record__rows）と同じ。右に、選んだ行動の中身。 */
-.kv-check__history { grid-row: 2 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 0 14px; min-height: 0; --kv-when: 74px; }
-.kv-check__history > .kv-record__side { padding-left: 14px; }
-.kv-check__replay { justify-self: start; margin-top: 6px; }
+/* 見ている間: 戦場の四隅に、のぞき窓の角を出す（行動の記録の見せ直しと同じ形。味方は金、敵は赤）。 */
+.kv-battle[data-take]::after { content: ''; position: absolute; z-index: 12; left: 12px; right: 12px; top: 62px; bottom: 12px; pointer-events: none;
+  --kv-corner: linear-gradient(var(--kv-gold-hi), var(--kv-gold-hi));
+  background: var(--kv-corner) 0 0 / 34px 4px, var(--kv-corner) 0 0 / 4px 34px, var(--kv-corner) 100% 0 / 34px 4px, var(--kv-corner) 100% 0 / 4px 34px,
+    var(--kv-corner) 0 100% / 34px 4px, var(--kv-corner) 0 100% / 4px 34px, var(--kv-corner) 100% 100% / 34px 4px, var(--kv-corner) 100% 100% / 4px 34px; background-repeat: no-repeat; }
+.kv-battle[data-take='enemy']::after { --kv-corner: linear-gradient(var(--kv-ruby-hi), var(--kv-ruby-hi)); }
+.kv-run[data-party] .kv-battle[data-take]::after { top: 112px; }
 
 /* ---------------------------------------------------------- 小さい画面（スマホ） */
 
-html[data-ui='v2'][data-compact] .kv-check { grid-template-columns: 420px minmax(0, 1fr); width: 1480px; height: 696px; padding: 14px 18px 14px; }
-html[data-ui='v2'][data-compact] .kv-check__head { min-height: 54px; padding-right: 210px; }
-html[data-ui='v2'][data-compact] .kv-check__stats > div { min-height: 34px; }
-html[data-ui='v2'][data-compact] .kv-check__history { grid-template-columns: minmax(0, 1fr) 360px; --kv-when: 100px; }
+html[data-ui='v2'][data-compact] .kv-take { gap: 12px; padding-block: 0; font-size: 22px; }
+html[data-ui='v2'][data-compact] .kv-take .kv-btn--small { min-height: 44px; padding: 0 10px 2px; }
+html[data-ui='v2'][data-compact] .kv-take .kv-btn--key { min-width: 144px; }
+html[data-ui='v2'][data-compact] .kv-take__who b { max-width: 200px; }
+html[data-ui='v2'][data-compact] :is(.kv-take__who small, .kv-take__now, .kv-take__now small) { font-size: 20px; }
+html[data-ui='v2'][data-compact] .kv-take__now em { max-width: 300px; }
+html[data-ui='v2'][data-compact] .kv-take__now small { max-width: 420px; }
+html[data-ui='v2'][data-compact] .kv-take__close { min-width: 104px; }

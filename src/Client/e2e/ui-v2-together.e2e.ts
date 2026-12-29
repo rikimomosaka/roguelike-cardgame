@@ -149,11 +149,28 @@ test('two people gather by number: votes, each other\'s cards, and a guest who d
   await expect(log.locator('.kv-rec__chip[data-kind="card"]').first()).toBeVisible()
   await log.getByRole('button', { name: '閉じる' }).click()
 
+  // ゲストを選び、ゲスト自身が READY 後にホストの画面を確認。ホストの READY で自動解除する。
+  const other = (page: Page, name: string) => page.locator('.kv-actor[data-side="Ally"]').filter({ hasText: name })
+  await other(host.page, guest.id).locator('.kv-actor__hit').click()
+  await other(host.page, guest.id).locator('.kv-actor__check').click()
+  const bar = host.page.locator('.kv-take')
+  await expect(bar).toContainText(guest.id)
+  await expect.poll(() => hand(host.page)).toEqual(before)
+  await bar.getByRole('button', { name: '再生' }).click()
+  await expect(bar).toContainText('再生終了', { timeout: 30_000 })
+  await expect.poll(() => hand(host.page)).toEqual(await hand(guest.page))
+  await host.page.keyboard.press('Escape')
+  await expect(bar).toHaveCount(0)
+  await other(guest.page, host.id).locator('.kv-actor__hit').click()
+
   // 2 人とも READY にすると、ターンが進む。待っている間は、だれを待っているかが出る。
   await guest.page.getByRole('button', { name: 'READY', exact: true }).click()
   await expect(seatOf(host.page, new RegExp(guest.id))).toHaveAccessibleName(/READY/, { timeout: 15_000 })
   await expect(guest.page.locator('.kv-party__wait')).toContainText('待っています')
+  await other(guest.page, host.id).locator('.kv-actor__check').click()
+  await expect(guest.page.locator('.kv-take')).toContainText(host.id)
   await host.page.getByRole('button', { name: 'READY', exact: true }).click()
+  await expect(guest.page.locator('.kv-take')).toHaveCount(0, { timeout: 20_000 })
   for (const { page } of [host, guest]) await turn(page, 2)
 
   // ゲストの画面が閉じると、猶予の後は CPU が代わる。ホストの READY だけで、次のターンへ進む。

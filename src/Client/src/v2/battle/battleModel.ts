@@ -43,11 +43,14 @@ export function heroOf(state: BattleStateDto): CombatActorDto | undefined {
   return heroes.find(actor => actor.instanceId === seat?.actorInstanceId) ?? heroes[0]
 }
 
-/** 戦技・奥義を、今使えるか。判定の順と理由の文は v1 の戦闘画面と同じ。 */
+/**
+ * 戦技・奥義を、今使えるか。判定の順と理由の文は v1 の戦闘画面と同じ。
+ * owner = 使う人（省くと、操作している主人公）。行動確認で、呼んだ仲間の画面を見る時に渡す（takeover.ts）。
+ */
 export function skillViews(
-  state: BattleStateDto, skills: readonly CharacterSkillCatalogEntryDto[], lock: { busy: boolean; ready: boolean },
+  state: BattleStateDto, skills: readonly CharacterSkillCatalogEntryDto[], lock: { busy: boolean; ready: boolean }, owner?: CombatActorDto,
 ): SkillView[] {
-  const hero = heroOf(state)
+  const hero = owner ?? heroOf(state)
   const find = (id: SkillId) => skills.find(skill => skill.id === id)
   const tactical = find('tactical')
   const ultimate = find('ultimate')
@@ -129,12 +132,13 @@ export function gaugeTicks(gauge: number, skills: readonly SkillView[], aim?: Sk
 
 export type ComboView = { count: number; max: number; next: number | '任意' | null }
 
-export function comboView(state: BattleStateDto): ComboView {
+/** owner = コンボを数えている人（省くと、操作している主人公）。 */
+export function comboView(state: BattleStateDto, owner?: CombatActorDto): ComboView {
   const input = {
     count: state.comboCount, lastPlayedOrigCost: state.lastPlayedOrigCost, nextCardComboFreePass: state.nextCardComboFreePass,
     comboCarryoverPending: state.comboCarryoverPending ?? false,
   }
-  return { count: state.comboCount, max: state.maxComboThisTurn, next: nextComboCost(input, (heroOf(state)?.statuses.continuity ?? 0) > 0) }
+  return { count: state.comboCount, max: state.maxComboThisTurn, next: nextComboCost(input, ((owner ?? heroOf(state))?.statuses.continuity ?? 0) > 0) }
 }
 
 /** 今の手で、まだ使えるカードが残っているか（無ければ、ターンを終えるボタンを目立たせる）。 */

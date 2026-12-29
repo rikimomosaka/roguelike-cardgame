@@ -5,14 +5,14 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { refreshCardCatalogIfMissing } from '../../api/catalog'
 import type { ActorSide, BattleStateDto, CombatActorDto, PackItem, RunResultDto, RunSnapshotDto, TileKind } from '../../api/types'
 import { BackpackWindow } from '../../components/Backpack'
-import { CardArtHeroProvider } from '../../components/CardArtOwner'
+import { CardArtHeroProvider, CardArtOwnerProvider } from '../../components/CardArtOwner'
 import { needsSorting } from '../../components/packLayout'
 import { useCardCatalog, usePotionCatalog } from '../../hooks/useCardCatalog'
 import { useCharacterCatalog } from '../../hooks/useCharacterCatalog'
 import { useEnemyCatalog } from '../../hooks/useEnemyCatalog'
 import { useUnitCatalog } from '../../hooks/useUnitCatalog'
 import { usePresentationSettings } from '../../presentation'
-import { toCharacterDemo } from '../../screens/battleScreen/dtoAdapter'
+import { cardArtOwnerOf, toCharacterDemo } from '../../screens/battleScreen/dtoAdapter'
 import { findParticipantForActor, findPrimaryParticipant } from '../../screens/battleScreen/participantPresentation'
 import { isCpuOnlyBattle, unreadyControllable } from '../../screens/battleScreen/partyControl'
 import { USUAL, moodNow, setMood } from '../audio/mood'
@@ -32,7 +32,7 @@ import { ground, standOnGround } from '../world/drift'
 import { LIGHTS, world } from '../world/world'
 import { ActionLog } from './ActionLog'
 import { Actor } from './Actor'
-import { ActorCheck } from './ActorCheck'
+import type { Face } from './ActorFace'
 import { comboView, hasPlayableCard, heroOf, skillViews, ultimateNews, type SkillId } from './battleModel'
 import type { Cause, Topic } from './chronicle'
 import { ComboBadge } from './Combo'
@@ -58,10 +58,14 @@ import { PackShelf } from './PackShelf'
 import { foeOutlooksOf, outlookOf } from './outlook'
 import { packRow, type PackDrop } from './packRow'
 import { actorAt, bodyOf, comboRoom, numberY, oddLineup, placeActors, type ActorView, type Place } from './places'
+import { findActor } from './playback'
 import { Projector } from './projector'
 import { RecordWindow } from './RecordWindow'
 import { battleSeats, characterOf, heroNameOf, waitingFor, type BattleCompany } from './seats'
 import { createStageFx } from './stageEffects'
+import { WATCH_LOCK, watchableOf, watchedSkills } from './takeover'
+import { TakeoverBar } from './TakeoverBar'
+import { useTakeover } from './useTakeover'
 import '../styles/battle.css'
 import '../styles/check.css'
 
@@ -138,7 +142,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   const onSettled = guide?.onSettled
   const room = company?.room ?? null
   const tie = useMemo(() => room && { me: room.me, nameOf: room.nameOf }, [room])
-  /** 人の呼び方を決める材料（行動の記録・行動確認）。 */
+  /** 人の呼び方を決める材料（行動の記録）。 */
   const who = useMemo(() => ({ accountId, characters: characterNames, room }), [accountId, characterNames, room])
   const onControl = company?.onControl
   const onGone = room?.onGone
@@ -230,8 +234,6 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   const [topic, setTopic] = useState<Topic | null>(null)
   /** 行動の記録で、見ている人（null = 開いていない）。 */
   const [doer, setDoer] = useState<string | null>(null)
-  /** 行動確認の画面で、見ている人（null = 開いていない）。 */
-  const [checking, setChecking] = useState<string | null>(null)
 
   // 勝った時: 金の光が弾けて、しばらく瞬く。
   const won = snap.banner?.kind === 'victory' ? snap.banner.key : null
@@ -258,16 +260,26 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   // かばう（ガーディアンのクラス特性）: かばう相手は、ガーディアンを動かす人が選択状態にしている味方（専用のボタンは無い。決まりは cover.ts）。
   // 見せている状態（ターンの解決を流している間・行動の記録を見せ直している間は、その時の状態）から読むので、どの人の画面にも同じ印が出る。
   const covers = useMemo(() => scene ? coverLinks(scene, characters) : NO_LINKS, [characters, scene])
+  // 行動確認: 操作していない人の画面を、戦場ごと、その人の目線で見る（useTakeover.ts）。見ている間、手元の道具（手札・エナジー・ゲージ・山・バックパック）に映すのは、その人の物。
+  const take = useTakeover(accountId, director, projector, seat)
+  const { watch, close: closeTake } = take
+  const taking = watch !== null
+  const board = taking && film.state ? film.state : state
+  const desk = taking && film.state ? film : snap
   // 記録は、自分の番で、ほかの事をしていない時だけ見られる（始まったら閉じる）。
-  const loggable = myTurn && !choosing && !guide && !vial && !aim && snap.trouble === null
+  const calm = myTurn && !choosing && !guide && snap.trouble === null
+  const loggable = calm && !vial && !aim && !taking
   const traceable = loggable && snap.record !== 'first'
   if (topic && !traceable) setTopic(null)
   if (doer !== null && !loggable) setDoer(null)
-  // 行動確認も同じ。ルームで、見ている間にターンが解決したら、閉じて戦場へ戻る。
-  if (checking !== null && (!loggable || snap.called)) setChecking(null)
+  // 行動確認も、自分の番の間だけ。ターンの解決が始まったら（ルームでは、ほかの人の READY でも始まる）、解除して、解決は元の画面で見せる。
+  const leaving = taking && (!calm || snap.called || watch.turn !== state?.turn)
+  useEffect(() => { if (leaving) closeTake() }, [closeTake, leaving])
+  // その人の山を開いていたら、一緒に閉じる（自分の画面に残さない）。
+  if (leaving && pile) setPile(null)
   // 行動の記録・行動確認を見ている間は、ほかの人の行動を流さずに待つ。
   const watching = doer !== null
-  const away = watching || checking !== null
+  const away = watching || taking
   useEffect(() => {
     if (!away) return
     director.lookAway()
@@ -286,9 +298,9 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   useEffect(() => () => setMood(USUAL), [])
 
   useEffect(() => {
-    if (!state) return
-    refreshCardCatalogIfMissing(cards, [...state.hand, ...state.drawPile, ...state.discardPile, ...state.exhaustPile].map(card => card.cardDefinitionId))
-  }, [cards, state])
+    if (!board) return
+    refreshCardCatalogIfMissing(cards, [...board.hand, ...board.drawPile, ...board.discardPile, ...board.exhaustPile].map(card => card.cardDefinitionId))
+  }, [board, cards])
 
   // ------------------------------------------------------------ キャラ
 
@@ -303,9 +315,11 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
     const depth = (actor: ActorView) => (actor.hero ? 100 : 0) - actor.slot
     return [...scene.allies.map(actor => view(actor, 'Ally')).sort((a, b) => depth(a) - depth(b)), ...scene.enemies.map(actor => view(actor, 'Enemy'))]
   }, [accountId, characterId, characterNames, characters, enemies, room, scene, units])
-  const seats = useMemo(() => state
-    ? battleSeats(state, { accountId, characters: characterNames, room, controlled: seat, locked: !myTurn || choosing }) : [],
-  [accountId, characterNames, choosing, myTurn, room, seat, state])
+  const seats = useMemo(() => {
+    if (!board) return []
+    const list = battleSeats(board, { accountId, characters: characterNames, room, controlled: watch?.participantId ?? seat, locked: !myTurn || choosing })
+    return taking ? list.map(chip => ({ ...chip, disabled: true })) : list
+  }, [accountId, board, characterNames, choosing, myTurn, room, seat, taking, watch?.participantId])
   const places = useMemo(() => placeActors(views, stage), [stage, views])
   const badges = useMemo(() => coverBadges(covers, views, characters), [characters, covers, views])
   // 判断支援（案 7）: 操作している主人公が受けるアタックの見立てと、敵の印（予約したアタックで減る HP・予告の増減）。見せている状態に付いている、サーバーの見立てを読むだけ（outlook.ts）。
@@ -321,20 +335,28 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
     return lists.length > 0 ? new Map(lists) : NO_SKILLS
   }, [scene])
 
+  // 行動確認で見ている人（戦場に映している状態の中の、その人）と、その人が主人公なら、そのキャラ。手元の道具の色と絵は、その人の物にする。
+  const watchedActor = watch && scene ? findActor(scene, watch.actorId) : undefined
+  const watchedHero = watch && board ? characterOf(board, watch.actorId) : null
+  const deskTheme = watchedHero ? themeOf(watchedHero) : theme
+
   // コンボがつながるたびに光が弾け、3 つ以上から切れると、数字が砕ける。動かす人を替えて数が変わった時は、何もしない。
+  // 行動確認の間は、見ている人のコンボ。流している間だけ弾ける（止めて前後へ移った時は、何もしない）。
   const comboSpace = useMemo(() => comboRoom(views, places, stage), [places, stage, views])
-  const comboCount = state?.comboCount ?? null
-  const comboBefore = useRef({ seat, count: comboCount })
+  const comboSeat = watch ? watch.participantId : seat
+  const comboCount = board?.comboCount ?? null
+  const comboStill = watch !== null && !watch.running
+  const comboBefore = useRef({ seat: comboSeat, count: comboCount })
   useEffect(() => {
     const { seat: sat, count: before } = comboBefore.current
-    comboBefore.current = { seat, count: comboCount }
+    comboBefore.current = { seat: comboSeat, count: comboCount }
     const engine = fx.current
-    if (sat !== seat || before === null || comboCount === null || before === comboCount || !engine || motion !== 'full') return
+    if (sat !== comboSeat || comboStill || before === null || comboCount === null || before === comboCount || !engine || motion !== 'full') return
     const { combo, tag } = metricsOf(stage)
     const at = (count: number) => ground.under({ x: comboSpot(count, comboSpace, stage).x, y: stage.height - combo - COMBO_MIDDLE * tag })
-    if (comboCount > before) burstCombo({ fx: engine, at: at(comboCount), mark: theme.mark, star: theme.star, shake }, comboCount, before)
+    if (comboCount > before) burstCombo({ fx: engine, at: at(comboCount), mark: deskTheme.mark, star: deskTheme.star, shake }, comboCount, before)
     else if (before >= 3) breakCombo({ fx: engine, at: at(before) }, before)
-  }, [comboCount, comboSpace, motion, seat, stage, theme])
+  }, [comboCount, comboSeat, comboSpace, comboStill, deskTheme, motion, stage])
 
   // 決まりと違う並びが届いた時は、そのまま遊べるように出したうえで、調べられるように書き残す。
   const odd = useMemo(() => oddLineup(views), [views])
@@ -351,13 +373,14 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
 
   /** 操作する。案内役が付いている時は、先に聞く（止めた時の一言は、案内役が言う）。止められたら false。 */
   const act = useCallback((action: GuideAction, run: () => void): boolean => {
+    if (taking) return false
     if (guide && !guide.allow(action)) return false
     run()
     // 始まらなかった時（使えない札など）は、同じ操作をもう一度待ってもらう。
     const now = director.getSnapshot()
     if (guide && now.state && !now.busy) guide.onIdle(now.state)
     return true
-  }, [director, guide])
+  }, [director, guide, taking])
   /** できない理由を、音と一緒に出す。 */
   const refuse = useCallback((reason: string) => {
     sound.se('error')
@@ -369,11 +392,12 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
 
   const vialSide = vial && state ? state.backpack.targets?.[vial.id] ?? null : null
   const pick = useCallback((id: string) => {
+    if (taking) return
     if (vial) {
       act({ kind: 'potion', potionId: vial.definitionId }, () => director.potion(vial.id, id))
       setVial(null)
     } else director.target(id)
-  }, [act, director, vial])
+  }, [act, director, taking, vial])
 
   const whoIsAt = useCallback((point: Point, side: ActorSide | 'both' | null) => {
     const candidates = views.filter(view => !view.dead && (side === 'both' || view.side === side)).map(view => view.id)
@@ -404,10 +428,15 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
     effects.current?.charged?.()
     sound.se('charge')
   }, [seat, skills, sound])
-  const lockedReason = showing ? '今は操作できません' : fallen ? '倒れている間は操作できません' : ready ? 'READY を解除してから操作してください'
+  // 行動確認の間は、ゲームの状態を変える操作を、どの入口でも受け付けない（カード・戦技と奥義・品・READY・AUTO・対象・席の切り替え）。
+  const lockedReason = taking ? WATCH_LOCK : showing ? '今は操作できません' : fallen ? '倒れている間は操作できません' : ready ? 'READY を解除してから操作してください'
     : cpu ? 'CPU が操作しています' : !myTurn ? '今は操作できません' : null
+  /** 行動確認で見ている人の戦技・奥義（押しても使えない）。 */
+  const watchedDefs = watchedHero ? characters?.[watchedHero]?.skills : watchedActor ? units?.[watchedActor.definitionId]?.skills : undefined
+  const deskSkills = useMemo(() => taking && board ? watchedSkills(board, watchedActor, watchedDefs) : skills, [board, skills, taking, watchedActor, watchedDefs])
 
   const castSkill = useCallback((id: SkillId) => {
+    if (taking) return
     const skill = skills.find(entry => entry.id === id)
     if (!skill || (guide && !guide.allow({ kind: id }, true))) return
     if (skill.reason) {
@@ -417,7 +446,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
     setVial(null)
     act({ kind: id }, () =>
       director.skill(id, now => skillViews(now, characters?.[characterId]?.skills ?? [], { busy: false, ready: false }).find(entry => entry.id === id)?.reason ?? null))
-  }, [act, characterId, characters, director, guide, refuse, skills])
+  }, [act, characterId, characters, director, guide, refuse, skills, taking])
 
   const playCard = useCallback((id: string, options: Parameters<BattleDirector['play']>[1]) => {
     if (lockedReason) {
@@ -485,26 +514,30 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   const advance = drifting && (!room || room.host) ? { now: myTurn } : null
   const advancing = advance !== null
   const pressReady = useCallback(() => {
+    if (taking) return
     setVial(null)
     if (advancing) director.advance()
     else act({ kind: 'ready' }, () => director.toggleReady())
-  }, [act, advancing, director])
+  }, [act, advancing, director, taking])
   const readyAll = useCallback(() => {
+    if (taking) return
     setVial(null)
     director.readyAll()
-  }, [director])
+  }, [director, taking])
   const onInspect = room?.onInspect
   const pressSeat = useCallback((id: string) => {
+    if (taking) return
     if (onInspect) onInspect(id, seats.find(one => one.id === id)?.hp)
     else {
       setVial(null)
       director.control(id)
     }
-  }, [director, onInspect, seats])
+  }, [director, onInspect, seats, taking])
   const pressAuto = useCallback(() => {
+    if (taking) return
     setVial(null)
     act({ kind: 'auto' }, () => director.auto())
-  }, [act, director])
+  }, [act, director, taking])
   const traceActor = useCallback((actorId: string) => setTopic({ actorId }), [])
   const closeRecord = useCallback(() => setTopic(null), [])
   /** 記録で選んだ物へ、元から光を走らせる（元が戦場に無ければ、使った本人から）。 */
@@ -522,16 +555,11 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   const recordTip = usePressQuietTip(traceable ? RECORD_TIP : null)
   const logTip = usePressQuietTip(loggable ? LOG_TIP : null)
   const closeLog = useCallback(() => setDoer(null), [])
-  const openCheck = useCallback((actorId: string) => {
-    setVial(null)
-    setChecking(actorId)
-  }, [])
-  const closeCheck = useCallback(() => setChecking(null), [])
-  /** 行動確認から、その人の行動の記録へ移る（戦場で見直す）。 */
-  const replayFromCheck = useCallback((actorId: string) => {
-    setChecking(null)
-    setDoer(actorId)
-  }, [])
+  /** 解除する。山の窓を開いていたら、一緒に閉じる（その人の山を、自分の画面に残さない）。 */
+  const closeCheck = useCallback(() => {
+    setPile(null)
+    closeTake()
+  }, [closeTake])
 
   const cancelVial = useCallback(() => setVial(null), [])
   const openPile = useCallback((id: PileTab) => setPile(id), [])
@@ -544,6 +572,12 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
       if (event.key === 'Escape' && vial) {
         event.preventDefault()
         setVial(null)
+        return
+      }
+      // 行動確認は、Esc で解除する（山の窓を開いている間は、先にその窓が閉じる）。
+      if (event.key === 'Escape' && taking && !pile) {
+        event.preventDefault()
+        closeCheck()
         return
       }
       // 窓や、途中で開いた地図を見ている間は、戦いの操作をしない。
@@ -562,7 +596,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [accountId, castSkill, playCard, pressAuto, pressReady, state, vial, windowOpen])
+  }, [accountId, castSkill, closeCheck, pile, playCard, pressAuto, pressReady, state, taking, vial, windowOpen])
 
   // ------------------------------------------------------------ 描く
 
@@ -577,14 +611,30 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   )
   if (!state || !scene) return <section className="kv-battle" aria-label="戦闘" aria-busy="true"><span className="kv-dusk" aria-hidden="true" />{trouble}</section>
 
-  const filming = film.state !== null
+  /** 手元の道具（手札・エナジー・ゲージ・山・バックパック）に映す状態。行動確認の間は、見ている人の物。 */
+  const table = board ?? state
+  /** 行動の記録を、戦場だけで見せ直している（手元は、今の戦いのまま）。 */
+  const filming = film.state !== null && !taking
   const heroHit = hero ? snap.cues[hero.instanceId]?.hit : null
-  const targetEnemy = filming || state.targetEnemyIndex === null ? undefined : state.enemies[state.targetEnemyIndex]?.instanceId
-  const targetAlly = filming || state.targetAllyIndex === null ? undefined : state.allies[state.targetAllyIndex]?.instanceId
-  const alliesAlive = state.allies.filter(actor => actor.currentHp > 0).length
-  // 「行動確認」は、選んでいる敵と、選んでいる味方（味方が 1 人なら、その人）の頭上に出す。記録を見られる時だけ（自分の番で、ほかの事をしていない時）。
-  const checkable = loggable && !topic && !away
-  const chosenAlly = targetAlly ?? (alliesAlive === 1 ? state.allies.find(actor => actor.currentHp > 0)?.instanceId : undefined)
+  // 選んでいる相手。行動確認の間は、見ている味方が選んでいる相手（敵の席には、選んでいる相手が無い）。
+  const aiming = !filming && watch?.side !== 'Enemy'
+  const targetEnemy = !aiming || table.targetEnemyIndex === null ? undefined : table.enemies[table.targetEnemyIndex]?.instanceId
+  const targetAlly = !aiming || table.targetAllyIndex === null ? undefined : table.allies[table.targetAllyIndex]?.instanceId
+  const alliesAlive = table.allies.filter(actor => actor.currentHp > 0).length
+  // 「行動確認」は、選んでいる敵と、選んでいる味方の頭上に出す。操作しているキャラには出さない（自分の画面で全部見える）。席（カードの記録）を持たない人にも出さない（takeover.ts）。
+  // 出すのは、記録を見られる時だけ（自分の番で、ほかの事をしていない時）。行動確認の間は、見ている人の頭上に「解除」を出す。
+  const checkable = loggable && !topic && !away && !pack && !pile && !snap.busy && !snap.autoReserved && playing === null && !needsSorting(state.backpack)
+  const checkOf = (view: ActorView) => {
+    if (watch) return view.id === watch.actorId ? closeCheck : null
+    if (!checkable || view.id !== (view.side === 'Enemy' ? targetEnemy : targetAlly)) return null
+    return watchableOf(state, view.id, seat) ? take.open : null
+  }
+  const watchedView = watch ? views.find(view => view.id === watch.actorId) : undefined
+  const watchFace: Face | null = watchedView ? { name: watchedView.demo.charName ?? watchedView.demo.name, demo: watchedView.demo, heroId: watchedHero, down: watchedView.dead } : null
+  const watchName = !watchedView ? '見ている相手' : room && watchedHero ? watchedView.demo.name : watchedView.demo.charName ?? watchedView.demo.name
+  // 敵の手札の中身は、行動の記録の前後にしか載らない。行動が無い間は、枚数だけ分かる。
+  const counts = watch?.side === 'Enemy' && !findParticipantForActor(table, watch.actorId)
+    ? table.enemyParticipants?.find(one => one.participantId === watch.participantId) : undefined
   /**
    * 足元に魔法陣が出る人。1 つの側に 1 人だけで、選んでいる相手を表す。カードを構えて誰かを指している間は、その人へ移る。
    * 瓶を使う相手を押して選ぶ間だけは、選べる人みんなに出す。
@@ -594,8 +644,8 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
     const pointed = aim && views.find(view => view.id === aim.hot && view.side === side)
     return id === (pointed?.id ?? (side === 'Enemy' ? targetEnemy : alliesAlive > 1 ? targetAlly : undefined))
   }
-  const hand = handInView(state, snap)
-  const flying = new Set(snap.flights.flatMap(flight => flight.packItem ?? []))
+  const hand = handInView(table, desk)
+  const flying = new Set(desk.flights.flatMap(flight => flight.packItem ?? []))
   const casting = snap.beat?.skill ? skills.find(skill => skill.id === snap.beat?.skill) : undefined
   const legend = snap.beat?.kind === 'legend' && snap.beat.cardId ? snap.beat : null
   // 自分の技の名前は、名乗り（Cutins）が出す。頭上に出すのは、敵が使っているカードと、ほかの人が使った技の名前だけ。
@@ -613,8 +663,10 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   const waiting = room && (room.notice ?? waitingFor(state, { playing, ready, fallen, host: room.host }))
 
   return (
-    <CardArtHeroProvider heroId={characterId}>
-      <section className="kv-battle" aria-label="戦闘" data-kind={kind} data-turn={showing ? 'show' : open ? 'mine' : 'wait'} data-over={state.outcome !== 'Pending' ? 'true' : undefined} data-reading={topic || watching ? 'true' : undefined} data-film={filming ? 'true' : undefined} data-kv-escape={vial ? 'true' : undefined} style={{ '--kv-ui': ui, '--kv-tag': tag, '--kv-record-top': `${recordTop}px` } as CSSProperties}
+    // 「攻撃の基本」などの絵違いは、今見ている人の物で出す: ふだんは操作しているキャラ、行動確認の間は、見ている主人公。敵と、敵を呼んだ仲間の札は、その敵のドット絵で出す。
+    <CardArtHeroProvider heroId={watchedHero ?? characterId}>
+    <CardArtOwnerProvider owner={taking ? cardArtOwnerOf(watchedActor, { enemies, units }) : null}>
+      <section className="kv-battle" aria-label="戦闘" data-kind={kind} data-turn={showing ? 'show' : taking ? 'watch' : open ? 'mine' : 'wait'} data-over={state.outcome !== 'Pending' ? 'true' : undefined} data-reading={topic || watching ? 'true' : undefined} data-film={filming ? 'true' : undefined} data-take={watch ? watch.side === 'Enemy' ? 'enemy' : 'ally' : undefined} data-kv-escape={vial || taking ? 'true' : undefined} style={{ '--kv-ui': ui, '--kv-tag': tag, '--kv-record-top': `${recordTop}px` } as CSSProperties}
         onContextMenu={(event) => {
           if (!vial) return
           event.preventDefault()
@@ -636,21 +688,23 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
                 <Actor key={view.id} id={view.id} demo={view.demo} side={view.side} slot={view.slot} place={place} dead={view.dead} skipped={shown.skipped}
                   targeted={view.side === 'Enemy' ? view.id === targetEnemy : alliesAlive > 1 && view.id === targetAlly} circled={circled(view)}
                   aim={view.dead || !selectable ? null : aim?.hot === view.id ? 'hot' : 'valid'}
-                  plate={view.side === 'Enemy' || member ? view.demo.name : null} tint={member && room ? room.colorOf(member) : undefined} led={seats.length > 0 && view.id === hero?.instanceId}
+                  plate={view.side === 'Enemy' || member ? view.demo.name : null} tint={member && room ? room.colorOf(member) : undefined}
+                  led={watch ? view.id === watch.actorId : seats.length > 0 && view.id === hero?.instanceId}
                   act={resting ? null : cue?.act ?? null} hit={cue?.hit ?? null} resting={resting}
                   dashTo={!resting && cue?.act?.echo && cue.act.aimId ? places.get(cue.act.aimId)?.bodyX ?? null : null}
                   action={shown.action?.actorId === view.id ? actionText : null} words={floatsOf(view.id, 'head')}
-                  cover={badges.get(view.id) ?? null} coverQuiet={!!vial || !!aim} outlook={outlook?.heroId === view.id ? outlook : null} foe={view.side === 'Enemy' ? foeMarks?.get(view.id) ?? null : null}
-                  onPick={vial ? (selectable ? pick : null) : open && (view.side === 'Enemy' || alliesAlive > 1) ? pick : null}
+                  cover={badges.get(view.id) ?? null} coverQuiet={!!vial || !!aim} outlook={outlook?.heroId === view.id && (!watch || watchedHero) ? outlook : null} foe={view.side === 'Enemy' ? foeMarks?.get(view.id) ?? null : null}
+                  onPick={taking ? null : vial ? (selectable ? pick : null) : open && (view.side === 'Enemy' || alliesAlive > 1) ? pick : null}
                   onTrace={traceable ? traceActor : null} skills={foeSkills.get(view.id) ?? null}
-                  onCheck={checkable && view.id === (view.side === 'Enemy' ? targetEnemy : chosenAlly) ? openCheck : null} />
+                  onCheck={checkOf(view)} watched={watch?.actorId === view.id} />
               )
             })}
             {clone && cloned && home && (
               <EchoClone key={clone.key} demo={cloned.demo} slot={cloned.slot} act={shown.cues[cloned.id]?.act ?? null} leaving={clone.leaving}
                 {...cloneSpot(home, places.get(clone.aimId ?? ''))} fromX={clone.fromId === null ? home.x : cloneSpot(home, places.get(clone.fromId)).x} />
             )}
-            {heroPlace && <KeepStacks place={heroPlace} record={savedRecord(scene)} saved={savedKeeps(scene, shown.step)} traps={shown.traps} names={names} onOpen={openPile} />}
+            {/* 残光の印と伏策は、主人公の横に出す物。行動確認で、主人公でない人（呼んだ仲間・敵）を見ている間は、出さない。 */}
+            {heroPlace && (!taking || watchedHero) && <KeepStacks place={heroPlace} record={savedRecord(scene)} saved={savedKeeps(scene, shown.step)} traps={shown.traps} names={names} onOpen={openPile} />}
           </div>
           <FxCanvas engineRef={near} className="kv-fx kv-arena__near" />
         </div>
@@ -672,32 +726,40 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
           })}
         </div>
 
-        <ComboBadge state={state} combo={comboView(state)} room={comboSpace} stage={stage} />
-        <PowerConsole state={state} skills={skills} stage={stage} theme={theme} onSkill={castSkill} onTrace={traceable ? () => setTopic('gauge') : null} />
-        <Pile id="draw" count={state.drawPile.length} stage={stage} onOpen={openPile} />
-        <Pile id="exhaust" count={state.exhaustPile.length} stage={stage} onOpen={openPile} />
-        <Pile id="discard" count={state.discardPile.length} stage={stage} onOpen={openPile} />
-        <TurnControls stage={stage} ready={ready} playing={showing} disabled={!myTurn || choosing || cpu || fallen}
-          calling={open && !hasPlayableCard(state)} autoReserved={snap.autoReserved} autoRunning={playing === 'auto'}
-          advance={advance} onReady={pressReady} onAuto={showAuto(accountId) ? pressAuto : undefined} onSkip={director.skip} />
-        <Hand cards={hand} guest={guest} energy={state.energy} stage={stage} arrivals={snap.arrivals} locked={!open} onPlay={playCard} targetAt={targetAt} onAim={aimCard} />
+        {/* ここから下の手元の道具は、行動確認の間、見ている人の物を映す（table）。読めるが、使えない（lockedReason・各操作の入口）。 */}
+        <ComboBadge state={table} combo={comboView(table, taking ? watchedActor : undefined)} room={comboSpace} stage={stage} />
+        <PowerConsole state={table} skills={deskSkills} stage={stage} theme={deskTheme} onSkill={castSkill} onTrace={traceable ? () => setTopic('gauge') : null} owner={taking ? watchedActor : undefined} />
+        <Pile id="draw" count={counts?.drawPileCount ?? table.drawPile.length} stage={stage} onOpen={counts ? undefined : openPile} />
+        <Pile id="exhaust" count={counts?.exhaustPileCount ?? table.exhaustPile.length} stage={stage} onOpen={counts ? undefined : openPile} />
+        <Pile id="discard" count={counts?.discardPileCount ?? table.discardPile.length} stage={stage} onOpen={counts ? undefined : openPile} />
+        {/* READY・AUTO は、行動確認の間は出さない（代わりに、上の帯で再生と解除）。 */}
+        {!taking && (
+          <TurnControls stage={stage} ready={ready} playing={showing} disabled={!myTurn || choosing || cpu || fallen}
+            calling={open && !hasPlayableCard(state)} autoReserved={snap.autoReserved} autoRunning={playing === 'auto'}
+            advance={advance} onReady={pressReady} onAuto={showAuto(accountId) ? pressAuto : undefined} onSkip={director.skip} />
+        )}
+        <Hand cards={hand} guest={taking ? null : guest} energy={table.energy} stage={stage} arrivals={desk.arrivals} locked={!open || taking} onPlay={playCard} targetAt={targetAt} onAim={aimCard} />
         <Flights flights={shown.flights} state={scene} legend={legend !== null} />
 
-        <PackShelf bag={state.backpack} uses={state.potionUsesThisTurn ?? NO_USES} energy={state.energy} stage={stage} locked={lockedReason} activeId={vial?.id ?? null} flying={flying}
-          onOpen={openPack} onUse={drinkVial} mayGrab={mayGrab} actorAt={whoIsAt} onAim={takeAim} onGuest={setGuest} onDrop={dropItem} />
+        <PackShelf bag={table.backpack} uses={table.potionUsesThisTurn ?? NO_USES} energy={table.energy} stage={stage} locked={lockedReason} activeId={vial?.id ?? null} flying={flying}
+          onOpen={taking ? undefined : openPack} onUse={drinkVial} mayGrab={mayGrab} actorAt={whoIsAt} onAim={takeAim} onGuest={setGuest} onDrop={dropItem} />
+        {watch && (
+          <TakeoverBar watch={watch} name={watchName} face={watchFace} hiddenHand={counts?.handCount ?? 0} onToggle={take.toggle} onRestart={take.restart} onBack={take.back} onForward={take.forward}
+            onRetry={take.retry} onClose={closeCheck} />
+        )}
         <div className="kv-turnbar">
           {traceable && <button type="button" className="kv-btn kv-btn--small" {...recordTip} onClick={() => setTopic('all')}>前のターン</button>}
           {loggable && hero && <button type="button" className="kv-btn kv-btn--small" aria-label="行動の記録" {...logTip} onClick={() => setDoer(hero.instanceId)}><span>行動<span>の記録</span></span></button>}
-          <p className="kv-turnmark" aria-label={filming ? `ターン ${scene.turn} の行動を見ています` : `ターン ${state.turn}`}><span aria-hidden="true">{filming && <em>再生中</em>}ターン<PixelNumber key={scene.turn} value={scene.turn} /></span></p>
+          <p className="kv-turnmark" aria-label={taking ? `ターン ${state.turn} の${watchName}の画面を見ています` : filming ? `ターン ${scene.turn} の行動を見ています` : `ターン ${state.turn}`}><span aria-hidden="true">{(filming || taking) && <em>{taking ? '行動確認' : '再生中'}</em>}ターン<PixelNumber key={scene.turn} value={scene.turn} /></span></p>
         </div>
-        {cpu && participant?.pendingControllerKind !== 'Human' && !showing && !fallen && (
+        {cpu && participant?.pendingControllerKind !== 'Human' && !showing && !fallen && !taking && (
           <button type="button" className="kv-btn kv-btn--key kv-takeback" onClick={() => { if (room) room.onTakeBack(); else director.takeBack() }}>手動に戻す</button>
         )}
         {seats.length > 0 && (
-          <PartyStrip seats={seats} onPress={pressSeat} tail={waiting ? <PartyWait trouble={!!room?.notice}>{waiting}</PartyWait> : !room && open && unreadyControllable(state).length > 1 && (
+          <PartyStrip seats={seats} onPress={pressSeat} tail={waiting ? <PartyWait trouble={!!room?.notice}>{waiting}</PartyWait> : !room && open && !taking && unreadyControllable(state).length > 1 && (
             <button type="button" className="kv-btn kv-btn--small" onClick={readyAll}>全員 READY</button>
           )}>
-            {snap.received.length > 0 && (
+            {!taking && snap.received.length > 0 && (
               <div className="kv-received" role="status">{snap.received.map(item => <p key={item.key} className="kv-thin">{item.text}</p>)}</div>
             )}
           </PartyStrip>
@@ -717,7 +779,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
         {legend?.cardId && <LegendCutin key={legend.id} cardId={legend.cardId} stage={stage} ms={legend.realMs} />}
         <BannerLayer banner={snap.banner} kind={kind} foes={foes.map(view => view.demo.name)} stage={stage} theme={theme} />
 
-        {pile && <PileViewer state={state} tab={pile} onTab={setPile} onClose={() => setPile(null)} />}
+        {pile && <PileViewer state={table} tab={pile} onTab={setPile} onClose={() => setPile(null)} />}
         {topic && (
           <RecordWindow record={snap.record} topic={topic} onTopic={setTopic} onClose={closeRecord} state={state} accountId={accountId} stage={stage}
             top={recordTop} whoIsAt={point => whoIsAt(point, 'both')} onTrace={traceLight} />
@@ -726,21 +788,19 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
           <ActionLog state={state} scene={scene} names={who} doerId={doer} seat={seat} onDoer={setDoer} onClose={closeLog} projector={projector} stage={stage}
             top={recordTop} whoIsAt={point => whoIsAt(point, 'both')} subscribe={subscribe} called={snap.called} />
         )}
-        {checking !== null && (
-          <ActorCheck state={state} actorId={checking} names={who} onActor={setChecking} onClose={closeCheck} onReplay={replayFromCheck} subscribe={subscribe} />
-        )}
-        {(pack || (needsSorting(state.backpack) && myTurn && !snap.busy)) && !vial && (
+        {(pack || (needsSorting(state.backpack) && myTurn && !snap.busy)) && !vial && !taking && (
           <BackpackWindow bag={state.backpack} battle boardSize={stage.compact ? PALM_BOARD.battle : undefined} potionUsesThisTurn={state.potionUsesThisTurn} initialId={pack?.initialId} locked={lockedReason ?? undefined}
             onEdit={director.editPack} onUse={(id) => { const item = state.backpack.items.find(entry => entry.id === id); if (item) drinkVial(item) }}
             onClose={() => setPack(null)} />
         )}
-        {choosing && !snap.busy && (
+        {choosing && !snap.busy && !taking && (
           <ChoiceLayer key={`${state.pendingCardPlay?.cardInstanceId}:${state.pendingCardPlay?.effectIndex}`} state={state} busy={snap.busy}
             onConfirm={ids => director.choose(ids)} />
         )}
         {trouble}
         <Toast key={snap.notice?.key} message={snap.notice?.text ?? null} onDone={director.clearNotice} ms={2200} />
       </section>
+    </CardArtOwnerProvider>
     </CardArtHeroProvider>
   )
 }

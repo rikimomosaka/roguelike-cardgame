@@ -395,6 +395,10 @@ export class BattleDirector {
   /** 操作している席の目線の状態（直下の手札・エナジー・対象などが、その人の物になる）。直してある物は、そのまま返る。 */
   protected view(state: BattleStateDto): BattleStateDto { return projectStateForParticipant(state, this.seat) }
   private get mine(): BattleStateDto | null { return this.server && this.view(this.server) }
+  /** サーバーの最新の状態（届いたまま。誰の目線にも直していない）。行動確認で、ほかの人の目線に直して映す時の元にする（読むだけ）。 */
+  get latest(): BattleStateDto | null { return this.server }
+  /** 見せ直す札を、手札の並びから出すか（手札ごと、その人の物を映している時。projector.ts）。ふだんは、使った本人の体から出す。 */
+  protected handShown(): boolean { return false }
 
   /** 操作する席。ルームは自分の席。1 人で何人も動かす時は、今の人を動かせなければ、動かせる最初の人。 */
   private seatFor(state: BattleStateDto): string | null {
@@ -1519,9 +1523,10 @@ export class BattleDirector {
     const made = !again && (!actorInstanceId || actorInstanceId === heroOf(after)?.instanceId)
       ? brewedSince(before.backpack, after.backpack) : []
     if (!card && !ability && !(again && entry.effects.length > 0)) {
-      if (entry.kind !== 'backpack') return
+      // 行動確認では、対象変更や効果のない選択も前後の状態を映す。
+      if (entry.kind !== 'backpack' && !this.handShown()) return
       this.show(before)
-      if (!made.length) this.sound.se('draw') // 収納カードを手札へ
+      if (entry.kind === 'backpack' && !made.length) this.sound.se('draw') // 収納カードを手札へ
       this.show(after)
       await this.wait(this.stow(made, [], after) || 460)
       return
@@ -1529,7 +1534,7 @@ export class BattleDirector {
     this.show(before)
     let flight: number | null = null
     if (card) {
-      const mine = !again && before.hand.some(candidate => candidate.instanceId === card.cardInstanceId)
+      const mine = (!again || this.handShown()) && before.hand.some(candidate => candidate.instanceId === card.cardInstanceId)
       const owner = actorInstanceId ? this.deps.whereIs?.(actorInstanceId) : null
       const from = mine ? this.poseInHand(before, card.cardInstanceId) : owner ? { ...owner, r: 0, s: 0.4 } : pilePose(stageNow(), 'draw')
       flight = this.launch({ face: { kind: 'replay', card, ownerId: actorInstanceId ?? undefined }, hides: card.cardInstanceId, from, at: centerPose(stageNow()) })
