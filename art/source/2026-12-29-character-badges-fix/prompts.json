@@ -1,0 +1,206 @@
+{
+  "generator": "OpenAI ImageGen",
+  "images": [
+    {
+      "file": "sheet-01.png",
+      "origin": "exec-63934990-0db6-4cb1-8513-02e3d75b85fa.png",
+      "transparent_background": true,
+      "seconds": 50.492,
+      "prompt": "Use case: stylized-concept. Make ONE wide landscape production pixel-art spritesheet for a beautiful Japanese fantasy card RPG. EXACTLY 10 distinct inventory badge sprites, 5 equal columns by 2 rows. Top row is concept A, bottom row concept B for each of five subjects. Clean true TRANSPARENT background. Each fully contained in its own square with safe transparent padding and distinct visible gaps, no grid or boxes, no text, digits, letters, labels or watermark. All badges have same visual weight, fill 85% of each square cell. Original hand-pixeled 16-bit style, chunky clean 40 by 40 pixel designs, elegant sculptural highlights on upper left, deep saturated shadows, 10 flat jewel colors each, thick continuous midnight navy contour. Simplify! Bold shapes, generous color masses and angular stepped edges. No bloom, soft shadows, hairlines, stippling, extraneous particles, faces or characters. Make the center visually quiet and solid for a future number overlay. No standard circular backplates.\nTOP ROW from left to right:\n1. Two joined broad swords in a powerful X. A single bright silver sword from bottom left to upper right crosses its SCARLET translucent afterimage sword pointing to the upper left, matching hilts and big guards at bottom. A thick red curved luminous slash connects both blades like a bridge. Two distinct sharp blade tips, one continuous solid silhouette, no fragments.\n2. Round polished silver buckler with raised central silver boss, a HUGE thick teal crescent moon inlaid into its left half opening to the right. Big rivets at the rim, a single swept turquoise feather at upper right attached to rim. Gleaming silver and teal.\n3. A square pale cream parchment paper with dog-eared folded upper left corner, two green ink strokes, a chunky emerald green fountain pen with gold trim and obvious pointed metal split nib writing diagonally at lower right, pen top sticks far out at upper right. No plant shapes.\n4. Golden INFINITY symbol ∞ fused with a ruby red two-horned floppy JESTER CAP. Bold thick interwoven shiny GOLD horizontal figure-eight ribbon, big open dark holes, obvious center crossover, as the entire hat brim. Top of each loop sweeps up into a curved ruby jester horn falling outward with a big bright gold round bell on its tip. One playful iconic shape, high contrast between ruby cap and golden infinity. No face!\n5. Plump round-bottom cyan glass alchemy flask, open neck, filled with swirling bright lime green bubbling potion. A cluster of large green round bubbles billows out at the top left, a slim mixing rod angled out at top right. No snowflakes, stars, crystals or symbols.\nBOTTOM ROW, same order, different designs:\n1. Two broad twin swords fanning apart in a V from a single shared silver wing-like crossguard and single grip at bottom center. One thick silver blade points diagonally top right, one luminous scarlet phantom blade points up left, connected by a thick swooshing scarlet trail sweeping from behind them and joining both. No gaps in the emblem, no loose bits.\n2. Slightly tilted round teal buckler with domed boss, large luminous SILVER crescent moon opening right across its teal face, silver rim and round rivets; two short turquoise wind feathers sweep out to the left only.\n3. A pale cream parchment scroll with golden rolled ends, one big glossy GREEN fountain pen with large shiny nib writing diagonally from upper right to lower middle, green ink flourish near bottom. No leaves.\n4. A single bright gold and ruby red jester's hat made from an enormous twisted golden ∞ infinity ribbon. Clear horizontal infinity with two wide dark holes and golden diagonal crossing at front, rising into two long curved harlequin ruby red cap points tipped with large gold jingle bells above the loops, little diamond inlay. Exaggerate hat horns with asymmetry, no face.\n5. A beautifully chunky slanted glass retort, round bulb of roiling lime green potion with a curved cyan glass spout extending high to the right, round green bubbles floating up to the left, a golden ring at its neck. No snowflake, frost, stars or radial symbols.\nFIVE columns, exactly TWO rows. Transparent background throughout."
+    }
+  ],
+  "base": "691b7de6",
+  "selectionSheet": "selection-sheet-fix.png",
+  "candidateSheet": "candidates-40.png",
+  "selectedSheet": "badges-40.png",
+  "selected": [
+    "03A",
+    "07B",
+    "09B",
+    "10B",
+    "11A"
+  ],
+  "notes": "原画と候補は上段 A・下段 B、各段左から 03・07・09・10・11。sourceBounds は左・上・右・下（右と下は含まない）。透明度と連結領域で分離し、sampleSize に縮小、主色・副色・金属と輪郭の役割に減色。刃・月・ペン先・鈴・泡などをドット単位で整理し、37 角での縁も調整。採用分は同じ順で 40 角横一列。確定した役割マップは src/Client/src/v2/ui/badgePixels.ts。",
+  "candidates": [
+    {
+      "id": "03A",
+      "character": "default",
+      "name": "残光剣士セラ",
+      "vessel": "flame",
+      "motif": "剣と残光の剣",
+      "sourceBounds": [
+        24,
+        83,
+        340,
+        411
+      ],
+      "sampleSize": [
+        36,
+        36
+      ],
+      "selected": true
+    },
+    {
+      "id": "07A",
+      "character": "guardian_sylvie",
+      "name": "軽業傭兵シルヴィ",
+      "vessel": "gale",
+      "motif": "三日月の小盾と風の羽根",
+      "sourceBounds": [
+        365,
+        47,
+        710,
+        407
+      ],
+      "sampleSize": [
+        36,
+        36
+      ],
+      "selected": false
+    },
+    {
+      "id": "09A",
+      "character": "tactician_yuno",
+      "name": "作戦参謀ユノ",
+      "vessel": "leaf",
+      "motif": "作戦書と緑の万年筆",
+      "sourceBounds": [
+        712,
+        67,
+        1044,
+        407
+      ],
+      "sampleSize": [
+        36,
+        36
+      ],
+      "selected": false
+    },
+    {
+      "id": "10A",
+      "character": "tactician_theo",
+      "name": "連環道化テオ",
+      "vessel": "harlequin",
+      "motif": "無限の輪と道化帽の鈴",
+      "sourceBounds": [
+        1052,
+        113,
+        1429,
+        395
+      ],
+      "sampleSize": [
+        36,
+        30
+      ],
+      "selected": false
+    },
+    {
+      "id": "11A",
+      "character": "tactician_arle",
+      "name": "錬成術師アルル",
+      "vessel": "flask",
+      "motif": "調合液と撹拌棒",
+      "sourceBounds": [
+        1448,
+        63,
+        1734,
+        417
+      ],
+      "sampleSize": [
+        36,
+        36
+      ],
+      "selected": true
+    },
+    {
+      "id": "03B",
+      "character": "default",
+      "name": "残光剣士セラ",
+      "vessel": "flame",
+      "motif": "剣と残光の剣",
+      "sourceBounds": [
+        11,
+        488,
+        327,
+        842
+      ],
+      "sampleSize": [
+        36,
+        36
+      ],
+      "selected": false
+    },
+    {
+      "id": "07B",
+      "character": "guardian_sylvie",
+      "name": "軽業傭兵シルヴィ",
+      "vessel": "gale",
+      "motif": "三日月の小盾と風の羽根",
+      "sourceBounds": [
+        345,
+        511,
+        703,
+        830
+      ],
+      "sampleSize": [
+        36,
+        36
+      ],
+      "selected": true
+    },
+    {
+      "id": "09B",
+      "character": "tactician_yuno",
+      "name": "作戦参謀ユノ",
+      "vessel": "leaf",
+      "motif": "作戦書と緑の万年筆",
+      "sourceBounds": [
+        706,
+        475,
+        1029,
+        838
+      ],
+      "sampleSize": [
+        36,
+        36
+      ],
+      "selected": true
+    },
+    {
+      "id": "10B",
+      "character": "tactician_theo",
+      "name": "連環道化テオ",
+      "vessel": "harlequin",
+      "motif": "無限の輪と道化帽の鈴",
+      "sourceBounds": [
+        1027,
+        461,
+        1422,
+        829
+      ],
+      "sampleSize": [
+        36,
+        36
+      ],
+      "selected": true
+    },
+    {
+      "id": "11B",
+      "character": "tactician_arle",
+      "name": "錬成術師アルル",
+      "vessel": "flask",
+      "motif": "調合液と撹拌棒",
+      "sourceBounds": [
+        1441,
+        472,
+        1763,
+        842
+      ],
+      "sampleSize": [
+        34,
+        36
+      ],
+      "selected": false
+    }
+  ]
+}
