@@ -13,6 +13,13 @@
   "drawPerTurn": 1,
   "handLimit": 5,
   "aiProfileId": "low_cost_combo",
+  "tacticalSkill": {
+    "name": "年輪の盾",
+    "periodTurns": 3,
+    "effects": [
+      { "action": "block", "scope": "self", "amount": 5 }
+    ]
+  },
   "deck": [
     {
       "cardId": "enemy_sap_gardener_water",

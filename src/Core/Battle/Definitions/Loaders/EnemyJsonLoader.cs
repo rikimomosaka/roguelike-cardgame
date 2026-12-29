@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
+using RoguelikeCardGame.Core.Cards;
 
 namespace RoguelikeCardGame.Core.Battle.Definitions.Loaders;
 
@@ -106,7 +107,9 @@ public static class EnemyJsonLoader
                     Defense: ParseOptionalIntInRange(root, "defense", 0, 0, int.MaxValue, id),
                     OpeningActions: ParseOpeningActions(root, id),
                     Description: ParseOptionalDescription(root, id),
-                    SummonRole: ParseOptionalDescription(root, id, "summonRole"))
+                    SummonRole: ParseOptionalDescription(root, id, "summonRole"),
+                    TacticalSkill: ParseSkill(root, "tacticalSkill", id, hasDeck),
+                    UltimateSkill: ParseSkill(root, "ultimateSkill", id, hasDeck))
                 {
                     SummonDropPercent = root.TryGetProperty("summonDropPercent", out var dropEl)
                         && dropEl.ValueKind == JsonValueKind.Number
@@ -121,6 +124,27 @@ public static class EnemyJsonLoader
                 throw new EnemyJsonException($"敵 JSON のパースに失敗しました {where}: {ex.Message}", ex);
             }
         }
+    }
+
+    private static EnemySkillDefinition? ParseSkill(JsonElement root, string key, string id, bool hasDeck)
+    {
+        if (!root.TryGetProperty(key, out var skill) || skill.ValueKind == JsonValueKind.Null)
+            return null;
+        EnemyJsonException Error(string message) => new($"enemy '{id}' {key}: {message}");
+        if (!hasDeck) throw Error("requires a card-controlled deck.");
+        if (skill.ValueKind != JsonValueKind.Object || !skill.TryGetProperty("effects", out var array)
+            || array.ValueKind != JsonValueKind.Array)
+            throw Error("effects must be an array.");
+        int? OptionalInt(string field) =>
+            skill.TryGetProperty(field, out var value) && value.ValueKind != JsonValueKind.Null
+                ? GetRequiredInt(skill, field, id) : null;
+        var effects = new List<CardEffect>();
+        foreach (var effect in array.EnumerateArray())
+            effects.Add(CardEffectParser.ParseEffect(effect, Error));
+        var result = new EnemySkillDefinition(GetRequiredString(skill, "name", id), effects,
+            OptionalInt("gaugeCost"), OptionalInt("periodTurns"), OptionalInt("firstTurn"));
+        if (result.ValidationError() is { } error) throw Error(error);
+        return result;
     }
 
     /// <summary>図鑑用のキャラクター説明（任意）。</summary>

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using RoguelikeCardGame.Core.Battle.Definitions;
 using RoguelikeCardGame.Core.Cards;
 
 namespace RoguelikeCardGame.Core.Data;
@@ -11,6 +12,9 @@ namespace RoguelikeCardGame.Core.Data;
 /// </summary>
 public static class CharacterAbilityTextFormatter
 {
+    public static string FormatEnemySkill(EnemySkillDefinition skill, CardActorContext? context = null) =>
+        CardTextFormatter.FormatEffects(skill.Effects, context ?? CardActorContext.Empty);
+
     /// <summary>
     /// 特性の文。発動条件ごとに 1 行（常時の効果 → 主の条件 → 追加の条件）。特性が無ければ null。
     /// </summary>

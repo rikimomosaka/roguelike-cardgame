@@ -108,6 +108,170 @@ public class EnemyCardPlannerTests
 
     private static IRng Rng() => new FakeRng(new int[200], new double[0]);
 
+    private static EnemySkillDefinition Hit(int cost) => new("一閃",
+        [new CardEffect("attack", EffectScope.Single, EffectSide.Enemy, 8)], GaugeCost: cost);
+
+    private static BattleState WithGauge(int gauge, params string[] cards)
+    {
+        var state = StateWithEnemyDeck(cards);
+        return state with { EnemyParticipants = [Participant(state) with { ComboGauge = gauge }] };
+    }
+
+    [Theory]
+    [InlineData(0, 1, false)]
+    [InlineData(1, 2, false)]
+    [InlineData(2, 0, true)]
+    [InlineData(9, 7, true)]
+    public void EnemySkill_spends_once_after_card_gain_and_only_planned_hits_resolve(
+        int start, int remaining, bool fires)
+    {
+        var catalog = Catalog(CardGoblin() with { TacticalSkill = Hit(3) });
+        var (plan, events) = EnemyCardPlanner.StartTurnAndPlan(WithGauge(start, "e_guard"), Rng(), catalog);
+        Assert.Equal(remaining, Participant(plan).ComboGauge);
+        Assert.Equal(0, plan.ComboGauge);
+        Assert.Equal(fires ? 8 : null, CombatIntentProjector.Project(plan, plan.Enemies[0], catalog)!.AttackSingle);
+        Assert.Equal(fires ? 1 : 0, events.Count(e => e.Kind == BattleEventKind.UseCharacterSkill));
+        if (fires)
+        {
+            var action = Assert.Single(plan.EnemyPlanningActions, a => a.SkillId == "tactical");
+            Assert.Equal("一閃", action.Events[0].SkillName);
+            Assert.Equal(BattleEventKind.ComboGaugeChanged, action.Events[1].Kind);
+            Assert.Equal(-3, action.Events[1].Amount);
+            Assert.Equal($"remaining={remaining}", action.Events[1].Note);
+        }
+
+        var changed = plan with
+        {
+            Phase = BattlePhase.EnemyAttacking,
+            EnemyParticipants = [Participant(plan) with { ComboGauge = fires ? 0 : 10 }],
+            Allies = [plan.Allies[0] with { Block = BlockPool.Settled(3) }],
+        };
+        var (after, live) = EnemyAttackingResolver.Resolve(changed, Rng(), catalog);
+        Assert.Equal(fires ? 65 : 70, after.Allies[0].CurrentHp);
+        Assert.Equal(fires ? 0 : 10, Participant(after).ComboGauge);
+        Assert.Equal(fires ? 1 : 0, live.Count(e => e.SkillName == "一閃"));
+        Assert.Empty(after.Enemies[0].PlannedEffects);
+    }
+
+    [Theory]
+    [InlineData(null, "3,6,9")]
+    [InlineData(2, "2,5,8")]
+    public void EnemySkill_period_uses_absolute_battle_turns(int? first, string expected)
+    {
+        var skill = Hit(1) with { GaugeCost = null, PeriodTurns = 3, FirstTurn = first };
+        var catalog = Catalog(CardGoblin() with { UltimateSkill = skill });
+        var turns = Enumerable.Range(1, 10).Where(t =>
+        {
+            var (plan, events) = EnemyCardPlanner.StartTurnAndPlan(WithGauge(2) with { Turn = t }, Rng(), catalog);
+            Assert.Equal(2, Participant(plan).ComboGauge);
+            Assert.DoesNotContain(events, e => e.Kind == BattleEventKind.ComboGaugeChanged);
+            return !plan.Enemies[0].PlannedEffects.IsEmpty;
+        });
+        Assert.Equal(expected, string.Join(",", turns));
+    }
+
+    [Theory]
+    [InlineData(3, false, "tactical", 0)]
+    [InlineData(6, false, "ultimate", 0)]
+    [InlineData(8, false, "ultimate", 2)]
+    [InlineData(10, false, "tactical,ultimate", 1)]
+    [InlineData(3, true, "tactical,ultimate", 0)]
+    public void EnemySkill_budget_prioritizes_ultimate_but_tactical_is_first_in_plan(
+        int gauge, bool cycle, string expected, int remaining)
+    {
+        var ultimate = Hit(6) with { Name = "気合", Effects = Rage.Effects };
+        if (cycle) ultimate = ultimate with { PeriodTurns = 3, GaugeCost = null };
+        var catalog = Catalog(CardGoblin() with { TacticalSkill = Hit(3), UltimateSkill = ultimate });
+        var (plan, _) = EnemyCardPlanner.StartTurnAndPlan(WithGauge(gauge) with { Turn = 3 }, Rng(), catalog);
+        Assert.Equal(expected, string.Join(",", plan.Enemies[0].PlannedEffects.Select(p => p.Source.DefinitionId)));
+        Assert.Equal(remaining, Participant(plan).ComboGauge);
+        var intent = CombatIntentProjector.Project(plan, plan.Enemies[0], catalog)!;
+        var (after, _) = EnemyAttackingResolver.Resolve(plan with { Phase = BattlePhase.EnemyAttacking }, Rng(), catalog);
+        Assert.Equal(70 - (intent.AttackSingle ?? 0), after.Allies[0].CurrentHp);
+        if (expected.Contains(',')) Assert.Equal(60, after.Allies[0].CurrentHp);
+    }
+
+    [Fact]
+    public void EnemySkill_just_guard_and_reflect_use_normal_hit_rules()
+    {
+        var catalog = Catalog(CardGoblin() with { TacticalSkill = Hit(2) });
+        var (plan, _) = EnemyCardPlanner.StartTurnAndPlan(WithGauge(2), Rng(), catalog);
+        var hero = plan.Allies[0];
+        var (after, events) = EnemyAttackingResolver.Resolve(plan with
+        {
+            Phase = BattlePhase.EnemyAttacking,
+            Allies = [hero with { Block = BlockPool.Settled(8), Statuses = hero.Statuses.Add("reflect", 2) }],
+        }, Rng(), catalog);
+        Assert.Equal(hero.CurrentHp, after.Allies[0].CurrentHp);
+        Assert.Equal(28, after.Enemies[0].CurrentHp);
+        Assert.Equal(1, after.ComboGauge);
+        Assert.Equal(0, Participant(after).ComboGauge);
+        Assert.Single(events, e => e.BlockImpact?.Kind == GuardKind.JustGuard);
+        Assert.DoesNotContain(events, e => e.Kind == BattleEventKind.EnemyCardAction);
+    }
+
+    [Fact]
+    public void EnemySkill_same_definition_different_instances_keep_their_own_cost_and_reservations()
+    {
+        var catalog = Catalog(CardGoblin() with { UltimateSkill = Hit(6) });
+        var before = WithGauge(5);
+        var second = EnemyActor() with { InstanceId = "other", SlotIndex = 1 };
+        var participant = Participant(before) with
+        {
+            ActorInstanceId = second.InstanceId, ParticipantId = "enemy:other", ComboGauge = 8,
+        };
+        var (plan, _) = EnemyCardPlanner.StartTurnAndPlan(before with
+        {
+            Enemies = [before.Enemies[0], second],
+            EnemyParticipants = [participant, Participant(before)],
+        }, Rng(), catalog);
+        Assert.Equal(5, Participant(plan).ComboGauge);
+        Assert.Empty(plan.Enemies[0].PlannedEffects);
+        Assert.Equal(2, plan.EnemyParticipants[0].ComboGauge);
+        Assert.Equal("other", Assert.Single(plan.Enemies[1].PlannedEffects).Source.ActorInstanceId);
+    }
+
+    [Fact]
+    public void EnemySkill_sleep_after_planning_cancels_only_attacks_without_refund()
+    {
+        var skill = Hit(2) with { Effects = [.. Hit(2).Effects, .. Guard.Effects] };
+        var catalog = Catalog(CardGoblin() with { TacticalSkill = skill });
+        var (plan, _) = EnemyCardPlanner.StartTurnAndPlan(WithGauge(2), Rng(), catalog);
+        var enemy = plan.Enemies[0];
+        enemy = BattleStatusRules.DropReservedAttacks(enemy with { Statuses = enemy.Statuses.Add("sleep", 2) });
+        var (after, _) = EnemyAttackingResolver.Resolve(plan with
+        {
+            Phase = BattlePhase.EnemyAttacking, Enemies = [enemy],
+        }, Rng(), catalog);
+        Assert.Equal(70, after.Allies[0].CurrentHp);
+        Assert.Equal(4, after.Enemies[0].Block.Sum);
+        Assert.Equal(0, Participant(after).ComboGauge);
+    }
+
+    [Fact]
+    public void EnemySkill_seal_or_sleep_prevents_planning_and_dead_caster_never_attacks_or_refunds()
+    {
+        var catalog = Catalog(CardGoblin() with { TacticalSkill = Hit(3) });
+        var before = WithGauge(4);
+        var enemy = before.Enemies[0];
+        foreach (var status in new[] { "seal", "sleep" })
+        {
+            var restricted = before with { Enemies = [enemy with { Statuses = enemy.Statuses.Add(status, 1) }] };
+            var (skipped, _) = EnemyCardPlanner.StartTurnAndPlan(restricted, Rng(), catalog);
+            Assert.Empty(skipped.Enemies[0].PlannedEffects);
+            Assert.Equal(4, Participant(skipped).ComboGauge);
+        }
+        var (plan, _) = EnemyCardPlanner.StartTurnAndPlan(before, Rng(), catalog);
+        var (after, events) = EnemyAttackingResolver.Resolve(plan with
+        {
+            Phase = BattlePhase.EnemyAttacking,
+            Enemies = [plan.Enemies[0] with { CurrentHp = 0 }],
+        }, Rng(), catalog);
+        Assert.Empty(events);
+        Assert.Equal(70, after.Allies[0].CurrentHp);
+        Assert.Equal(1, Participant(after).ComboGauge);
+    }
+
     private static BattleParticipantState Participant(BattleState state)
     {
         Assert.True(EnemyCardPlanner.TryGetParticipant(state, state.Enemies[0].InstanceId, out var p));

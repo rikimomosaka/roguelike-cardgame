@@ -13,6 +13,13 @@
   "drawPerTurn": 1,
   "handLimit": 5,
   "aiProfileId": "low_cost_combo",
+  "tacticalSkill": {
+    "name": "青鋼の構え",
+    "periodTurns": 4,
+    "effects": [
+      { "action": "block", "scope": "self", "amount": 9 }
+    ]
+  },
   "deck": [
     {
       "cardId": "enemy_blue_orc_war_cry",

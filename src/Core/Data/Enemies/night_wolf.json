@@ -13,6 +13,13 @@
   "drawPerTurn": 2,
   "handLimit": 5,
   "aiProfileId": "low_cost_combo",
+  "tacticalSkill": {
+    "name": "月下の一牙",
+    "gaugeCost": 4,
+    "effects": [
+      { "action": "attack", "scope": "single", "side": "enemy", "amount": 5 }
+    ]
+  },
   "deck": [
     {
       "cardId": "enemy_night_wolf_banner",

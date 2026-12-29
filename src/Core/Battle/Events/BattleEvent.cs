@@ -39,6 +39,9 @@ public sealed record BattleEvent(
     /// 途中の手札の動き（ドロー・捨てる・除外など）を画面で正しく見せるためにここで渡す。手札が動いた時だけ付く。
     /// </summary>
     public BattlePileSnapshot? Piles { get; init; }
+
+    /// <summary>敵の戦技・奥義の使用時点の名前。Note は味方と同じ技 ID。</summary>
+    public string? SkillName { get; init; }
 }
 
 public enum GuardKind { Guard, JustGuard }

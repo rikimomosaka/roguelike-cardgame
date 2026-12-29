@@ -13,6 +13,20 @@
   "drawPerTurn": 2,
   "handLimit": 5,
   "aiProfileId": "low_cost_combo",
+  "tacticalSkill": {
+    "name": "粘膜の鎧",
+    "periodTurns": 4,
+    "effects": [
+      { "action": "block", "scope": "self", "amount": 14 }
+    ]
+  },
+  "ultimateSkill": {
+    "name": "王の大跳躍",
+    "gaugeCost": 7,
+    "effects": [
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 22 }
+    ]
+  },
   "deck": [
     {
       "cardId": "enemy_slime_king_roar",

@@ -103,6 +103,8 @@ public sealed class CatalogController : ControllerBase
         // Act は敵定義の生息地。絞り込みには実際に編成に含まれる層と第1層のパターンを使う。
         public IReadOnlyList<int> Layers { get; init; } = [];
         public IReadOnlyList<string> Patterns { get; init; } = [];
+        public EnemySkillDto? TacticalSkill { get; init; }
+        public EnemySkillDto? UltimateSkill { get; init; }
     }
 
     public sealed record UnitCatalogEntryDto(
@@ -300,6 +302,8 @@ public sealed class CatalogController : ControllerBase
                 Description: def.Description)
             {
                 Layers = encounters.Select(e => e.Pool.Act).Distinct().Order().ToArray(),
+                TacticalSkill = EnemySkillDto.From(def.TacticalSkill, _textContext),
+                UltimateSkill = EnemySkillDto.From(def.UltimateSkill, _textContext),
                 // 第2層以降の FirstActPool は読み込み時の既定値なので集計しない。
                 Patterns = encounters.Where(e => e.Pool.Act == 1).Select(e => e.FirstActPool)
                     .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray(),

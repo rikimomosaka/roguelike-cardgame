@@ -261,7 +261,7 @@ public sealed partial class AdminTrial(AdminWorkspace workspace, IDungeonMapGene
                         who == null ? e.Note : ClassTraitDefinition.For(who.CharacterClass).Name,
                     BattleEventKind.OpeningAction or BattleEventKind.PlayCard or BattleEventKind.EnemyCardAction
                         => data.Cards.GetValueOrDefault(e.CardId ?? "")?.Name ?? e.CardId,
-                    BattleEventKind.UseCharacterSkill => who?.EffectiveSkills.FirstOrDefault(s => s.Id == (e.Source?.DefinitionId ?? e.Note))?.Name ?? e.Note,
+                    BattleEventKind.UseCharacterSkill => e.SkillName ?? who?.EffectiveSkills.FirstOrDefault(s => s.Id == (e.Source?.DefinitionId ?? e.Note))?.Name ?? e.Note,
                     BattleEventKind.UsePotion => data.TryGetPotion(e.Source?.DefinitionId ?? e.Note ?? "", out var used) ? used.Name : e.Note,
                     BattleEventKind.ActorDeath => "退場",
                     _ when e.BlockImpact?.Kind == GuardKind.JustGuard => "ジャストガード",

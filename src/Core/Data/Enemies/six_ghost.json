@@ -13,6 +13,25 @@
   "drawPerTurn": 2,
   "handLimit": 5,
   "aiProfileId": "low_cost_combo",
+  "tacticalSkill": {
+    "name": "鬼火の輪",
+    "gaugeCost": 4,
+    "effects": [
+      { "action": "block", "scope": "self", "amount": 6 }
+    ]
+  },
+  "ultimateSkill": {
+    "name": "六灯送り",
+    "periodTurns": 6,
+    "effects": [
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 2 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 2 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 2 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 2 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 2 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 2 }
+    ]
+  },
   "deck": [
     {
       "cardId": "enemy_six_ghost_divider",

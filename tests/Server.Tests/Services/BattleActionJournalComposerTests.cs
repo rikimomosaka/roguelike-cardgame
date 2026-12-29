@@ -762,6 +762,34 @@ public sealed class BattleActionJournalComposerTests
     }
 
     [Fact]
+    public void EnemySkill_is_replayed_with_name_cost_intent_and_real_enemy_resources()
+    {
+        var enemies = Catalog.Enemies.ToDictionary();
+        const string id = "briar_dancer";
+        enemies[id] = enemies[id] with
+        {
+            TacticalSkill = new("棘返し", [new CardEffect("block", EffectScope.Self, null, 5)], GaugeCost: 1)
+        };
+        var catalog = Catalog with { Enemies = enemies };
+        var run = Core.Run.RunState.NewSoloRun(catalog, 42, 0, ImmutableDictionary<int, Core.Map.TileKind>.Empty,
+            [], [], [], [], DateTimeOffset.UnixEpoch);
+        var (state, _) = BattleEngine.Start(run, "enc_w_nest", new Core.Random.SystemRng(42), catalog);
+        var drafts = BattleActionJournalComposer.EnemyPlanning(state, catalog, "start");
+        var skill = Assert.Single(drafts, d => d.Ability?.DisplayName == "棘返し");
+        Assert.Null(skill.Card);
+        Assert.Equal("useCharacterSkill", skill.Kind);
+        Assert.Equal("tactical", skill.Note);
+        Assert.Equal(1, skill.Ability!.ComboGaugeCost);
+        Assert.Contains("ブロック", skill.Ability.Description);
+        Assert.Equal("棘返し", skill.Source!.ActionDisplayName);
+        Assert.Contains(skill.Effects!, e => e.Kind == "ComboGaugeChanged" && e.Amount == -1);
+        Assert.Single(skill.Intents!);
+        Assert.Equal(1, skill.StateBefore!.Participants!.Single(p => p.ParticipantId == skill.ParticipantId).ComboGauge);
+        Assert.Equal(0, skill.StateAfter!.Participants!.Single(p => p.ParticipantId == skill.ParticipantId).ComboGauge);
+        Assert.True(Assert.Single(skill.FeedChanges!).IsComplete);
+    }
+
+    [Fact]
     public void EnemyPlanning_skips_a_previous_turn_plan()
     {
         // ターン開始の途中で選択待ちになり、まだ今のターンの計画が無い（前のターンの計画が残っている）。

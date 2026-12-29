@@ -13,6 +13,14 @@
   "drawPerTurn": 1,
   "handLimit": 5,
   "aiProfileId": "low_cost_combo",
+  "tacticalSkill": {
+    "name": "黒鉄の守り",
+    "periodTurns": 3,
+    "effects": [
+      { "action": "block", "scope": "self", "amount": 10 },
+      { "action": "buff", "scope": "self", "name": "reflect", "amount": 1 }
+    ]
+  },
   "deck": [
     {
       "cardId": "enemy_act3_brute_crush",

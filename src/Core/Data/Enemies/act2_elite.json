@@ -13,6 +13,20 @@
   "drawPerTurn": 2,
   "handLimit": 5,
   "aiProfileId": "low_cost_combo",
+  "tacticalSkill": {
+    "name": "装甲固定",
+    "periodTurns": 4,
+    "effects": [
+      { "action": "block", "scope": "self", "amount": 14 }
+    ]
+  },
+  "ultimateSkill": {
+    "name": "破城槌",
+    "gaugeCost": 7,
+    "effects": [
+      { "action": "attack", "scope": "single", "side": "enemy", "amount": 21 }
+    ]
+  },
   "deck": [
     {
       "cardId": "enemy_act2_elite_heavy",

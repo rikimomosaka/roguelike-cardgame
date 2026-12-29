@@ -63,6 +63,7 @@ public class SummonActsAtOnceTests
 
         Assert.True(Catalog.TryGetUnit(enemyId, out var unit));
 
+        Assert.Empty(unit.EffectiveSkills);
         Assert.Equal(Math.Max(enemy.InitialEnergy, enemy.EnergyPerTurn), unit.InitialEnergy);
         Assert.True(unit.InitialEnergy > 0);
     }
@@ -83,6 +84,23 @@ public class SummonActsAtOnceTests
         else Assert.NotEmpty(acted);
         Assert.True(part.IsReady);
         Assert.Equal(before.Turn, answer.State.Turn);
+    }
+
+    [Fact]
+    public void EnemySkill_summoned_final_boss_never_uses_enemy_skills_even_on_turn_ten_with_full_gauge()
+    {
+        var (_, summoned) = Summon("summon.act3_boss.r1.c1.hf", from: Start() with { Turn = 10 });
+        var rng = new SequentialRng(5UL);
+        var after = BattleCpuPlanningCoordinator.EnsureParticipants(summoned, rng, Catalog);
+        var actor = UnitOf(after);
+        var part = PartOf(after, actor) with { ComboGauge = BattleEngine.MaxComboGauge };
+        var answer = BattleCpuPlanningCoordinator.PlanUntilReady(BattleParticipantAccess.Replace(after, part), rng, Catalog);
+        var actions = answer.Actions.Where(a => a.ActorInstanceId == actor.InstanceId).ToArray();
+        Assert.NotEmpty(actions);
+        Assert.All(actions, action => Assert.Null(action.SkillId));
+        Assert.Equal(10, PartOf(answer.State, actor).ComboGauge);
+        Assert.Empty(UnitOf(answer.State).PlannedEffects);
+        Assert.DoesNotContain(answer.State.EnemyParticipants, p => p.ActorInstanceId == actor.InstanceId);
     }
 
     [Fact]

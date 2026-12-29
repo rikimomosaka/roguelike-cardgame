@@ -13,6 +13,13 @@
   "drawPerTurn": 2,
   "handLimit": 5,
   "aiProfileId": "low_cost_combo",
+  "tacticalSkill": {
+    "name": "墨染め",
+    "periodTurns": 4,
+    "effects": [
+      { "action": "block", "scope": "self", "amount": 5 }
+    ]
+  },
   "deck": [
     {
       "cardId": "enemy_ink_porter_margin",

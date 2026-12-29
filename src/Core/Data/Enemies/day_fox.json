@@ -13,6 +13,13 @@
   "drawPerTurn": 2,
   "handLimit": 5,
   "aiProfileId": "low_cost_combo",
+  "tacticalSkill": {
+    "name": "日輪の守り",
+    "periodTurns": 4,
+    "effects": [
+      { "action": "block", "scope": "self", "amount": 6 }
+    ]
+  },
   "deck": [
     {
       "cardId": "enemy_day_fox_sun",
