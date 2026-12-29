@@ -3,11 +3,12 @@ import { describe, expect, it } from 'vitest'
 import { bandCenter, bandOpen, paintBand, paintRays, type Band } from './bandPaint'
 import { blazePainter } from './blazePaint'
 import { AURA_PAD, paintBlade, paintOmen } from './omenPaint'
-import { paintGlints, paintPackBandTrim, paintPackGround, paintPackTrim, packTone, PLAIN_PACK, type PackDesign, type PackFinish } from './packFinish'
-import { PACK, PACK_BAND, PACK_FOCUS, paintMouth, paintPackBack, paintPackFront, stripShift, type PackLook, type PackPose } from './packPaint'
+import { paintGlints, paintPackBandTrim, paintPackGround, paintPackTrim, packTone, PLAIN_PACK, UNIVERSAL_LOOK, type PackDesign, type PackFinish } from './packFinish'
+import { PACK, PACK_BAND, PACK_CREST, PACK_FOCUS, paintMouth, paintPackBack, paintPackCrest, paintPackFront, stripShift, type PackLook, type PackPose } from './packPaint'
 import { sharpen, Swarm, type Picture } from './pixels'
 import { magicCircle, NIGHT, TONE, type Field } from './plot'
-import { HERO_THEMES, themeOf } from '../ui/heroThemes'
+import { drawBadge } from '../ui/badges'
+import { BASE, HERO_THEMES, themeOf } from '../ui/heroThemes'
 
 const field = (width: number, height: number): Field => ({ width, height, out: new Uint32Array(width * height) })
 /** 打たれた画素の座標。 */
@@ -172,7 +173,33 @@ describe('カードパック', () => {
     expect(new Set(looks).size).toBe(HERO_THEMES.length)
   })
 
-  it('いつもの主人公の袋（地と手前）は、1 ドットも変えない（2026-12-25 に、ほかの袋を足す前の姿）', () => {
+  it('ユニバーサルの帯には、味方汎用の結晶を刷る', () => {
+    expect(UNIVERSAL_LOOK).toBe(BASE)
+    const { left, top, size } = PACK_CREST
+    const badge = new Uint32Array(drawBadge(BASE.kit, size).data.buffer)
+    const front = field(PACK.w, PACK.h)
+    paintPackFront(front, UNIVERSAL_LOOK)
+    // 帯より上に出る結晶の形。照りだけの画素は半透明、影は右下に2ドット。
+    for (let y = 0; top + y < PACK_BAND.top; y++) {
+      const row = (top + y) * PACK.w + left
+      const opaque = Array.from(front.out.slice(row, row + size), c => (c >>> 24) === 255)
+      const expected = Array.from(badge.slice(y * size, (y + 1) * size), (c, x) =>
+        !!c || (x >= 2 && y >= 2 && !!badge[(y - 2) * size + x - 2]))
+      expect(opaque).toEqual(expected)
+    }
+  })
+
+  it('絵がない主人公の袋は、その人のバッジを中央に84角で刷る', () => {
+    for (const theme of HERO_THEMES) {
+      const at = field(PACK.w, PACK.h)
+      paintPackCrest(at, theme)
+      const badge = new Uint32Array(drawBadge(theme.kit, 84).data.buffer)
+      const start = (PACK_FOCUS.y - 42) * PACK.w + PACK_FOCUS.x - 42
+      expect(badge.every((c, i) => c === at.out[start + Math.floor(i / 84) * PACK.w + i % 84])).toBe(true)
+    }
+  })
+
+  it('主人公の袋の地と手前を保つ（2026-12-29、紋をバッジに変更）', () => {
     const prints = Object.fromEntries(HERO_THEMES.map(theme => [theme.id, [paintPackBack, paintPackFront].map(paint => {
       const at = field(PACK.w, PACK.h)
       paint(at, theme)
@@ -180,18 +207,19 @@ describe('カードパック', () => {
     }).join(' ')]))
     expect(prints).toMatchInlineSnapshot(`
       {
-        "default": "e0441d49 826735bd",
-        "enhancer_lilith": "6f624939 05f453c8",
-        "enhancer_lyra": "0c6d6035 64bfd9e3",
-        "guardian_baldo": "fb2981a7 9cc1e8d1",
-        "guardian_mireille": "393c41c8 d5fa6c2d",
-        "guardian_sylvie": "f2d2a432 ec4eda40",
-        "striker_cain": "63806c1c ce400199",
-        "striker_shion": "4a54df0e 482ee931",
-        "tactician_arle": "ffdff63c 46b02f81",
-        "tactician_theo": "fe0d16e2 6bb28e7f",
-        "tactician_yuno": "d5ddb857 31631dc2",
-        "tutorial_tsukasa": "e49729d7 9650e091",
+        "default": "e0441d49 37666800",
+        "enhancer_ceres": "aea361ac 37cd3b72",
+        "enhancer_lilith": "6f624939 d6c692bd",
+        "enhancer_lyra": "0c6d6035 4ff25ea9",
+        "guardian_baldo": "fb2981a7 c25268e4",
+        "guardian_mireille": "393c41c8 d9484cee",
+        "guardian_sylvie": "f2d2a432 e59bc80c",
+        "striker_cain": "63806c1c e191fb91",
+        "striker_shion": "4a54df0e daa7700f",
+        "tactician_arle": "ffdff63c f622c9e8",
+        "tactician_theo": "fe0d16e2 ff995960",
+        "tactician_yuno": "d5ddb857 4d852703",
+        "tutorial_tsukasa": "e49729d7 418c6881",
       }
     `)
   })

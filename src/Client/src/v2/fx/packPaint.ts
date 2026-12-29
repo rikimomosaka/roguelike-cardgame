@@ -2,9 +2,9 @@
 // カードパックを、ドットで打つ。形は本物のカードゲームのパックにならう: 縦に長い箔の袋で、上下は縦の筋で押した封、切り口はぎざぎざ。
 // 箔・封・下の帯の色は主人公の色。袋に刷る主人公の絵・ロゴ・名前は、run/packFace.ts がこの上に重ねる。中身がよいかどうかは、袋の絵には出さない（先バレの気配は、run/CardDeal.tsx が袋の後ろに別の層で重ねる）。
 // 上の封を横に引くと、引いた所まで裂けてめくれ、口から光がもれる。純粋関数だけ（開け方は run/CardDeal.tsx、描く時は run/CardPack.tsx）。
+import { drawBadge } from '../ui/badges'
 import type { HeroTheme } from '../ui/heroThemes'
 import { bayer, type Paint } from '../ui/pixelArt'
-import { drawVessel } from '../ui/vessels'
 import { MARKS } from './marks'
 import { NIGHT, pack, star, TONE, type Field, type Tone } from './plot'
 
@@ -47,9 +47,9 @@ export function step(ramp: readonly number[], x: number, y: number, level: numbe
   return ramp[Math.max(0, Math.min(ramp.length - 1, base + (bayer(x & 3, y & 3) < level - base ? 1 : 0)))]
 }
 
-/** 主人公の紋。形は、戦闘でエナジーを入れている器と同じ（炎・二色の玉・三日月・盾など）。 */
+/** 戦闘のエナジーと同じバッジ。ユニバーサルの袋には BASE の召喚結晶を刷る。 */
 function crest(field: Field, { kit }: PackLook, left: number, top: number, size: number) {
-  const { data } = drawVessel(kit.vessel === 'gem' ? 'harlequin' : kit.vessel, kit, size)
+  const { data } = drawBadge(kit, size)
   const dots = new Uint32Array(data.buffer)
   for (let i = 0; i < dots.length; i++) if (dots[i]) field.out[(top + Math.floor(i / size)) * field.width + left + i % size] = dots[i]
 }

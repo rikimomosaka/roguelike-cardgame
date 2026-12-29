@@ -7,8 +7,10 @@ import type { Paint } from './pixelArt'
 
 export type Metal = { bright: Paint; light: Paint; mid: Paint; dark: Paint; deep: Paint }
 export type Gem = { shine: Paint; light: Paint; body: Paint; deep: Paint }
-/** エナジーの器の形。 */
+/** 従来の器（vessels.ts）の形。 */
 export type VesselShape = 'gem' | 'flame' | 'orb' | 'moon' | 'heart' | 'gale' | 'hex' | 'shield' | 'bat' | 'harp' | 'leaf' | 'harlequin' | 'flask' | 'thorn'
+/** エナジーとパックで共用するバッジ。転相と水しぶきも、このキーを参照する。 */
+export type BadgeShape = VesselShape | 'lily'
 
 export type HeroTheme = {
   id: string
@@ -42,7 +44,7 @@ export type KitTheme = {
   ribbon: { light: Paint; body: Paint; deep: Paint }
   /** 窓の角に留める飾り（7×7）。o 縁、w l c d 宝石の 4 段、A B もう 1 つの色。 */
   corner: readonly string[]
-  vessel: VesselShape
+  vessel: BadgeShape
   /** 地図のペンの色（引いた線と、羽根ペンの先）。ルームで並んでも、誰の線か分かるように、1 人ずつはっきり違う色にする。 */
   ink: Paint
 }
@@ -83,7 +85,7 @@ export const BASE: HeroTheme = {
 
 /** 主人公ごとの姿。色は、その人の絵（髪・服・得物）から取る。 */
 const HEROES: Readonly<Record<string, Omit<HeroTheme, 'id'>>> = {
-  // 黒と緋の剣士。白い髪の銀の縁に、炎。
+  // 黒と緋の剣士。銀の剣先と緋の残光。
   default: {
     tone: 'scarlet', accent: 'silver', mark: 'flame', star: [5, 2], eyes: [78, 61],
     kit: {
@@ -171,6 +173,17 @@ const HEROES: Readonly<Record<string, Omit<HeroTheme, 'id'>>> = {
       gem: GEM.violet, second: GEM.gold, night: ['#5A3BB0', '#1D1250'], face: '#6242B8',
       ribbon: { light: '#B58CF5', body: '#7E50D0', deep: '#4C2C94' }, vessel: 'harp', ink: '#A46BFF',
       corner: ['..ooooo', '..owllo', '..olooo', '..olo..', 'ooolo..', 'owcco..', 'oooo...'],
+    },
+  },
+  // 白百合と朝日の灯り。金の縁に、髪の桃色と衣の裏地の緑。顔絵の代わりに stand.png を使う。
+  enhancer_ceres: {
+    tone: 'gold', accent: 'rose', mark: 'lily', star: [9, 4], eyes: [74, 72],
+    kit: {
+      metal: { bright: '#FFFCF0', light: '#F9E2B4', mid: '#D9AE67', dark: '#966344', deep: '#523542' },
+      gem: GEM.gold, second: { shine: '#FFFEF8', light: '#FFE6DB', body: '#F5B4AF', deep: '#A15569' },
+      night: ['#35564F', '#142330'], face: '#41615B',
+      ribbon: { light: '#E49A9A', body: '#AE5866', deep: '#75384F' }, vessel: 'lily', ink: '#9FE6AE',
+      corner: ['...o...', 'o.owo.o', 'ooowooo', 'oAwlwAo', '.oAlAo.', '..oco..', '...o...'],
     },
   },
   // 森の緑と、古い真鍮。

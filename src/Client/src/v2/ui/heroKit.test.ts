@@ -4,13 +4,14 @@ import { renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { heroMotions, type HeroAtlas } from '../../presentation/assets'
 import { MARKS } from '../fx/marks'
-import { TONE } from '../fx/plot'
+import { NIGHT, TONE } from '../fx/plot'
+import { BADGE_PIXELS } from './badgePixels'
+import { drawBadge } from './badges'
 import { atlasOf, brandishOf, heroSheet, standSheet } from './heroSheets'
 import { BASE, FOE, HERO_THEMES, themeOf, type HeroTheme } from './heroThemes'
-import { contrast, rgba, type Paint } from './pixelArt'
+import { contrast, rgba, type Bitmap, type Paint } from './pixelArt'
 import { drawKit, kitColors } from './pixelKit'
 import { useKit, useKitOn, useKitOver } from './useKit'
-import { drawVessel } from './vessels'
 
 const pixels = readFileSync('src/v2/styles/pixel.css', 'utf8')
 const TEXT = /--kv-text:\s*(#[0-9a-f]{6})/i.exec(pixels)![1] as Paint
@@ -18,11 +19,20 @@ const TEXT = /--kv-text:\s*(#[0-9a-f]{6})/i.exec(pixels)![1] as Paint
 const everyone: readonly HeroTheme[] = [BASE, FOE, ...HERO_THEMES]
 
 describe('主人公ごとの姿', () => {
-  it('戦闘絵があるうち、専用テーマが未実装なのは紹介だけのセレス', () => {
+  it('戦闘絵のある主人公全員に専用テーマがある', () => {
     const heroes = readdirSync('public/assets/actors/heroes')
-    expect(heroes.length).toBeGreaterThan(10)
-    expect(heroes.filter(id => themeOf(id) === BASE)).toEqual(['enhancer_ceres'])
-    expect(HERO_THEMES.map(theme => theme.id).filter(id => !heroes.includes(id))).toEqual([])
+    expect(HERO_THEMES.map(theme => theme.id).sort()).toEqual(heroes.sort())
+    expect(themeOf('enhancer_ceres').kit.vessel).toBe('lily')
+    expect(themeOf('striker_shion').kit.vessel).toBe('orb')
+    expect(themeOf('tactician_arle').kit.vessel).toBe('flask')
+  })
+
+  it('セレスの印・星・角飾り・ペンは既存の姿と重ならない', () => {
+    const ceres = themeOf('enhancer_ceres')
+    const others = everyone.filter(theme => theme !== ceres)
+    for (const pick of [
+      (t: HeroTheme) => t.mark, (t: HeroTheme) => t.star.join(), (t: HeroTheme) => t.kit.corner.join(), (t: HeroTheme) => t.kit.ink,
+    ]) expect(others.map(pick)).not.toContain(pick(ceres))
   })
 
   it('決まっていない間と、まだ表に無い主人公は、元の姿', () => {
@@ -96,27 +106,55 @@ describe('主人公ごとの姿', () => {
   })
 })
 
-describe('エナジーの器', () => {
-  const shapes = [FOE, ...HERO_THEMES].map(({ id, kit }) => [kit.vessel, id, kit] as const)
+describe('エナジーとパックのバッジ', () => {
+  const dots = (image: Bitmap) => new Uint32Array(image.data.buffer)
+  const silhouette = (image: Bitmap) => dots(image).map(color => color >>> 24).join(',')
+  const brightness = (image: Bitmap) => dots(image).reduce((sum, c) => sum + (c & 255) + ((c >>> 8) & 255) + ((c >>> 16) & 255), 0)
 
-  it.each(shapes)('%s（%s）は、絵の端で切れず、縁が閉じている', (shape, _, kit) => {
-    if (shape === 'gem') throw new Error('gem is the shared one')
-    const { width, height, data } = drawVessel(shape, kit)
-    const filled = (x: number, y: number) => x >= 0 && y >= 0 && x < width && y < height && data[(y * width + x) * 4 + 3] > 0
-    // 縁は夜色。竪琴の弦だけは、縁の外（腕の間）に 1 ドットで張る。
-    const edges = (shape === 'harp' ? ['#070A1C', kit.metal.bright] as const : ['#070A1C'] as const).map(paint => rgba(paint).slice(0, 3).join())
-    const closed = (x: number, y: number) => edges.includes([...data.subarray((y * width + x) * 4, (y * width + x) * 4 + 3)].join())
-    let count = 0
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        if (!filled(x, y)) continue
-        count++
-        const open = !filled(x - 1, y) || !filled(x + 1, y) || !filled(x, y - 1) || !filled(x, y + 1)
-        if (open) expect(closed(x, y), `${x},${y}`).toBe(true)
-      }
+  it('味方・敵汎用と主人公13人が別のシルエットで、データと対応する', () => {
+    expect(Object.keys(BADGE_PIXELS).sort()).toEqual(everyone.map(t => t.kit.vessel).sort())
+    expect(new Set(everyone.map(t => silhouette(drawBadge(t.kit)))).size).toBe(15)
+  })
+
+  it.each(everyone)('$id は全サイズで縁が閉じ、中央が塗られ、外周に余白がある', ({ kit }) => {
+    const rows = BADGE_PIXELS[kit.vessel]
+    expect(rows).toHaveLength(40)
+    expect(rows.every(row => /^[.owlcdWLCDhnm]{40}$/.test(row))).toBe(true)
+    for (const size of [40, 37, 84]) {
+      const image = drawBadge(kit, size)
+      expect([image.width, image.height]).toEqual([size, size])
+      const pixels = dots(image)
+      const filled = pixels.filter(Boolean)
+      expect(filled.length).toBeGreaterThan(size * size * 0.34)
+      expect(filled.every(c => (c >>> 24) === 255)).toBe(true)
+      const invalid = pixels.findIndex((c, i) => {
+        const x = i % size
+        const y = Math.floor(i / size)
+        // 中央の数字の下（40角で10×10）は透けず、外周の1ドットは全て透明。
+        if (!c) return Math.abs(x + 0.5 - size / 2) < size / 8 && Math.abs(y + 0.5 - size / 2) < size / 8
+        if (!x || !y || x === size - 1 || y === size - 1) return true
+        const edge = !pixels[i - 1] || !pixels[i + 1] || !pixels[i - size] || !pixels[i + size]
+        return edge && c !== NIGHT
+      })
+      expect(invalid, `${size}px (${invalid % size}, ${Math.floor(invalid / size)})`).toBe(-1)
     }
-    // 数字を重ねる場所がある（細すぎない）。
-    expect(count).toBeGreaterThan(width * height * 0.34)
+  })
+
+  it.each(everyone)('$id は通常8〜12色。使い切りで暗く、転相で二色が入れ替わる', ({ kit }) => {
+    const { energy, 'energy-low': low, 'energy-alt': alt } = drawKit(kit)
+    const count = new Set(dots(energy).filter(Boolean)).size
+    expect(count).toBeGreaterThanOrEqual(8)
+    expect(count).toBeLessThanOrEqual(12)
+    expect(energy.data).toEqual(drawBadge(kit).data)
+    expect(silhouette(low)).toBe(silhouette(energy))
+    expect(brightness(low)).toBeLessThan(brightness(energy))
+    expect(alt.data).toEqual(drawBadge({ ...kit, gem: kit.second, second: kit.gem }).data)
+  })
+
+  it('シオンの動と静は半回転でつながる', () => {
+    const { energy, 'energy-alt': calm } = drawKit(themeOf('striker_shion').kit)
+    expect(calm.data).not.toEqual(energy.data)
+    expect(dots(calm)).toEqual(dots(energy).slice().reverse())
   })
 })
 
