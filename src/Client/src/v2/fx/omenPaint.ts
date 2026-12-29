@@ -1,6 +1,6 @@
 // src/Client/src/v2/fx/omenPaint.ts
 // 裏向きの札の、めくる前とめくる途中の光を、ドットで打つ（出すのは run/CardDeal.tsx。いつ光るかは run/packShow.ts）。
-// aura = 札のまわりに立つ気配。blade = 真横を向いて止まった札からあふれる光。純粋関数だけ。
+// aura = 札のまわりに立つ気配（閉じた袋の先バレにも、同じ気配を大きなドットで使う）。blade = 真横を向いて止まった札からあふれる光。純粋関数だけ。
 // エピックとレジェンダリーの気配は同じ色にする（見分けがつくのは、めくれる直前）。
 import { RAINBOW } from './luck'
 import { put, sift, speck, TONE, type Field } from './plot'

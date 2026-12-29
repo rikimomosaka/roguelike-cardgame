@@ -2,6 +2,7 @@
 // カードの報酬。カードパックを開けると、札が裏向きに配られ、自分で 1 枚ずつめくる。全部表になってから、1 枚を選べる。
 // 袋は、押すと開く。横になぞれば、指の所まで裂ける。裏の札も、押すか、なぞればめくれる。なぞりは、近くの何も無い所から始めてもよい。
 // 進行（段階・拍）は packTable.ts、長さと光り方の割合は packShow.ts、なぞりの決まりは swipe.ts。引き直した時は、key を替えて作り直す（新しいパックになる）。
+// エピック以上の札は、めくる時に横を向いて短く止まり、光をためてから開く。中にエピック以上がある袋は、開ける前から、確率で気配が立つ（先バレ）。
 import {
   useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore,
   type CSSProperties, type MouseEvent, type ReactNode, type RefObject,
@@ -27,7 +28,7 @@ import { stageNow, useStageSize } from '../ui/useStageSize'
 import { world } from '../world/world'
 import { CardPack } from './CardPack'
 import { packDesignName } from './packDesign'
-import { dealBeats, EDGE_MS, holdMs, omenOf, SPOT_MS } from './packShow'
+import { dealBeats, EDGE_MS, omenOf, packTellOf, SPOT_MS } from './packShow'
 import { PackTable } from './packTable'
 import { rewardFan } from './runLogic'
 import { canStart, passOn, sideways, SWIPE, type Pass } from './swipe'
@@ -53,6 +54,9 @@ type Props = {
 
 /** 気配と光の 1 ドット（舞台の px）。 */
 const DOT = 3
+/** 袋の気配の 1 ドット（舞台の px。袋の絵の 2 ドット分）と、袋の端から内側へ入れておく分（袋がゆれても、袋との間にすき間が空かない）。 */
+const TELL_DOT = 4
+const TELL_INSET = 1
 /** 押した所から裂ききるまでに、これだけは引く（袋の幅に対して）。 */
 const PULL_MIN = 0.55
 /** 名乗りの字の、半分の幅（よさごと）。窓の外や、隣の窓の上へ出ないように、内側へ寄せる。 */
@@ -67,6 +71,16 @@ function Aura({ w, h, still }: { w: number; h: number; still: boolean }) {
   return (
     <PaintLoop className="kv-deal__aura" width={w + AURA_PAD * 2} height={h + AURA_PAD * 2} dot={DOT} ms={Infinity} paint={paint} still={still}
       style={{ left: -AURA_PAD * DOT, top: -AURA_PAD * DOT }} />
+  )
+}
+
+/** 閉じた袋のまわりに立つ気配（先バレ）。袋の絵とは別の層で、袋の後ろに置く（袋のドットは変えない）。w × h = 袋の大きさ（舞台の px）。 */
+function PackAura({ w, h, still }: { w: number; h: number; still: boolean }) {
+  const [cols, rows] = [Math.round(w / TELL_DOT) - TELL_INSET * 2, Math.round(h / TELL_DOT) - TELL_INSET * 2]
+  const paint = useCallback<Painter>((field, _t, ms) => paintOmen(field, { w: cols, h: rows, ms }), [cols, rows])
+  return (
+    <PaintLoop className="kv-pack__aura" width={cols + AURA_PAD * 2} height={rows + AURA_PAD * 2} dot={TELL_DOT} ms={Infinity} paint={paint} still={still}
+      style={{ left: (TELL_INSET - AURA_PAD) * TELL_DOT, top: (TELL_INSET - AURA_PAD) * TELL_DOT }} />
   )
 }
 
@@ -86,8 +100,10 @@ export function CardDeal({ hand, showKey, characterId, design = PLAIN_PACK, pick
   const cards = useMemo(() => hand.split('|'), [hand])
   const lucks = useMemo(() => cards.map(id => cardLuck(catalog?.[id]?.rarity)), [cards, catalog])
   const omens = useMemo(() => lucks.map((luck, index) => omenOf(luck, `${showKey}#${index}`)), [lucks, showKey])
+  // 袋の先バレは、袋ごとに 1 回だけ決める（図鑑が届くまでは、よさが分からないので、光らない）。
+  const tell = useMemo(() => packTellOf(lucks, showKey), [lucks, showKey])
   const [table] = useState(() => new PackTable(showKey, cards.length, motion))
-  const { stage, faces, held, cry, spot } = useSyncExternalStore(table.subscribe, table.getSnapshot)
+  const { stage, faces, held, waits, cry, spot } = useSyncExternalStore(table.subscribe, table.getSnapshot)
   const [cryShift, setCryShift] = useState(0)
   const open = stage === 'open'
   const packed = stage === 'sealed' || stage === 'tearing'
@@ -124,12 +140,15 @@ export function CardDeal({ hand, showKey, characterId, design = PLAIN_PACK, pick
           fxRef.current?.bloom(mouth, { tone, radius: 130, life: 420 })
           fxRef.current?.sparks(mouth, { tone, count: 26, spread: 2.2, speed: 380, gravity: 420, spreadX: rect.width * 0.4, size: 3, life: 620 })
           world.flash(mouth, GLOW[tone], { power: 1.8, life: 640, r: 260 })
+          // 立っていた気配は、開いた時に散る。
+          if (tell === 'aura') fxRef.current?.sparks(middleOf(rect), { tone: 'violet', count: 22, speed: 300, gravity: 240, spreadX: rect.width * 0.5, spreadY: rect.height * 0.45, size: 3, life: 600 })
         },
         dealt: () => sound.se('draw', { volume: 0.5 }),
         flipped: () => sound.se('flip'),
-        // よい札だと分かる音と暗さは、エピックでもレジェンダリーでも同じにする。
-        gathering: (_index, ms) => {
-          sound.se('omen')
+        // よい札だと分かる音と暗さは、エピックでもレジェンダリーでも同じにする。裏のうちに何も無かった札は、短く止まるだけなので、音も控えめ。
+        // 何枚かが重なって止まった時は、音を重ねない（最初の 1 枚の分だけ）。
+        gathering: (index, ms, alone) => {
+          if (alone) sound.se('omen', { volume: omens[index] === 'plain' ? 0.55 : 1 })
           world.hush(0.46, ms + 80)
         },
         shown: (index) => {
@@ -281,14 +300,16 @@ export function CardDeal({ hand, showKey, characterId, design = PLAIN_PACK, pick
               <button type="button" className="kv-deal__back" tabIndex={hidden ? -1 : 0} aria-hidden={hidden} aria-label={`裏向きのカードをめくる（${index + 1}枚目）`}>
                 <img src={cardBack()} alt="" draggable={false} />
               </button>
-              {face === 'hold' && <Blade h={h} ms={EDGE_MS + holdMs(luck, omens[index], motion)} grand={luck === 3} />}
+              {face === 'hold' && <Blade h={h} ms={EDGE_MS + waits[index]} grand={luck === 3} />}
               {cry === index && <Cry luck={luck} brief className="kv-deal__cry" style={{ left: `calc(50% + ${cryShift}px)` }} />}
             </div>
           )
         })}
         {(packed || stage === 'dealing') && (
-          <button ref={packRef} type="button" className="kv-pack" data-design={packDesignName(design)} aria-label="カードパックを開ける" aria-hidden={packed ? undefined : true}
+          <button ref={packRef} type="button" className="kv-pack" data-design={packDesignName(design)} data-tell={tell === 'aura' ? 'aura' : undefined}
+            aria-label="カードパックを開ける" aria-hidden={packed ? undefined : true}
             style={{ width: PACK.w * packDot, height: PACK.h * packDot }}>
+            {packed && tell === 'aura' && <PackAura w={PACK.w * packDot} h={PACK.h * packDot} still={motion !== 'full'} />}
             <CardPack characterId={characterId} design={design} count={cards.length} dot={packDot} tearAt={table.tearAt} opened={!packed} />
           </button>
         )}

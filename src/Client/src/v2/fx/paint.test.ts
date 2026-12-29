@@ -334,6 +334,23 @@ describe('よい札の、裏のうちの気配と、めくる途中の光', () =
     }
   })
 
+  it('閉じた袋の先バレも、同じ気配。袋の外へ立って、余白の端で切れない。色は紫だけ（袋の四角の中に打つのは、昇る光の粒だけで、袋の後ろに隠れる）', () => {
+    // 袋（舞台で 240×440 px と、小さい画面の 252×462 px）を、4 px のドットで、1 ドット内側から囲む（run/CardDeal.tsx）。
+    const violets = new Set<number>(TONE.violet)
+    for (const [cols, rows] of [[58, 108], [61, 114]]) {
+      for (let ms = 0; ms < 3000; ms += 150) {
+        const at = field(cols + AURA_PAD * 2, rows + AURA_PAD * 2)
+        paintOmen(at, { w: cols, h: rows, ms })
+        const dots = painted(at)
+        const inside = dots.filter(({ x, y }) => x >= AURA_PAD && x < AURA_PAD + cols && y >= AURA_PAD && y < AURA_PAD + rows)
+        expect(dots.length - inside.length).toBeGreaterThan(600)
+        expect(inside.length).toBeLessThan(40)
+        expect(dots.some(({ x, y }) => x === 0 || y === 0 || x === at.width - 1 || y === at.height - 1)).toBe(false)
+        expect(dots.every(({ color }) => violets.has(color))).toBe(true)
+      }
+    }
+  })
+
   it('光は、ためるほど太くなる。金色になるのは、レジェンダリーだけ', () => {
     const golds = new Set(TONE.gold)
     const blade = (t: number, grand: boolean) => {

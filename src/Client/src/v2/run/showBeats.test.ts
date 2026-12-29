@@ -6,7 +6,10 @@ import type { Luck } from '../fx/luck'
 import { forgeBeats, LAST_SWING_MS, SWING_MS } from './forgeBeats'
 import { inferGains } from './gains'
 import type { RevealBeat, SummonRevealStep } from '../../screens/summonReveal'
-import { dealBeats, EDGE_MS, holdMs, OMEN_ODDS, omenOf, RISE_MS, TEAR_MS, TURN_MS, type Omen } from './packShow'
+import {
+  dealBeats, EDGE_MS, finishHoldMs, FLIP_ALL_MS, HOLD_FLOOR_MS, holdMs, OMEN_ODDS, omenOf, PACK_TELL_ODDS, packTellOf, RISE_MS, sharedHoldMs, SWEEP_MS, TEAR_MS, TURN_MS,
+  type Omen,
+} from './packShow'
 import { revealTiming } from './promotionBeats'
 import { markShow, seenShow } from './seen'
 import { steady, steadyPick } from './steady'
@@ -23,20 +26,114 @@ describe('カードパックを開ける拍', () => {
     }
   })
 
-  it('ふつうの札とレアは、止まらずにめくれる。よい札ほど長く止まるが、めくり終わるまで 1 秒を超えない', () => {
-    for (const luck of [0, 1, 2] as const) expect(holdMs(luck, 'plain', 'full')).toBe(0)
+  it('ふつうの札とレアは、どの見せ方でも止まらずにめくれる', () => {
+    for (const luck of [0, 1] as const) for (const omen of OMENS) expect(holdMs(luck, omen, 'full')).toBe(0)
+  })
+
+  it('エピック以上は、裏のうちに何も無かった札でも、めくる時に止まる。よい札ほど長く止まるが、めくり終わるまで 1 秒を超えない', () => {
     for (const omen of OMENS) {
-      for (const luck of [2, 3] as const) expect(EDGE_MS + holdMs(luck, omen, 'full') + (TURN_MS - EDGE_MS)).toBeLessThanOrEqual(1000)
+      for (const luck of [2, 3] as const) {
+        expect(holdMs(luck, omen, 'full')).toBeGreaterThanOrEqual(HOLD_FLOOR_MS)
+        expect(EDGE_MS + holdMs(luck, omen, 'full') + (TURN_MS - EDGE_MS)).toBeLessThanOrEqual(1000)
+      }
+      // 同じ見せ方なら、レジェンダリーの方が長い。
+      expect(holdMs(3, omen, 'full')).toBeGreaterThan(holdMs(2, omen, 'full'))
     }
     expect(holdMs(3, 'aura', 'full')).toBeGreaterThan(holdMs(2, 'burst', 'full'))
-    expect(holdMs(2, 'burst', 'full')).toBeGreaterThan(holdMs(2, 'aura', 'full'))
+    // 裏では分からなかった札は短く、光があふれる札は長く止まる。
+    for (const luck of [2, 3] as const) {
+      expect(holdMs(luck, 'aura', 'full')).toBeGreaterThan(holdMs(luck, 'plain', 'full'))
+      expect(holdMs(luck, 'burst', 'full')).toBeGreaterThan(holdMs(luck, 'aura', 'full'))
+    }
   })
 
   it('動きが「控えめ」「なし」なら、止まってじらさない', () => {
     for (const motion of ['reduced', 'off'] as const) {
-      for (const omen of OMENS) expect(holdMs(3, omen, motion)).toBe(0)
+      for (const luck of [0, 1, 2, 3] as const) {
+        for (const omen of OMENS) expect(holdMs(luck, omen, motion)).toBe(0)
+        expect(finishHoldMs(luck, motion)).toBe(0)
+      }
       expect(dealBeats(4, motion).end).toBeLessThanOrEqual(160)
     }
+  })
+
+  it('重なって止まる札は、後からめくった分だけ短く止まる。1 枚だけの時は、短くならない', () => {
+    for (const omen of OMENS) for (const luck of [0, 1, 2, 3] as const) expect(sharedHoldMs(holdMs(luck, omen, 'full'), 0)).toBe(holdMs(luck, omen, 'full'))
+    const long = holdMs(3, 'burst', 'full')
+    for (let since = 0; since <= 2000; since += 10) {
+      const hold = sharedHoldMs(long, since)
+      // 長くはしない。短くしても、止まるのはやめない。
+      expect(hold).toBeLessThanOrEqual(long)
+      expect(hold).toBeGreaterThanOrEqual(HOLD_FLOOR_MS)
+      expect(hold).toBeLessThanOrEqual(sharedHoldMs(long, Math.max(0, since - 10)))
+      // 止まらない札は、重なっても止まらない。
+      expect(sharedHoldMs(0, since)).toBe(0)
+    }
+  })
+
+  it('まとめてなぞっても、全部レジェンダリーでも、最初の 1 枚から 1 秒ほどで全部が表になる（枚数に比例して長引かない）', () => {
+    const long = holdMs(3, 'burst', 'full')
+    for (const count of [1, 2, 3, 4, 5]) {
+      // k 枚目は、SWEEP_MS ずつ遅れてめくれ始める。
+      const done = Array.from({ length: count }, (_, k) => k * SWEEP_MS + sharedHoldMs(long, k * SWEEP_MS) + TURN_MS)
+      expect(Math.max(...done)).toBeLessThanOrEqual(FLIP_ALL_MS + HOLD_FLOOR_MS)
+      expect(Math.max(...done)).toBeLessThan(long + TURN_MS + SWEEP_MS * 3)
+    }
+  })
+
+  it('「まとめてめくる」で止まるのは、エピック以上が残っている時だけ。短く、レジェンダリーの方が長い', () => {
+    expect(finishHoldMs(0, 'full')).toBe(0)
+    expect(finishHoldMs(1, 'full')).toBe(0)
+    expect(finishHoldMs(2, 'full')).toBeGreaterThan(0)
+    expect(finishHoldMs(3, 'full')).toBeGreaterThan(finishHoldMs(2, 'full'))
+    expect(finishHoldMs(3, 'full') + TURN_MS).toBeLessThanOrEqual(600)
+    for (const luck of [2, 3] as const) expect(finishHoldMs(luck, 'full')).toBeLessThanOrEqual(holdMs(luck, 'burst', 'full'))
+  })
+})
+
+describe('閉じた袋の先バレ', () => {
+  const LUCKS = [0, 1, 2, 3] as const
+  const names = Array.from({ length: 4000 }, (_, i) => `cards:1:${i % 90}:${i}`)
+  /** 中の札のよさの、いろいろな並び（いちばんよい札が best）。 */
+  const hands = (best: Luck): Luck[][] => [[best], [0, best, 1].map(luck => Math.min(luck, best) as Luck), [best, 0, 0, best], [0, 0, 0, 0, best]]
+  const share = (lucks: readonly Luck[]) => names.filter(name => packTellOf(lucks, name) === 'aura').length / names.length
+
+  it('エピック以上が 1 枚も無い袋は、決して光らない（嘘の先バレは無い）', () => {
+    expect(PACK_TELL_ODDS[0].aura).toBe(0)
+    expect(PACK_TELL_ODDS[1].aura).toBe(0)
+    for (const best of [0, 1] as const) for (const lucks of hands(best)) expect(share(lucks)).toBe(0)
+    expect(share([])).toBe(0)
+    expect(share([1, 1, 1, 1, 1])).toBe(0)
+  })
+
+  it('エピック以上が入っていても、光るのは確率（必ずでも、決して出ないのでもない）。割合は表のとおりで、レジェンダリーの方が出やすい', () => {
+    for (const best of [2, 3] as const) {
+      const { plain, aura } = PACK_TELL_ODDS[best]
+      expect(aura).toBeGreaterThan(0)
+      expect(plain).toBeGreaterThan(0)
+      for (const lucks of hands(best)) {
+        expect(share(lucks)).toBeGreaterThan(0.1)
+        expect(share(lucks)).toBeLessThan(0.9)
+        expect(Math.abs(share(lucks) - aura / (plain + aura))).toBeLessThan(0.03)
+      }
+    }
+    expect(share([3])).toBeGreaterThan(share([2]))
+  })
+
+  it('同じ袋は、何度見ても同じ。決め手は、いちばんよい札と候補の名前だけ（並びや枚数では変わらない）', () => {
+    for (const name of names.slice(0, 200)) {
+      for (const best of LUCKS) {
+        const [first, ...others] = hands(best).map(lucks => packTellOf(lucks, name))
+        expect(packTellOf(hands(best)[0], name)).toBe(first)
+        expect(others.every(tell => tell === first)).toBe(true)
+      }
+    }
+  })
+
+  it('袋の先バレと、札ごとの見せ方は、別々に引く: 袋が光っても裏の札は光らないことがあり、袋が光らなくても裏の札が光ることがある', () => {
+    const seen = new Set<string>()
+    for (const name of names) seen.add(`${packTellOf([2], name)}:${omenOf(2, `${name}#0`)}`)
+    for (const tell of ['plain', 'aura']) for (const omen of OMENS) expect(seen.has(`${tell}:${omen}`), `${tell}:${omen}`).toBe(true)
   })
 })
 
