@@ -101,11 +101,18 @@ html[data-ui='v2'] body {
 
 /* スマホは、本体を横に倒したブラウザーの窓にそのまま出す（2026-12-29〜）。
    100vw・100vh は、スマホではアドレスの帯の分だけ見えている窓より大きくなるので使わず、窓に貼り付ける（fixed）。
+   貼り付ける先は「見えている窓」（--view-*。ui/stageFit.ts が window.visualViewport から入れる。入るまでは inset: 0 = 窓いっぱい）。
+   fixed の inset: 0 だけだと、iPhone の Safari でアドレスの帯・タブの帯が出ている間、見えている所より背の高い枠になることがあり、
+   その真ん中に置いた舞台は、上に帯が出て下が切れる。舞台の大きさも同じ「見えている窓」から決めるので、枠と舞台は食い違わない。
    切り欠き・ホームの線の分（env(safe-area-inset-*)）は内側の余白にして、舞台をその内側の真ん中に置く。
-   舞台の大きさも、この余白を引いて決める（boot.tsx の layoutStage・ui/landscape.ts の readInsets）。 */
+   舞台の大きさも、この余白を引いて決める（ui/stageFit.ts・ui/landscape.ts の readInsets）。 */
 html[data-ui='v2'] #root {
   position: fixed;
   inset: 0;
+  left: var(--view-left, 0px);
+  top: var(--view-top, 0px);
+  width: var(--view-width, auto);
+  height: var(--view-height, auto);
   box-sizing: border-box;
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   display: flex;

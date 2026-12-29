@@ -11,15 +11,14 @@ import { AccountProvider } from '../context/AccountContext'
 import { TooltipHost } from '../components/Tooltip'
 import { AudioProvider } from '../audio'
 import { PresentationProvider } from '../presentation'
-import { computeStageLayout, setStageLayout, setViewportInsets, viewportBox } from '../stage'
 import { CrashBoundary } from '../CrashBoundary'
 import { PixelAudioEngine } from './audio/pixelAudio'
 import { voiceWith } from './audio/voice'
 import { holdWindowsForFont } from './ui/fontGate'
 import { installPixelKit } from './ui/pixelKit'
 import { RotateGuard } from './ui/RotateGuard'
-import { readInsets, usesRotateGuard } from './ui/landscape'
-import { isCompact } from './ui/useStageSize'
+import { usesRotateGuard } from './ui/landscape'
+import { installStageFit } from './ui/stageFit'
 import { WorldCanvas } from './world/WorldCanvas'
 import { V2App } from './V2App'
 
@@ -29,24 +28,8 @@ document.addEventListener('contextmenu', (e) => {
 
 // 舞台（1280×720 を基準に、窓に合わせて伸ばす）。決め方は v1 と同じ stage.ts。
 // スマホは、本体を横に倒したブラウザーの窓にそのまま出す（2026-12-29〜。前は、縦持ちの間だけ、枠に入れて 90 度回していた）。
-// 切り欠き・ホームの線の分（env(safe-area-inset-*)。#root の内側の余白に入れてある）は、舞台を置ける大きさから引く。
-function layoutStage() {
-  const root = document.documentElement.style
-  setViewportInsets(readInsets(document.getElementById('root')))
-  const box = viewportBox()
-  const layout = computeStageLayout(box.width, box.height)
-  setStageLayout(layout)
-  root.setProperty('--stage-width', `${layout.width}px`)
-  root.setProperty('--stage-height', `${layout.height}px`)
-  root.setProperty('--stage-aspect', `${layout.width} / ${layout.height}`)
-  root.setProperty('--app-scale', String(layout.scale))
-  // 小さく縮んで出ている時は、字と押す所を大きくする（styles/compact.css と battle.css の html[data-compact]）。
-  document.documentElement.toggleAttribute('data-compact', isCompact(layout.scale))
-}
-layoutStage()
-window.addEventListener('resize', layoutStage)
-// 本体の向きを変えた直後は、窓の大きさがまだ前のままの端末がある。少し待って、もう一度みんなに測り直してもらう。
-window.addEventListener('orientationchange', () => { window.setTimeout(() => window.dispatchEvent(new Event('resize')), 300) })
+// 舞台の大きさと置く場所は、今「見えている窓」に合わせる（アドレスの帯・タブの帯の出入りと、本体の向きに付いて行く。ui/stageFit.ts）。
+installStageFit()
 
 // 窓・ボタン・数字のドット絵を打って、CSS 変数にする（画面を出す前に 1 度だけ）。
 installPixelKit()

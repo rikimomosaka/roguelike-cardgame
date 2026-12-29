@@ -34,14 +34,29 @@ export type ViewportInsets = { top: number; right: number; bottom: number; left:
 const NO_INSETS: ViewportInsets = { top: 0, right: 0, bottom: 0, left: 0 }
 let insets = NO_INSETS
 
-/** 起動処理（v2/boot.tsx）が、窓の大きさが変わるたびに読んで入れる。入れなければ 0（従来の画面・テスト）。 */
+/** 起動処理（v2/ui/stageFit.ts）が、窓の大きさが変わるたびに読んで入れる。入れなければ 0（従来の画面・テスト）。 */
 export function setViewportInsets(next: ViewportInsets) {
   insets = next
 }
 
-/** 舞台を置ける大きさ: 窓から、端の置けない幅を引いた分。舞台の大きさは、いつもこれで決める（窓の大きさをじかに使わない）。 */
+/**
+ * 見えている窓（画面の px）。左上は、`position: fixed` の物を置く基準（レイアウトの窓）から測った位置。
+ * スマホでは、アドレスの帯・タブの帯の分だけ、レイアウトの窓より小さいことがある（`window.visualViewport`）。
+ */
+export type ViewportRect = { left: number; top: number; width: number; height: number }
+let visible: ViewportRect | null = null
+
+/** 起動処理（v2/ui/stageFit.ts）が、見えている窓を測るたびに入れる。入れなければ、窓の大きさをそのまま使う（従来の画面・テスト）。 */
+export function setVisibleViewport(next: ViewportRect | null) {
+  visible = next
+}
+
+/**
+ * 舞台を置ける大きさ: 見えている窓から、端の置けない幅を引いた分。舞台の大きさは、いつもこれで決める（窓の大きさをじかに使わない）。
+ * 舞台を置く枠（#root）も同じ「見えている窓」に合わせてあるので、大きさを決める物と置く場所を決める物が食い違わない。
+ */
 export function viewportBox(): { width: number; height: number } {
-  return fitBox(window.innerWidth, window.innerHeight, insets)
+  return fitBox(visible?.width ?? window.innerWidth, visible?.height ?? window.innerHeight, insets)
 }
 
 export function fitBox(width: number, height: number, inset: ViewportInsets): { width: number; height: number } {

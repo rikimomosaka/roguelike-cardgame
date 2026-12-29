@@ -1,5 +1,24 @@
-import { describe, expect, it } from 'vitest'
-import { computeStageLayout } from './stage'
+import { afterEach, describe, expect, it } from 'vitest'
+import { computeStageLayout, setViewportInsets, setVisibleViewport, viewportBox } from './stage'
+
+describe('viewportBox', () => {
+  const none = { top: 0, right: 0, bottom: 0, left: 0 }
+  afterEach(() => {
+    setVisibleViewport(null)
+    setViewportInsets(none)
+  })
+
+  it('見えている窓が入っていれば、そこから端の余白を引く（窓の大きさは見ない）', () => {
+    setVisibleViewport({ left: 0, top: 45, width: 750, height: 300 })
+    expect(viewportBox()).toEqual({ width: 750, height: 300 })
+    setViewportInsets({ top: 0, right: 47, bottom: 21, left: 47 })
+    expect(viewportBox()).toEqual({ width: 656, height: 279 })
+  })
+
+  it('入っていなければ、窓の大きさ（従来の画面）', () => {
+    expect(viewportBox()).toEqual({ width: window.innerWidth, height: window.innerHeight })
+  })
+})
 
 describe('computeStageLayout', () => {
   it('keeps 1280x720 for a 16:9 window', () => {

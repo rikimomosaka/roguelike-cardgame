@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeStageLayout, fitBox } from '../../stage'
-import { needsLandscape, readInsets, usesRotateGuard } from './landscape'
+import { isTextEntry, needsLandscape, readInsets, readVisible, settleVisible, usesRotateGuard } from './landscape'
 
 const phone = { embedded: false, coarsePointer: true, maxTouchPoints: 5, search: '' }
 const desktop = { embedded: false, coarsePointer: false, maxTouchPoints: 0, search: '' }
@@ -67,5 +67,96 @@ describe('切り欠き・ホームの線の分', () => {
     expect(root).toMatch(/position: fixed;\s*inset: 0;/)
     expect(root).toMatch(/padding: env\(safe-area-inset-top, 0px\) env\(safe-area-inset-right, 0px\) env\(safe-area-inset-bottom, 0px\) env\(safe-area-inset-left, 0px\);/)
     expect(root).not.toMatch(/100v[wh]/)
+  })
+
+  it('貼り付ける先は「見えている窓」（--view-*。入るまでは窓いっぱい）', () => {
+    const css = readFileSync('src/v2/styles/pixel.css', 'utf8').replaceAll('\r\n', '\n')
+    const root = css.match(/html\[data-ui='v2'\] #root \{[^}]*\}/)?.[0] ?? ''
+    expect(root).toMatch(/left: var\(--view-left, 0px\);\s*top: var\(--view-top, 0px\);\s*width: var\(--view-width, auto\);\s*height: var\(--view-height, auto\);/)
+  })
+})
+
+describe('見えている窓', () => {
+  const view = (width: number, height: number, offsetLeft = 0, offsetTop = 0, scale = 1) => ({ width, height, offsetLeft, offsetTop, scale })
+
+  it('visualViewport があれば、それが見えている窓（アドレスの帯で低くなった分も、ずれも入る）', () => {
+    // レイアウトの窓は 750×390 でも、見えているのは 750×300。
+    expect(readVisible({ innerWidth: 750, innerHeight: 390, visualViewport: view(750, 300) })).toEqual({ left: 0, top: 0, width: 750, height: 300 })
+    expect(readVisible({ innerWidth: 750, innerHeight: 390, visualViewport: view(750, 300, 0, 45) })).toEqual({ left: 0, top: 45, width: 750, height: 300 })
+  })
+
+  it('端数は切り捨てる（見えている所からはみ出さない）。誤差で 1 小さくはしない', () => {
+    expect(readVisible({ innerWidth: 734, innerHeight: 305, visualViewport: view(733.67, 304.5) })).toEqual({ left: 0, top: 0, width: 733, height: 304 })
+    expect(readVisible({ innerWidth: 750, innerHeight: 300, visualViewport: view(749.999, 299.9999) })).toEqual({ left: 0, top: 0, width: 750, height: 300 })
+  })
+
+  it('visualViewport が無い・大きさが取れない時は、窓の大きさ', () => {
+    expect(readVisible({ innerWidth: 1280, innerHeight: 720 })).toEqual({ left: 0, top: 0, width: 1280, height: 720 })
+    expect(readVisible({ innerWidth: 1280, innerHeight: 720, visualViewport: null })).toEqual({ left: 0, top: 0, width: 1280, height: 720 })
+    expect(readVisible({ innerWidth: 1280, innerHeight: 720, visualViewport: view(0, 0) })).toEqual({ left: 0, top: 0, width: 1280, height: 720 })
+  })
+
+  it('指でページを拡大している間は、測らない（null）', () => {
+    expect(readVisible({ innerWidth: 750, innerHeight: 390, visualViewport: view(375, 195, 100, 50, 2) })).toBeNull()
+  })
+
+  it('アドレスの帯・タブの帯で低くなった横向きの窓でも、舞台は見えている窓にちょうど収まる', () => {
+    for (const [width, height] of [[852, 300], [844, 320], [932, 330], [852, 393], [750, 300], [734, 305]]) {
+      const layout = computeStageLayout(width, height)
+      const shownWidth = layout.width * layout.scale
+      const shownHeight = layout.height * layout.scale
+      expect(shownWidth).toBeLessThanOrEqual(width + 0.001)
+      expect(shownHeight).toBeLessThanOrEqual(height + 0.001)
+      // 縦か横のどちらかは、窓にぴったり付く。
+      expect(Math.min(width - shownWidth, height - shownHeight)).toBeLessThan(0.001)
+    }
+  })
+})
+
+describe('舞台を合わせる窓', () => {
+  const full = { left: 0, top: 0, width: 750, height: 390 }
+  const barred = { left: 0, top: 0, width: 750, height: 300 }
+  const keyboard = { left: 0, top: 40, width: 750, height: 150 }
+
+  it('アドレスの帯の出入り・本体の向きには、付いて行く', () => {
+    expect(settleVisible(null, full, false)).toEqual(full)
+    expect(settleVisible(full, barred, false)).toEqual(barred)
+    expect(settleVisible(barred, full, false)).toEqual(full)
+    expect(settleVisible({ left: 0, top: 0, width: 390, height: 700 }, barred, false)).toEqual(barred)
+  })
+
+  it('字を打っている間に、幅はそのままで高さだけ大きく減ったら（画面のキーボード）、前のまま', () => {
+    expect(settleVisible(full, keyboard, true)).toEqual(full)
+    expect(settleVisible(barred, { left: 0, top: 30, width: 750, height: 110 }, true)).toEqual(barred)
+    // 字を打っていなければ、付いて行く。
+    expect(settleVisible(full, keyboard, false)).toEqual(keyboard)
+  })
+
+  it('字を打っている間でも、帯の出入りくらいの減り方・本体の向き・広がる方には、付いて行く', () => {
+    expect(settleVisible(full, barred, true)).toEqual(barred)
+    expect(settleVisible({ left: 0, top: 0, width: 390, height: 700 }, keyboard, true)).toEqual(keyboard)
+    expect(settleVisible(keyboard, full, true)).toEqual(full)
+    expect(settleVisible(null, keyboard, true)).toEqual(keyboard)
+  })
+
+  it('測れなかった時（拡大中）は、前のまま', () => {
+    expect(settleVisible(full, null, false)).toEqual(full)
+    expect(settleVisible(null, null, false)).toBeNull()
+  })
+})
+
+describe('字を打つ欄', () => {
+  const input = (type: string) => Object.assign(document.createElement('input'), { type })
+
+  it('字を打つ input・textarea だけ。音量のつまみ・チェック・ボタンは違う', () => {
+    expect(isTextEntry(document.createElement('input'))).toBe(true)
+    expect(isTextEntry(input('password'))).toBe(true)
+    expect(isTextEntry(input('number'))).toBe(true)
+    expect(isTextEntry(document.createElement('textarea'))).toBe(true)
+    expect(isTextEntry(input('range'))).toBe(false)
+    expect(isTextEntry(input('checkbox'))).toBe(false)
+    expect(isTextEntry(document.createElement('button'))).toBe(false)
+    expect(isTextEntry(document.body)).toBe(false)
+    expect(isTextEntry(null)).toBe(false)
   })
 })
