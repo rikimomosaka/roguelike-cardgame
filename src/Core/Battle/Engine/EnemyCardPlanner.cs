@@ -199,10 +199,9 @@ internal static class EnemyCardPlanner
 
             result = StartTurn(result, participant, actor, def, rng, catalog, events);
             result = Plan(result, enemyId, def, rng, catalog, session, events, actions);
-            if (result.Outcome == RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending)
-                result = PlanSkills(result, enemyId, def, events, actions);
             if (result.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending)
                 break;
+            result = PlanSkills(result, enemyId, def, events, actions);
         }
         return (result with { EnemyPlanningActions = actions.ToImmutable() }, events);
     }

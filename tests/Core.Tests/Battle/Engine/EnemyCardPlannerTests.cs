@@ -192,6 +192,63 @@ public class EnemyCardPlannerTests
     }
 
     [Fact]
+    public void EnemySkill_just_guard_and_reflect_use_normal_hit_rules()
+    {
+        var catalog = Catalog(CardGoblin() with { TacticalSkill = Hit(2) });
+        var (plan, _) = EnemyCardPlanner.StartTurnAndPlan(WithGauge(2), Rng(), catalog);
+        var hero = plan.Allies[0];
+        var (after, events) = EnemyAttackingResolver.Resolve(plan with
+        {
+            Phase = BattlePhase.EnemyAttacking,
+            Allies = [hero with { Block = BlockPool.Settled(8), Statuses = hero.Statuses.Add("reflect", 2) }],
+        }, Rng(), catalog);
+        Assert.Equal(hero.CurrentHp, after.Allies[0].CurrentHp);
+        Assert.Equal(28, after.Enemies[0].CurrentHp);
+        Assert.Equal(1, after.ComboGauge);
+        Assert.Equal(0, Participant(after).ComboGauge);
+        Assert.Single(events, e => e.BlockImpact?.Kind == GuardKind.JustGuard);
+        Assert.DoesNotContain(events, e => e.Kind == BattleEventKind.EnemyCardAction);
+    }
+
+    [Fact]
+    public void EnemySkill_same_definition_different_instances_keep_their_own_cost_and_reservations()
+    {
+        var catalog = Catalog(CardGoblin() with { UltimateSkill = Hit(6) });
+        var before = WithGauge(5);
+        var second = EnemyActor() with { InstanceId = "other", SlotIndex = 1 };
+        var participant = Participant(before) with
+        {
+            ActorInstanceId = second.InstanceId, ParticipantId = "enemy:other", ComboGauge = 8,
+        };
+        var (plan, _) = EnemyCardPlanner.StartTurnAndPlan(before with
+        {
+            Enemies = [before.Enemies[0], second],
+            EnemyParticipants = [participant, Participant(before)],
+        }, Rng(), catalog);
+        Assert.Equal(5, Participant(plan).ComboGauge);
+        Assert.Empty(plan.Enemies[0].PlannedEffects);
+        Assert.Equal(2, plan.EnemyParticipants[0].ComboGauge);
+        Assert.Equal("other", Assert.Single(plan.Enemies[1].PlannedEffects).Source.ActorInstanceId);
+    }
+
+    [Fact]
+    public void EnemySkill_sleep_after_planning_cancels_only_attacks_without_refund()
+    {
+        var skill = Hit(2) with { Effects = [.. Hit(2).Effects, .. Guard.Effects] };
+        var catalog = Catalog(CardGoblin() with { TacticalSkill = skill });
+        var (plan, _) = EnemyCardPlanner.StartTurnAndPlan(WithGauge(2), Rng(), catalog);
+        var enemy = plan.Enemies[0];
+        enemy = BattleStatusRules.DropReservedAttacks(enemy with { Statuses = enemy.Statuses.Add("sleep", 2) });
+        var (after, _) = EnemyAttackingResolver.Resolve(plan with
+        {
+            Phase = BattlePhase.EnemyAttacking, Enemies = [enemy],
+        }, Rng(), catalog);
+        Assert.Equal(70, after.Allies[0].CurrentHp);
+        Assert.Equal(4, after.Enemies[0].Block.Sum);
+        Assert.Equal(0, Participant(after).ComboGauge);
+    }
+
+    [Fact]
     public void EnemySkill_seal_or_sleep_prevents_planning_and_dead_caster_never_attacks_or_refunds()
     {
         var catalog = Catalog(CardGoblin() with { TacticalSkill = Hit(3) });

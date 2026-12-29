@@ -33,6 +33,38 @@ public class EnemySkillDtoTests
     }
 
     [Fact]
+    public void EnemySkill_party_save_keeps_encounter_and_both_views_share_the_live_plan()
+    {
+        var run = RunState.NewPartyRun(Data, ["default", "striker_shion"], 42, 0,
+            ImmutableDictionary<int, TileKind>.Empty, [], [], [], [], DateTimeOffset.UnixEpoch) with
+        {
+            ActiveBattle = new("enc_b_act3_boss", [new("act3_boss", 480, 480, "")],
+                Core.Battle.BattleOutcome.Pending),
+        };
+        // v12 のラン保存は遭遇まで。敵の定義や技をセーブへ複製しない。
+        var json = RunStateSerializer.Serialize(run);
+        Assert.DoesNotContain("ultimateSkill", json);
+        var restored = RunStateSerializer.Deserialize(json);
+        var rng = new SystemRng(42);
+        var (state, _) = BattleEngine.Start(restored, restored.ActiveBattle!.EncounterId, rng, Data);
+        var store = new BattleSessionStore();
+        store.Set("party", new BattleSession(state, rng));
+        Assert.True(store.TryGet("party", out var session));
+        var dto = BattleStateDtoMapper.ToDto(session.State, Data);
+        Assert.Equal(2, dto.Participants!.Count);
+        foreach (var participant in dto.Participants)
+        {
+            var memberView = new BattleIntentView(participant.ParticipantId, InRoom: true).Select(dto);
+            var boss = Assert.Single(memberView.Enemies);
+            Assert.Equal(state.EnemyParticipants[0].ComboGauge, boss.Gauge);
+            Assert.Equal(10, boss.UltimateSkill!.NextTurn);
+            Assert.Equal(9, boss.UltimateSkill.TurnsRemaining);
+            Assert.False(boss.UltimateSkill.Planned);
+            Assert.NotNull(boss.Intent);
+        }
+    }
+
+    [Fact]
     public void EnemySkill_final_boss_warns_before_turn_ten_and_resolves_nine_all_hits()
     {
         var state = Start(Data, "enc_b_act3_boss");
