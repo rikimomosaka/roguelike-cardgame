@@ -15,6 +15,43 @@ public class SummonCardTests
 {
     private static readonly DataCatalog Catalog = EmbeddedDataLoader.LoadCatalog();
 
+    [Fact]
+    public void Former_normal_tiers_share_drops_rarity_and_cost_for_the_same_rolls()
+    {
+        int hits = 0;
+        for (int seed = 0; seed < 150; seed++)
+        {
+            string? Roll(string enemy) => SummonDropRoller.Roll(Catalog, [enemy], CardPoolClass.Striker, new SystemRng(seed));
+            var worm = Roll("jaw_worm");
+            var bandit = Roll("bandit");
+            Assert.Equal(worm is null, bandit is null);
+            if (worm is null) continue;
+            hits++;
+            Assert.True(SummonCardId.TryParse(worm, out var a));
+            Assert.True(SummonCardId.TryParse(bandit!, out var b));
+            Assert.Equal(a.Rarity, b.Rarity);
+            Assert.Equal(a.Cost, b.Cost);
+        }
+        Assert.InRange(hits, 1, 149);
+    }
+
+    [Fact]
+    public void Old_settings_merge_both_keys_and_prefer_an_explicit_normal_value()
+    {
+        var config = SummonConfig.Parse("""
+            {
+              "dropPercentByTier":{"Strong":10,"Weak":20},
+              "baseCostByTier":{"Weak":1,"Normal":1.33,"Strong":2},
+              "minRarityByTier":{"Strong":"Rare","Weak":"Common"},
+              "rarityWeights":{}, "costReductionPercentByRarity":{}, "bonusCountByRarity":{}, "bonuses":[]
+            }
+            """);
+        Assert.Single(config.DropPercentByTier);
+        Assert.Equal(15, config.DropPercentByTier[EnemyTier.Normal]);
+        Assert.Equal(1.33, config.BaseCostByTier[EnemyTier.Normal]);
+        Assert.Equal(CardRarity.Common, config.MinRarityByTier[EnemyTier.Normal]);
+    }
+
     private static SummonConfig Config(
         double dropPercent,
         CardRarity rarity,

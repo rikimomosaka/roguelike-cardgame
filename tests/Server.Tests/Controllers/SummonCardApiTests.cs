@@ -136,6 +136,12 @@ public sealed class SummonCardApiTests : IClassFixture<TempDataFactory>
 
         var body = await (await client.GetAsync("/api/v1/catalog/summon-cards")).Content.ReadFromJsonAsync<JsonElement>();
 
+        foreach (var id in new[] { "jaw_worm", "bandit" })
+        {
+            var source = body.GetProperty("sources").GetProperty(id);
+            Assert.Equal("Normal", source.GetProperty("tier").GetString());
+            Assert.Equal(1.33, source.GetProperty("baseCost").GetDouble());
+        }
         var boss = body.GetProperty("sources").GetProperty("slime_king");
         Assert.Equal("Boss", boss.GetProperty("tier").GetString());
         Assert.Equal(Catalog.Summons.BaseCostByTier[RoguelikeCardGame.Core.Battle.Definitions.EnemyTier.Boss], boss.GetProperty("baseCost").GetInt32());

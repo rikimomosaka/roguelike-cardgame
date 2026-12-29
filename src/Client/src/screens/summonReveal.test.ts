@@ -20,6 +20,14 @@ const meta: SummonCardCatalog = {
 }
 
 describe('buildSummonReveal', () => {
+  it('通常の運は0で、平均基本コストが小数でも演出には整数しか出さない', () => {
+    const source = { ...meta.sources.jaw_worm, baseCost: 1.33 }
+    const catalog = { ...meta, sources: { jaw_worm: source } }
+    const steps = buildSummonReveal('summon.jaw_worm.r2.c1.hf', catalog)!
+    expect(steps[0]).toMatchObject({ tierLabel: '通常', luck: 0 })
+    expect(steps[2]).toMatchObject({ cost: 1, baseCost: 2, luck: 1 })
+  })
+
   it('reveals who dropped, then rarity, cost, and each bonus from the top', () => {
     const steps = buildSummonReveal('summon.slime_king.r4.c2.hf.own_strength_1+own_draw_1', meta)!
 
