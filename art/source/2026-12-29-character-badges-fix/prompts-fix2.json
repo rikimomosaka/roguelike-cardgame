@@ -1,0 +1,127 @@
+{
+  "method": "OpenAI ImageGen (built-in)",
+  "transparent_background": true,
+  "seconds": 50.819,
+  "prompt": "Use case: stylized-concept\nAsset type: a single transparent sprite sheet of SIX new, hand-designed JRPG pixel art energy badges. Landscape 3:2. Exactly THREE equally spaced columns by TWO rows of square cells. Both rows depict the same three motifs in the same order but explore alternate designs. Only the objects, centered within their separate cells, completely isolated from each other by clear transparent gutters. One compact, iconic, mostly filled silhouette per cell. Aim for the crafted elegance of superb 16-bit fantasy inventory icons. Crisp stepped edges, flat clusters of high-contrast jewel tones and white specular notches, strong single deep midnight navy outline, light from upper left. Must read when sampled to 40x40 pixels. No lettering, labels, digits, panels, frames, grid lines, ground, shadows, or ambient glow. No disconnected flecks or noisy sparkles. Each object should fill 84% of its own cell's height or width. Keep central area filled and calm for later overlay of a number, do NOT draw numbers.\nLEFT column in both rows: exactly TWO matching Japanese katana in a single joined crest. Fine, elongated, very slender, subtly curved single-edged blades with sharply angled tips. Each blade is about 1/12 as wide as it is long! Each with tiny bronze oval tsuba, narrow short black grip with crimson diamond wrap. The real sword is bright silver with a razor thin scarlet spine glint. Its ghost twin is the same shape, luminous azure blue #3F7CF7 with ice blue #A8CBFF edge and cobalt #1C3AA6 shadows, blue hilt. Top left: elegant crossed X, real blade to upper right, spectral blade to upper left, two separate hilts below. A compact sweeping blue crescent slash unfurls behind their crossing and connects both, like a swift wave of blue silk, with negative space near tips. Bottom left: two parallel staggered slanting katana slashing towards upper right, with a bold curving blue afterimage trail joining them across their middle. Blades clearly visible all the way to the two tips. No broadswords, no crossguards, no medieval weapons, no extra blades.\nMIDDLE column in both rows: a dead front-on perfectly CIRCULAR small buckler, broad as it is tall. Bright polished silver concentric rim, a few spaced studs, small round central boss. One bold, large, well-defined crescent moon opening to the right across the face, with its tips reaching around the boss. Top middle: polished silver crescent on a deep teal / turquoise enamel face, tiny swept teal wind feathers attached horizontally to left rim. Bottom middle: rich teal crescent on a luminous silver face, wider short turquoise feather swept left like a little wing. No perspective tilt, no pointed bottom.\nRIGHT column in both rows: perfectly VERTICAL tall round-bottom alchemy flask, straight narrow neck at twelve o'clock and open thick rolled glass lip, clear icy cyan glass, spherical round lower bowl full of luminous lime green brew and a few large round bubbles. Height of vessel 1.35 times the width. Top right: clean long blue glass neck, glossy round bulb, lively scalloped foamy liquid line with bubbles within bowl. Bottom right: stepped lip, emerald green shadows in bright lime liquid with a rolling wave and a couple of round bubbles rising inside neck. NO stirring rod, NO stick, NO spoon, NO cork, NO diagonal lines, NO projecting handles, NO snowflake, NO stars, NO symbols, NO tilted vessel.\nTransparent background throughout.",
+  "base": "679afd38b31a2e2926326ed9bceb1b839d20a4f2",
+  "sheet": "sheet-02.png",
+  "selectionSheet": "selection-sheet-fix2.png",
+  "candidateSheet": "candidates-fix2-40.png",
+  "selectedSheet": "badges-fix2-40.png",
+  "selected": [
+    "03A",
+    "07A",
+    "11B"
+  ],
+  "notes": "今回の番号は sheet-02.png の上段 A・下段 B、左から 03・07・11。sourceBounds は左・上・右・下（右と下は含まない）。アルファが120を超える主成分を抽出し、sampleSize に縮小して役割別に減色。40角で刀の反り、交差、柄と残光のつながりを整え、盾は円形を保って拡大して羽根を左上に寄せ、フラスコの泡を補った。37角で間引かれる行・列も考慮して縁を閉じた。採用分は同じ順で40角横一列。役割は ui/badgePixels.ts、セラの通常色は ui/badges.ts で主色が残光（TONE.azure）、副色が銀、金具が緋。",
+  "candidates": [
+    {
+      "id": "03A",
+      "character": "default",
+      "name": "残光剣士セラ",
+      "vessel": "flame",
+      "motif": "細身の刀と青い残光",
+      "sourceBounds": [
+        66,
+        44,
+        463,
+        466
+      ],
+      "sampleSize": [
+        36,
+        36
+      ],
+      "selected": true
+    },
+    {
+      "id": "07A",
+      "character": "guardian_sylvie",
+      "name": "軽業傭兵シルヴィ",
+      "vessel": "gale",
+      "motif": "三日月の丸い小盾",
+      "sourceBounds": [
+        523,
+        67,
+        1012,
+        432
+      ],
+      "sampleSize": [
+        38,
+        28
+      ],
+      "selected": true
+    },
+    {
+      "id": "11A",
+      "character": "tactician_arle",
+      "name": "錬成術師アルル",
+      "vessel": "flask",
+      "motif": "縦の丸底フラスコ・攪拌棒なし",
+      "sourceBounds": [
+        1140,
+        31,
+        1425,
+        475
+      ],
+      "sampleSize": [
+        26,
+        36
+      ],
+      "selected": false
+    },
+    {
+      "id": "03B",
+      "character": "default",
+      "name": "残光剣士セラ",
+      "vessel": "flame",
+      "motif": "細身の刀と青い残光",
+      "sourceBounds": [
+        79,
+        563,
+        504,
+        976
+      ],
+      "sampleSize": [
+        36,
+        36
+      ],
+      "selected": false
+    },
+    {
+      "id": "07B",
+      "character": "guardian_sylvie",
+      "name": "軽業傭兵シルヴィ",
+      "vessel": "gale",
+      "motif": "三日月の丸い小盾",
+      "sourceBounds": [
+        528,
+        581,
+        1016,
+        954
+      ],
+      "sampleSize": [
+        38,
+        28
+      ],
+      "selected": false
+    },
+    {
+      "id": "11B",
+      "character": "tactician_arle",
+      "name": "錬成術師アルル",
+      "vessel": "flask",
+      "motif": "縦の丸底フラスコ・攪拌棒なし",
+      "sourceBounds": [
+        1137,
+        544,
+        1429,
+        995
+      ],
+      "sampleSize": [
+        26,
+        36
+      ],
+      "selected": true
+    }
+  ]
+}
