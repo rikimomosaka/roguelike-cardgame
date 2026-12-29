@@ -89,8 +89,8 @@
 .kv-actor[data-arriving] :is(.kv-actor__over, .kv-actor__under, .kv-actor__sleep, .kv-actor__dizzy) { visibility: hidden; }
 .kv-actor[data-acting] :is(.kv-actor__over, .kv-actor__line) { visibility: hidden; }
 /* 起きた効果の名前は、予告の上へ下から順に積む（予告を隠している間も見せる。使っている技の名前の上）。--kv-sink = 上に入りきらない時に下げる分。 */
-.kv-actor__words { position: absolute; left: 50%; bottom: calc(100% - var(--kv-sink, 0px)); visibility: visible; pointer-events: none; }
-.kv-actor[data-acting] .kv-actor__words { bottom: max(calc(100% - var(--kv-sink, 0px)), 52px); }
+.kv-actor__words { position: absolute; left: 50%; bottom: calc(100% - var(--kv-sink, 0px) + var(--kv-top, 0px)); visibility: visible; pointer-events: none; }
+.kv-actor[data-acting] .kv-actor__words { bottom: max(calc(100% - var(--kv-sink, 0px) + var(--kv-top, 0px)), 52px); }
 /* 隣のキャラの体に隠れない。 */
 .kv-actor :is(.kv-actor__over, .kv-actor__under, .kv-actor__sleep, .kv-actor__dizzy) { z-index: 3; }
 .kv-intent { display: grid; justify-items: center; gap: 0; animation: kv-stamp 200ms steps(4) both; }
@@ -294,14 +294,14 @@ html[data-motion='reduced'] .kv-stage .kv-gauge__bar i[data-spend]::before { ani
 .kv-takeback { position: absolute; z-index: 24; right: 12px; bottom: 168px; }
 /* かばわれている人の頭の真上に出す印: かばっているガーディアンの顔（何人もいれば横に並ぶ）と、小さな盾。どちらも半透明（CoverMarks.tsx）。
    頭上の物（予告。奥の列の人は体力の棒まで）の枠の中に置き、その上の端の真ん中へ出す。枠ごと拡大されるので、スマホでも頭の真上に来る。 */
-.kv-cover { position: absolute; left: 50%; bottom: calc(100% + 6px); translate: -50% 0; display: flex; gap: 6px; width: max-content; opacity: 0.62; visibility: visible; animation: kv-stamp 180ms steps(4) both; }
+.kv-cover { position: absolute; left: 50%; bottom: calc(100% + 6px + var(--kv-top, 0px)); translate: -50% 0; display: flex; gap: 6px; width: max-content; opacity: 0.62; visibility: visible; animation: kv-stamp 180ms steps(4) both; }
 .kv-cover[data-quiet] { pointer-events: none; }
 .kv-cover > .kv-seatface { --kv-face: 26px; box-shadow: 0 0 0 2px var(--kv-crystal), 0 0 0 4px var(--kv-night); }
 .kv-cover__shield { flex: none; align-self: flex-end; margin: 0 0 -9px -15px; position: relative; width: 19px; height: 21px; background: var(--kv-shield) center / 19px 21px no-repeat; image-rendering: pixelated; pointer-events: none; }
 .kv-battle:is([data-reading], [data-over]) .kv-cover, .kv-actor[data-arriving] .kv-cover { visibility: hidden; }
 /* 起きた効果の名前は、印の上へ積む（印の高さの分だけ上げる）。 */
-.kv-actor [data-covered] > .kv-actor__words { bottom: calc(100% - var(--kv-sink, 0px) + 44px); }
-.kv-actor[data-acting] [data-covered] > .kv-actor__words { bottom: max(calc(100% - var(--kv-sink, 0px) + 44px), 96px); }
+.kv-actor [data-covered] > .kv-actor__words { bottom: calc(100% - var(--kv-sink, 0px) + var(--kv-top, 0px) + 44px); }
+.kv-actor[data-acting] [data-covered] > .kv-actor__words { bottom: max(calc(100% - var(--kv-sink, 0px) + var(--kv-top, 0px) + 44px), 96px); }
 
 
 /* ---------------------------------------------------------- 山札・捨札・除外 */

@@ -2,46 +2,23 @@
 // 行動の記録の窓。味方と敵の 1 人ずつ、使ったカード・ポーション・戦技・奥義を、ターンごとに使った順で並べる。
 // 選ぶと、その行動を上の戦場で見せ直す（projector.ts）。「再生」は、そのターンの行動を続けて見せる。
 // 見ている間は何も送らない。閉じれば、今の戦いがそのまま映る。並べ方は deeds.ts、見た目は「前のターンの記録」（RecordWindow）と同じ .kv-record。
-import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { getBattleReplay } from '../../api/battle'
+import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react'
 import type { BattleStateDto } from '../../api/types'
 import { CardDesc } from '../../components/CardDesc'
 import { reagentPopup } from '../../components/ReagentWord'
 import { useCardCatalog } from '../../hooks/useCardCatalog'
-import { useCharacterCatalog } from '../../hooks/useCharacterCatalog'
-import { useEnemyCatalog } from '../../hooks/useEnemyCatalog'
 import { useUnitCatalog } from '../../hooks/useUnitCatalog'
 import { actorSheet, cardArt, intentIcon, potionIcon } from '../../presentation/assets'
-import { toCharacterDemo } from '../../screens/battleScreen/dtoAdapter'
 import { Sheet } from '../ui/kv'
 import type { StageSize } from '../ui/useStageSize'
-import { ActorFace, SpriteFace, type Face } from './ActorFace'
-import { DEED_NAME, deedIcon, deedsOf, stateAt, type Deed, type Doer } from './deeds'
+import { ActorFace, SpriteFace } from './ActorFace'
+import { readTurnDeeds } from './deedReader'
+import { DEED_NAME, deedIcon, stateAt, type Deed, type Doer } from './deeds'
 import { toStage } from './grip'
 import type { Point } from './layout'
+import { usePeople, type FaceOf, type Person } from './logPeople'
 import type { Projector } from './projector'
-import { characterOf, heroNameOf, type BattleRoom, type Names } from './seats'
-
-type Person = Doer & { face: Face }
-
-/** 並べる人: 味方、敵の順。 */
-function usePeople(state: BattleStateDto, { accountId, characters: characterNames, room }: Names): readonly Person[] {
-  const { catalog: enemies } = useEnemyCatalog()
-  const { catalog: units } = useUnitCatalog()
-  const { catalog: characters } = useCharacterCatalog()
-  return useMemo(() => {
-    const seats = new Map([...state.participants ?? [], ...state.enemyParticipants ?? []].map(seat => [seat.actorInstanceId, seat.participantId]))
-    const bySlot = (side: BattleStateDto['allies']) => [...side].sort((a, b) => a.slotIndex - b.slotIndex)
-    return [...bySlot(state.allies), ...bySlot(state.enemies)].flatMap((actor): Person[] => {
-      const { instanceId } = actor
-      const participantId = seats.get(instanceId)
-      if (!participantId) return []
-      const heroId = characterOf(state, instanceId)
-      const demo = toCharacterDemo(actor, { enemies, units, characters }, heroNameOf(state, instanceId, { accountId, characters: characterNames, room }), heroId ?? undefined)
-      return [{ participantId, actorInstanceId: instanceId, face: { name: room && heroId ? demo.name : demo.charName ?? demo.name, demo, heroId, down: actor.currentHp <= 0 } }]
-    })
-  }, [accountId, characterNames, characters, enemies, room, state, units])
-}
+import type { BattleRoom, Names } from './seats'
 
 /** 見せ直している所: ターンの何件目まで見せたか。one = 1 件だけ、on = 続けて流している。tail = 最後まで流し終えて、続きを待っている。 */
 type Reel = { turn: number; at: number; running: 'one' | 'on' | null; tail?: boolean }
@@ -55,9 +32,7 @@ const pageOf = ({ pages }: Book, turn: number): readonly Deed[] => {
 
 // ---------------------------------------------------------------- 並びと、選んだ物
 
-type FaceOf = (actorId: string | null) => Face | undefined
-
-function DeedPic({ deed: { kind, entries: [entry] }, doer, faceOf }: { deed: Deed; doer: Person; faceOf: FaceOf }) {
+export function DeedPic({ deed: { kind, entries: [entry] }, doer, faceOf }: { deed: Deed; doer: Person; faceOf: FaceOf }) {
   const { catalog } = useCardCatalog()
   if (kind === 'potion') return <img className="kv-rec__icon" src={potionIcon(entry.ability?.definitionId ?? 'unknown')} alt="" draggable={false} />
   // サモンカードは、呼ぶ相手の顔。
@@ -70,7 +45,7 @@ function DeedPic({ deed: { kind, entries: [entry] }, doer, faceOf }: { deed: Dee
   return face && <ActorFace face={face} />
 }
 
-function DeedDetail({ deed, doer, faceOf }: { deed: Deed; doer: Person; faceOf: FaceOf }) {
+export function DeedDetail({ deed, doer, faceOf }: { deed: Deed; doer: Person; faceOf: FaceOf }) {
   const { names } = useCardCatalog()
   const { names: units } = useUnitCatalog()
   const { kind, name, text, entries: [{ card, ability, actorInstanceId, source }] } = deed
@@ -180,11 +155,9 @@ function LogWindow({ state: { turn }, scene, names: { accountId }, people, doer,
   useEffect(() => {
     let left = false
     const read = async (number: number) => {
-      const entries = await getBattleReplay(accountId, { participantId, actorInstanceId, turn: number }).then(r=>r.entries,()=>null)
+      const page = await readTurnDeeds(accountId, { participantId, actorInstanceId }, number)
       if (left) return
-      const guards = entries?.filter(e=>e.isResolution).flatMap(e=>e.effects)
-        .filter(e=>e.targetActorInstanceId===actorInstanceId && e.blockImpact?.kind==='JustGuard').length??0
-      receive(number, entries?deedsOf(entries, { participantId, actorInstanceId }):'lost',guards)
+      receive(number, page?.deeds ?? 'lost', page?.guards ?? 0)
     }
     const readAll = async () => { for (let number = turn; number > 0 && !left; number--) await read(number) }
     void readAll()
