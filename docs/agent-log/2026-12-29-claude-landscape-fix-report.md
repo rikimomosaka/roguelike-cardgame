@@ -191,3 +191,10 @@ RCG_VIEW=after npx playwright test visible-window           # 舞台の矩形の
 3. 左右の帯を無くしたい時: (a) 新しい画面だけ、縦横比の上限を 2.5 くらいへ上げる（全画面の並びを 1800px 幅で見直す）、
    (b) `viewport-fit=cover` を付けて、切り欠きの外まで背景を描く（実機で、ホームの線と切り欠きを見る）。
 4. 実機での原因の切り分け用に、`?dev=view` のような「今の窓の数字（`innerHeight`・`visualViewport`・`#root` と舞台の矩形）を画面に出す」確認ページ。実機のスクショ 1 枚で、§1 の見立てが合っているかが分かる。
+
+## 7. 統合時の実行結果（Miyu、2026-12-29）
+
+- 関係 Vitest 33件合格（stageFit 9・landscape 18・stage 6）、`tsc -b`・関係ファイル eslint 合格。
+- クライアント全 Vitest: 3591件合格・1件失敗。失敗は既存の git 管理外 `test-results/admin-verify-1227/smoke.test.tsx`（隔離環境の秘密が無いため落ちる既知の置き物）で、本変更とは無関係。
+- E2E `RCG_VIEW=after npx playwright test visible-window` は初回失敗: 帯あり条件で #root の高さが 393 のままだった。原因は `styles/tokens.css` の `#root { min-height: 100vh }` が `--view-height` を押し広げていたこと。`pixel.css` の #root に `min-width: 0; min-height: 0;` を足して打ち消し、landscape.test にも検査を追加した。
+- 再実行で E2E 1件合格（メニュー・戦闘 × 32条件すべて、舞台が可視窓内に収まり縦か横が可視窓に一致）。例: 可視 852x300 → 舞台 96,0,756,300（高さ一致、左右の帯は各96px＝縦横比上限2.2の分）。可視 852x393（帯なし）→ 舞台 0,0,852,393（全面）。

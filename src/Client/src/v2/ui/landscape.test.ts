@@ -73,6 +73,8 @@ describe('切り欠き・ホームの線の分', () => {
     const css = readFileSync('src/v2/styles/pixel.css', 'utf8').replaceAll('\r\n', '\n')
     const root = css.match(/html\[data-ui='v2'\] #root \{[^}]*\}/)?.[0] ?? ''
     expect(root).toMatch(/left: var\(--view-left, 0px\);\s*top: var\(--view-top, 0px\);\s*width: var\(--view-width, auto\);\s*height: var\(--view-height, auto\);/)
+    // tokens.css の min-height: 100vh に押し広げられないこと（見えている窓より背の高い枠になる）
+    expect(root).toMatch(/min-width: 0;\s*min-height: 0;/)
   })
 })
 
