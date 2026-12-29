@@ -116,6 +116,24 @@ describe('エナジーとパックのバッジ', () => {
     expect(new Set(everyone.map(t => silhouette(drawBadge(t.kit)))).size).toBe(15)
   })
 
+  it.each([37, 40, 80, 84])('セラの剣と残光は %i 角で、縁を除いてもひと続き', size => {
+    const pixels = dots(drawBadge(themeOf('default').kit, size))
+    for (const withEdge of [true, false]) {
+      const remaining = pixels.map(c => c && (withEdge || c !== NIGHT) ? 1 : 0)
+      const start = remaining.indexOf(1)
+      expect(start).toBeGreaterThanOrEqual(0)
+      // 外周は透明。上下左右だけで両方の剣先から柄までたどれること。
+      const stack = [start]
+      while (stack.length) {
+        const i = stack.pop()!
+        if (!remaining[i]) continue
+        remaining[i] = 0
+        stack.push(i - 1, i + 1, i - size, i + size)
+      }
+      expect(remaining.includes(1)).toBe(false)
+    }
+  })
+
   it.each(everyone)('$id は全サイズで縁が閉じ、中央が塗られ、外周に余白がある', ({ kit }) => {
     const rows = BADGE_PIXELS[kit.vessel]
     expect(rows).toHaveLength(40)
