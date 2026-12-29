@@ -82,6 +82,24 @@ describe('場所', () => {
 
   events.push(...Array.from(variantByName.keys(), name => eventPlace(name)))
 
+  it('出現可能な地形とイベントの組ごとに専用の絵があり、登録に余りがない', () => {
+    const used = new Set<string>()
+    const variants = new Set(variantByName.keys())
+    for (const file of readdirSync(EVENTS).filter(name => name.endsWith('.json'))) {
+      const { id, backgroundId, tiers, firstActPool = 'legacy' } = JSON.parse(readFileSync(join(EVENTS, file), 'utf8'))
+      for (const [currentAct, first] of [[1, 'legacy'], [1, 'wa-forest-shrine'], [2, 'legacy'], [3, 'legacy']] as const) {
+        if (!tiers.includes(currentAct) || (currentAct === 1 && firstActPool !== 'common' && firstActPool !== first)) continue
+        const place = eventPlace(id, backgroundId, { currentAct, firstAct: { id: first, name: '' } })
+        const { art } = placeOf(place)
+        expect(existsSync(join('public', art)), art).toBe(true)
+        expect(used.has(art), art).toBe(false)
+        used.add(art)
+        variants.delete(place.split(':')[1])
+      }
+    }
+    expect([...variants]).toEqual([])
+  })
+
   it('どの場所にも、どのイベントにも、絵のファイルがある', () => {
     expect(events.length).toBeGreaterThan(25)
     for (const id of [...PLACE_NAMES, ...events]) expect(existsSync(join('public', placeOf(id).art)), id).toBe(true)
