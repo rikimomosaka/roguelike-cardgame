@@ -52,6 +52,7 @@ html[data-compact] .kv-battle .kv-foeplan { scale: var(--kv-ui); --kv-fs-xs: 14p
 .kv-take__who > span { display: flex; align-items: baseline; gap: 2px; min-width: 0; }
 .kv-take__who b { max-width: 176px; overflow: hidden; font-weight: 400; text-overflow: ellipsis; color: var(--kv-gold-hi); }
 .kv-take[data-desk='foe'] .kv-take__who b { color: var(--kv-ruby-hi); }
+.kv-take__who small.kv-take__turn { background: none; color: var(--kv-gold-hi); padding-inline: 0; }
 .kv-take__who small { margin-left: 8px; padding: 1px 6px 2px; background: rgba(7, 10, 28, 0.62); font-size: 14px; color: var(--kv-text-soft); }
 .kv-take > .kv-reelbar { margin-left: 0; }
 .kv-take > .kv-reelbar > .kv-btn--key { min-width: 124px; }

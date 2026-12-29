@@ -144,6 +144,21 @@ export function relicsShown(count: number, width: number): number {
   return count <= fit ? count : Math.max(0, Math.floor((width - MORE_WIDTH + 3) / RELIC_STEP))
 }
 
+/**
+ * 戦闘中、上の帯の真ん中に「TURN N」を出している間の、レリックの並び。字の左に入る分を並べ、残りは字をまたいで右に続ける。
+ * row = レリックの並びの左の端と幅、hole = 字が使う幅（左の端・右の端。帯の左の端から）。null なら、字は無い。
+ * shown = 出す数（残りは「+N」）、before = 字の左に並べる数、gap = その後ろに空ける幅（字をまたぐ分。0 = またがない）。
+ */
+export function relicsAround(count: number, row: { left: number; width: number }, hole: { left: number; right: number } | null): { shown: number; before: number; gap: number } {
+  const plain = { shown: relicsShown(count, row.width), before: count, gap: 0 }
+  if (!hole || row.left + row.width <= hole.left) return plain
+  const before = Math.max(0, Math.floor((hole.left - row.left + 3) / RELIC_STEP))
+  if (count <= before) return { shown: count, before: count, gap: 0 }
+  const gap = Math.max(0, hole.right - (row.left + before * RELIC_STEP))
+  const after = relicsShown(count - before, row.left + row.width - hole.right)
+  return { shown: before + after, before, gap }
+}
+
 export function isRunResult(value: RunSnapshotDto | RunResultDto): value is RunResultDto {
   return 'outcome' in value
 }

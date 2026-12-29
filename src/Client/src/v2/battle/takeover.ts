@@ -9,7 +9,7 @@ import { emptyPack } from '../../components/packLayout'
 import { findParticipantForActor, projectParticipantForDisplay } from '../../screens/battleScreen/participantPresentation'
 import { BASE, FOE, themeOf, type HeroTheme } from '../ui/heroThemes'
 import { skillViews, type SkillView } from './battleModel'
-import { foeSkillsOf, meterLine, type FoeSkill } from './foeSkills'
+import { foeSkillsOf, meterLine, turnsLeftText, type FoeSkill } from './foeSkills'
 
 /** 見ている相手。fallback = 状態にその席が載っていない時（敵の、行動の前後でない状態）に使う席。 */
 export type Watched = { actorId: string; participantId: string; side: ActorSide; fallback: BattleParticipantDto }
@@ -130,7 +130,10 @@ export function watchedFoeSkills(actor: CombatActorDto | undefined, turn: number
 
 /**
  * 見ている人の戦技・奥義（左下のボタンに出す。押しても使えない）。
- * 主人公と、呼んだ仲間は、図鑑の定義と、その席のゲージ・使った回数。敵は、ゲージで使う物だけ（決まったターンに使う物も含めた全部は、右下の一覧 = watchedFoeSkills）。
+ * 主人公と、呼んだ仲間は、図鑑の定義と、その席のゲージ・使った回数。
+ * 敵（と、戦技・奥義が届いている、味方にした敵）は、ゲージで使う物も、決まったターンごとに使う物も出す（2026-12-29 改訂。前は、ゲージで使う物だけ）。
+ * 決まったターンごとに使う物は、ゲージを使わないので、要るゲージは 0。あと何ターンかは、種類の横の一言（note）と説明に出す（右下の一覧 = watchedFoeSkills と同じ数）。
+ * 数が届いていない物（次に使うターンが分からない）は、出さない。
  */
 export function watchedSkills(
   desk: BattleStateDto, actor: CombatActorDto | undefined, defs: readonly CharacterSkillCatalogEntryDto[] | null | undefined,
@@ -139,11 +142,20 @@ export function watchedSkills(
   if (actor.side !== 'Enemy' && !actor.tacticalSkill && !actor.ultimateSkill) return skillViews(desk, defs ?? [], { busy: false, ready: false }, actor)
   return foeSkillsOf(actor, desk.turn).flatMap((skill): SkillView[] => {
     const { meter } = skill
-    if (meter?.mode !== 'gauge') return []
+    if (!meter) return []
+    const description = [skill.description, meterLine(skill)].filter(Boolean).join('\n')
+    if (meter.mode === 'cycle') {
+      const left = skill.planned ? 0 : meter.left
+      const when = turnsLeftText(left)
+      return [{ id: skill.id, kind: skill.kind, name: skill.name, description, gaugeCost: 0, energyCost: 0, filled: left <= 0 ? 1 : 0, reason: left <= 0 ? null : when, note: when }]
+    }
     const due = skill.planned || skill.ready || meter.now >= meter.max
     return [{
-      id: skill.id, kind: skill.kind, name: skill.name, description: [skill.description, meterLine(skill)].filter(Boolean).join('\n'),
+      id: skill.id, kind: skill.kind, name: skill.name, description,
       gaugeCost: meter.max, energyCost: 0, filled: meter.filled, reason: due ? null : `ゲージ不足 ${meter.now}/${meter.max}`,
     }]
   })
 }
+
+/** 左下のゲージを出すか: 見ている人が主人公ではない時は、ゲージを使う戦技・奥義を持つ時だけ（決まったターンごとに使う物は、ゲージを使わない）。 */
+export const usesGauge = (skills: readonly SkillView[]): boolean => skills.some(skill => skill.gaugeCost > 0)

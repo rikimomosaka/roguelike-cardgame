@@ -1,5 +1,5 @@
 // 行動の記録を開いて、戦場で見せ直す所。戦闘の画面と 2 つの進行役は本物。差し替えるのは、サーバーとのやり取り・図鑑・音だけ。
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as api from '../../api/battle'
 import type { BattleReplayEntryDto, BattleStateDto, RunSnapshotDto } from '../../api/types'
@@ -70,14 +70,16 @@ async function open({ current = NOW, guide, room }: { current?: BattleStateDto; 
   mocked.getBattleReplay.mockImplementation((_, { participantId, turn } = {}) => Promise.resolve(journalOf([...RECORDS[`${participantId}:${turn}`] ?? []])))
   render(
     <TooltipHost>
-      <div className="kv-stage kv-app"><BattleView accountId="player" snapshot={SNAPSHOT} kind="Enemy" onReady={vi.fn()} onHp={vi.fn()} onResolved={vi.fn()} guide={guide} company={room && { room }} /></div>
+      <div className="kv-stage kv-app"><BattleView accountId="player" snapshot={SNAPSHOT} kind="Enemy" onReady={vi.fn()} onHp={vi.fn()} onResolved={vi.fn()} guide={guide} company={room && { room }} onTurn={onTurn} /></div>
     </TooltipHost>,
   )
   await pass(3000)
 }
+/** 上の帯へ知らせた、今見せているターン（旅の帯が「TURN N」を出す）。 */
+const onTurn = vi.fn()
 async function read(options?: Parameters<typeof open>[0]) {
   await open(options)
-  press('行動の記録')
+  press('LOG（行動の記録）')
   await pass(50)
 }
 
@@ -98,7 +100,7 @@ afterEach(() => {
 describe('行動の記録を開く', () => {
   it('今のターンから順に、使った物が並ぶ。開いただけでは、今の戦いが映ったまま', async () => {
     await read()
-    expect(screen.getByRole('dialog', { name: '行動の記録' })).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: /^LOG\s*行動の記録$/ })).toBeTruthy()
     expect(rows()).toEqual(['ターン2: 行動なし', 'ターン1: 斬撃、構え'])
     expect([filming(), life()]).toEqual([false, '12'])
   })
@@ -122,7 +124,7 @@ describe('行動の記録を開く', () => {
   it('読めなかったターンは、もう一度読める', async () => {
     await open()
     mocked.getBattleReplay.mockRejectedValue(new Error('offline'))
-    press('行動の記録')
+    press('LOG（行動の記録）')
     await pass(50)
     expect(rows()[1]).toContain('読み込めませんでした。')
     mocked.getBattleReplay.mockImplementation((_, { participantId, turn } = {}) => Promise.resolve(journalOf([...RECORDS[`${participantId}:${turn}`] ?? []])))
@@ -133,7 +135,33 @@ describe('行動の記録を開く', () => {
 
   it('練習の戦闘では、入口を出さない', async () => {
     await open({ guide: { allow: () => true, onIdle: () => {}, onSettled: () => {} } as unknown as BattleGuide })
+    expect(screen.queryByRole('button', { name: 'LOG（行動の記録）' })).toBeNull()
+    expect(all('.kv-logbtn')).toHaveLength(0)
+  })
+
+  it('「LOG」は、エナジーと山札の間に並ぶ。右上の「行動の記録」「前のターン」「ターン」は無い', async () => {
+    await open()
+    const [energy, log, draw] = [all('.kv-energy')[0], all('.kv-logbtn')[0], all('.kv-pile[data-pile="draw"]')[0]]
+    expect(log.textContent).toBe('LOG')
+    expect(energy.compareDocumentPosition(log) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(log.compareDocumentPosition(draw) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(log.closest('.kv-power')).toBe(energy.closest('.kv-power'))
+    expect(all('.kv-turnbar, .kv-turnmark')).toHaveLength(0)
     expect(screen.queryByRole('button', { name: '行動の記録' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '前のターン' })).toBeNull()
+    // 今のターンは、上の帯へ知らせる。
+    expect(onTurn.mock.lastCall?.[0]).toEqual({ turn: 2, film: false })
+  })
+
+  it('開いて閉じても、手札・選んでいる相手・READY はそのまま。何も送らない', async () => {
+    await open()
+    const before = { hand: all('.kv-hand__slot').length, target: all('.kv-actor[data-target]').map(node => node.dataset.actorId), ready: screen.getByRole('button', { name: 'READY' }).getAttribute('aria-disabled'), sent: sent() }
+    press('LOG（行動の記録）')
+    await pass(50)
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '閉じる' }))
+    await pass(50)
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect({ hand: all('.kv-hand__slot').length, target: all('.kv-actor[data-target]').map(node => node.dataset.actorId), ready: screen.getByRole('button', { name: 'READY' }).getAttribute('aria-disabled'), sent: sent() }).toEqual(before)
   })
 })
 
@@ -144,7 +172,7 @@ describe('戦場で見せ直す', () => {
     press('斬撃')
     await pass(1)
     expect([filming(), life(), pressed(), place()]).toEqual([true, '40', ['斬撃'], 'ターン1の再生 0/2'])
-    expect(all('.kv-turnmark')[0].getAttribute('aria-label')).toBe('ターン 1 の行動を見ています')
+    expect(onTurn.mock.lastCall?.[0]).toEqual({ turn: 1, film: true })
     await pass(8000)
     expect([life(), pressed(), place()]).toEqual(['38', ['斬撃'], 'ターン1の再生 1/2'])
     const side = all('.kv-rec__detail')[0].textContent
@@ -201,7 +229,7 @@ describe('戦場で見せ直す', () => {
     let answer: (reply: ReturnType<typeof response>) => void = () => {}
     mocked.setBattleReady.mockReturnValue(new Promise(resolve => { answer = resolve }))
     press('READY')
-    press('行動の記録')
+    press('LOG（行動の記録）')
     await pass(50)
     press('斬撃')
     await pass(50)

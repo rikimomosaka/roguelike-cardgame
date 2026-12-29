@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TooltipHost } from '../../components/Tooltip'
 import { themeOf } from '../ui/heroThemes'
-import { PowerConsole, TurnControls } from './Controls'
+import { Pile, PowerConsole, TurnControls } from './Controls'
 import { hudSpot } from './hudSpots'
 import type { SkillView } from './battleModel'
 import { state } from './testBattle'
@@ -150,6 +150,49 @@ describe('戦技・奥義を見ている間の、ゲージの予告', () => {
     } finally {
       style.remove()
     }
+  })
+})
+
+describe('エナジーと山札の間の「LOG」', () => {
+  const console = (onLog?: (() => void) | null) => render(
+    <TooltipHost>
+      <div className="kv-stage"><div className="kv-battle">
+        <PowerConsole state={state({ energy: 3, energyPerTurn: 3 })} skills={[]} stage={{ width: 1280, height: 720 }} theme={themeOf('default')} onSkill={vi.fn()} onTrace={null} onLog={onLog} />
+        <Pile id="draw" count={7} stage={{ width: 1280, height: 720 }} />
+      </div></div>
+    </TooltipHost>,
+  ).container
+
+  it('並びは、エナジー → LOG → 山札。押すと開く', () => {
+    const onLog = vi.fn()
+    const box = console(onLog)
+    const order = [...box.querySelectorAll('.kv-energy, .kv-logbtn, .kv-pile')].map(node => node.className.split(' ')[0])
+    expect(order).toEqual(['kv-energy', 'kv-logbtn', 'kv-pile'])
+    const log = box.querySelector<HTMLElement>('.kv-logbtn')!
+    expect([log.textContent, log.getAttribute('aria-label'), log.getAttribute('aria-disabled')]).toEqual(['LOG', 'LOG（行動の記録）', null])
+    fireEvent.click(log)
+    expect(onLog).toHaveBeenCalledTimes(1)
+  })
+
+  it('開けない間（ターンの解決を流している間など）は、出したまま、押しても何も起きない。渡さない時（練習・行動確認）は、出さない', () => {
+    const closed = console(null).querySelector<HTMLElement>('.kv-logbtn')!
+    expect(closed.getAttribute('aria-disabled')).toBe('true')
+    fireEvent.click(closed)
+    cleanup()
+    expect(console().querySelector('.kv-logbtn')).toBeNull()
+  })
+
+  it('広い画面は、器を上げて間を空ける。小さい画面は、もともと空いている間に入れる。どちらも、器と山札に重ねない', () => {
+    const rule = (selector: string) => css.split('\n').find(line => line.startsWith(`${selector} {`)) ?? ''
+    const px = (line: string, name: string) => Number(new RegExp(`[ ;{]${name}: (-?\\d+)(?:px)?[;\\s]`).exec(line)?.[1])
+    // 広い画面: 器は -26〜54、LOG は 58〜82、山札の上の端は 84（左下の窓の上の端から。layout.ts の DESK: 140 - 34 - 22）。
+    const [energy, log] = [rule('.kv-energy'), rule('.kv-logbtn')]
+    expect(px(energy, 'top') + px(energy, 'height')).toBeLessThanOrEqual(px(log, 'top'))
+    expect(px(log, 'top') + px(log, 'height')).toBeLessThanOrEqual(140 - 34 - 22)
+    // 小さい画面（1.42 倍）: 器は 0〜80、LOG は 81〜101、山札の上の端は (217 - 41) / 1.42 - 22 = 101.9。
+    const [palmEnergy, palmLog] = [rule('html[data-compact] .kv-energy'), rule('html[data-compact] .kv-logbtn')]
+    expect(px(palmEnergy, 'top') + 80).toBeLessThanOrEqual(px(palmLog, 'top'))
+    expect(px(palmLog, 'top') + px(palmLog, 'height')).toBeLessThanOrEqual((217 - 41) / 1.42 - 22)
   })
 })
 

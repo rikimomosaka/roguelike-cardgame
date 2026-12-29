@@ -2,7 +2,7 @@
 // 戦場に立つ 1 人（主人公・呼んだ仲間・敵）。足元を基準に、影・位相の気配・的の魔法陣・姿・頭上の予告・足元の体力を重ねる。
 // キャラの絵は v1 と同じ物をそのまま使う（動きの付いた絵を持つ主人公はその絵で、1 枚絵の人は体ごと動かす）。
 // 現れる時は光のドットが集まって形になり、倒れた姿の絵を持たないキャラは、倒れるとドットに崩れて散る。
-import { memo, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { FitText } from '../../components/FitText'
 import { useTooltipTarget } from '../../components/Tooltip'
 import { useCardCatalog } from '../../hooks/useCardCatalog'
@@ -25,7 +25,7 @@ import { FloatMark } from './FloatMark'
 import { rowsUsed } from './floats'
 import { anchorsOf, SPRITE, SPRITE_FOOT } from './heads'
 import { outlookLabel, outlookMarks, outlookTip, reservedLossLabel, reservedLossTip, sameFoeOutlook, sameOutlook, trendLine, type FoeOutlook, type Outlook } from './outlook'
-import { checkDrop, checkLine, chipStep, HEAD_BAR, INTENT_LINE, lifeLook, LIFE_LINE, type Place } from './places'
+import { checkDrop, checkLine, HEAD_BAR, INTENT_LINE, lifeLook, LIFE_LINE, planFit, statusFit, type Place } from './places'
 import { Ghost, Sprite, Swarmed } from './Sprite'
 
 type Props = {
@@ -76,6 +76,8 @@ type Props = {
   ceiling?: number
   /** 今、この人の画面を見ている（行動確認の間）。ボタンは「解除」になり、足元が光る。 */
   watched?: boolean
+  /** 状態の印が入りきらない時の「etc…」を押すと、全部の一覧が開く（毎回同じ関数）。 */
+  onStatuses?: ((id: string) => void) | null
 }
 
 const KO_MS = 940
@@ -132,14 +134,21 @@ function StatusChip({ buff, order }: { buff: BuffDemo; order: number }) {
 
 /**
  * 状態は、いつも 1 段に並べる（2 段目は手札の下に隠れる）。多い時は重ねて詰め、左の物ほど手前にして、数を隠さない。least = 隣が近くても使う幅。
+ * 詰めても、そのキャラの幅に入らない時は、入る数だけ出して、右の端を「etc…」にする（押すと、全部の一覧が開く。決まりは places.ts の statusFit）。
  * lead = 先頭に並べるブロックの盾（奥の列のサモンが棒の上へ上げた物）。印と一緒に詰めて、段を増やさない（奥の列の 2 段目は、上の札に隠れる）。
  */
-function StatusRow({ buffs, room, least = 118, lead = null }: { buffs: readonly BuffDemo[]; room: number; least?: number; lead?: ReactNode }) {
+function StatusRow({ buffs, room, least = 118, lead = null, name, onMore }: { buffs: readonly BuffDemo[]; room: number; least?: number; lead?: ReactNode; name: string; onMore?: () => void }) {
   const width = Math.min(244, Math.max(least, room - 4))
+  const fit = statusFit(buffs.length, width, lead ? 1 : 0)
+  const shown = fit.more > 0 ? buffs.slice(0, fit.shown) : buffs
   return (
-    <div className="kv-actor__buffs" style={{ '--kv-step': `${chipStep(buffs.length + (lead ? 1 : 0), width)}px` } as CSSProperties}>
+    <div className="kv-actor__buffs" style={{ '--kv-step': `${fit.step}px` } as CSSProperties}>
       {lead}
-      {buffs.map((buff, index) => <StatusChip key={buff.name} buff={buff} order={buffs.length - index} />)}
+      {shown.map((buff, index) => <StatusChip key={buff.name} buff={buff} order={buffs.length - index} />)}
+      {fit.more > 0 && (
+        <button type="button" className="kv-status kv-status--more" data-kv-sound="on" aria-haspopup="dialog" aria-label={`${name}の状態をすべて見る（ほか${fit.more}個）`}
+          onClick={(event) => { event.stopPropagation(); onMore?.() }}>etc…</button>
+      )}
     </div>
   )
 }
@@ -228,8 +237,34 @@ function Life({ demo, side, full, shield, incoming, onTrace }: { demo: Character
 /** 字の 1 行の高さ（拡大する前）。 */
 const WORD_LINE = 26
 
-/** 頭上の予告の行数（横に並ぶ予告のうち、いちばん行の多い物）。 */
-const intentLines = (intents: readonly IntentDemo[]): number => Math.max(0, ...intents.map(intent => intent.attack ? toAttackIntentSummarySegments(intent.attack).length : 1))
+/** 頭上の予告の行数。いくつあっても 1 行に並べる（2026-12-29〜。前は、アタックの種類ごとに行を分け、入りきらない予告を上へ折り返していた）。 */
+const intentLines = (intents: readonly IntentDemo[]): number => intents.length > 0 ? 1 : 0
+
+/** 予告の中身が変わったか（変わった時だけ、幅を測り直す）。 */
+const planSign = (intents: readonly IntentDemo[], trend: FoeOutlook | null | undefined): string => intents.map(intent => intent.attack
+  ? toAttackIntentSummarySegments(intent.attack).map(segment => `${segment.scope}${segment.total}x${segment.hits}`).join('+')
+  : `${intent.kind}${intent.num ?? ''}`).join('|') + (trend?.trend ?? '')
+
+/**
+ * 頭上の予告の 1 行。そのキャラの幅（room。拡大する前の px）を超える時は、字と字の間を詰めて収める（--kv-squeeze）。
+ * それでも入らない時だけ、下限つきで字幅を縮める（--kv-plan-scale。決まりは places.ts の planFit）。幅は、並べた後に測る。
+ */
+function PlanRow({ room, sign, children }: { room: number; sign: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const row = ref.current
+    if (!row) return
+    row.style.removeProperty('--kv-squeeze')
+    row.style.removeProperty('--kv-plan-scale')
+    const natural = row.offsetWidth
+    if (natural <= room) return
+    row.style.setProperty('--kv-squeeze', '1px')
+    const fit = planFit(natural, natural - row.offsetWidth, room)
+    row.style.setProperty('--kv-squeeze', `${fit.squeeze}px`)
+    if (fit.scale < 1) row.style.setProperty('--kv-plan-scale', String(fit.scale))
+  }, [room, sign])
+  return <div ref={ref} className="kv-actor__plans" data-room={Math.round(room)}>{children}</div>
+}
 
 /** 上に入りきらない時に、予告の上へ重ねて下げる分（顔・体力の棒までは下げない）。奥の列の人は、体力の棒の上の 1 段（予告と状態）から上へ積む。 */
 function sinkOf(place: Place, intents: readonly IntentDemo[], words: readonly LiveFloat[], top: number): number {
@@ -292,7 +327,7 @@ const sameWords = (a: readonly LiveFloat[], b: readonly LiveFloat[]) => a.length
 const same = (before: Props, after: Props) => sameWords(before.words, after.words) && sameBadge(before.cover, after.cover) && sameOutlook(before.outlook, after.outlook) && sameFoeOutlook(before.foe, after.foe)
   && (Object.keys(after) as (keyof Props)[]).every(key => key === 'words' || key === 'cover' || key === 'outlook' || key === 'foe' || Object.is(before[key], after[key]))
 
-export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, skipped, targeted, circled, aim, act, hit, dashTo, resting, plate, tint, led, action, words, cover, coverQuiet, outlook, foe, onPick, onTrace, onCheck, ceiling, watched = false }: Props) {
+export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, skipped, targeted, circled, aim, act, hit, dashTo, resting, plate, tint, led, action, words, cover, coverQuiet, outlook, foe, onPick, onTrace, onCheck, ceiling, watched = false, onStatuses }: Props) {
   const { catalog: cards } = useCardCatalog()
   const { effectiveMotionLevel: level } = usePresentationSettings()
   // 出てきた時から倒れている（途中から続けた）キャラと、演出を省略した間に倒れたキャラは、崩れる動きを見せない（後からも）。
@@ -322,7 +357,16 @@ export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, sk
   const { mouth } = anchorsOf(demo)
   const hitWidth = Math.max(64, Math.min(place.bodyWidth + 14, place.reach ?? Infinity))
   const { above } = place
-  const plans = (demo.intents ?? []).map((intent, index) => <IntentTag key={`${intent.kind}:${index}`} intent={intent} side={side} phase={demo.phase} trend={foe} />)
+  const intents = demo.intents ?? []
+  // 予告は、いくつあっても 1 行。そのキャラの幅（頭上で使える幅）に収める。
+  const planRoom = above === undefined ? Math.max(112, Math.round(place.overRoom) - 6) : Math.max(64, Math.round(place.room) - 4)
+  const plans = intents.length > 0 && (
+    <PlanRow room={planRoom} sign={planSign(intents, foe)}>
+      {intents.map((intent, index) => <IntentTag key={`${intent.kind}:${index}`} intent={intent} side={side} phase={demo.phase} trend={foe} />)}
+    </PlanRow>
+  )
+  const actorName = demo.charName ?? demo.name
+  const moreStatuses = onStatuses ? () => onStatuses(id) : undefined
   const look = lifeLook(place, demo.hpMax, demo.blockValue > 0)
   // 奥の列の人（体力を頭の上に出す）が上げた盾は、棒のすぐ上の段で、状態の印の先頭に並べる（印と一緒に詰めて 1 段に収める）。
   const lined = above !== undefined && look.raised
@@ -344,7 +388,7 @@ export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, sk
     </div>
   )
   // 「行動確認」が上の帯（や、右上のターンの帯・上に並ぶ隊の札）の下へ入る時は、頭上の物をまとめて、体の上へ下げる（押せる所に出す）。
-  const row = plans.length > 0 || demo.buffs.length > 0 || lined
+  const row = intents.length > 0 || demo.buffs.length > 0 || lined
   const drop = onCheck ? checkDrop(place, ceiling ?? (place.roof ?? HEAD_BAR), intentLines(demo.intents ?? []), row) : 0
   const lowered = drop > 0 ? { ...place, headY: place.headY + drop, above: above === undefined ? undefined : above - drop } : place
 
@@ -387,7 +431,7 @@ export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, sk
               <div className="kv-actor__under">
                 {life}
                 {plate !== null && <span className="kv-actor__name" style={{ width: place.plate, color: tint }}><FitText>{plate}</FitText></span>}
-                {demo.buffs.length > 0 && <StatusRow buffs={demo.buffs} room={place.room} />}
+                {demo.buffs.length > 0 && <StatusRow buffs={demo.buffs} room={place.room} name={actorName} onMore={moreStatuses} />}
               </div>
             </>
           ) : (
@@ -398,9 +442,9 @@ export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, sk
               {row && (
                 <div className="kv-actor__line">
                   {/* 盾がある時は、盾と印を先に置いて 1 段目に残す（入りきらない予告のほうを上の段へ）。 */}
-                  {lined && <StatusRow buffs={demo.buffs} room={place.room} least={64} lead={shield} />}
+                  {lined && <StatusRow buffs={demo.buffs} room={place.room} least={64} lead={shield} name={actorName} onMore={moreStatuses} />}
                   {plans}
-                  {!lined && demo.buffs.length > 0 && <StatusRow buffs={demo.buffs} room={place.room} least={64} />}
+                  {!lined && demo.buffs.length > 0 && <StatusRow buffs={demo.buffs} room={place.room} least={64} name={actorName} onMore={moreStatuses} />}
                 </div>
               )}
               {life}

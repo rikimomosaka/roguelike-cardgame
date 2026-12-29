@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { MapDto, RunSnapshotDto, RunStateDto } from '../../api/types'
 import {
   activeLayer, canEnterStart, canReopenHere, eventSelectionPending, isRunResult, layoutMap, mapBox, nodeJitter,
-  reachableNodeIds, relicsShown, requiredChoicePending, rewardFan, shownKind, travelledEdges,
+  reachableNodeIds, relicsAround, relicsShown, requiredChoicePending, rewardFan, shownKind, travelledEdges,
 } from './runLogic'
 import { roadAt, roadStones } from './roads'
 import { fieldsAhead, scenePlace } from './scenePlace'
@@ -262,4 +262,34 @@ describe('場面ごとの、世界の場所', () => {
 
 it('結果と進行中のランを見分ける', () => {
   expect(isRunResult(snapshot({}))).toBe(false)
+})
+
+describe('上の帯の真ん中に「TURN N」がある間の、レリックの並び', () => {
+  const hole = { left: 574, right: 706 }
+
+  it('字が無い時・並びが字まで届かない時は、今までどおり', () => {
+    expect(relicsAround(5, { left: 340, width: 500 }, null)).toEqual({ shown: 5, before: 5, gap: 0 })
+    expect(relicsAround(30, { left: 340, width: 500 }, null)).toEqual({ shown: relicsShown(30, 500), before: 30, gap: 0 })
+    expect(relicsAround(4, { left: 340, width: 200 }, hole)).toEqual({ shown: 4, before: 4, gap: 0 })
+  })
+
+  it('字の左に入る数までは、そのまま並べる', () => {
+    // (574 - 340 + 3) / 35 = 6.77 → 6 個まで。
+    expect(relicsAround(6, { left: 340, width: 600 }, hole)).toEqual({ shown: 6, before: 6, gap: 0 })
+  })
+
+  it('入りきらない分は、字をまたいで右に続ける。字には重ねない', () => {
+    const around = relicsAround(10, { left: 340, width: 600 }, hole)
+    expect(around).toEqual({ shown: 10, before: 6, gap: 156 })
+    // 左の並びの右の端は、字の左の端を超えない。右の並びは、字の右の端から。
+    expect(340 + around.before * 35 - 3).toBeLessThanOrEqual(hole.left)
+    expect(340 + around.before * 35 + around.gap).toBe(hole.right)
+  })
+
+  it('右にも入りきらない時は、残りを「+N」にする（「+N」の分の幅を残す）', () => {
+    const around = relicsAround(30, { left: 340, width: 600 }, hole)
+    expect(around.before).toBe(6)
+    expect(around.shown).toBe(6 + relicsShown(24, 340 + 600 - hole.right))
+    expect(around.shown).toBeLessThan(30)
+  })
 })

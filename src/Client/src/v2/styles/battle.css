@@ -93,12 +93,16 @@
 .kv-actor[data-acting] .kv-actor__words { bottom: max(calc(100% - var(--kv-sink, 0px) + var(--kv-top, 0px)), 52px); }
 /* 隣のキャラの体に隠れない。 */
 .kv-actor :is(.kv-actor__over, .kv-actor__under, .kv-actor__sleep, .kv-actor__dizzy) { z-index: 3; }
-.kv-intent { display: grid; justify-items: center; gap: 0; animation: kv-stamp 200ms steps(4) both; }
-.kv-intent__line { display: flex; align-items: center; gap: 1px; white-space: nowrap; }
+/* 予告は、いくつあっても 1 行（2026-12-29〜。折り返さない）。そのキャラの幅を超える時は、Actor.tsx の PlanRow が、字と字の間を詰める（--kv-squeeze）。
+   それでも入らない時だけ、字幅を縮める（--kv-plan-scale。下限は places.ts の PLAN_SCALE_MIN）。 */
+.kv-actor__plans { flex: none; display: flex; align-items: flex-end; gap: max(0px, 8px - var(--kv-squeeze, 0px) * 2); width: max-content; white-space: nowrap; scale: var(--kv-plan-scale, 1) 1; }
+.kv-intent { flex: none; display: flex; align-items: flex-end; gap: max(0px, 6px - var(--kv-squeeze, 0px) * 1.5); animation: kv-stamp 200ms steps(4) both; }
+.kv-intent__line { flex: none; display: flex; align-items: center; gap: 1px; white-space: nowrap; }
+.kv-intent__line > * + *, .kv-intent__line .kv-digits > i + i { margin-left: calc(var(--kv-squeeze, 0px) * -1); }
 .kv-intent__line .kv-digits { margin-top: 4px; }
-.kv-intent__line small { margin-left: 3px; font-size: 16px; line-height: 1; color: var(--kv-text); text-shadow: var(--kv-outline); translate: 0 5px; }
+.kv-intent__line small { margin-left: calc(3px - var(--kv-squeeze, 0px)); font-size: 16px; line-height: 1; letter-spacing: calc(var(--kv-squeeze, 0px) * -0.5); color: var(--kv-text); text-shadow: var(--kv-outline); translate: 0 5px; }
 /* 敵のアタックの予告が、補正で増えている（▲ 赤）・減っている（▼ 緑）。数字の右に小さく（Actor.tsx の IntentTag）。 */
-.kv-intent__trend { margin-left: 2px; font-size: 14px; font-style: normal; line-height: 1; text-shadow: var(--kv-outline); translate: 0 4px; }
+.kv-intent__line > .kv-intent__trend { margin-left: calc(2px - var(--kv-squeeze, 0px)); font-size: 14px; font-style: normal; line-height: 1; text-shadow: var(--kv-outline); translate: 0 4px; }
 .kv-intent__trend[data-trend='up'] { color: #ff8e94; }
 .kv-intent__trend[data-trend='down'] { color: #86f0a8; }
 
@@ -121,6 +125,23 @@
 .kv-status:not(:last-child) { margin-right: calc(var(--kv-step, 34px) - 32px); }
 .kv-status b { position: absolute; right: -1px; bottom: -2px; font-size: 16px; font-weight: 400; line-height: 1; color: #fff; text-shadow: var(--kv-outline); animation: kv-stamp 180ms steps(4) both; }
 .kv-status[data-kind='debuff'] b { color: #ffb3c0; }
+/* 状態の印が、そのキャラの幅に入りきらない時の、右の端の「etc…」（押すと、全部の一覧。battle/StatusList.tsx）。重ねて詰めた印の後ろへ入れない（字を全部見せる）。幅は places.ts の ETC_WIDTH。 */
+.kv-status:has(+ .kv-status--more) { margin-right: 2px; }
+.kv-status.kv-status--more { z-index: 0; width: 38px; height: 26px; margin-bottom: 3px; padding: 0 0 2px; border: 0; background: rgba(7, 10, 28, 0.86); box-shadow: inset 0 0 0 2px var(--kv-silver-dark); font: inherit; font-size: 14px; line-height: 1; letter-spacing: -1px; color: var(--kv-text); cursor: pointer; }
+.kv-status.kv-status--more:is(:hover, :focus-visible) { outline: none; box-shadow: inset 0 0 0 2px var(--kv-gold-hi); color: var(--kv-gold-hi); }
+/* 指で押せるように、まわりへ少し広げる（隣の印には掛けない）。 */
+html[data-compact] .kv-status.kv-status--more::before { content: ''; position: absolute; inset: -8px -6px -8px 0; }
+.kv-battle:has(.kv-actor[data-aim]) .kv-status--more { pointer-events: none; }
+/* 状態の一覧の窓。 */
+.kv-statuslist { width: min(560px, calc(var(--stage-width, 1280px) - 48px)); max-height: calc(var(--stage-height, 720px) - 96px); display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
+.kv-statuslist__rows { display: grid; align-content: start; gap: 8px; min-height: 0; margin: 0; padding: 2px 6px 2px 2px; overflow-y: auto; list-style: none; }
+.kv-statuslist__rows > li { display: grid; grid-template-columns: 32px auto auto minmax(0, 1fr); align-items: center; gap: 2px 10px; padding: 6px 10px 8px; background: var(--kv-cell); box-shadow: inset 0 0 0 2px var(--kv-silver-dark); }
+.kv-statuslist__rows > li > .kv-status { grid-row: 1 / span 2; align-self: start; }
+.kv-statuslist__rows > li > b { font-size: var(--kv-fs-md); font-weight: 400; color: var(--kv-gold-hi); }
+.kv-statuslist__rows > li[data-kind='debuff'] > b { color: #ffb3c0; }
+.kv-statuslist__num { font-size: var(--kv-fs-lg); color: var(--kv-text); }
+.kv-statuslist__rows > li > small { justify-self: end; font-size: var(--kv-fs-xs); color: var(--kv-text-soft); }
+.kv-statuslist__rows > li > p { grid-column: 2 / -1; margin: 0; font-size: var(--kv-fs-sm); line-height: 1.45; white-space: pre-line; color: var(--kv-text); }
 .kv-block { position: absolute; z-index: 2; left: -19px; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 38px; height: 42px; background: var(--kv-shield) center / 38px 42px no-repeat; image-rendering: pixelated; animation: kv-stamp 180ms steps(4) both; }
 .kv-block[data-phase='calm'] { background-image: var(--kv-shield-calm); }
 .kv-block[data-phase='motion'] { background-image: var(--kv-shield-motion); }
@@ -214,7 +235,8 @@
 
 .kv-power { position: absolute; z-index: 11; width: 0; height: 0; }
 /* 揺れも跳ねも、器の絵と数字の親（.kv-energy）に付ける。絵だけを動かすと、中の数字が取り残されて見える。 */
-.kv-energy { position: absolute; left: 0; top: 0; width: 80px; height: 80px; animation: kv-sway 2400ms steps(3, jump-none) infinite; }
+/* 広い画面: 器を 26px 上げて、山札との間に「LOG」を挟む（小さい画面は、もともと間が空いている）。バックパックも、同じだけ上げてある（battle/layout.ts の DESK.pack）。 */
+.kv-energy { position: absolute; left: 0; top: -26px; width: 80px; height: 80px; animation: kv-sway 2400ms steps(3, jump-none) infinite; }
 .kv-energy[data-empty] { animation: none; }
 .kv-energy__gem { position: absolute; left: 0; top: 0; width: 80px; height: 80px; background: var(--kv-energy) center / 80px 80px no-repeat; image-rendering: pixelated; }
 .kv-energy[data-empty] .kv-energy__gem { background-image: var(--kv-energy-low); }
@@ -237,7 +259,18 @@
 .kv-skill__cost { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 48px; height: 100%; }
 /* 2 行で、板の内側（28 px）にちょうど収まる。 */
 .kv-skill__text { display: grid; min-width: 0; line-height: 1; }
-.kv-skill__text small { font-size: 14px; }
+.kv-skill__text small { font-size: 14px; white-space: nowrap; }
+/* 行動確認で見ている敵の、決まったターンごとに使う技: 種類の横に「あと2ターン」「このターン」（要るゲージは 0）。このターンに使う時は、金色。 */
+.kv-skill__text small > em { margin-left: 6px; font-style: normal; letter-spacing: -1px; color: var(--kv-text-soft); }
+.kv-skill[data-due] { --kv-plate: var(--kv-plate-rest); color: #fff; text-shadow: var(--kv-outline); }
+.kv-skill[data-due] .kv-skill__cost { opacity: 1; }
+.kv-skill[data-due] small > em { color: var(--kv-gold-hi); }
+/* エナジーと山札の間の「LOG」（行動の記録を開く。2026-12-29〜。前は、戦場の右上の「行動の記録」）。開けない間は、暗くする。 */
+.kv-logbtn { position: absolute; left: 0; top: 58px; width: 88px; height: 24px; padding: 0 0 2px; border: 0; background: linear-gradient(180deg, #3b4474, #232a4e); box-shadow: inset 0 0 0 2px var(--kv-silver-dark), inset 0 2px 0 2px rgba(255, 255, 255, 0.08), 0 0 0 2px var(--kv-night);
+  font: inherit; font-size: 15px; line-height: 1; letter-spacing: 3px; text-indent: 3px; color: var(--kv-text); text-shadow: var(--kv-outline); }
+.kv-logbtn:is(:hover, :focus-visible):not([aria-disabled]) { outline: none; background: linear-gradient(180deg, var(--kv-lit), var(--kv-lit-end)); box-shadow: inset 0 0 0 2px var(--kv-lit-rim), 0 0 0 2px var(--kv-night); color: #fff; }
+.kv-logbtn:active:not([aria-disabled]) { translate: 0 2px; }
+.kv-logbtn[aria-disabled] { color: var(--kv-text-faint); cursor: default; filter: brightness(0.72); }
 .kv-skill__name { margin-top: -1px; font-size: 16px; white-space: nowrap; }
 .kv-skill__name[data-long] { margin-top: 1px; font-size: 14px; }
 /* 7 文字の名前（月輪の受け流し）は、字幅を詰める。 */
@@ -503,10 +536,6 @@ html[data-motion='reduced'] .kv-stage .kv-gauge__bar i[data-spend]::before { ani
 .kv-battle:has(.kv-packhold) :is(.kv-hand__pad, .kv-hand__card) { pointer-events: none; }
 .kv-mixnote { position: absolute; z-index: 36; pointer-events: none; animation: kv-open 140ms steps(3) both; }
 .kv-mixnote[data-refused] { padding: 3px 14px 5px; font-size: 16px; line-height: 1.3; white-space: nowrap; color: var(--kv-ruby-hi); }
-.kv-turnbar { position: absolute; z-index: 12; right: 20px; top: 58px; display: flex; align-items: center; gap: 14px; min-height: 34px; }
-.kv-turnmark { margin: 0; font-size: 16px; line-height: 1; color: var(--kv-text); text-shadow: var(--kv-outline); }
-.kv-turnmark > span { display: flex; align-items: center; gap: 6px; }
-.kv-turnmark .kv-digits { animation: kv-stamp 220ms steps(4) both; }
 .kv-aimnote { position: absolute; z-index: 36; left: 50%; top: 66px; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; padding: 6px 8px 6px 16px; font-size: 16px; white-space: nowrap; animation: kv-rise 160ms steps(4) both; }
 .kv-aimnote b { margin-right: 2px; font-weight: 400; color: var(--kv-gold-hi); }
 .kv-aimnote em { font-style: normal; color: var(--kv-ruby-hi); }
@@ -569,6 +598,8 @@ html[data-motion='reduced'] .kv-stage .kv-gauge__bar i[data-spend]::before { ani
 .kv-record > .kv-sheet__close { top: 8px; right: 10px; }
 .kv-record__head { grid-column: 1 / -1; display: flex; align-items: center; gap: 18px; min-width: 0; min-height: 34px; padding-right: 110px; }
 .kv-record__head > h2 { flex: none; margin: 0; font-size: var(--kv-fs-lg); font-weight: 400; line-height: 1.2; color: var(--kv-gold-hi); text-shadow: var(--kv-shade); }
+.kv-record__head > h2 > small { margin-left: 10px; font-size: var(--kv-fs-sm); color: var(--kv-text-soft); }
+.kv-record__trace { flex: none; }
 .kv-record__topics { display: flex; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .kv-record__topics > button { flex: none; display: flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 10px 1px; border: 0; background: rgba(147, 163, 220, 0.12); font-size: var(--kv-fs-sm); line-height: 1; color: var(--kv-text-soft); }
 .kv-record__topics > button:has(.kv-rec__face) { padding-left: 3px; }
@@ -651,12 +682,11 @@ html[data-motion='reduced'] .kv-stage .kv-gauge__bar i[data-spend]::before { ani
   background: var(--kv-corner) 0 0 / 34px 4px, var(--kv-corner) 0 0 / 4px 34px, var(--kv-corner) 100% 0 / 34px 4px, var(--kv-corner) 100% 0 / 4px 34px,
     var(--kv-corner) 0 100% / 34px 4px, var(--kv-corner) 0 100% / 4px 34px, var(--kv-corner) 100% 100% / 34px 4px, var(--kv-corner) 100% 100% / 4px 34px; background-repeat: no-repeat; }
 .kv-run[data-party] .kv-battle[data-film]::after { top: 112px; height: calc(var(--kv-record-top) - 122px); }
-.kv-turnmark em { margin-right: 8px; font-style: normal; color: var(--kv-gold-hi); }
 
 /* 記録を見ている間は、使えない操作の道具を下げて、窓の縁に残さない。 */
 .kv-battle[data-reading] :is(.kv-power, .kv-pile, .kv-turnbox, .kv-packrow) { transform: translateY(300px); transition: transform 180ms steps(4); }
 .kv-battle[data-reading] .kv-packrow { transform: translateX(-120px); }
-.kv-battle[data-reading] :is(.kv-hand__slot:not([data-kv-lit]), .kv-actor__name, .kv-actor__buffs > .kv-status, .kv-turnbar > .kv-btn) { visibility: hidden; }
+.kv-battle[data-reading] :is(.kv-hand__slot:not([data-kv-lit]), .kv-actor__name, .kv-actor__buffs > .kv-status) { visibility: hidden; }
 
 /* 選んだ物が、戦場で光る。ほかの人は沈む。 */
 .kv-battle[data-kv-shine] .kv-actor:not([data-kv-lit]) .kv-actor__sprite { filter: brightness(0.5) saturate(0.6); }
@@ -692,16 +722,16 @@ html[data-compact] .kv-skill { height: 52px; }
 html[data-compact] .kv-skill[data-skill='tactical'] { --kv-plate-rest: var(--kv-tactic-tall); --kv-plate-on: var(--kv-tactic-tall-on); --kv-plate-off: var(--kv-tactic-tall-off); }
 html[data-compact] .kv-skill[data-skill='ultimate'] { --kv-plate-rest: var(--kv-ultimate-tall); --kv-plate-on: var(--kv-ultimate-tall-on); --kv-plate-off: var(--kv-ultimate-tall-off); }
 html[data-compact] .kv-gauge { top: 102px; }
+/* 小さい画面: 器は上げない（器と山札の間が、もともと空いている）。「LOG」は、その間に入れ、指で押せるように、押せる所を上下へ広げる。 */
+html[data-compact] .kv-energy { top: 0; }
+html[data-compact] .kv-logbtn { top: 81px; height: 20px; padding-bottom: 1px; font-size: 14px; }
+html[data-compact] .kv-logbtn::before { content: ''; position: absolute; inset: -5px -2px -6px; }
 html[data-compact] .kv-auto { --kv-plate-rest: var(--kv-auto-tall); --kv-plate-on: var(--kv-auto-tall-on); --kv-plate-gold: var(--kv-auto-tall-gold); --kv-plate-off: var(--kv-auto-tall-off); height: 44px; }
 html[data-compact] .kv-ready { top: 50px; }
 /* 「演出を省略」は、READY・AUTO と押し間違えないように、右上へ離す。 */
 html[data-compact] .kv-turnbox__skip { left: 0; top: calc((326px - var(--stage-height, 720px)) / var(--kv-ui)); width: 148px; }
 html[data-compact] .kv-takeback { bottom: 246px; }
 
-html[data-compact] .kv-turnmark { font-size: 22px; }
-/* 4 人の札が並ぶと、右上は狭い。ボタンの字を縮め、困り事を知らせている間は、ボタンを引っ込める。 */
-html[data-compact] .kv-battle:has(.kv-seat:nth-child(4)) .kv-turnbar > .kv-btn span > span { display: none; }
-html[data-compact] .kv-battle:has(.kv-seat:nth-child(4)):has(.kv-party__wait[data-trouble]) .kv-turnbar > .kv-btn { display: none; }
 html[data-compact] .kv-battle > .kv-party .kv-party__wait { max-width: 190px; padding: 1px 8px 3px; }
 html[data-compact] .kv-battle > .kv-party .kv-party__wait[data-trouble] { max-width: 320px; }
 html[data-compact] .kv-record { --kv-when: 144px; grid-template-columns: minmax(0, 1fr) 400px; padding: 8px 14px 10px 18px; }

@@ -29,7 +29,7 @@ export function TakeoverBar({ watch, name, face, desk, hiddenHand, onToggle, onR
   const title = steps[at] && stepName(steps[at])
   return (
     <div className="kv-take kv-thin" role="group" aria-label={`${name}の行動確認`} data-side={watch.side} data-desk={desk} data-kv-sound="off">
-      <p className="kv-take__who">{face && <ActorFace face={face} />}<span><b>{name}</b>の画面<small>見るだけ</small></span></p>
+      <p className="kv-take__who">{face && <ActorFace face={face} />}<span><b>{name}</b>の画面<small>見るだけ</small><small className="kv-take__turn">TURN {watch.turn}</small></span></p>
       <div className="kv-reelbar" role="group" aria-label={`ターン${watch.turn}の行動の再生 ${at}/${length}`}>
         <button type="button" className="kv-btn kv-btn--small" disabled={at <= 0 && !running} onClick={onRestart}>最初から</button>
         <button type="button" className="kv-btn kv-btn--small" aria-label="ひとつ前" disabled={at <= 0} onClick={onBack}><i data-mark="prev" /></button>

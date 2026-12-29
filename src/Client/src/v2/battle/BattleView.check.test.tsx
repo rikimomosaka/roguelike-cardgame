@@ -1,6 +1,7 @@
 // 選んでいる人の「行動確認」から、その人の画面を開いて戻る所と、敵の戦技・奥義の表示（サーバーの DTO を流し込む）、見ている人ごとの手元の道具の姿。
 // 戦闘の画面と進行役は本物。差し替えるのは、サーバーとのやり取り・図鑑・音だけ。
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as api from '../../api/battle'
 import type { BattleStateDto, EnemySkillDto, RunSnapshotDto } from '../../api/types'
@@ -8,7 +9,7 @@ import { TooltipHost } from '../../components/Tooltip'
 import { FOE, themeOf } from '../ui/heroThemes'
 import { BattleView } from './BattleView'
 import type { BattleGuide } from './guide'
-import { actor, card, entryOf, journalOf, participant, response, state, usedCard } from './testBattle'
+import { actor, card, entryOf, intent, journalOf, participant, response, state, usedCard } from './testBattle'
 
 vi.mock('../../api/battle', () => ({
   autoPlayBattle: vi.fn(), createBattleCommandId: (kind: string) => `id-${kind}`, editBattleBackpack: vi.fn(), endTurn: vi.fn(),
@@ -145,7 +146,7 @@ describe('「行動確認」のボタン', () => {
     expect(checks()).toEqual([])
     cleanup()
     await open()
-    press('行動の記録')
+    press('LOG（行動の記録）')
     await pass(50)
     expect(checks()).toEqual([])
   })
@@ -225,8 +226,8 @@ describe('行動確認は戦場ごと切り替わる', () => {
     expect(hand()).toEqual(['h1'])
     expect(targets()).toEqual(['e1'])
     expect(sent()).toBe(0)
-    press('行動の記録')
-    expect(screen.getByRole('dialog', { name: '行動の記録' })).toBeTruthy()
+    press('LOG（行動の記録）')
+    expect(screen.getByRole('dialog', { name: /行動の記録/ })).toBeTruthy()
     await pass(100)
   })
 
@@ -357,14 +358,32 @@ describe('敵の戦技・奥義', () => {
     expect(all('.kv-skill')[0].textContent).toContain('粘液の壁')
   })
 
-  it('ゲージ型は、左下の札とゲージにも出る。押しても使わない。戦技・奥義を持たない敵には、一覧もゲージも出さない', async () => {
+  it('ゲージ型も周期型も、左下に同じ札で出る。周期型の要るゲージは 0。押しても使わない。戦技・奥義を持たない敵には、一覧もゲージも出さない', async () => {
     await open({ current: battle({}, SKILLS) })
     press('スライムの行動確認')
     await pass(50)
     expect(screen.getByLabelText('奥義「大津波」 あと1ターン')).toBeTruthy()
-    expect(all('.kv-skill')).toHaveLength(1)
+    const plates = all('.kv-skill')
+    expect(plates.map(plate => [plate.dataset.skill, plate.getAttribute('aria-label'), plate.querySelector('.kv-skill__cost .kv-digits')?.getAttribute('aria-label'), plate.getAttribute('aria-disabled')])).toEqual([
+      ['tactical', '戦技「粘液の壁」 ゲージ5 ゲージ不足 2/5', '5', 'true'],
+      ['ultimate', '奥義「大津波」 ゲージ0 あと1ターン', '0', 'true'],
+    ])
+    // 周期型は、あと何ターンかを、種類の横に添える。
+    expect(plates[1].querySelector('small')?.textContent).toBe('奥義あと1ターン')
     expect(screen.getByRole('meter', { name: 'ゲージ' }).getAttribute('aria-valuenow')).toBe('2')
+    // ゲージの目盛りの印は、ゲージ型の分だけ（周期型は、ゲージを使わない）。
+    expect(all('.kv-gauge__bar i[data-mark]').map(tick => tick.dataset.mark)).toEqual(['tactical'])
     press(/^戦技「粘液の壁」 ゲージ5/)
+    press(/^奥義「大津波」 ゲージ0/)
+    expect(sent()).toBe(0)
+    cleanup()
+    // 周期型だけの敵: 札は出るが、ゲージは出さない。このターンに使う時は「このターン」。
+    await open({ current: battle({ turn: 3 }, { ...SKILLS, tacticalSkill: null as never, ultimateSkill: { ...SKILLS.ultimateSkill, planned: true, ready: true, turnsRemaining: 0 } }) })
+    press('スライムの行動確認')
+    await pass(50)
+    expect(all('.kv-skill').map(plate => [plate.getAttribute('aria-label'), plate.dataset.due, plate.querySelector('.kv-skill__cost .kv-digits')?.getAttribute('aria-label')])).toEqual([['奥義「大津波」 ゲージ0 このターン', 'true', '0']])
+    expect(all('.kv-gauge')).toHaveLength(0)
+    press(/^奥義「大津波」 ゲージ0/)
     expect(sent()).toBe(0)
     cleanup()
     await open({ current: battle({ targetEnemyIndex: 1 }, SKILLS) })
@@ -372,6 +391,92 @@ describe('敵の戦技・奥義', () => {
     await pass(50)
     expect(all('.kv-foeskill, .kv-foeplan, .kv-skill, .kv-gauge')).toHaveLength(0)
     expect(screen.getByLabelText('エナジー 1/0')).toBeTruthy()
+  })
+})
+
+describe('状態の印が入りきらない時の「etc…」', () => {
+  const MANY = { weak: 2, vulnerable: 1, strength: 3, dexterity: 1, poison: 4, regen: 2, thorns: 1, barrier: 1, burn: 2, freeze: 1, bleed: 3, stun: 1, focus: 2, haste: 1 }
+  const withMany = () => {
+    const current = battle()
+    current.enemies[0] = { ...current.enemies[0], statuses: MANY }
+    return current
+  }
+  const chips = (id: string) => all(`.kv-actor[data-actor-id="${id}"] .kv-actor__buffs > .kv-status:not(.kv-status--more)`)
+  const more = (id: string) => all(`.kv-actor[data-actor-id="${id}"] .kv-status--more`)
+
+  it('入る間は、全部の印を出す（「etc…」は出ない）', async () => {
+    await open()
+    expect(chips('e1')).toHaveLength(1)
+    expect(more('e1')).toHaveLength(0)
+  })
+
+  it('入りきらない時は、右の端が「etc…」。押すと、全部の一覧（名前・数・説明）が開く。相手の選択や行動確認は起きない。閉じられる', async () => {
+    await open({ current: withMany() })
+    const total = chips('e1').length + Number(/ほか(\d+)個/.exec(more('e1')[0].getAttribute('aria-label') ?? '')?.[1] ?? 0)
+    expect(more('e1')).toHaveLength(1)
+    expect(more('e1')[0].textContent).toBe('etc…')
+    expect(total).toBeGreaterThan(chips('e1').length)
+    // 「etc…」は、並びのいちばん右。
+    expect(all('.kv-actor[data-actor-id="e1"] .kv-actor__buffs')[0].lastElementChild).toBe(more('e1')[0])
+    const targetsBefore = targets()
+    fireEvent.click(more('e1')[0])
+    const box = screen.getByRole('dialog', { name: 'スライムの状態' })
+    const rows = [...box.querySelectorAll('li')]
+    expect(rows).toHaveLength(total)
+    for (const row of rows) {
+      expect(row.querySelector('b')?.textContent).toBeTruthy()
+      expect(row.querySelector('.kv-statuslist__num')?.textContent).toMatch(/^\d+$/)
+      expect(row.querySelector('p')).toBeTruthy()
+    }
+    expect(rows.map(row => row.querySelector('.kv-statuslist__num')?.textContent)).toContain('4')
+    // 説明の中の用語の印（[S:…] など）は、読める字にして出す（生の印を残さない）。
+    expect(box.textContent).not.toMatch(/\[[A-Z]+:/)
+    expect(targets()).toEqual(targetsBefore)
+    expect(sent()).toBe(0)
+    expect(all('.kv-battle')[0].dataset.take).toBeUndefined()
+    // 開いている間は、キーで札を使わない。
+    fireEvent.keyDown(window, { key: '1' })
+    expect(sent()).toBe(0)
+    fireEvent.click(within(box).getByRole('button', { name: '閉じる' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(checks()).toEqual(['スライムの行動確認'])
+  })
+
+  it('行動確認で見ている間も、一覧を開ける', async () => {
+    await open({ current: withMany() })
+    press('スライムの行動確認')
+    await pass(50)
+    fireEvent.click(more('e1')[0])
+    expect(screen.getByRole('dialog', { name: 'スライムの状態' })).toBeTruthy()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+})
+
+describe('頭上の予告は 1 行', () => {
+  const css = readFileSync('src/v2/styles/battle.css', 'utf8').replaceAll('\r\n', '\n')
+  const rule = (selector: string) => css.split('\n').find(line => line.startsWith(`${selector} {`)) ?? ''
+
+  it('予告は、1 つの行の入れ物に並ぶ。入れ物は折り返さず、字の間を詰める変数を使う', async () => {
+    const current = battle()
+    // 単体・ランダム・全体のアタックを、同時に予告している敵。
+    current.enemies[0] = { ...current.enemies[0], intent: { ...intent(18), attackRandom: 9, attackRandomHits: 2, attackAll: 5, attackAllHits: 1 } }
+    await open({ current })
+    expect(all('.kv-actor[data-actor-id="e1"] .kv-intent__line').map(line => line.dataset.scope)).toEqual(['single', 'random', 'all'])
+    expect(all('.kv-actor[data-actor-id="e1"] .kv-intent__line').every(line => line.parentElement?.parentElement?.classList.contains('kv-actor__plans'))).toBe(true)
+    const rows = all('.kv-actor[data-actor-id="e1"] .kv-actor__plans')
+    expect(rows).toHaveLength(1)
+    expect(rows[0].children.length).toBeGreaterThan(0)
+    expect([...rows[0].children].every(node => node.classList.contains('kv-intent'))).toBe(true)
+    expect(Number(rows[0].dataset.room)).toBeGreaterThanOrEqual(64)
+    expect(rule('.kv-actor__plans')).toContain('white-space: nowrap')
+    expect(rule('.kv-actor__plans')).toContain('--kv-squeeze')
+    expect(rule('.kv-actor__plans')).toContain('--kv-plan-scale')
+    expect(rule('.kv-actor__plans')).not.toContain('wrap-reverse')
+    // 1 つの予告の中の、アタックの種類（単体・全体・ランダム）も、横に並べる（前は、縦に積んでいた）。
+    expect(rule('.kv-intent')).toContain('display: flex')
+    expect(rule('.kv-intent')).not.toContain('grid')
+    expect(rule('.kv-intent__line small')).toContain('letter-spacing')
   })
 })
 

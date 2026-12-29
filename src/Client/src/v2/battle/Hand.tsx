@@ -4,11 +4,14 @@
 // つかんで動かすと、アタックは狙いの光の玉が伸び（敵の上で離す）、ほかの札は指に付いてくる（コンボの数字より上で離す）。
 // 強化した時の内容（強化済みなら元の内容）は、マウスは右ボタンを押している間、指は立てた札の横のボタンで見る。
 // 指でつかんでいる間は、札の説明を、指とその先を隠さない側に出す（HeldNote.tsx）。
+// 触った時の音（触れる・持ち上げる・戻す・めくる）は、いつ何を鳴らすかを audio/cardFeel.ts が決める。使った時の音は director.ts。
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
 import type { BattleCardInstanceDto } from '../../api/types'
 import { useCardCatalog } from '../../hooks/useCardCatalog'
 import type { HandCardDemo } from '../../screens/BattleScreen'
 import { toHandCardDemo } from '../../screens/battleScreen/dtoAdapter'
+import { CardFeel, type CardFeelSound, type CardRelease, type CardSeat } from '../audio/cardFeel'
+import { useKvSound } from '../ui/kvHooks'
 import { AimLine } from './AimLine'
 import { BattleCard } from './BattleCard'
 import { counterpart } from './battleModel'
@@ -97,6 +100,9 @@ const Slot = memo(function Slot({ id, demo, rest, pose, order, raised, dragging,
 
 export function Hand({ cards, guest, energy, stage, arrivals, locked, onPlay, targetAt, onAim }: Props) {
   const { catalog } = useCardCatalog()
+  const sound = useKvSound()
+  /** 触った時の音の決まり（間引き・高さ）。 */
+  const [feel] = useState(() => new CardFeel())
   const root = useRef<HTMLDivElement>(null)
   const [raised, setRaised] = useState<string | null>(null)
   /** 指で立てた札と、その時に触れた所（舞台の座標）。札は、ここを真ん中にして立つ。カーソルやキーで立てた札には無い。 */
@@ -136,8 +142,8 @@ export function Hand({ cards, guest, energy, stage, arrivals, locked, onPlay, ta
     const spot = tapped && cards[index]?.instanceId === tapped.id ? tapped.at : null
     return spot ? tapPose(spot, stage) : hoverPose(rests[index], stage)
   }, [cards, rests, stage, tapped])
-  const latest = useRef({ cards, demos, rests, stage, locked, raised, standPose, onPlay, targetAt, onAim })
-  useEffect(() => { latest.current = { cards, demos, rests, stage, locked, raised, standPose, onPlay, targetAt, onAim } })
+  const latest = useRef({ cards, demos, rests, stage, locked, raised, standPose, onPlay, targetAt, onAim, sound })
+  useEffect(() => { latest.current = { cards, demos, rests, stage, locked, raised, standPose, onPlay, targetAt, onAim, sound } })
   useEffect(() => () => release.current?.(), [])
 
   // 指で立てた札は、ほかの所を触ったら寝かせる（見比べるボタンは別）。
@@ -161,11 +167,29 @@ export function Hand({ cards, guest, energy, stage, arrivals, locked, onPlay, ta
     }
   }, [flipped])
 
-  const enter = useCallback((id: string) => setRaised(id), [])
-  const leave = useCallback((id: string) => setRaised(current => current === id ? null : current), [])
+  const ring = useCallback((made: CardFeelSound | null) => {
+    if (made) latest.current.sound.se(made.cue, { volume: made.volume, pan: made.pan, lift: made.lift })
+  }, [])
+  /** その札の席（左から何枚目か）。音の高さと左右は、ここで決まる。 */
+  const seatOf = useCallback((id: string): CardSeat => {
+    const { cards: hand } = latest.current
+    return { index: hand.findIndex(card => card.instanceId === id), count: hand.length }
+  }, [])
+
+  const enter = useCallback((id: string) => {
+    setRaised(id)
+    ring(feel.touch(id, seatOf(id)))
+  }, [feel, ring, seatOf])
+  const leave = useCallback((id: string) => {
+    setRaised(current => current === id ? null : current)
+    feel.leave(id)
+  }, [feel])
 
   const press = useCallback((event: ReactPointerEvent, id: string) => {
-    if (event.button === 2 && event.pointerType === 'mouse') setFlipped(id)
+    if (event.button === 2 && event.pointerType === 'mouse') {
+      setFlipped(id)
+      ring(feel.turn())
+    }
     if (event.button !== 0 || !event.isPrimary) return
     byTouch.current = event.pointerType !== 'mouse'
     pressAt.current = byTouch.current ? toStage(event, root.current, latest.current.stage) : null
@@ -173,10 +197,18 @@ export function Hand({ cards, guest, energy, stage, arrivals, locked, onPlay, ta
     swallow.current = false
     release.current?.()
     const find = () => latest.current.cards.findIndex(card => card.instanceId === id)
+    /** この指で、もう持ち上げる音を鳴らした（長押しで立てた）・つかんでいる・離した後どうなったか。 */
+    let lifted = false
+    let gripped = false
+    let outcome: CardRelease = 'back'
     release.current = startGrip(event, () => root.current, () => latest.current.stage, {
       onHold() {
         // 長押しは、読むために立てるだけ。離しても使わない。
         swallow.current = true
+        if (latest.current.raised !== id) {
+          ring(feel.stand(id, seatOf(id)))
+          lifted = true
+        }
         setRaised(id)
         setTapped(pressAt.current && { id, at: pressAt.current })
       },
@@ -185,6 +217,8 @@ export function Hand({ cards, guest, energy, stage, arrivals, locked, onPlay, ta
         const index = find()
         if (index < 0 || closed) return false
         swallow.current = true
+        if (!gripped) ring(feel.grab(id, seatOf(id), lifted))
+        gripped = true
         const attack = faces[index].type === 'attack'
         const targetId = inStage(at, size) ? whoAt(at, attack) : null
         // 長押しで立てたままの別の札は、寝かせる。見比べていても、つかんだら元の姿。
@@ -200,24 +234,28 @@ export function Hand({ cards, guest, energy, stage, arrivals, locked, onPlay, ta
         const index = find()
         // つかんでいる間に、番が終わった・選ぶ窓が開いたなど。
         if (index < 0 || closed) {
+          if (index < 0) outcome = 'gone'
           setRaised(null)
           return
         }
         const attack = faces[index].type === 'attack'
         const targetId = whoAt(at, attack)
         if (targetId || at.y < playLine(size)) {
+          outcome = 'used'
           play(id, { from: attack ? hoverPose(poses[index], size, true) : { ...at, r: 0, s: DRAG_SCALE }, targetId })
           setRaised(null)
         } else if (byTouch.current) setRaised(null)
       },
       onEnd(held, cancelled) {
         release.current = null
+        // 使わずに離した・途中でやめた時は、札を手札へ戻す音。
+        if (gripped) ring(feel.release(outcome))
         if (held) latest.current.onAim(null)
         if (held && cancelled) setRaised(null)
         setDrag(null)
       },
     })
-  }, [])
+  }, [feel, ring, seatOf])
 
   const click = useCallback((id: string) => {
     if (swallow.current) {
@@ -228,13 +266,15 @@ export function Hand({ cards, guest, energy, stage, arrivals, locked, onPlay, ta
     if (byTouch.current && up !== id) {
       setRaised(id)
       setTapped(pressAt.current && { id, at: pressAt.current })
+      ring(feel.stand(id, seatOf(id)))
       return
     }
     const index = hand.findIndex(card => card.instanceId === id)
     if (index < 0) return
     play(id, { from: up === id ? stand(index) : poses[index] })
+    feel.release('used')
     if (byTouch.current) setRaised(null)
-  }, [])
+  }, [feel, ring, seatOf])
 
   return (
     <div ref={root} className="kv-hand" data-kv-sound="off" data-locked={locked ? 'true' : undefined} data-kv-escape={drag ? 'true' : undefined}

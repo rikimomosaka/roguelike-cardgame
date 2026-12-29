@@ -54,7 +54,8 @@ const DESK: Metrics = {
   power: { x: 12, y: 140 }, turn: { x: 160, y: 156 },
   piles: { draw: { x: 58, y: 34 }, exhaust: { x: 124, y: 34 }, discard: { x: 48, y: 34 } },
   // キャラの足元の体力・状態は、バックパックの段より上に収まる。
-  pack: { x: 34, y: 168, step: 42 },
+  // エナジーの器は、山札との間に「LOG」を挟む分（26px）だけ上げてある（battle.css の .kv-energy）。バックパックも、同じだけ上げる。
+  pack: { x: 34, y: 194, step: 42 },
   room: { left: 270, right: 270 }, zone: { left: 276, right: 176 }, hand: 88, handScale: 1.08, hoverScale: 1.5, aimScale: 1.5, centerScale: 1.36, note: 252,
   ui: 1, tag: 1, back: { rise: 60, crowd: 104, behind: 140 }, strip: 116,
 }

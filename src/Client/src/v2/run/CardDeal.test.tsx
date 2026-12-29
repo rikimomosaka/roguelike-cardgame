@@ -7,7 +7,9 @@ import type { MotionLevel } from '../../presentation'
 import type { Luck } from '../fx/luck'
 import type { PixelFx } from '../fx/pixelFx'
 import { CardDeal } from './CardDeal'
-import { CRY_MS, dealBeats, EDGE_MS, GUARD_MS, holdMs, omenOf, SHOWN_MS, SWEEP_MS, TEAR_MS, type Omen } from './packShow'
+import {
+  CRY_MS, dealBeats, EDGE_MS, finishHoldMs, FLIP_ALL_MS, GUARD_MS, holdMs, omenOf, packTellOf, SHOWN_MS, SWEEP_MS, TEAR_MS, TURN_MS, type Omen, type PackTell,
+} from './packShow'
 
 const { stand } = vi.hoisted(() => {
   const card = (rarity: number, description = '') => ({ name: `札${rarity}`, rarity, cardType: 'Attack', cost: 1, description, effects: [] })
@@ -34,6 +36,14 @@ function keyWith(luck: Luck, omen: Omen, index = 0): string {
   for (;;) {
     const key = `deal-test-${++round}`
     if (omenOf(luck, `${key}#${index}`) === omen) return key
+  }
+}
+
+/** その中身（札のよさ）の袋が、その先バレになる名前。 */
+function keyWithTell(lucks: readonly Luck[], tell: PackTell): string {
+  for (;;) {
+    const key = `deal-test-${++round}`
+    if (packTellOf(lucks, key) === tell) return key
   }
 }
 
@@ -67,6 +77,8 @@ const slots = () => [...document.querySelectorAll<HTMLElement>('.kv-deal')]
 const faces = () => slots().map(slot => slot.dataset.face)
 const pack = () => screen.getByRole('button', { name: 'カードパックを開ける' })
 const takeRow = () => screen.queryByRole('button', { name: 'デッキに加える' })
+/** 閉じた袋のまわりに立っている気配。 */
+const packAuras = () => document.querySelectorAll('.kv-pack__aura')
 /** 名乗っている札（何枚目か・字）。 */
 const cries = () => slots().flatMap((slot, index) => {
   const cry = slot.querySelector('.kv-cry')
@@ -441,7 +453,7 @@ describe('裏の札をなぞる', () => {
 })
 
 describe('よい札', () => {
-  it.each([[2, 'epic', 'aura'], [2, 'epic', 'burst'], [3, 'legend', 'aura'], [3, 'legend', 'burst']] as const)(
+  it.each([[2, 'epic', 'plain'], [2, 'epic', 'aura'], [2, 'epic', 'burst'], [3, 'legend', 'aura'], [3, 'legend', 'burst']] as const)(
     'よさ %i の %s（%s）は、横を向いたまま止まって光をため、それから開く', (luck, id, omen) => {
       deal(id, { showKey: keyWith(luck, omen) })
       openPack()
@@ -460,21 +472,61 @@ describe('よい札', () => {
       expect(slots()[0]).toHaveAttribute('data-held')
       expect(revealed()).toEqual([`reveal${luck}`])
       expect(heard().filter(cue => cue === 'jackpot')).toHaveLength(luck === 3 ? 1 : 0)
+      // めくり始めてから表になりきるまで、1 秒を超えない。
+      expect(holdMs(luck, omen, 'full') + TURN_MS).toBeLessThanOrEqual(1000)
     })
 
-  it('エピックでも、何も起きずにめくれることがある。レア以下の札に、光が立つことは無い', () => {
-    deal('epic', { showKey: keyWith(2, 'plain') })
+  it('エピックは、裏のうちに何も無くても、めくる時には短く止まる（裏のうちは、ふつうの札と見分けがつかない）', () => {
+    deal('epic|common', { showKey: keyWith(2, 'plain') })
     openPack()
+    expect(document.querySelectorAll('.kv-deal__aura')).toHaveLength(0)
     click(back(0))
-    expect(faces()).toEqual(['face'])
-    expect(heard()).not.toContain('omen')
-    cleanup()
+    expect(faces()).toEqual(['hold', 'back'])
+    expect(document.querySelectorAll('.kv-deal__blade')).toHaveLength(1)
+    wait(EDGE_MS + holdMs(2, 'plain', 'full') - 1)
+    expect(faces()).toEqual(['hold', 'back'])
+    expect(revealed()).toEqual([])
+    wait(1)
+    expect(faces()).toEqual(['face', 'back'])
+    expect(revealed()).toEqual(['reveal2'])
+    // 光があふれる見せ方より、短い。
+    expect(holdMs(2, 'plain', 'full')).toBeLessThan(holdMs(2, 'burst', 'full'))
+  })
+
+  it('レア以下の札は、止まらずにめくれる。光が立つことも無い', () => {
     for (let i = 0; i < 12; i++) {
       deal('common|rare')
       openPack()
       expect(document.querySelectorAll('.kv-deal__aura')).toHaveLength(0)
+      click(back(0))
+      click(back(1))
+      expect(faces()).toEqual(['face', 'face'])
+      expect(document.querySelectorAll('.kv-deal__blade')).toHaveLength(0)
+      expect(heard()).not.toContain('omen')
       cleanup()
     }
+  })
+
+  it('よい札をまとめてなぞると、順に待たせずに、重なって止まる。合図の音は 1 度だけで、最初の 1 枚から 1 秒で全部が表になる', () => {
+    const { onPick, onOpen } = deal('legend|epic|legend|epic')
+    openPack()
+    down(back(0), inCard(0), 'mouse')
+    move(inCard(3), 'mouse')
+    wait(0)
+    expect(faces()).toEqual(['hold', 'back', 'back', 'back'])
+    wait(SWEEP_MS * 3)
+    expect(faces()).toEqual(['hold', 'hold', 'hold', 'hold'])
+    up(inCard(3), 'mouse')
+    // 表が開ききる分（TURN_MS - EDGE_MS）だけ前には、どの札も開き始めている。
+    wait(FLIP_ALL_MS - (TURN_MS - EDGE_MS) - SWEEP_MS * 3)
+    expect(faces()).toEqual(['face', 'face', 'face', 'face'])
+    expect(heard().filter(cue => cue === 'omen')).toHaveLength(1)
+    expect(revealed().sort()).toEqual(['reveal2', 'reveal2', 'reveal3', 'reveal3'])
+    expect(onOpen).not.toHaveBeenCalled()
+    wait(GUARD_MS)
+    expect(stage()).toBe('open')
+    expect(onOpen).toHaveBeenCalledTimes(1)
+    expect(onPick).not.toHaveBeenCalled()
   })
 
   it('止まっている札をもう一度押すと、待たずに開く。光と音は 1 度だけ', () => {
@@ -514,11 +566,32 @@ describe('よい札', () => {
 describe('まとめてめくる', () => {
   const all = () => screen.getByRole('button', { name: 'まとめてめくる' })
 
-  it('袋を開ける前でも、残りが何枚でも、いっぺんに表になる。名乗りと音は、いちばんよい 1 枚の分だけ', () => {
-    const { onOpen, onPick } = deal('rare|epic|common|legend')
+  it('袋を開ける前でも、残りが何枚でも、いっぺんに表になる（よい札が無い時）。名乗りと音は、いちばんよい 1 枚の分だけ', () => {
+    const { onOpen, onPick } = deal('rare|common|plain|common')
     click(all())
     expect(faces()).toEqual(['face', 'face', 'face', 'face'])
     wait(SHOWN_MS)
+    expect(cries()).toEqual(['0:レア！'])
+    expect(revealed()).toEqual(['reveal1'])
+    expect(heard()).not.toContain('omen')
+    expect(onOpen).not.toHaveBeenCalled()
+    wait(GUARD_MS)
+    expect(onOpen).toHaveBeenCalledTimes(1)
+    wait(5000)
+    expect(revealed()).toEqual(['reveal1'])
+    expect(onPick).not.toHaveBeenCalled()
+  })
+
+  it('エピック以上が残っていれば、その札だけが、そろって短く止まってから開く。名乗りと音は、いちばんよい 1 枚の分だけ', () => {
+    const { onOpen, onPick } = deal('rare|epic|common|legend')
+    click(all())
+    expect(faces()).toEqual(['face', 'hold', 'face', 'hold'])
+    wait(EDGE_MS + finishHoldMs(3, 'full') - 1)
+    expect(faces()).toEqual(['face', 'hold', 'face', 'hold'])
+    expect(revealed()).toEqual([])
+    expect(heard().filter(cue => cue === 'omen')).toHaveLength(1)
+    wait(1)
+    expect(faces()).toEqual(['face', 'face', 'face', 'face'])
     expect(cries()).toEqual(['3:レジェンダリー！！'])
     expect(revealed()).toEqual(['reveal3'])
     expect(onOpen).not.toHaveBeenCalled()
@@ -527,6 +600,51 @@ describe('まとめてめくる', () => {
     wait(5000)
     expect(revealed()).toEqual(['reveal3'])
     expect(onPick).not.toHaveBeenCalled()
+    // 押してから選べるようになるまで、1 秒を超えない。
+    expect(EDGE_MS + finishHoldMs(3, 'full') + GUARD_MS).toBeLessThanOrEqual(1000)
+  })
+
+  it('そろって止まっている間に、もう一度押すと、待たずに全部開く。光と音は 1 度だけ', () => {
+    const { onOpen } = deal('epic|common|legend')
+    click(all())
+    wait(EDGE_MS + 20)
+    expect(faces()).toEqual(['hold', 'face', 'hold'])
+    click(all())
+    expect(faces()).toEqual(['face', 'face', 'face'])
+    wait(SHOWN_MS)
+    expect(revealed()).toEqual(['reveal3'])
+    wait(GUARD_MS)
+    expect(onOpen).toHaveBeenCalledTimes(1)
+    wait(5000)
+    expect(revealed()).toEqual(['reveal3'])
+    expect(heard().filter(cue => cue === 'jackpot')).toHaveLength(1)
+  })
+
+  it('そろって止まっている札を 1 枚だけ押すと、その札が先に開く。残りは、時間が来てから開いて、選べるようになる', () => {
+    const { onOpen, onPick } = deal('epic|common|legend')
+    click(all())
+    wait(EDGE_MS + 20)
+    click(slots()[2])
+    expect(faces()).toEqual(['hold', 'face', 'face'])
+    expect(revealed()).toEqual(['reveal3'])
+    wait(finishHoldMs(3, 'full'))
+    expect(faces()).toEqual(['face', 'face', 'face'])
+    wait(GUARD_MS)
+    expect(stage()).toBe('open')
+    expect(onOpen).toHaveBeenCalledTimes(1)
+    expect(revealed()).toEqual(['reveal3'])
+    expect(onPick).not.toHaveBeenCalled()
+  })
+
+  it('1 枚ずつめくって止まっている札がある時は、待たずに全部開く', () => {
+    deal('legend|epic|common', { showKey: keyWith(3, 'burst') })
+    openPack()
+    click(back(0))
+    wait(EDGE_MS + 20)
+    click(all())
+    expect(faces()).toEqual(['face', 'face', 'face'])
+    wait(SHOWN_MS)
+    expect(revealed()).toEqual(['reveal3'])
   })
 
   it('もうめくった札は、名乗り直さない', () => {
@@ -540,6 +658,98 @@ describe('まとめてめくる', () => {
     wait(SHOWN_MS)
     expect(cries()).toEqual(['1:レア！'])
     expect(revealed()).toEqual(['reveal1'])
+  })
+})
+
+describe('閉じた袋の先バレ', () => {
+  it('エピック以上が入った袋は、開ける前から、まわりに気配が立つことがある。袋が開くと消える', () => {
+    deal('common|epic|rare', { showKey: keyWithTell([0, 2, 1], 'aura') })
+    expect(stage()).toBe('sealed')
+    expect(packAuras()).toHaveLength(1)
+    expect(pack()).toHaveAttribute('data-tell', 'aura')
+    // 気配は、袋の絵とは別の層（袋の絵は、いつもの 1 枚のまま）。
+    expect(document.querySelectorAll('.kv-pack__art')).toHaveLength(1)
+    expect(packAuras()[0]).not.toHaveClass('kv-pack__art')
+    // 気配の真ん中は、袋の真ん中（袋を、同じ幅でぐるりと囲む）。
+    const px = (element: Element, key: 'left' | 'top' | 'width' | 'height') => parseFloat((element as HTMLElement).style[key])
+    expect(Math.abs(px(packAuras()[0], 'left') + px(packAuras()[0], 'width') / 2 - px(pack(), 'width') / 2)).toBeLessThanOrEqual(2)
+    expect(Math.abs(px(packAuras()[0], 'top') + px(packAuras()[0], 'height') / 2 - px(pack(), 'height') / 2)).toBeLessThanOrEqual(2)
+    expect(px(packAuras()[0], 'width')).toBeGreaterThan(px(pack(), 'width'))
+    wait(5000)
+    expect(heard()).toEqual([])
+    click(pack())
+    expect(stage()).toBe('tearing')
+    expect(packAuras()).toHaveLength(1)
+    wait(TEAR_MS)
+    expect(stage()).toBe('dealing')
+    expect(packAuras()).toHaveLength(0)
+    wait(dealBeats(3, 'full').end)
+    // どの札がよい札かは、袋からは分からない（札ごとの見せ方は、別に決まる）。
+    expect(faces()).toEqual(['back', 'back', 'back'])
+  })
+
+  it('エピック以上が入っていても、気配が立たない袋がある', () => {
+    for (const hand of ['common|epic|rare', 'legend|common']) {
+      deal(hand, { showKey: keyWithTell(hand === 'legend|common' ? [3, 0] : [0, 2, 1], 'plain') })
+      expect(stage()).toBe('sealed')
+      expect(packAuras()).toHaveLength(0)
+      expect(pack()).not.toHaveAttribute('data-tell')
+      cleanup()
+    }
+  })
+
+  it('エピック以上が 1 枚も入っていない袋に、気配が立つことは無い', () => {
+    for (let i = 0; i < 60; i++) {
+      deal(i % 2 ? 'common|rare|plain' : 'rare|rare|common|plain|rare')
+      expect(stage()).toBe('sealed')
+      expect(packAuras()).toHaveLength(0)
+      expect(pack()).not.toHaveAttribute('data-tell')
+      cleanup()
+    }
+  })
+
+  it('同じ袋は、開き直しても、描き直しても、同じ見せ方', () => {
+    for (const tell of ['aura', 'plain'] as const) {
+      const showKey = keyWithTell([3, 0], tell)
+      for (let i = 0; i < 3; i++) {
+        const { again } = deal('legend|common', { showKey })
+        expect(packAuras()).toHaveLength(tell === 'aura' ? 1 : 0)
+        again({ busy: true })
+        again()
+        expect(packAuras()).toHaveLength(tell === 'aura' ? 1 : 0)
+        cleanup()
+      }
+    }
+  })
+
+  it('図鑑が届くまでは、よさが分からないので、光らない', () => {
+    const cards = stand.cards
+    stand.cards = null
+    const { again } = deal('legend|common', { showKey: keyWithTell([3, 0], 'aura') })
+    expect(packAuras()).toHaveLength(0)
+    stand.cards = cards
+    again()
+    expect(packAuras()).toHaveLength(1)
+  })
+
+  it('動きが「控えめ」でも、気配は出る（止まった 1 枚）。「なし」では、袋そのものが無い', () => {
+    const showKey = keyWithTell([3, 0], 'aura')
+    stand.motion = 'reduced'
+    deal('legend|common', { showKey })
+    expect(packAuras()).toHaveLength(1)
+    cleanup()
+    stand.motion = 'off'
+    deal('legend|common', { showKey: keyWithTell([3, 0], 'aura') })
+    expect(stage()).toBe('open')
+    expect(packAuras()).toHaveLength(0)
+    expect(screen.queryByRole('button', { name: 'カードパックを開ける' })).toBeNull()
+  })
+
+  it('「まとめてめくる」で開けても、気配は残らない', () => {
+    deal('common|epic', { showKey: keyWithTell([0, 2], 'aura') })
+    expect(packAuras()).toHaveLength(1)
+    click(screen.getByRole('button', { name: 'まとめてめくる' }))
+    expect(packAuras()).toHaveLength(0)
   })
 })
 

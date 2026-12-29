@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { actorAt, checkCeiling, checkDrop, checkLine, chipStep, comboRoom, FACE, HEAD_BAR, INTENT_LINE, landingOf, lifeLook, LIFE_LINE, numberY, oddLineup, placeActors, type ActorView, type Place } from './places'
+import { actorAt, checkCeiling, checkDrop, checkLine, CHIP_TIGHT, chipStep, comboRoom, ETC_WIDTH, PLAN_SCALE_MIN, PLAN_SQUEEZE_MAX, planFit, statusFit, FACE, HEAD_BAR, INTENT_LINE, landingOf, lifeLook, LIFE_LINE, numberY, oddLineup, placeActors, type ActorView, type Place } from './places'
 
 const stage = { width: 1280, height: 720 }
 const view = (id: string, slot: number, bodyWidth = 90, over: Partial<ActorView> = {}): ActorView => ({
@@ -324,6 +324,71 @@ describe('landingOf（上の帯から来るレリックの光が着く所）', (
   })
 })
 
+describe('状態の印: そのキャラの幅に入らない時は、右の端を「etc…」にする', () => {
+  it('入る間は、今までどおり全部を並べる（多い時は、重ねて詰める）', () => {
+    expect(statusFit(0, 118)).toEqual({ shown: 0, step: 34, more: 0 })
+    expect(statusFit(3, 118)).toEqual({ shown: 3, step: 34, more: 0 })
+    // 4 個は、少し重ねれば入る。
+    expect(statusFit(4, 118)).toEqual({ shown: 4, step: 28, more: 0 })
+    expect(statusFit(7, 244)).toEqual({ shown: 7, step: 34, more: 0 })
+    expect(statusFit(10, 244)).toEqual({ shown: 10, step: 23, more: 0 })
+  })
+
+  it('詰めても入らない時は、入る数だけ出して、残りを「etc…」に隠す。「etc…」も入れて、幅を超えない', () => {
+    for (const width of [64, 90, 118, 150, 190, 244]) {
+      for (const lead of [0, 1]) {
+        for (let count = 1; count <= 16; count++) {
+          const fit = statusFit(count, width, lead)
+          const chips = fit.shown + lead
+          expect(fit.shown + fit.more, `${width} ${count}`).toBe(count)
+          if (fit.more === 0) {
+            // 全部出す時は、いちばん狭い間より詰めない。
+            if (chips > 1) expect(fit.step).toBeGreaterThanOrEqual(CHIP_TIGHT)
+            expect(chips <= 1 ? 32 : (chips - 1) * fit.step + 32).toBeLessThanOrEqual(Math.max(width, 32))
+            continue
+          }
+          // 「etc…」が出るのは、詰めても入らない時だけ。1 個だけを隠すことはしない（その場所に、その 1 個が入る）とは限らないが、必ず 1 個以上を隠す。
+          expect((count + lead - 1) * CHIP_TIGHT + 32).toBeGreaterThan(width)
+          expect(fit.more).toBeGreaterThan(0)
+          const used = (chips > 0 ? (chips - 1) * fit.step + 32 + 2 : 0) + ETC_WIDTH
+          if (width >= 32 + 2 + ETC_WIDTH) expect(used, `${width} ${count} ${lead}`).toBeLessThanOrEqual(width)
+        }
+      }
+    }
+    expect(statusFit(5, 118)).toEqual({ shown: 3, step: 23, more: 2 })
+    expect(statusFit(12, 244)).toEqual({ shown: 8, step: 24, more: 4 })
+  })
+})
+
+describe('頭上の予告: いくつあっても 1 行。幅を超える時は、字の間を詰める', () => {
+  it('入る時は、何もしない', () => {
+    expect(planFit(100, 6, 112)).toEqual({ squeeze: 0, scale: 1 })
+    expect(planFit(112, 6, 112)).toEqual({ squeeze: 0, scale: 1 })
+    expect(planFit(0, 0, 112)).toEqual({ squeeze: 0, scale: 1 })
+  })
+
+  it('超える時は、まず字と字の間を詰める（字幅は縮めない）', () => {
+    expect(planFit(124, 8, 112)).toEqual({ squeeze: 1.5, scale: 1 })
+    expect(planFit(136, 8, 112)).toEqual({ squeeze: 3, scale: 1 })
+    expect(planFit(144, 8, 112)).toEqual({ squeeze: 4, scale: 1 })
+    for (const natural of [113, 120, 130, 136, 144]) {
+      const fit = planFit(natural, 8, 112)
+      expect(natural - fit.squeeze * 8).toBeLessThanOrEqual(112)
+      expect(fit.squeeze).toBeLessThanOrEqual(PLAN_SQUEEZE_MAX)
+    }
+  })
+
+  it('間を上限まで詰めても入らない時だけ、字幅を縮める。下限より小さくはしない', () => {
+    const fit = planFit(170, 8, 112)
+    expect(fit.squeeze).toBe(PLAN_SQUEEZE_MAX)
+    expect(fit.scale).toBeLessThan(1)
+    expect((170 - fit.squeeze * 8) * fit.scale).toBeLessThanOrEqual(112)
+    expect(planFit(400, 8, 112)).toEqual({ squeeze: PLAN_SQUEEZE_MAX, scale: PLAN_SCALE_MIN })
+    // 詰められる間が無い（数が 1 つだけ）時も、縮めるだけで、下限を守る。
+    expect(planFit(130, 0, 112).scale).toBeGreaterThanOrEqual(PLAN_SCALE_MIN)
+  })
+})
+
 describe('頭上の「行動確認」が、上の帯に隠れない', () => {
   const DESK = { width: 1280, height: 720, compact: false }
   const PHONE = { width: 1558, height: 720, compact: true }
@@ -332,14 +397,10 @@ describe('頭上の「行動確認」が、上の帯に隠れない', () => {
     ? place.headY + drop - 6 - (lines * INTENT_LINE + checkLine(place.tag)) * place.tag
     : place.ground - (place.above - drop) - (LIFE_LINE + (row ? INTENT_LINE : 0) + checkLine(place.tag)) * place.tag
 
-  it('入ってはいけない所は、上の帯の下。右上の帯の下に頭が来る人はその下、隊の札が並ぶ時はその下', () => {
-    expect(checkCeiling({ headX: 300 }, DESK)).toBe(HEAD_BAR + 4)
-    expect(checkCeiling({ headX: 1000 }, DESK)).toBe(100)
-    expect(checkCeiling({ headX: 900 }, DESK)).toBe(HEAD_BAR + 4)
-    // 小さい画面は、右上の帯のボタンが大きい。
-    expect(checkCeiling({ headX: 1100 }, PHONE)).toBe(120)
-    expect(checkCeiling({ headX: 300, roof: 122 }, PHONE)).toBe(126)
-    expect(checkCeiling({ headX: 1100, roof: 122 }, PHONE)).toBe(126)
+  it('入ってはいけない所は、上の帯の下。隊の札が並ぶ時はその下（右上の帯は無くしたので、右の端の人も同じ）', () => {
+    expect(checkCeiling({})).toBe(HEAD_BAR + 4)
+    expect(checkCeiling({ roof: 40 })).toBe(HEAD_BAR + 4)
+    expect(checkCeiling({ roof: 122 })).toBe(126)
   })
 
   it('背の高い敵でも、予告が何行あっても、ボタンは入ってはいけない所より下に出る（足りない分だけ、頭上の物ごと下げる）', () => {
@@ -347,7 +408,7 @@ describe('頭上の「行動確認」が、上の帯に隠れない', () => {
       for (const headTop of [0, 20, 70, 140]) {
         const foe = view('e0', 0, 220, { demo: { stage: { bodyLeft: 18, bodyWidth: 220, headTop, centerY: 0.6 } } as ActorView['demo'] })
         const place = placeActors([view('hero0', 0), foe], size).get('e0')!
-        const ceiling = checkCeiling(place, size)
+        const ceiling = checkCeiling(place)
         for (const lines of [0, 1, 2, 3]) {
           const drop = checkDrop(place, ceiling, lines)
           expect(buttonTop(place, drop, lines), `${size.compact} ${headTop} ${lines}`).toBeGreaterThanOrEqual(ceiling)
@@ -366,7 +427,7 @@ describe('頭上の「行動確認」が、上の帯に隠れない', () => {
       const places = placeActors([...heroes, ...[0, 1, 2, 3].map(slot => view(`wisp${slot}`, 4 + slot, 100))], size)
       for (const slot of [0, 1, 2, 3]) {
         const place = places.get(`wisp${slot}`)!
-        const ceiling = checkCeiling(place, size)
+        const ceiling = checkCeiling(place)
         expect(place.above).toBeDefined()
         for (const row of [true, false]) expect(buttonTop(place, checkDrop(place, ceiling, 0, row), 0, row)).toBeGreaterThanOrEqual(ceiling)
       }

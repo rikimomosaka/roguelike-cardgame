@@ -6,7 +6,7 @@ import type { MotionLevel } from '../../presentation'
 import type { Luck } from '../fx/luck'
 import { createTimers } from '../ui/useTimers'
 import {
-  CRY_MS, dealBeats, EDGE_MS, GUARD_MS, holdMs, MEND_MS, SHOWN_MS, SPOT_MS, SWEEP_MS, TEAR_MS, type DealFace, type Omen,
+  CRY_MS, dealBeats, EDGE_MS, finishHoldMs, GUARD_MS, holdMs, MEND_MS, sharedHoldMs, SHOWN_MS, SPOT_MS, SWEEP_MS, TEAR_MS, type DealFace, type Omen,
 } from './packShow'
 import { markShow, seenShow } from './seen'
 
@@ -19,6 +19,8 @@ export type PackView = {
   faces: readonly DealFace[]
   /** 1 度止まってから開いた札（表は、横を向いた所から開く）。 */
   held: readonly number[]
+  /** 止まった札が、光をためる長さ（札ごと。止まらない札は 0）。 */
+  waits: readonly number[]
   /** 名乗っている札。字が重ならないように、いつも 1 枚だけ。 */
   cry: number | null
   /** ほかの札の光を引いて、目立たせている札。 */
@@ -34,8 +36,8 @@ export type PackCues = {
   dealt: () => void
   /** めくり始めた。 */
   flipped: () => void
-  /** 横を向いたまま止まって、ms の間、光をためる。 */
-  gathering: (index: number, ms: number) => void
+  /** 横を向いたまま止まって、ms の間、光をためる。alone = ほかに止まっている札が無い（重なった時は、音を重ねない）。 */
+  gathering: (index: number, ms: number, alone: boolean) => void
   /** 表が見えた。 */
   shown: (index: number) => void
 }
@@ -69,6 +71,8 @@ export class PackTable {
   private sweepAt = 0
   /** 止まっている札を開く拍（待たずに開く時に、取りやめる）。 */
   private readonly holds = new Map<number, () => void>()
+  /** 重なって止まっている札の中で、最初の 1 枚がめくれ始めた時刻。 */
+  private heldFrom = 0
   /** 選べるようになるまでの拍。 */
   private stopGuard: () => void = nothing
 
@@ -79,7 +83,7 @@ export class PackTable {
     const faces = Array.from({ length: count }, (_, index): DealFace => motion === 'off' || seenShow(this.cardKey(index)) ? 'face' : 'back')
     faces.forEach((face, index) => { if (face === 'face') this.begun.add(index) })
     const stage = faces.every(face => face === 'face') ? 'open' : seenShow(this.packKey) ? 'backs' : 'sealed'
-    this.view = { stage, faces, held: [], cry: null, spot: null }
+    this.view = { stage, faces, held: [], waits: faces.map(() => 0), cry: null, spot: null }
   }
 
   private get packKey() { return `${this.name}#pack` }
@@ -231,20 +235,28 @@ export class PackTable {
     this.begun.add(index)
     markShow(this.cardKey(index))
     const { motion, omens, cues } = this.plan
-    const hold = holdMs(this.luck(index), omens[index] ?? 'plain', motion)
+    // 溜めは、順に待たせずに重ねる。ほかの札が止まっている間にめくった札は、その分だけ短く止まる（続けて押しても、なぞっても、全体は長引かない）。
+    const now = performance.now()
+    const alone = this.holds.size === 0
+    if (alone) this.heldFrom = now
+    const hold = sharedHoldMs(holdMs(this.luck(index), omens[index] ?? 'plain', motion), now - this.heldFrom)
     cues.flipped()
     if (hold === 0) {
       this.patch({ faces: this.face(index, 'face') })
       this.timers.after(SHOWN_MS, () => this.shown(index))
       return
     }
-    this.patch({ faces: this.face(index, 'hold') })
-    const gather = this.timers.after(EDGE_MS, () => cues.gathering(index, hold))
+    this.patch({ faces: this.face(index, 'hold'), waits: this.waits([index], hold) })
+    const gather = this.timers.after(EDGE_MS, () => cues.gathering(index, hold, alone))
     const open = this.timers.after(EDGE_MS + hold, () => this.unfold(index))
     this.holds.set(index, () => {
       gather()
       open()
     })
+  }
+
+  private waits(indexes: readonly number[], ms: number): readonly number[] {
+    return this.view.waits.map((old, i) => indexes.includes(i) ? ms : old)
   }
 
   /** 止まっていた札が、表へ開く。 */
@@ -277,24 +289,47 @@ export class PackTable {
     this.stopGuard = this.timers.after(GUARD_MS, () => this.patch({ stage: 'open' }))
   }
 
-  /** 待たずに、残りを全部めくる。光と音は、残っていた中でいちばんよい札の分だけ。 */
+  /**
+   * 残りを全部めくる。光と音は、残っていた中でいちばんよい札の分だけ。
+   * 残りにエピック以上があれば、その札だけが、そろって短く止まってから、いっぺんに開く（1 枚ずつは待たせない）。
+   * 止まっている札がある時（止まっている間に、もう一度押した時も）は、待たずに全部開く。
+   */
   finish() {
-    const { stage, faces } = this.view
+    const { stage, faces, held } = this.view
     if (stage === 'open') return
-    const { cues } = this.plan
+    const { cues, motion } = this.plan
+    const stopped = faces.flatMap((face, index) => face === 'hold' ? [index] : [])
     this.timers.clear()
     this.holds.clear()
     this.remember()
     if (stage === 'sealed' || stage === 'tearing') cues.opened()
     const rest = faces.flatMap((face, index) => face === 'face' ? [] : [index])
     rest.forEach(index => this.begun.add(index))
-    this.patch({ stage: 'backs', faces: faces.map(() => 'face'), cry: null, spot: null })
     if (rest.length === 0) {
+      this.patch({ stage: 'backs', cry: null, spot: null })
       this.guard()
       return
     }
     cues.flipped()
     const best = rest.reduce((a, b) => this.luck(b) > this.luck(a) ? b : a)
-    this.timers.after(SHOWN_MS, () => this.shown(best))
+    const hold = stopped.length > 0 ? 0 : finishHoldMs(this.luck(best), motion)
+    if (hold === 0) {
+      this.patch({ stage: 'backs', faces: faces.map(() => 'face'), held: [...held, ...stopped], cry: null, spot: null })
+      this.timers.after(SHOWN_MS, () => this.shown(best))
+      return
+    }
+    const good = rest.filter(index => this.luck(index) >= 2)
+    this.patch({ stage: 'backs', faces: faces.map((_, index): DealFace => good.includes(index) ? 'hold' : 'face'), waits: this.waits(good, hold), cry: null, spot: null })
+    // 止まっている札は、1 枚ずつ押せば、その札だけ先に開く（press → unfold）。
+    good.forEach(index => this.holds.set(index, nothing))
+    this.timers.after(EDGE_MS, () => cues.gathering(best, hold, true))
+    this.timers.after(EDGE_MS + hold, () => {
+      // 先に押して開けた札は、ここでは開き直さない。
+      const still = good.filter(index => this.view.faces[index] === 'hold')
+      still.forEach(index => this.holds.delete(index))
+      this.patch({ faces: this.view.faces.map((face, index) => still.includes(index) ? 'face' : face), held: [...this.view.held, ...still] })
+      if (still.includes(best)) this.shown(best)
+      else if (this.leftover() === null) this.guard()
+    })
   }
 }

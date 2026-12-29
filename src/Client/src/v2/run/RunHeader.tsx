@@ -13,21 +13,28 @@ import { PixelNumber } from '../ui/PixelNumber'
 import { SeatFace } from '../ui/SeatFace'
 import { useDocked } from '../ui/useDocked'
 import { useStageSize } from '../ui/useStageSize'
-import { relicsShown } from './runLogic'
+import type { BattleTurn } from '../battle/battleModel'
+import { relicsAround } from './runLogic'
 
-/** レリックの並びに使える幅。ほかの物の残りなので、数字の桁や、押せる物の数で変わる。実際の幅を測る（測れるまでは、おおよその幅）。 */
+/** レリックの並びに使える幅と、帯の中での左の端。ほかの物の残りなので、数字の桁や、押せる物の数で変わる。実際の幅を測る（測れるまでは、おおよその幅）。 */
 function useRelicRoom(estimate: number) {
   const ref = useRef<HTMLDivElement>(null)
-  const [width, setWidth] = useState(estimate)
+  const [room, setRoom] = useState({ left: 0, width: estimate })
   useEffect(() => {
     const row = ref.current
     if (!row || typeof ResizeObserver === 'undefined') return
-    const watch = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width))
+    const watch = new ResizeObserver(([entry]) => {
+      const next = { left: row.offsetLeft, width: entry.contentRect.width }
+      setRoom(before => before.left === next.left && before.width === next.width ? before : next)
+    })
     watch.observe(row)
     return () => watch.disconnect()
   }, [])
-  return { ref, width }
+  return { ref, room }
 }
+
+/** 真ん中の「TURN N」が使う幅の半分（左右の空きも入れる）。見せ直している間は、「再生中」の分だけ広い。 */
+const TURN_HALF = { plain: 66, film: 104 } as const
 
 /** 自分で 1 秒ずつ進む時計。base（サーバーが数えた秒）が変わったら key で作り直す。 */
 function PlayClock({ base }: { base: number }) {
@@ -84,6 +91,8 @@ type Props = {
   /** 戦闘中は、戦っている主人公の今の HP。 */
   hp?: { current: number; max: number } | null
   inBattle?: boolean
+  /** 戦闘中: 帯の真ん中に「TURN N」を出す（今見せているターン。battle/BattleView.tsx が知らせる）。戦闘の外では出さない。 */
+  turn?: BattleTurn | null
   /** 並びの最後の、まだ出さないレリックの数（画面の中央で見せている途中の物）。 */
   heldRelics?: number
   /** デッキ・バックパックに入る物を、画面の中央で見せている途中（飛び立つまで、数を増やさない）。 */
@@ -98,7 +107,7 @@ type Props = {
   mapOpen?: boolean
 }
 
-export function RunHeader({ run, hp, inBattle, heldRelics = 0, heldDeck, heldPack, onHero, onDeck, onPack, onMenu, onMap, mapOpen = false }: Props) {
+export function RunHeader({ run, hp, inBattle, turn = null, heldRelics = 0, heldDeck, heldPack, onHero, onDeck, onPack, onMenu, onMap, mapOpen = false }: Props) {
   const stage = useStageSize()
   const current = hp?.current ?? run.currentHp
   const max = hp?.max ?? run.maxHp
@@ -106,9 +115,12 @@ export function RunHeader({ run, hp, inBattle, heldRelics = 0, heldDeck, heldPac
   // 金貨が飛んで来るのに合わせて数える。
   const gold = useCountUp(run.gold, 620, 400)
   const low = current > 0 && current / Math.max(1, max) <= 0.3
-  const { ref: relicRow, width: relicRoom } = useRelicRoom(stage.width - (inBattle ? 760 : 850))
+  const { ref: relicRow, room: relicRoom } = useRelicRoom(stage.width - (inBattle ? 760 : 850))
   const owned = heldRelics ? run.relics.slice(0, -heldRelics) : run.relics
-  const relics = owned.slice(0, relicsShown(owned.length, relicRoom))
+  // 真ん中に「TURN N」がある間は、レリックを、その左に入る分と、右へ続く分に分ける（字に重ねない）。
+  const half = turn ? turn.film ? TURN_HALF.film : TURN_HALF.plain : 0
+  const around = relicsAround(owned.length, relicRoom, turn ? { left: stage.width / 2 - half, right: stage.width / 2 + half } : null)
+  const relics = owned.slice(0, around.shown)
   /** 開いた時からある物は、飛んで来たようには見せない。 */
   const [settled] = useState(run.relics.length)
   const hidden = owned.length - relics.length
@@ -120,7 +132,6 @@ export function RunHeader({ run, hp, inBattle, heldRelics = 0, heldDeck, heldPac
     <header className="kv-head">
       <HeroFace run={run} onOpen={onHero} />
       <div className="kv-head__hp" role="group" aria-label={`HP ${current}/${max}`} data-low={low ? 'true' : undefined}>
-        <i className="kv-head__heart" aria-hidden="true" />
         <span className="kv-head__life" aria-hidden="true">
           <span className="kv-hp" data-low={low ? 'true' : undefined} style={{ '--kv-hp-ratio': Math.max(0, Math.min(1, current / Math.max(1, max))) } as CSSProperties} />
           <span className="kv-head__hpnum"><PixelNumber value={shownHp} dot={stage.compact ? 3 : 2} tone={low ? 'ruby' : 'white'} /><small className="kv-num">/{max}</small></span>
@@ -133,12 +144,23 @@ export function RunHeader({ run, hp, inBattle, heldRelics = 0, heldDeck, heldPac
         <Delta value={run.gold} />
       </div>
       <div ref={relicRow} className="kv-head__relics" role="group" aria-label="レリック">
-        {relics.map((id, index) => <RelicBadge key={`${id}:${index}`} relicId={id} size={32} className={index < settled ? 'kv-relic--settled' : undefined} />)}
+        {relics.slice(0, around.before).map((id, index) => <RelicBadge key={`${id}:${index}`} relicId={id} size={32} className={index < settled ? 'kv-relic--settled' : undefined} />)}
+        {/* 真ん中の「TURN N」をまたぐ空き（並びの間の 3px を引いた幅）。 */}
+        {around.gap > 0 && <span className="kv-head__gap" style={{ width: Math.max(0, around.gap - 3) }} aria-hidden="true" />}
+        {relics.slice(around.before).map((id, at) => {
+          const index = around.before + at
+          return <RelicBadge key={`${id}:${index}`} relicId={id} size={32} className={index < settled ? 'kv-relic--settled' : undefined} />
+        })}
         <span className="kv-head__dock" data-kv-dock="relics" aria-hidden="true" />
         {hidden > 0 && (
           <button type="button" className="kv-head__more" onClick={onDeck} aria-label={`ほかのレリック ${hidden} 個を見る`}>+{hidden}</button>
         )}
       </div>
+      {turn && (
+        <p className="kv-head__turn" data-film={turn.film ? 'true' : undefined} aria-label={turn.film ? `ターン ${turn.turn} の行動を見ています` : `ターン ${turn.turn}`}>
+          <span aria-hidden="true">{turn.film && <em>再生中</em>}<PixelNumber value="TURN" tone="gold" /><PixelNumber key={turn.turn} value={turn.turn} /></span>
+        </p>
+      )}
       {onMap
         ? (
           <button type="button" className="kv-head__btn kv-head__act" onClick={onMap} aria-pressed={mapOpen} aria-keyshortcuts="M" aria-label={`地図（第${run.currentAct}層）`}>

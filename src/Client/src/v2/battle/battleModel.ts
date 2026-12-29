@@ -15,6 +15,9 @@ import { skillLimit, skillText } from '../ui/labels'
 
 export type SkillId = 'tactical' | 'ultimate'
 
+/** 上の帯の真ん中に出すターン（run/RunHeader.tsx）。film = 行動の記録を見せ直している間（そのターンを出す）。 */
+export type BattleTurn = { turn: number; film: boolean }
+
 export type SkillView = {
   id: SkillId
   /** 戦技・奥義。 */
@@ -27,6 +30,8 @@ export type SkillView = {
   filled: number
   /** 使えない理由。使える時は null。 */
   reason: string | null
+  /** 種類の横に添える短い一言（行動確認で見ている敵の、決まったターンごとに使う技の「あと2ターン」「このターン」）。 */
+  note?: string
 }
 
 const KIND: Readonly<Record<SkillId, string>> = { tactical: '戦技', ultimate: '奥義' }

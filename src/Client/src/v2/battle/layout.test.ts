@@ -125,9 +125,10 @@ describe('そのほかの位置', () => {
       const under = field.ground + 10 + 62 * tag
       expect(Math.min(field.left.y, field.right.y)).toBeGreaterThanOrEqual(under)
       expect(field.pack.y + cell / 2).toBeLessThanOrEqual(field.left.y)
-      // 横に並べる時は、足元の窓の下に収まる。積む時は、左の端に沿う。
-      if (stage.compact) expect(field.pack.x + cell / 2).toBeLessThan(80)
-      else expect(field.pack.y - cell / 2).toBeGreaterThan(field.ground + 60)
+      // バックパックと、その上に積む品は、左の端に沿う（いちばん左の味方の外側）。
+      expect(field.pack.x + cell / 2).toBeLessThan(80)
+      // 広い画面は、エナジーの器を 26px 上げて、山札との間に「LOG」を挟む（battle.css）。バックパックは、上げた器に掛からない。
+      if (!stage.compact) expect(field.pack.y + cell / 2).toBeLessThanOrEqual(field.left.y - 26 + 4)
     }
   })
 

@@ -99,6 +99,8 @@ type Props = {
   subscribe?: BattleRoom['subscribe']
   /** ルーム: ターンが解決した。見せている 1 件が終わったら閉じる。 */
   called: boolean
+  /** 「前のターン」の記録（何が何を起こしたか）へ移る。見られない時（最初のターンなど）は null。 */
+  onTrace: (() => void) | null
 }
 
 export function ActionLog(props: Props) {
@@ -107,7 +109,7 @@ export function ActionLog(props: Props) {
   return doer ? <LogWindow {...props} people={people} doer={doer} /> : null
 }
 
-function LogWindow({ state: { turn }, scene, names: { accountId }, people, doer, seat, onDoer, onClose, projector, stage, top, whoIsAt, subscribe, called }: Props & { people: readonly Person[]; doer: Person }) {
+function LogWindow({ state: { turn }, scene, names: { accountId }, people, doer, seat, onDoer, onClose, projector, stage, top, whoIsAt, subscribe, called, onTrace }: Props & { people: readonly Person[]; doer: Person }) {
   const { participantId, actorInstanceId, face: { heroId } } = doer
   const [book, setBook] = useState(() => blank(actorInstanceId))
   if (book.who !== actorInstanceId) setBook(blank(actorInstanceId))
@@ -188,7 +190,8 @@ function LogWindow({ state: { turn }, scene, names: { accountId }, people, doer,
         else if (!id) onClose()
       }}>
       <header className="kv-record__head">
-        <h2 id="kv-log-title">行動の記録</h2>
+        <h2 id="kv-log-title">LOG<small>行動の記録</small></h2>
+        {onTrace && <button type="button" className="kv-btn kv-btn--small kv-record__trace" onClick={onTrace}>前のターン</button>}
         <div className="kv-record__topics" role="group" aria-label="だれの行動を見るか">
           {people.map(({ actorInstanceId: id, face }) => (
             <button key={id} type="button" aria-pressed={id === actorInstanceId} aria-label={face.name} onClick={() => onDoer(id)}><ActorFace face={face} /></button>
