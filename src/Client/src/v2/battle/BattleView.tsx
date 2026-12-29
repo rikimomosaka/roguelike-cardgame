@@ -19,6 +19,7 @@ import { USUAL, moodNow, setMood } from '../audio/mood'
 import { FxCanvas } from '../fx/FxCanvas'
 import type { PixelFx } from '../fx/pixelFx'
 import { themeOf } from '../ui/heroThemes'
+import { useKitOver } from '../ui/useKit'
 import { Toast } from '../ui/kv'
 import { useLessonArt } from '../ui/lessonArt'
 import { useKvSound, usePressQuietTip } from '../ui/kvHooks'
@@ -46,7 +47,7 @@ import { EchoClone } from './EchoClone'
 import { Flights } from './Flights'
 import { FloatMark } from './FloatMark'
 import type { Lane } from './floats'
-import { foeSkillsOf, type FoeSkill } from './foeSkills'
+import { FoeSkillBoard } from './FoeSkillBoard'
 import type { BattleGuide, GuideAction } from './guide'
 import { Hand, type HandGuest } from './Hand'
 import { hudSpot } from './hudSpots'
@@ -57,13 +58,13 @@ import { centerPose, fieldLayout, metricsOf, type Point, type Pose } from './lay
 import { PackShelf } from './PackShelf'
 import { foeOutlooksOf, outlookOf } from './outlook'
 import { packRow, type PackDrop } from './packRow'
-import { actorAt, bodyOf, comboRoom, numberY, oddLineup, placeActors, type ActorView, type Place } from './places'
+import { actorAt, bodyOf, checkCeiling, comboRoom, numberY, oddLineup, placeActors, type ActorView, type Place } from './places'
 import { findActor } from './playback'
 import { Projector } from './projector'
 import { RecordWindow } from './RecordWindow'
 import { battleSeats, characterOf, heroNameOf, waitingFor, type BattleCompany } from './seats'
 import { createStageFx } from './stageEffects'
-import { WATCH_LOCK, watchableOf, watchedSkills } from './takeover'
+import { deskLookOf, WATCH_LOCK, watchableOf, watchedFoeSkills, watchedSkills } from './takeover'
 import { TakeoverBar } from './TakeoverBar'
 import { useTakeover } from './useTakeover'
 import '../styles/battle.css'
@@ -86,7 +87,6 @@ type Props = {
 const NO_USES: Record<string, number> = {}
 const NO_FLOATS: readonly LiveFloat[] = []
 const NO_LINKS: readonly CoverLink[] = []
-const NO_SKILLS: ReadonlyMap<string, readonly FoeSkill[]> = new Map()
 /** HP がこの割合を下回ると、曲に鼓動が入って、速くなる。 */
 const DANGER = 0.3
 /** 手が止まってから、曲が静まるまで（続けてカードを使っている間は、鳴り続ける）。 */
@@ -327,18 +327,19 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   // 予約したアタックで減る HP は、予約している間だけ出す（ターンの解決を流している間・前の行動の記録を見ている間は、もう減り始めているので出さない）。
   const reserving = !film.state && playing !== 'turn'
   const foeMarks = useMemo(() => scene ? foeOutlooksOf(scene, reserving) : null, [reserving, scene])
-  // 敵の戦技・奥義（サーバーが送って来た時だけ。主人公の分は、左下のゲージと戦技・奥義のボタンが出す）。
-  const foeSkills = useMemo(() => {
-    if (!scene) return NO_SKILLS
-    const lists = [...scene.enemies, ...scene.allies.filter(actor => actor.definitionId !== 'hero')]
-      .map(actor => [actor.instanceId, foeSkillsOf(actor, scene.turn)] as const).filter(([, list]) => list.length > 0)
-    return lists.length > 0 ? new Map(lists) : NO_SKILLS
-  }, [scene])
-
-  // 行動確認で見ている人（戦場に映している状態の中の、その人）と、その人が主人公なら、そのキャラ。手元の道具の色と絵は、その人の物にする。
+  // 行動確認で見ている人（戦場に映している状態の中の、その人）と、その人が主人公なら、そのキャラ。
   const watchedActor = watch && scene ? findActor(scene, watch.actorId) : undefined
   const watchedHero = watch && board ? characterOf(board, watch.actorId) : null
-  const deskTheme = watchedHero ? themeOf(watchedHero) : theme
+  // 手元の道具の姿（エナジーの器・戦技と奥義の札・ゲージ・山・窓の枠と色）は、見ている人の物にする: 主人公はそのキャラの物、敵と味方にした敵は敵向けの物、
+  // 呼んだ仲間は、だれの物でもない元の物（takeover.ts の deskLookOf）。見ている間だけ、画面全体に着せ替える（解除で、自分の主人公の物へ戻る）。
+  const watchedSide = watch?.side
+  const watchedDefinition = watchedActor?.definitionId ?? ''
+  const deskLook = useMemo(
+    () => watchedSide ? deskLookOf({ side: watchedSide, definitionId: watchedDefinition }, watchedHero, units) : null,
+    [units, watchedDefinition, watchedHero, watchedSide])
+  const deskTheme = deskLook?.theme ?? theme
+  useKitOver(deskLook?.theme ?? null)
+  const foePlans = useMemo(() => taking && scene ? watchedFoeSkills(watchedActor, scene.turn) : [], [scene, taking, watchedActor])
 
   // コンボがつながるたびに光が弾け、3 つ以上から切れると、数字が砕ける。動かす人を替えて数が変わった時は、何もしない。
   // 行動確認の間は、見ている人のコンボ。流している間だけ弾ける（止めて前後へ移った時は、何もしない）。
@@ -666,7 +667,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
     // 「攻撃の基本」などの絵違いは、今見ている人の物で出す: ふだんは操作しているキャラ、行動確認の間は、見ている主人公。敵と、敵を呼んだ仲間の札は、その敵のドット絵で出す。
     <CardArtHeroProvider heroId={watchedHero ?? characterId}>
     <CardArtOwnerProvider owner={taking ? cardArtOwnerOf(watchedActor, { enemies, units }) : null}>
-      <section className="kv-battle" aria-label="戦闘" data-kind={kind} data-turn={showing ? 'show' : taking ? 'watch' : open ? 'mine' : 'wait'} data-over={state.outcome !== 'Pending' ? 'true' : undefined} data-reading={topic || watching ? 'true' : undefined} data-film={filming ? 'true' : undefined} data-take={watch ? watch.side === 'Enemy' ? 'enemy' : 'ally' : undefined} data-kv-escape={vial || taking ? 'true' : undefined} style={{ '--kv-ui': ui, '--kv-tag': tag, '--kv-record-top': `${recordTop}px` } as CSSProperties}
+      <section className="kv-battle" aria-label="戦闘" data-kind={kind} data-turn={showing ? 'show' : taking ? 'watch' : open ? 'mine' : 'wait'} data-over={state.outcome !== 'Pending' ? 'true' : undefined} data-reading={topic || watching ? 'true' : undefined} data-film={filming ? 'true' : undefined} data-take={watch ? watch.side === 'Enemy' ? 'enemy' : 'ally' : undefined} data-desk={deskLook?.kind} data-kv-escape={vial || taking ? 'true' : undefined} style={{ '--kv-ui': ui, '--kv-tag': tag, '--kv-record-top': `${recordTop}px` } as CSSProperties}
         onContextMenu={(event) => {
           if (!vial) return
           event.preventDefault()
@@ -695,8 +696,8 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
                   action={shown.action?.actorId === view.id ? actionText : null} words={floatsOf(view.id, 'head')}
                   cover={badges.get(view.id) ?? null} coverQuiet={!!vial || !!aim} outlook={outlook?.heroId === view.id && (!watch || watchedHero) ? outlook : null} foe={view.side === 'Enemy' ? foeMarks?.get(view.id) ?? null : null}
                   onPick={taking ? null : vial ? (selectable ? pick : null) : open && (view.side === 'Enemy' || alliesAlive > 1) ? pick : null}
-                  onTrace={traceable ? traceActor : null} skills={foeSkills.get(view.id) ?? null}
-                  onCheck={checkOf(view)} watched={watch?.actorId === view.id} />
+                  onTrace={traceable ? traceActor : null}
+                  onCheck={checkOf(view)} ceiling={checkCeiling(place, stage)} watched={watch?.actorId === view.id} />
               )
             })}
             {clone && cloned && home && (
@@ -728,7 +729,8 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
 
         {/* ここから下の手元の道具は、行動確認の間、見ている人の物を映す（table）。読めるが、使えない（lockedReason・各操作の入口）。 */}
         <ComboBadge state={table} combo={comboView(table, taking ? watchedActor : undefined)} room={comboSpace} stage={stage} />
-        <PowerConsole state={table} skills={deskSkills} stage={stage} theme={deskTheme} onSkill={castSkill} onTrace={traceable ? () => setTopic('gauge') : null} owner={taking ? watchedActor : undefined} />
+        <PowerConsole state={table} skills={deskSkills} stage={stage} theme={deskTheme} onSkill={castSkill} onTrace={traceable ? () => setTopic('gauge') : null} owner={taking ? watchedActor : undefined}
+          noGauge={taking && !watchedHero && deskSkills.length === 0} />
         <Pile id="draw" count={counts?.drawPileCount ?? table.drawPile.length} stage={stage} onOpen={counts ? undefined : openPile} />
         <Pile id="exhaust" count={counts?.exhaustPileCount ?? table.exhaustPile.length} stage={stage} onOpen={counts ? undefined : openPile} />
         <Pile id="discard" count={counts?.discardPileCount ?? table.discardPile.length} stage={stage} onOpen={counts ? undefined : openPile} />
@@ -741,10 +743,15 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
         <Hand cards={hand} guest={taking ? null : guest} energy={table.energy} stage={stage} arrivals={desk.arrivals} locked={!open || taking} onPlay={playCard} targetAt={targetAt} onAim={aimCard} />
         <Flights flights={shown.flights} state={scene} legend={legend !== null} />
 
-        <PackShelf bag={table.backpack} uses={table.potionUsesThisTurn ?? NO_USES} energy={table.energy} stage={stage} locked={lockedReason} activeId={vial?.id ?? null} flying={flying}
-          onOpen={taking ? undefined : openPack} onUse={drinkVial} mayGrab={mayGrab} actorAt={whoIsAt} onAim={takeAim} onGuest={setGuest} onDrop={dropItem} />
-        {watch && (
-          <TakeoverBar watch={watch} name={watchName} face={watchFace} hiddenHand={counts?.handCount ?? 0} onToggle={take.toggle} onRestart={take.restart} onBack={take.back} onForward={take.forward}
+        {/* バックパックは主人公の持ち物。行動確認で、敵・呼んだ仲間を見ている間は、出さない。 */}
+        {(!taking || watchedHero) && (
+          <PackShelf bag={table.backpack} uses={table.potionUsesThisTurn ?? NO_USES} energy={table.energy} stage={stage} locked={lockedReason} activeId={vial?.id ?? null} flying={flying}
+            onOpen={taking ? undefined : openPack} onUse={drinkVial} mayGrab={mayGrab} actorAt={whoIsAt} onAim={takeAim} onGuest={setGuest} onDrop={dropItem} />
+        )}
+        {/* 敵の戦技・奥義は、その敵の画面を見ている間だけ、READY の場所に並べる（頭上には出さない。あと何ターンかは、その人の画面で分かる）。 */}
+        {taking && foePlans.length > 0 && <FoeSkillBoard skills={foePlans} stage={stage} />}
+        {watch && deskLook && (
+          <TakeoverBar watch={watch} name={watchName} face={watchFace} desk={deskLook.kind} hiddenHand={counts?.handCount ?? 0} onToggle={take.toggle} onRestart={take.restart} onBack={take.back} onForward={take.forward}
             onRetry={take.retry} onClose={closeCheck} />
         )}
         <div className="kv-turnbar">

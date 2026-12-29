@@ -54,7 +54,10 @@ async function watchTurn(page: Page, actor: Locator, side: 'enemy' | 'ally') {
   await cards.first().hover()
   await expect(page.locator('.kv-hand__slot[data-raised]')).toHaveCount(1)
   await cards.first().click()
-  await expect(page.locator('.kv-packrow__bag')).toBeDisabled()
+  // 敵と、味方にした敵の画面は、敵向けの姿。主人公の持ち物（バックパック）は出さない。
+  await expect(page.locator('.kv-battle')).toHaveAttribute('data-desk', 'foe')
+  await expect(page.locator('html')).toHaveAttribute('data-kv-hero', 'foe')
+  await expect(page.locator('.kv-packrow')).toHaveCount(0)
   for (const key of ['1', 'q', 'w', 'e', 'a', 'm']) await page.keyboard.press(key)
   await expect.poll(ids).toEqual(start)
   await bar.getByRole('button', { name: '再生' }).click()

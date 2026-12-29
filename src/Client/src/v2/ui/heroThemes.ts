@@ -8,7 +8,7 @@ import type { Paint } from './pixelArt'
 export type Metal = { bright: Paint; light: Paint; mid: Paint; dark: Paint; deep: Paint }
 export type Gem = { shine: Paint; light: Paint; body: Paint; deep: Paint }
 /** エナジーの器の形。 */
-export type VesselShape = 'gem' | 'flame' | 'orb' | 'moon' | 'heart' | 'gale' | 'hex' | 'shield' | 'bat' | 'harp' | 'leaf' | 'harlequin' | 'flask'
+export type VesselShape = 'gem' | 'flame' | 'orb' | 'moon' | 'heart' | 'gale' | 'hex' | 'shield' | 'bat' | 'harp' | 'leaf' | 'harlequin' | 'flask' | 'thorn'
 
 export type HeroTheme = {
   id: string
@@ -202,6 +202,22 @@ const HEROES: Readonly<Record<string, Omit<HeroTheme, 'id'>>> = {
       ribbon: { light: '#F2B544', body: '#C07E28', deep: '#7D4A1C' }, vessel: 'flask', ink: '#A4DB3C',
       corner: ['.ooooo.', '..owo..', '..olo..', '.owlco.', 'owAAcdo', 'oAABBdo', '.ooooo.'],
     },
+  },
+}
+
+/**
+ * 敵向けの姿: 黒い石に深紅の縁、とげの輪の器（旧 UI の、敵の行動を見ている間の飾りと同じ色合い）。
+ * 行動確認で、敵と、味方にした敵（サモンカードで呼んだ敵）の画面を見ている間だけ着せる（battle/takeover.ts の deskLookOf）。主人公の表（themeOf）には入れない。
+ */
+export const FOE: HeroTheme = {
+  id: 'foe', tone: 'ruby', accent: 'violet', mark: 'bat', star: [5, 2], eyes: [70, 50],
+  kit: {
+    metal: { bright: '#FFD2D2', light: '#E2A0AA', mid: '#96405A', dark: '#561A34', deep: '#260A1A' },
+    gem: { shine: '#FFE9E4', light: '#FF8E84', body: '#E32B44', deep: '#7C0F2E' },
+    second: { shine: '#F4D6DC', light: '#6E4658', body: '#341828', deep: '#180914' }, aim: GEM.ash,
+    night: ['#3C0C1E', '#0C0308'], face: '#5C1228',
+    ribbon: { light: '#C7304A', body: '#8C1832', deep: '#4F0C22' }, vessel: 'thorn', ink: '#E32B44',
+    corner: ['o.....o', 'oo...oo', 'olo.olo', 'olcocdo', '.olcdo.', '..odo..', '...o...'],
   },
 }
 

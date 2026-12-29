@@ -1,6 +1,7 @@
 // src/Client/src/v2/battle/foeSkills.ts
 // 敵の戦技・奥義（CombatActorDto の gauge / gaugeMax / tacticalSkill / ultimateSkill）を、画面に出す形に直す。純粋関数だけ。
 // サーバーが送って来ない間（項目が無い・null）は、何も返さない（画面は、今までどおり何も出さない）。
+// 出す所は、行動確認でその敵の画面を見ている間の右下の一覧（FoeSkillBoard.tsx）と、ゲージ型だけ左下の札（takeover.ts の watchedSkills）。戦場の頭上には出さない。
 import type { CombatActorDto, EnemySkillDto } from '../../api/types'
 
 /** ゲージ型: 今のゲージ（計画後の残量）／要るゲージ（gaugeCost）。周期型: 何ターンごとか・次に発動するターン・あと何ターンか（0 = このターン）。 */
@@ -70,7 +71,7 @@ export function foeSkillsOf(
 /** 周期型の、あと何ターンか。 */
 export const turnsLeftText = (left: number): string => left <= 0 ? 'このターン' : `あと${left}ターン`
 
-/** 戦場の札に添える、短い数（予約済みは「このターン」、ゲージ型は「2/5」、周期型は「あと2ターン」）。 */
+/** 一覧の行に添える、短い数（予約済みは「このターン」、ゲージ型は「2/5」、周期型は「あと2ターン」）。 */
 export function meterText(skill: Pick<FoeSkill, 'meter' | 'planned'>): string {
   if (skill.planned) return 'このターン'
   const meter = skill.meter
@@ -92,15 +93,3 @@ export function meterLine(skill: Pick<FoeSkill, 'meter' | 'planned' | 'ready' | 
 
 /** 読み上げ用の 1 行（「奥義「業火」 このターン」）。 */
 export const foeSkillLabel = (skill: FoeSkill): string => [`${skill.kind}「${skill.name}」`, meterText(skill)].filter(Boolean).join(' ')
-
-/** 並びは毎回作り直されるので、中身で比べる（Actor の描き直しを減らす）。 */
-export function sameFoeSkills(a: readonly FoeSkill[] | null | undefined, b: readonly FoeSkill[] | null | undefined): boolean {
-  if (a === b) return true
-  if (!a || !b || a.length !== b.length) return (a?.length ?? 0) === 0 && (b?.length ?? 0) === 0
-  return a.every((skill, index) => {
-    const other = b[index]
-    return skill.key === other.key && skill.id === other.id && skill.description === other.description
-      && skill.planned === other.planned && skill.ready === other.ready
-      && meterText(skill) === meterText(other) && meterLine(skill) === meterLine(other)
-  })
-}

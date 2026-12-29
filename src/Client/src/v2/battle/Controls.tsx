@@ -73,9 +73,11 @@ type PowerProps = {
   onTrace: (() => void) | null
   /** この道具の持ち主（省くと、操作している主人公）。行動確認で、ほかの人の画面を見ている時に渡す。 */
   owner?: CombatActorDto
+  /** ゲージを出さない（行動確認で、ゲージを使う戦技・奥義を持たない敵や、呼んだ仲間の画面を見ている時）。 */
+  noGauge?: boolean
 }
 
-export function PowerConsole({ state, skills, stage, theme, onSkill, onTrace, owner }: PowerProps) {
+export function PowerConsole({ state, skills, stage, theme, onSkill, onTrace, owner, noGauge = false }: PowerProps) {
   const { energy, energyPerTurn, comboGauge } = state
   // 二色の玉の器は、今の位相の色を上にする（静だけ青が上）。転相のたびに半回りして、色が入れ替わる。
   const orb = theme.kit.vessel !== 'orb' ? undefined : (owner ?? heroOf(state))?.phase === 'calm' ? 'calm' : 'motion'
@@ -104,7 +106,7 @@ export function PowerConsole({ state, skills, stage, theme, onSkill, onTrace, ow
       <div className="kv-skills" role="group" aria-label="戦技と奥義" data-kv-sound="off">
         {skills.map(skill => <SkillButton key={skill.id} skill={skill} onUse={onSkill} onAim={setAimed} hotkey={owner ? undefined : skill.id === 'tactical' ? 'q' : 'w'} />)}
       </div>
-      <div className="kv-gauge" {...gaugeTip} role="meter" aria-label="ゲージ" aria-valuemin={0} aria-valuemax={COMBO_GAUGE_MAX} aria-valuenow={comboGauge}
+      {!noGauge && <div className="kv-gauge" {...gaugeTip} role="meter" aria-label="ゲージ" aria-valuemin={0} aria-valuemax={COMBO_GAUGE_MAX} aria-valuenow={comboGauge}
         data-spend={spend > 0 ? spend : undefined} aria-valuetext={spend > 0 ? `${comboGauge}（使うと${comboGauge - spend}）` : undefined}>
         <span className="kv-gauge__head" aria-hidden="true">
           ゲージ
@@ -117,7 +119,7 @@ export function PowerConsole({ state, skills, stage, theme, onSkill, onTrace, ow
           ))}
         </span>
         {onTrace && <button type="button" className="kv-gauge__trace" aria-label="ゲージの前のターンの記録" onClick={onTrace} />}
-      </div>
+      </div>}
     </div>
   )
 }

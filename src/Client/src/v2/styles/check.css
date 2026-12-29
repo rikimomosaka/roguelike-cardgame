@@ -1,46 +1,57 @@
 /* src/Client/src/v2/styles/check.css
-   行動確認（ほかの人の画面を見る。battle/TakeoverBar.tsx）と、戦場のキャラの頭上に積む物（battle/Actor.tsx の「行動確認」のボタン・敵の戦技と奥義の札）。
+   行動確認（ほかの人の画面を見る。battle/TakeoverBar.tsx）と、戦場のキャラの頭上の「行動確認」のボタン（battle/Actor.tsx）、
+   敵の画面を見ている間の、戦技と奥義の一覧（battle/FoeSkillBoard.tsx）。
    battle.css の後に読む。舞台の中なので、vw・vh と画面幅の @media は使わない。 */
 
-/* ---------------------------------------------------------- 戦場: 頭上の予告の上に積む物 */
+/* ---------------------------------------------------------- 戦場: 頭上の予告の上の「行動確認」 */
 
-/* 予告の枠（.kv-actor__over）の上の端から、上へ積む。高さは Actor.tsx の SKILL_LINE・CHECK_LINE と同じ（字とかばう印は、--kv-top の分だけ上へ上がる）。
-   奥の列の人（体力を頭の上に出す）は、枠の中に、そのまま並べる（data-flow）。 */
+/* 予告の枠（.kv-actor__over）の上の端から、上へ積む。高さは places.ts の checkLine と同じ（字とかばう印は、--kv-top の分だけ上へ上がる）。
+   奥の列の人（体力を頭の上に出す）は、枠の中に、そのまま並べる（data-flow）。敵の戦技・奥義は、ここには積まない（2026-12-29〜。見ている間の一覧へ移した）。 */
 .kv-actor__top { position: absolute; left: 50%; bottom: 100%; translate: -50% 0; display: grid; justify-items: center; gap: 0; width: max-content; }
 .kv-actor__top[data-flow] { position: static; translate: none; }
+/* 「行動確認」のある人の頭上の物は、ほかの人の予告・体力より手前に出す（隣の人の予告に隠れて、押せなくならないように）。
+   上の帯・右上のターンの帯・隊の札の下へ入る時は、Actor.tsx が、頭上の物ごと下げる（places.ts の checkDrop）。 */
+.kv-actor :is(.kv-actor__over, .kv-actor__under)[data-check] { z-index: 6; }
 
 /* 「行動確認」: 選んでいる人の頭上にだけ出る。戦場の物に重なるので、小さめに作る（小さい画面では、枠ごと --kv-tag 倍になる）。見ている間は「解除」になる。 */
 .kv-btn.kv-actor__check { min-height: 28px; margin-bottom: 4px; padding: 0 10px 2px; font-size: 14px; line-height: 1.2; letter-spacing: 0; animation: kv-stamp 180ms steps(4) both; }
-html[data-ui='v2'][data-compact] .kv-btn.kv-actor__check { min-height: 28px; padding: 0 10px 2px; }
+/* 小さい画面: 指で押せる高さと幅にする（--kv-tag 倍の後で、上の帯の小さなボタンと同じ 44px ほど）。 */
+html[data-ui='v2'][data-compact] .kv-btn.kv-actor__check { min-width: 76px; min-height: 34px; padding: 0 12px 2px; font-size: 15px; }
 /* 記録を見ている間・決着の後・だれかが札を使っている間は、出さない。 */
 .kv-battle:is([data-reading], [data-over]) .kv-actor__check { visibility: hidden; }
 
-/* 敵の戦技・奥義: 宝石（味方のゲージの目印と同じ。戦技 = 水晶、奥義 = 金）・名前・ゲージか次のターン。 */
-.kv-foeskill { display: flex; align-items: center; gap: 4px; height: 20px; margin-bottom: 2px; padding: 0 6px 0 4px; background: rgba(7, 10, 28, 0.62); box-shadow: 0 0 0 2px var(--kv-night); font-size: 14px; line-height: 20px; white-space: nowrap; color: var(--kv-text); cursor: help; }
-.kv-foeskill > i { flex: none; width: 14px; height: 14px; background: var(--kv-gem) center / 14px 14px no-repeat; image-rendering: pixelated; }
+/* ---------------------------------------------------------- 行動確認: 敵の戦技・奥義（右下。READY と AUTO の場所に、その敵の画面を見ている間だけ出す） */
+
+/* 置く所は、READY の窓（.kv-turnbox）と同じ。1 件 2 行: 印（戦技 = 水晶、奥義 = 金）・種類・名前と、いつ発動するか（ゲージか、あと何ターンか）。 */
+.kv-foeplan { position: absolute; z-index: 12; width: 0; height: 0; }
+.kv-foeplan > ul { position: absolute; left: 0; top: 0; display: grid; gap: 6px; width: 148px; margin: 0; padding: 0; list-style: none; }
+.kv-foeskill { display: grid; grid-template-columns: 14px minmax(0, 1fr); align-items: center; gap: 0 4px; padding: 2px 6px 4px 4px; background: rgba(7, 10, 28, 0.78); box-shadow: 0 0 0 2px var(--kv-night); font-size: 14px; line-height: 18px; white-space: nowrap; color: var(--kv-text); cursor: help; }
+.kv-foeskill > i { width: 14px; height: 14px; background: var(--kv-gem-crystal) center / 14px 14px no-repeat; image-rendering: pixelated; }
 .kv-foeskill[data-skill='ultimate'] > i { background-image: var(--kv-gem-gold); }
-.kv-foeskill__name { max-width: 112px; overflow: hidden; text-overflow: ellipsis; }
-.kv-foeskill > small { font-size: 14px; color: var(--kv-text-soft); }
-.kv-foeskill > .kv-digits { margin-left: 2px; }
+.kv-foeskill__name { display: flex; align-items: baseline; gap: 4px; min-width: 0; }
+.kv-foeskill__name > small { flex: none; font-size: 14px; color: var(--kv-text-soft); }
+.kv-foeskill__when { grid-column: 2; color: var(--kv-text-soft); }
 .kv-foeskill[data-due] { box-shadow: 0 0 0 2px var(--kv-gold); }
-.kv-foeskill[data-due] > small { color: var(--kv-gold-hi); }
-.kv-foeskill[data-planned] { background: rgba(96, 66, 6, 0.88); }
-.kv-foeskill[data-planned] > small { color: var(--kv-gold-hi); font-weight: 700; }
-.kv-actor[data-aim] .kv-foeskill { pointer-events: none; }
+.kv-foeskill[data-due] > .kv-foeskill__when { color: var(--kv-gold-hi); }
+.kv-foeskill[data-planned] { background: rgba(96, 66, 6, 0.9); }
+.kv-foeskill[data-planned] > .kv-foeskill__when { font-weight: 700; }
+html[data-compact] .kv-battle .kv-foeplan { scale: var(--kv-ui); --kv-fs-xs: 14px; --kv-fs-sm: 15px; --kv-fs-md: 16px; }
+.kv-battle[data-over] .kv-foeplan { visibility: hidden; }
 
 /* ---------------------------------------------------------- 行動確認: ほかの人の画面を見ている間 */
 
-/* 自分の旅の帯（デッキ・メニューなど）を隠し、同じ位置に再生と解除を置く。 */
+/* 自分の旅の帯（デッキ・メニューなど）を隠し、同じ位置に再生と解除を置く。
+   窓の縁・エナジーの器・戦技と奥義の札などの部品は、見ている人の姿に着せ替える（ui/useKit.ts の useKitOver。敵と、味方にした敵は、敵向けの姿 = data-desk='foe'）。 */
 .kv-run:has(> .kv-battle[data-take]) > .kv-head { display: none; }
 .kv-battle[data-take] .kv-hand[data-locked] .kv-hand__slot .kv-hand__card { filter: none; }
 .kv-take { position: absolute; z-index: 36; inset: 4px 12px auto; display: flex; align-items: center; gap: 18px; padding: 3px 10px;
   font-size: 18px; line-height: 1.2; white-space: nowrap; box-shadow: 0 0 0 2px var(--kv-gold-hi), 0 0 0 4px var(--kv-night); animation: kv-rise 160ms steps(4) both; }
-.kv-take[data-side='Enemy'] { box-shadow: 0 0 0 2px var(--kv-ruby-hi), 0 0 0 4px var(--kv-night); }
+.kv-take[data-desk='foe'] { box-shadow: 0 0 0 2px var(--kv-ruby-hi), 0 0 0 4px var(--kv-night); }
 .kv-take p { margin: 0; }
 .kv-take__who { flex: none; display: flex; align-items: center; gap: 8px; min-width: 0; }
 .kv-take__who > span { display: flex; align-items: baseline; gap: 2px; min-width: 0; }
 .kv-take__who b { max-width: 176px; overflow: hidden; font-weight: 400; text-overflow: ellipsis; color: var(--kv-gold-hi); }
-.kv-take[data-side='Enemy'] .kv-take__who b { color: var(--kv-ruby-hi); }
+.kv-take[data-desk='foe'] .kv-take__who b { color: var(--kv-ruby-hi); }
 .kv-take__who small { margin-left: 8px; padding: 1px 6px 2px; background: rgba(7, 10, 28, 0.62); font-size: 14px; color: var(--kv-text-soft); }
 .kv-take > .kv-reelbar { margin-left: 0; }
 .kv-take > .kv-reelbar > .kv-btn--key { min-width: 124px; }
@@ -50,12 +61,12 @@ html[data-ui='v2'][data-compact] .kv-btn.kv-actor__check { min-height: 28px; pad
 .kv-take__now small { overflow: hidden; font-size: inherit; text-overflow: ellipsis; }
 .kv-take__close { flex: none; min-width: 80px; margin-left: auto; }
 
-/* 見ている間: 戦場の四隅に、のぞき窓の角を出す（行動の記録の見せ直しと同じ形。味方は金、敵は赤）。 */
+/* 見ている間: 戦場の四隅に、のぞき窓の角を出す（行動の記録の見せ直しと同じ形。主人公と召喚キャラは金、敵向けの姿の間は赤）。 */
 .kv-battle[data-take]::after { content: ''; position: absolute; z-index: 12; left: 12px; right: 12px; top: 62px; bottom: 12px; pointer-events: none;
   --kv-corner: linear-gradient(var(--kv-gold-hi), var(--kv-gold-hi));
   background: var(--kv-corner) 0 0 / 34px 4px, var(--kv-corner) 0 0 / 4px 34px, var(--kv-corner) 100% 0 / 34px 4px, var(--kv-corner) 100% 0 / 4px 34px,
     var(--kv-corner) 0 100% / 34px 4px, var(--kv-corner) 0 100% / 4px 34px, var(--kv-corner) 100% 100% / 34px 4px, var(--kv-corner) 100% 100% / 4px 34px; background-repeat: no-repeat; }
-.kv-battle[data-take='enemy']::after { --kv-corner: linear-gradient(var(--kv-ruby-hi), var(--kv-ruby-hi)); }
+.kv-battle[data-desk='foe']::after { --kv-corner: linear-gradient(var(--kv-ruby-hi), var(--kv-ruby-hi)); }
 .kv-run[data-party] .kv-battle[data-take]::after { top: 112px; }
 
 /* ---------------------------------------------------------- 小さい画面（スマホ） */
