@@ -24,6 +24,9 @@ html[data-ui='v2'][data-compact] .kv-btn.kv-actor__check { min-height: 28px; pad
 .kv-foeskill > .kv-digits { margin-left: 2px; }
 .kv-foeskill[data-due] { box-shadow: 0 0 0 2px var(--kv-gold); }
 .kv-foeskill[data-due] > small { color: var(--kv-gold-hi); }
+.kv-foeskill[data-planned] { background: rgba(96, 66, 6, 0.88); }
+.kv-foeskill[data-planned] > small { color: var(--kv-gold-hi); font-weight: 700; }
+.kv-check__skill[data-planned] { box-shadow: inset 0 0 0 2px var(--kv-gold); background: rgba(96, 66, 6, 0.35); }
 .kv-actor[data-aim] .kv-foeskill { pointer-events: none; }
 
 /* ---------------------------------------------------------- 行動確認の画面 */

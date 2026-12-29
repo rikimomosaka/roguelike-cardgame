@@ -1,4 +1,4 @@
-// 選んでいる人の「行動確認」から、その人の画面を開いて戻る所と、敵の戦技・奥義の表示（想定の DTO を流し込む）。
+// 選んでいる人の「行動確認」から、その人の画面を開いて戻る所と、敵の戦技・奥義の表示（サーバーの DTO を流し込む）。
 // 戦闘の画面と進行役は本物。差し替えるのは、サーバーとのやり取り・図鑑・音だけ。
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -42,15 +42,16 @@ vi.mock('../ui/kvHooks', async original => {
 const mocked = vi.mocked(api)
 
 const SNAPSHOT = { run: { characterId: 'default', deck: [], relics: [] } } as unknown as RunSnapshotDto
-const SKILLS: EnemySkillDto[] = [
-  { kind: 'technique', name: '粘液の壁', description: '自身に[N:6]ブロック。', mode: 'gauge', gauge: 2, gaugeMax: 5 },
-  { kind: 'ultimate', name: '大津波', description: '敵全体に[N:12]アタック。', mode: 'turnCycle', cycleTurns: 3, nextTurn: 3 },
-]
-/** 2 ターン目。敵は 2 体で、狙っているのは 1 体目（スライム）。foeSkills = 1 体目に流し込む、想定の戦技・奥義。 */
-function battle(over: Partial<BattleStateDto> = {}, foeSkills?: EnemySkillDto[] | null): BattleStateDto {
+const SKILLS = {
+  gauge: 2, gaugeMax: 10,
+  tacticalSkill: { name: '粘液の壁', description: '自身に[N:6]ブロック。', triggerKind: 'gauge', triggerText: 'ゲージ5で使用', gaugeCost: 5, periodTurns: null, firstTurn: null, effects: [], planned: false, ready: false, nextTurn: null, turnsRemaining: null } as EnemySkillDto,
+  ultimateSkill: { name: '大津波', description: '敵全体に[N:12]アタック。', triggerKind: 'turnCycle', triggerText: '3ターンごとに使用', gaugeCost: null, periodTurns: 3, firstTurn: 3, effects: [], planned: false, ready: false, nextTurn: 3, turnsRemaining: 1 } as EnemySkillDto,
+}
+/** 2 ターン目。敵は 2 体で、狙っているのは 1 体目（スライム）。foeSkills = 1 体目に流し込む戦技・奥義（null は両方 null）。 */
+function battle(over: Partial<BattleStateDto> = {}, foeSkills?: typeof SKILLS | null): BattleStateDto {
   const base = state({
     turn: 2, actionRevision: 7, comboGauge: 4,
-    enemies: [actor('e1', { definitionId: 'slime', currentHp: 12, statuses: { weak: 2 }, ...(foeSkills === undefined ? {} : { skills: foeSkills }) }), actor('e2', { definitionId: 'bat', slotIndex: 1 })],
+    enemies: [actor('e1', { definitionId: 'slime', currentHp: 12, statuses: { weak: 2 }, ...(foeSkills === undefined ? {} : foeSkills ?? { gauge: null, gaugeMax: null, tacticalSkill: null, ultimateSkill: null }) }), actor('e2', { definitionId: 'bat', slotIndex: 1 })],
     hand: [card('h1', { cardDefinitionId: 'slash' })], drawPile: [card('d1', { cardDefinitionId: 'slash' }), card('d2', { cardDefinitionId: 'guard' })],
     discardPile: [card('x1', { cardDefinitionId: 'guard' })], ...over,
   })
@@ -223,15 +224,15 @@ describe('敵の行動確認', () => {
 })
 
 describe('敵の戦技・奥義', () => {
-  it('届いていない間（項目が無い・null・空）は、戦場に何も出さない', async () => {
-    for (const none of [undefined, null, []]) {
+  it('届いていない間（項目が無い・null）は、戦場に何も出さない', async () => {
+    for (const none of [undefined, null]) {
       await open({ current: battle({}, none) })
       expect(all('.kv-foeskill')).toHaveLength(0)
       cleanup()
     }
   })
 
-  it('想定の DTO が届くと、その敵の頭上に、名前と、ゲージ・次のターンが出る。持たない敵には出ない', async () => {
+  it('DTO が届くと、その敵の頭上に、名前と、ゲージ・次のターンが出る。持たない敵には出ない', async () => {
     await open({ current: battle({}, SKILLS) })
     const tags = all('.kv-actor[data-actor-id="e1"] .kv-foeskill')
     expect(tags.map(tag => [tag.dataset.skill, tag.getAttribute('aria-label'), tag.dataset.due ?? 'no'])).toEqual([
@@ -241,10 +242,22 @@ describe('敵の戦技・奥義', () => {
     expect(all('.kv-actor[data-actor-id="hero"] .kv-foeskill')).toHaveLength(0)
   })
 
-  it('発動するターン・ゲージが貯まった時は、印を付ける', async () => {
-    await open({ current: battle({ turn: 3 }, [{ ...SKILLS[0], gauge: 5 }, SKILLS[1]]) })
-    expect(all('.kv-foeskill').map(tag => [tag.getAttribute('aria-label'), tag.dataset.due])).toEqual([
-      ['戦技「粘液の壁」 5/5', 'true'], ['奥義「大津波」 このターン', 'true'],
+  it('planned（このターン予約済み）は「このターン」と強調し、印を付ける', async () => {
+    const planned = {
+      ...SKILLS, gauge: 0,
+      tacticalSkill: { ...SKILLS.tacticalSkill, planned: true },
+      ultimateSkill: { ...SKILLS.ultimateSkill, planned: true, ready: true, nextTurn: 3, turnsRemaining: 0 },
+    }
+    await open({ current: battle({ turn: 3 }, planned) })
+    expect(all('.kv-foeskill').map(tag => [tag.getAttribute('aria-label'), tag.dataset.due, tag.dataset.planned, tag.textContent])).toEqual([
+      ['戦技「粘液の壁」 このターン', 'true', 'true', '粘液の壁このターン'],
+      ['奥義「大津波」 このターン', 'true', 'true', '大津波このターン'],
+    ])
+    press('スライムの行動確認')
+    await pass(50)
+    const part = within(sheet()).getByLabelText('ゲージと戦技・奥義')
+    expect([...part.querySelectorAll<HTMLElement>('.kv-check__skill')].map(row => [row.dataset.planned, row.textContent?.includes('このターン発動する。')])).toEqual([
+      ['true', true], ['true', true],
     ])
   })
 

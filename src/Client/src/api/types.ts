@@ -478,27 +478,44 @@ export type CombatActorDto = {
   intent: IntentDto | null
   /** 操作する主人公によって異なる場合だけ、サーバーで計算した敵の予告。 */
   intentByMember?: Record<string, IntentDto>
-  /** 敵の戦技・奥義（持たない敵・送らないサーバーでは、無いか空。画面は、ある時だけ出す。読むのは v2/battle/foeSkills.ts）。 */
-  skills?: EnemySkillDto[] | null
+  /** 敵のゲージ（計画後の残量）と上限。味方・旧Move敵は null/省略。 */
+  gauge?: number | null
+  gaugeMax?: number | null
+  /** 敵の戦技・奥義（持たない敵は null/省略。読むのは v2/battle/foeSkills.ts）。 */
+  tacticalSkill?: EnemySkillDto | null
+  ultimateSkill?: EnemySkillDto | null
 }
 
 /**
- * 敵の戦技・奥義 1 件。ボス・中ボスは、戦技と奥義の両方を持てる。
- * ゲージ型（mode = gauge）は gauge が gaugeMax に届くと発動して、ゲージを使う。周期型（mode = turnCycle）は cycleTurns ターンごとに発動する。
+ * 敵の戦技・奥義 1 件（サーバーの EnemySkillDto そのまま。戦闘の enemies[] と図鑑の両方で同じ形）。
+ * triggerKind = gauge は gaugeCost 分のゲージで使用、turnCycle は periodTurns ターンごとに使用。
+ * planned = このターンに予約済み（強調表示はこれ）、ready = 今のゲージで支払える。
+ * nextTurn / turnsRemaining は周期型だけ（予約中は現在ターンと 0）。図鑑では planned/ready/nextTurn/turnsRemaining は null。
  */
 export type EnemySkillDto = {
-  /** technique = 戦技、ultimate = 奥義。 */
-  kind: 'technique' | 'ultimate'
   name: string
-  /** 説明の文（カードの説明と同じ書き方）。 */
-  description?: string | null
-  mode: 'gauge' | 'turnCycle'
-  /** ゲージ型: 今のゲージと、発動に要るゲージ。 */
-  gauge?: number | null
-  gaugeMax?: number | null
-  /** 周期型: 何ターンごとか（例 3）と、次に発動するターンの番号（BattleStateDto.turn と同じ数え方）。 */
-  cycleTurns?: number | null
-  nextTurn?: number | null
+  description: string
+  triggerKind: 'gauge' | 'turnCycle'
+  /** 「ゲージ4で使用」「3ターンごとに使用」などの生成文。 */
+  triggerText: string
+  gaugeCost: number | null
+  periodTurns: number | null
+  firstTurn: number | null
+  effects: EnemySkillEffectDto[]
+  planned: boolean | null
+  ready: boolean | null
+  nextTurn: number | null
+  turnsRemaining: number | null
+}
+
+export type EnemySkillEffectDto = {
+  action: string
+  scope: string
+  side: string | null
+  amount: number
+  amountSource: string | null
+  amountScalePercent: number | null
+  statusChanges: { name: string; amount: number }[]
 }
 
 export type PackPosition = { x: number; y: number; rotation?: number }
@@ -1030,6 +1047,9 @@ export type EnemyCatalogEntryDto = {
   tier?: EnemyTier
   /** 図鑑用のキャラクター説明。 */
   description?: string | null
+  /** 敵の戦技・奥義（未設定は null）。 */
+  tacticalSkill?: EnemySkillDto | null
+  ultimateSkill?: EnemySkillDto | null
 }
 
 export type UnitCatalogEntryDto = {

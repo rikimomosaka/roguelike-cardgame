@@ -111,11 +111,11 @@ function Profile({ check, face, turn }: { check: Check; face: Face; turn: number
 /** 敵の戦技・奥義 1 つ: 名前、ゲージ（今/要る数）か次に発動するターン、説明。 */
 function FoeSkillRow({ skill, text }: { skill: FoeSkill; text: (value: string) => ReactNode }) {
   const { meter } = skill
-  const due = meter !== null && (meter.mode === 'gauge' ? meter.now >= meter.max : meter.left <= 0)
+  const due = skill.planned || skill.ready || (meter !== null && (meter.mode === 'gauge' ? meter.now >= meter.max : meter.left <= 0))
   return (
-    <div className="kv-check__skill" data-skill={skill.id} data-due={due ? 'true' : undefined}>
-      <p><i aria-hidden="true" /><small>{skill.kind}</small><b>{skill.name}</b>{meter && <span>{meter.mode === 'gauge' ? `ゲージ ${meterText(meter)}` : meterText(meter)}</span>}</p>
-      {meter && <p className="kv-check__text kv-muted">{meterLine(meter)}</p>}
+    <div className="kv-check__skill" data-skill={skill.id} data-due={due ? 'true' : undefined} data-planned={skill.planned ? 'true' : undefined}>
+      <p><i aria-hidden="true" /><small>{skill.kind}</small><b>{skill.name}</b>{(meter || skill.planned) && <span>{!skill.planned && meter?.mode === 'gauge' ? `ゲージ ${meterText(skill)}` : meterText(skill)}</span>}</p>
+      {(meter || skill.planned || skill.triggerText) && <p className="kv-check__text kv-muted">{meterLine(skill)}</p>}
       {skill.description && <p className="kv-check__text">{text(skill.description)}</p>}
     </div>
   )

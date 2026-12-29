@@ -261,16 +261,17 @@ const topOf = (skills: number, check: boolean) => skills * SKILL_LINE + (check ?
 function FoeSkillTag({ skill }: { skill: FoeSkill }) {
   const { meter } = skill
   const tip = useTooltipTarget(useMemo(() => ({
-    name: `${skill.kind}「${skill.name}」`, statusLine: meterText(meter) ? `(${meterText(meter)})` : undefined,
-    desc: [skill.description, meterLine(meter)].filter(Boolean).join('\n'),
-  }), [meter, skill.description, skill.kind, skill.name]))
-  const due = meter !== null && (meter.mode === 'gauge' ? meter.now >= meter.max : meter.left <= 0)
+    name: `${skill.kind}「${skill.name}」`, statusLine: meterText(skill) ? `(${meterText(skill)})` : undefined,
+    desc: [skill.description, meterLine(skill)].filter(Boolean).join('\n'),
+  }), [skill]))
+  const due = skill.planned || skill.ready || (meter !== null && (meter.mode === 'gauge' ? meter.now >= meter.max : meter.left <= 0))
   return (
-    <span className="kv-foeskill" data-skill={skill.id} data-due={due ? 'true' : undefined} {...tip} role="img" aria-label={foeSkillLabel(skill)}>
+    <span className="kv-foeskill" data-skill={skill.id} data-due={due ? 'true' : undefined} data-planned={skill.planned ? 'true' : undefined} {...tip} role="img" aria-label={foeSkillLabel(skill)}>
       <i aria-hidden="true" />
       <span className="kv-foeskill__name">{skill.name}</span>
-      {meter?.mode === 'gauge' && <PixelNumber key={meter.now} value={`${meter.now}/${meter.max}`} tone="gold" />}
-      {meter?.mode === 'cycle' && <small>{meterText(meter)}</small>}
+      {skill.planned ? <small>このターン</small>
+        : meter?.mode === 'gauge' ? <PixelNumber key={meter.now} value={`${meter.now}/${meter.max}`} tone="gold" />
+        : meter?.mode === 'cycle' ? <small>{meterText(skill)}</small> : null}
     </span>
   )
 }
