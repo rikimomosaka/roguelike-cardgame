@@ -4,7 +4,7 @@ import { renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { heroMotions, type HeroAtlas } from '../../presentation/assets'
 import { MARKS } from '../fx/marks'
-import { NIGHT, TONE } from '../fx/plot'
+import { NIGHT, pack, TONE } from '../fx/plot'
 import { BADGE_PIXELS } from './badgePixels'
 import { drawBadge } from './badges'
 import { atlasOf, brandishOf, heroSheet, standSheet } from './heroSheets'
@@ -145,12 +145,43 @@ describe('エナジーとパックのバッジ', () => {
     for (const color of TONE.azure) expect(low).not.toContain(color)
   })
 
-  it('羽根を除いたシルヴィの小盾は丸く、泡を除いたアルルの瓶は縦長', () => {
+  it.each([37, 40])('セラの刀は %i 角でも銀刃の背が全長で緋に続き、残光の芯が交差の前後で一直線', size => {
+    const kit = themeOf('default').kit
+    const pixels = dots(drawBadge(kit, size))
+    const red = pack(kit.gem.body)
+    const crossing = size === 40 ? 20 : 18
+    // 切っ先から鍔の直前まで。銀の左隣の緋が、前の行の緋と少なくとも1列で重なる。
+    const last = size === 40 ? 30 : 28
+    for (let y = 3; y <= last; y++) {
+      const row = pixels.subarray(y * size, (y + 1) * size)
+      const silver = row.findIndex(c => c === TONE.silver[0] || c === TONE.silver[1])
+      expect(row[silver - 1], `背 y=${y}`).toBe(red)
+      const start = row.indexOf(red)
+      expect(row.subarray(start, silver).every(c => c === red)).toBe(true)
+      if (y > 3) expect(pixels.subarray((y - 1) * size + start, (y - 1) * size + silver)).toContain(red)
+      // 実体とその影に隠れる3行を除き、青白い芯は x = y の上にある。
+      if (y < crossing || y > crossing + 2) expect(row[y], `残光 y=${y}`).toBe(TONE.azure[0])
+    }
+  })
+
+  it.each([37, 40])('シルヴィの %i 角の三日月は右に開き、銀の上下の先の間から青緑の羽根が伸びる', size => {
+    const pixels = dots(drawBadge(themeOf('guardian_sylvie').kit, size))
+    const right = (top: number, bottom: number) => pixels.filter((_, i) => {
+      const y = Math.floor(i / size) / size
+      return i % size >= size * 0.8 && y >= top && y < bottom
+    })
+    expect(right(0, 0.2).some(c => TONE.silver.includes(c))).toBe(true)
+    expect(right(0.2, 0.4).some(c => TONE.teal.includes(c))).toBe(true)
+    // 羽根の下縁と月の下端に挟まれた開口部。中央から下へ高さの1/8は透明。
+    expect(right(0.5, 0.625).every(c => !c)).toBe(true)
+    expect(right(0.65, 1).some(c => TONE.silver.includes(c))).toBe(true)
+  })
+
+  it('泡を除いたアルルの瓶は縦長', () => {
     const span = (line: string) => line.replace(/^\.+|\.+$/g, '').length
     const height = (rows: readonly string[]) => span(rows.map(row => row[20]).join(''))
-    const { gale, flask } = BADGE_PIXELS
-    // 羽根は左上に、瓶の外の泡は上半分にある。
-    expect(span(gale[20])).toBe(height(gale))
+    const { flask } = BADGE_PIXELS
+    // 瓶の外の泡は上半分にある。
     expect(Math.max(...flask.slice(20).map(span))).toBeLessThan(height(flask))
   })
 

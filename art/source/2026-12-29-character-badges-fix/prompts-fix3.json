@@ -1,0 +1,61 @@
+{
+  "method": "OpenAI ImageGen (built-in)",
+  "transparent_background": true,
+  "calls": 1,
+  "seconds": 39.614,
+  "prompt": "Use case: stylized-concept\nAsset type: a single transparent landscape 2:1 sprite sheet with exactly two original JRPG pixel art inventory glyphs, centered side by side in equal square cells, aligned, same scale and pixel grid, transparent gutters and margins. No words, numbers, labels, backgrounds, boxes, borders, ground plane or shadows outside the objects.\nPrimary request: two alternative renditions of one icon for a nimble wind acrobat: a big, bold, thick silver crescent moon with a single smaller windblown TURQUOISE FEATHER attached. Each is a single joined silhouette. The entire object IS the crescent and feather. Both must be instantly legible at 37 pixels. The dominant moon is bright icy silver and moon-white with lavender-blue facets. Give it two long sharp curving horns reaching to the right, with an OBVIOUS VERY DEEP open bite of negative space (fully transparent) between tips. Dramatically curved asymmetrical silhouette. The secondary feather is distinctly smaller, bright saturated teal with mint highlights and dark teal shadows, central quill and a few bold notches. Let it project outside the crescent contour. A broad calm patch of color at the very center where the feather and moon meet, for a later digit overlay, but no digits.\nLeft cell: upright fat C-shaped silver crescent open towards the RIGHT. The feather starts at the lower left inside of the curve and sweeps diagonally across the fat waist till it points up and out to upper RIGHT against the empty sky. Clear open space below feather, well above lower moon horn.\nRight cell: silver crescent tilted, mouth opens upper RIGHT, both tips elegant and pointed. A swept mint-and-turquoise feather like a swift's wing sprouts from its back and trails off to upper LEFT, behind the thick moon. Clear transparent space between the horns.\nStyle: beautifully crafted 16-bit fantasy pixel art, chunky pixel clusters, crisp stepped contours with UNBROKEN nearly black midnight navy outline, brilliant small specular highlights, contrast, light from upper left. Limited flat colors #070A1C, #FFFFFF, #E3EAFF, #A9B7E6, #5F6DAF, #EFFFFC, #9CF2E2, #27BFB2, #12666F. Both occupy 85% of their cells. NO shield, no circular disc, no ring, no filled background, no crest backing, no studs, no medallion, no gems, no star, no extra objects, no particles, no floating details, no glow. Fully transparent background.",
+  "base": "776bad16dfa4ed53f6c21a154ba5e1bfe5d71e2a",
+  "sheet": "sheet-03.png",
+  "selectionSheet": "selection-sheet-fix3.png",
+  "candidateSheet": "candidates-fix3-40.png",
+  "selectedSheet": "badges-fix3-40.png",
+  "selected": [
+    "03A",
+    "07A"
+  ],
+  "notes": "番号は今回の候補内。候補と採用の画像は記載順に左から各40角、通常色。03A は sheet-02.png に由来する起点の flame を直接修整。07 は sheet-03.png の左右でアルファが120を超える画素の範囲を測定。sourceBounds は左・上・右・下（右と下を含まない）。resizeArea で面積平均し、アルファ96で二値化。青緑と銀を色差と明度で振り分けた後、月の先と内側、羽軸、数字の下を整え、40角と37角の両方で外周を閉じた。使い切りは全て同じ役割表。",
+  "candidates": [
+    {
+      "id": "03A",
+      "name": "残光剣士セラ",
+      "character": "default",
+      "vessel": "flame",
+      "source": "src/Client/src/v2/ui/badgePixels.ts@776bad16",
+      "method": "現行画素修整。緋の背を切っ先から鍔まで通し、青い刀の光の芯を x = y に合わせた。生成なし。"
+    },
+    {
+      "id": "07A",
+      "name": "軽業傭兵シルヴィ",
+      "character": "guardian_sylvie",
+      "vessel": "gale",
+      "motif": "右に開く銀の月、右上に伸びる青緑の羽根",
+      "sourceBounds": [
+        57,
+        85,
+        809,
+        845
+      ],
+      "sampleSize": [
+        38,
+        38
+      ]
+    },
+    {
+      "id": "07B",
+      "name": "軽業傭兵シルヴィ",
+      "character": "guardian_sylvie",
+      "vessel": "gale",
+      "motif": "右上に開く銀の月、左に流れる羽根",
+      "sourceBounds": [
+        900,
+        73,
+        1718,
+        834
+      ],
+      "sampleSize": [
+        38,
+        36
+      ]
+    }
+  ]
+}
