@@ -33,6 +33,20 @@ public static class RewardActions
         return BestiaryTracker.NoteCardsSeen(History.RunLog.Offer(afterTriggers), rewardWithGold.CardChoices);
     }
 
+    /// <summary>戦闘終了後も、各自の報酬に記録した編成区分を使う。イベントのクラス報酬は生成時と同じ序盤表。</summary>
+    public static EncounterPool RerollPool(RunState run)
+    {
+        var reward = run.ActiveReward ?? throw new InvalidOperationException("No ActiveReward to reroll");
+        var group = reward.BattleGroup ?? (reward.IsBossReward ? EncounterGroup.Boss : reward.Source switch
+        {
+            RewardSource.Boss => EncounterGroup.Boss,
+            RewardSource.Elite => EncounterGroup.Elite,
+            RewardSource.Battle when run.NormalBattleCount > RunConstants.EarlyNormalBattles => EncounterGroup.Late,
+            _ => EncounterGroup.Early
+        });
+        return new EncounterPool(run.CurrentAct, group);
+    }
+
     /// <summary>
     /// Phase 10.6.B T7: 報酬カード選択肢を 1 reward につき 1 度リロールする。
     /// Relic が "rewardRerollAvailable" Passive capability を持つ場合のみ有効。

@@ -447,8 +447,8 @@ export function StructuredJsonEditor({
     )
   }
 
-  const stringValue = propertyName === 'tier' && contentKind === 'enemies' && (value === 'Weak' || value === 'Strong')
-    ? 'Normal' : typeof value === 'string' ? value : String(value ?? '')
+  const stringValue = propertyName === 'tier' && (value === 'Weak' || value === 'Strong')
+    ? contentKind === 'encounters' ? (value === 'Weak' ? 'Early' : 'Late') : 'Normal' : typeof value === 'string' ? value : String(value ?? '')
   const options = optionsFor(propertyName, context, path, meta, references, contentKind)
   if (options) {
     return (
@@ -1324,7 +1324,7 @@ function knownPropertiesFor(
   if (contentKind === 'encounters' && path === '$') {
     add('name', '')
     add('act', 1)
-    add('tier', 'Weak')
+    add('tier', 'Early')
     add('enemyIds', [])
     add('eventOnly', false)
     add('firstActPool', 'wa-forest-shrine')
@@ -1486,7 +1486,10 @@ function optionsFor(
       ? choices('rarities', meta.rarities)
       : choices('eventRarities', meta.eventRarities)
     case 'act': case 'tiers': return choices('acts', [1, 2, 3])
-    case 'tier': return choices('tiers', contentKind === 'encounters' ? ['Weak', 'Strong', 'Elite', 'Boss'] : meta.tiers)
+    case 'tier': return contentKind === 'encounters' ? [
+      { value: 'Early', label: '序盤グループ' }, { value: 'Late', label: '後半グループ' },
+      { value: 'Elite', label: '強敵' }, { value: 'Boss', label: 'ボス' },
+    ] : choices('tiers', meta.tiers)
     case 'firstActPool': return [
       { value: 'wa-forest-shrine', label: '森の祠' },
       { value: 'legacy', label: '従来' },
@@ -1790,7 +1793,7 @@ const LABELS: Record<string, string> = {
   potionBase: '消耗品が出る基本確率', rarityDist: 'レア度の出方', common: 'コモン', rare: 'レア', epic: 'エピック',
   potionDynamic: '消耗品の出やすさの変動', initialPercent: '初期値（%）', step: '1回ごとの増減',
   min: '最小', max: '最大', epicChance: 'エピックの確率', initialBonus: '初期ボーナス',
-  perBattleIncrement: '戦闘ごとの増加', enemyPoolRouting: '敵プールの振り分け', weakRowsThreshold: '弱い敵だけが出る階数',
+  perBattleIncrement: '戦闘ごとの増加',
   // 商店
   cards: 'カード', relics: 'レリック', Common: 'コモン', Rare: 'レア', Epic: 'エピック', Legendary: 'レジェンダリー',
   discardSlotPrice: 'カード削除の価格',
@@ -1830,9 +1833,8 @@ function contextualFieldLabel(
     const name = meta.optionLabels[`tileKinds:${key}`]
     if (name) return name
   }
-  // 報酬プールの敵の種別（weak は状態異常「萎縮」と同じ綴りなので、ここで見分ける）。
-  if ((key === 'weak' || key === 'strong') && ('strong' in parent || 'weak' in parent) && ('elite' in parent || 'boss' in parent))
-    return key === 'weak' ? '通常（弱）' : '通常（強）'
+  if (('elite' in parent || 'boss' in parent) && ['early', 'late', 'weak', 'strong'].includes(key))
+    return key === 'early' || key === 'weak' ? '序盤グループ' : '後半グループ'
   if (key === 'name' && (parent.action === 'buff' || parent.action === 'debuff'))
     return 'ステータス'
   if (key === 'name' && parent.action === 'setPhase') return '位相'

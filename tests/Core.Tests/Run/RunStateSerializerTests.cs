@@ -19,8 +19,8 @@ public class RunStateSerializerTests
             rngSeed: 42UL,
             startNodeId: 0,
             unknownResolutions: ImmutableDictionary<int, TileKind>.Empty.Add(5, TileKind.Enemy),
-            encounterQueueWeak: ImmutableArray.Create("encounter-weak-a", "encounter-weak-b"),
-            encounterQueueStrong: ImmutableArray<string>.Empty,
+            encounterQueueEarly: ImmutableArray.Create("encounter-weak-a", "encounter-weak-b"),
+            encounterQueueLate: ImmutableArray<string>.Empty,
             encounterQueueElite: ImmutableArray<string>.Empty,
             encounterQueueBoss: ImmutableArray<string>.Empty,
             nowUtc: new DateTimeOffset(2026, 4, 21, 0, 0, 0, TimeSpan.Zero));
@@ -45,7 +45,7 @@ public class RunStateSerializerTests
         Assert.Equal(3, loaded.Backpack.Width);
         Assert.Null(loaded.ActiveBattle);
         Assert.Null(loaded.ActiveReward);
-        Assert.Equal(original.EncounterQueueWeak.AsEnumerable(), loaded.EncounterQueueWeak.AsEnumerable());
+        Assert.Equal(original.EncounterQueueEarly.AsEnumerable(), loaded.EncounterQueueEarly.AsEnumerable());
         Assert.Equal(original.RewardRngState, loaded.RewardRngState);
     }
 

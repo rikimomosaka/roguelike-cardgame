@@ -71,6 +71,15 @@ public static class RunStateSerializer
         if (version == 9) { obj = MigrateV9ToV10(obj); version = 10; }
         if (version == 10) { MigrateV10ToV11(obj); version = 11; }
         if (version == 11) { MigrateV11ToV12(obj); version = 12; }
+        bool restoreBattles = version == 12 || obj.ContainsKey("encounterQueueWeak") || obj.ContainsKey("encounterQueueStrong");
+        if (version == 12) { version = 13; obj["schemaVersion"] = version; }
+        if (restoreBattles)
+        {
+            obj["encounterQueueEarly"] ??= Clone(obj, "encounterQueueWeak") ?? new JsonArray();
+            obj["encounterQueueLate"] ??= Clone(obj, "encounterQueueStrong") ?? new JsonArray();
+            obj.Remove("encounterQueueWeak");
+            obj.Remove("encounterQueueStrong");
+        }
         if (version != RunState.CurrentSchemaVersion)
             throw new RunStateSerializerException(
                 $"未対応の schemaVersion: {version} (対応: {RunState.CurrentSchemaVersion})");
@@ -87,7 +96,7 @@ public static class RunStateSerializer
 
         if (state is null) throw new RunStateSerializerException("RunState JSON が null でした。");
         ValidateState(state, "after deserialization");
-        return state;
+        return restoreBattles ? NormalBattles.Restore(state) : state;
     }
 
     private static void MigrateV11ToV12(JsonObject root)

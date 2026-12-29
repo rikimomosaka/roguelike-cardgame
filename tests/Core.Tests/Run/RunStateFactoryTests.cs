@@ -21,8 +21,8 @@ public class RunStateFactoryTests
             rngSeed: 42UL,
             startNodeId: 0,
             unknownResolutions: ImmutableDictionary<int, TileKind>.Empty,
-            encounterQueueWeak: ImmutableArray<string>.Empty,
-            encounterQueueStrong: ImmutableArray<string>.Empty,
+            encounterQueueEarly: ImmutableArray<string>.Empty,
+            encounterQueueLate: ImmutableArray<string>.Empty,
             encounterQueueElite: ImmutableArray<string>.Empty,
             encounterQueueBoss: ImmutableArray<string>.Empty,
             nowUtc: FixedNow);
@@ -75,8 +75,8 @@ public class RunStateFactoryTests
                 rngSeed: 0UL,
                 startNodeId: 0,
                 unknownResolutions: ImmutableDictionary<int, TileKind>.Empty,
-                encounterQueueWeak: ImmutableArray<string>.Empty,
-                encounterQueueStrong: ImmutableArray<string>.Empty,
+                encounterQueueEarly: ImmutableArray<string>.Empty,
+                encounterQueueLate: ImmutableArray<string>.Empty,
                 encounterQueueElite: ImmutableArray<string>.Empty,
                 encounterQueueBoss: ImmutableArray<string>.Empty,
                 nowUtc: FixedNow));

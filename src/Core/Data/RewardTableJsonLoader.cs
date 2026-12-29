@@ -30,8 +30,8 @@ public static class RewardTableJsonLoader
             {
                 EncounterGroup tier = kv.Name switch
                 {
-                    "weak" => EncounterGroup.Early,
-                    "strong" => EncounterGroup.Late,
+                    "early" or "weak" => EncounterGroup.Early,
+                    "late" or "strong" => EncounterGroup.Late,
                     "elite" => EncounterGroup.Elite,
                     "boss" => EncounterGroup.Boss,
                     _ => throw new RewardTableJsonException($"pools.\"{kv.Name}\" は無効"),
@@ -75,10 +75,7 @@ public static class RewardTableJsonLoader
                 ec.GetProperty("initialBonus").GetInt32(),
                 ec.GetProperty("perBattleIncrement").GetInt32());
 
-            var ep = r.GetProperty("enemyPoolRouting");
-            var epCfg = new EnemyPoolRoutingConfig(ep.GetProperty("weakRowsThreshold").GetInt32());
-
-            return new RewardTable(id, pools, nonBattle, pdCfg, ecCfg, epCfg);
+            return new RewardTable(id, pools, nonBattle, pdCfg, ecCfg);
         }
     }
 }

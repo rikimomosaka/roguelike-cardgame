@@ -117,7 +117,7 @@ export function blank(kind: Kind, id: string): Item {
       description:'', maxHp:80, heightTier:5, attack:5, defense:4, energyPerTurn:3, drawPerTurn:5, startingGold:1000,
       potionSlotCount:3, deck:[], openingActions:[], skills:[] },
     enemies: { act:1, tier:'Normal', description:'', ...actor, initialEnergy:0 },
-    encounters: { act:1, firstActPool:'wa-forest-shrine', tier:'Weak', eventOnly:false, enemyIds:[] },
+    encounters: { act:1, firstActPool:'wa-forest-shrine', tier:'Early', eventOnly:false, enemyIds:[] },
     units: { ...actor, traitDescription:'', skills:[], ownedRelicIds:[], potions:[] },
   }
   if(kind==='actStartRelicPools')return {kind,id,document:fields[kind],new:true,publish:false}

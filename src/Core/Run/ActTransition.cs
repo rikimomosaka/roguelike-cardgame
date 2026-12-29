@@ -38,8 +38,8 @@ public static class ActTransition
         }
 
         int nextAct = state.CurrentAct + 1;
-        var queueWeak = EncounterQueue.Initialize(new EncounterPool(nextAct, EncounterGroup.Early), catalog, rng);
-        var queueStrong = EncounterQueue.Initialize(new EncounterPool(nextAct, EncounterGroup.Late), catalog, rng);
+        var queueEarly = EncounterQueue.Initialize(new EncounterPool(nextAct, EncounterGroup.Early), catalog, rng);
+        var queueLate = EncounterQueue.Initialize(new EncounterPool(nextAct, EncounterGroup.Late), catalog, rng);
         var queueElite = EncounterQueue.Initialize(new EncounterPool(nextAct, EncounterGroup.Elite), catalog, rng);
         var queueBoss = EncounterQueue.Initialize(new EncounterPool(nextAct, EncounterGroup.Boss), catalog, rng);
 
@@ -51,6 +51,9 @@ public static class ActTransition
         var advanced = state with
         {
             CurrentAct = nextAct,
+            NormalBattleCount = 0,
+            LastNormalNodeId = null,
+            LastNormalEncounterId = null,
             CurrentHp = state.MaxHp,
             CurrentNodeId = newMap.StartNodeId,
             VisitedNodeIds = ImmutableArray<int>.Empty,
@@ -64,8 +67,8 @@ public static class ActTransition
             ActiveActStartRelicChoice = null,
             UnknownRoomsRevealed = false,
             UnknownRoomOverride = null,
-            EncounterQueueWeak = queueWeak,
-            EncounterQueueStrong = queueStrong,
+            EncounterQueueEarly = queueEarly,
+            EncounterQueueLate = queueLate,
             EncounterQueueElite = queueElite,
             EncounterQueueBoss = queueBoss,
             JourneyLog = existingLog.AddRange(oldActEntries),

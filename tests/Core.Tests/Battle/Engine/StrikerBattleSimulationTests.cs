@@ -202,8 +202,8 @@ public sealed partial class StrikerBattleSimulationTests
         RunState.NewSoloRun(
             Catalog, rngSeed: seed, startNodeId: 0,
             unknownResolutions: ImmutableDictionary<int, TileKind>.Empty,
-            encounterQueueWeak: ImmutableArray<string>.Empty,
-            encounterQueueStrong: ImmutableArray<string>.Empty,
+            encounterQueueEarly: ImmutableArray<string>.Empty,
+            encounterQueueLate: ImmutableArray<string>.Empty,
             encounterQueueElite: ImmutableArray<string>.Empty,
             encounterQueueBoss: ImmutableArray<string>.Empty,
             nowUtc: DateTimeOffset.UnixEpoch,

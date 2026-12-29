@@ -28,8 +28,8 @@ public static class EncounterJsonLoader
             string tierStr = root.GetProperty("tier").GetString()!;
             EncounterGroup tier = tierStr switch
             {
-                "Weak" => EncounterGroup.Early,
-                "Strong" => EncounterGroup.Late,
+                "Early" or "Weak" => EncounterGroup.Early,
+                "Late" or "Strong" => EncounterGroup.Late,
                 "Elite" => EncounterGroup.Elite,
                 "Boss" => EncounterGroup.Boss,
                 _ => throw new EncounterJsonException($"tier \"{tierStr}\" は無効 (id={id})"),

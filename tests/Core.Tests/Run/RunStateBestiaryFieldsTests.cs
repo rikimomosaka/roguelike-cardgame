@@ -8,9 +8,9 @@ namespace RoguelikeCardGame.Core.Tests.Run;
 public class RunStateBestiaryFieldsTests
 {
     [Fact]
-    public void CurrentSchemaVersion_Is12()
+    public void CurrentSchemaVersion_Is13()
     {
-        Assert.Equal(12, RunState.CurrentSchemaVersion);
+        Assert.Equal(13, RunState.CurrentSchemaVersion);
     }
 
     [Fact]

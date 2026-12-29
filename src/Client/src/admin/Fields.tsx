@@ -84,7 +84,7 @@ export function Fields({item, refs, meta, change, docs, original}: {item:Item, r
   return <>
     {(item.kind==='relics'||item.kind==='potions') && <InventoryFields key={item.kind+item.id} item={item} patch={patch}/>}
     {actorDocument(item.kind) && <div className="form helpers">
-      {item.kind==='encounters' && <small>編成の層・区分で抽選します。敵ごとの層・強さは敵の定義で設定します。</small>}
+      {item.kind==='encounters' && <small>編成の層・区分で抽選します。敵ごとの層・分類は敵の定義で設定します。</small>}
       {item.kind==='encounters' ? <Pick title="敵を追加" kind="enemies" refs={refs}
         change={id=>id && patch({enemyIds:[...(doc.enemyIds as string[]??[]),id]})}/>
       : <>

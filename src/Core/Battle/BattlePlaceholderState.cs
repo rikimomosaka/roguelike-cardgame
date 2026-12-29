@@ -1,4 +1,6 @@
 using System.Collections.Immutable;
+using RoguelikeCardGame.Core.Battle.Definitions;
+using RoguelikeCardGame.Core.Data;
 
 namespace RoguelikeCardGame.Core.Battle;
 
@@ -9,7 +11,12 @@ namespace RoguelikeCardGame.Core.Battle;
 public sealed record BattlePlaceholderState(
     string EncounterId,
     ImmutableArray<PlaceholderEnemyInstance> Enemies,
-    BattleOutcome Outcome);
+    BattleOutcome Outcome,
+    EncounterGroup? Group = null)
+{
+    public EncounterPool RewardPool(EncounterDefinition encounter) =>
+        Group is { } group ? encounter.Pool with { Tier = group } : encounter.Pool;
+}
 
 public sealed record PlaceholderEnemyInstance(
     string EnemyDefinitionId,

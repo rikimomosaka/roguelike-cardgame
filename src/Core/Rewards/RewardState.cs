@@ -54,7 +54,8 @@ public sealed record RewardState(
     // サモンカード（倒した敵が落とした物。ほかの報酬とは別枠で、受け取らずに進んでもよい）。null は落ちなかった。
     string? SummonCardId = null,
     bool SummonCardClaimed = true,
-    RewardSource Source = RewardSource.Battle);
+    RewardSource Source = RewardSource.Battle,
+    EncounterGroup? BattleGroup = null);
 
 public sealed record RewardRngState(
     int PotionChancePercent,

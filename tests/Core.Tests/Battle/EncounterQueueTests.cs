@@ -25,8 +25,8 @@ public class EncounterQueueTests
     }
 
     [Theory]
-    [InlineData(EncounterGroup.Early, 5, 8)]
-    [InlineData(EncounterGroup.Late, 9, 10)]
+    [InlineData(EncounterGroup.Early, 9, 12)]
+    [InlineData(EncounterGroup.Late, 5, 6)]
     [InlineData(EncounterGroup.Elite, 3, 4)]
     [InlineData(EncounterGroup.Boss, 3, 3)]
     public void First_act_draws_only_new_formations(EncounterGroup tier, int formations, int enemies)

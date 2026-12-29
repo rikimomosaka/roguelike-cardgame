@@ -136,8 +136,8 @@ public sealed partial class AdminTrial(AdminWorkspace workspace, IDungeonMapGene
             run = run with
             {
                 CurrentNodeId = map.StartNodeId,
-                EncounterQueueWeak = EncounterQueue.Initialize(new(act, EncounterGroup.Early), data, queues),
-                EncounterQueueStrong = EncounterQueue.Initialize(new(act, EncounterGroup.Late), data, queues),
+                EncounterQueueEarly = EncounterQueue.Initialize(new(act, EncounterGroup.Early), data, queues),
+                EncounterQueueLate = EncounterQueue.Initialize(new(act, EncounterGroup.Late), data, queues),
                 EncounterQueueElite = EncounterQueue.Initialize(new(act, EncounterGroup.Elite), data, queues),
                 EncounterQueueBoss = EncounterQueue.Initialize(new(act, EncounterGroup.Boss), data, queues)
             };
@@ -232,8 +232,8 @@ public sealed partial class AdminTrial(AdminWorkspace workspace, IDungeonMapGene
             if (run.ActiveBattle == null && request.Normal)
             {
                 var tile = pool.Tier switch { EncounterGroup.Boss => TileKind.Boss, EncounterGroup.Elite => TileKind.Elite, _ => TileKind.Enemy };
-                var row = pool.Tier == EncounterGroup.Late ? data.RewardTables[$"act{act}"].EnemyPoolRouting.WeakRowsThreshold : 0;
-                run = NodeEffectResolver.Resolve(run, tile, row, data,
+                run = run with { NormalBattleCount = pool.Tier == EncounterGroup.Late ? RunConstants.EarlyNormalBattles : 0 };
+                run = NodeEffectResolver.Resolve(run, tile, 0, data,
                     new SystemRng(RunRngSeed.Derive(run.RngSeed, act, run.CurrentNodeId, RunRngPurpose.NodeContent)));
             }
             if (run.ActiveBattle == null) run = BattlePlaceholder.StartEncounter(run, encounter, data);
@@ -310,24 +310,26 @@ public sealed partial class AdminTrial(AdminWorkspace workspace, IDungeonMapGene
             var entry = data.Encounters[request.Encounter];
             if (entry.EventOnly)
                 throw new InvalidDataException("イベント限定の編成は、開始するイベントから試してください。");
-            var threshold = data.RewardTables[$"act{act}"].EnemyPoolRouting.WeakRowsThreshold;
             var destination = map.Nodes.FirstOrDefault(n => pool.Tier switch
             {
-                EncounterGroup.Early => n.Kind == TileKind.Enemy && n.Row < threshold,
-                EncounterGroup.Late => n.Kind == TileKind.Enemy && n.Row >= threshold,
+                EncounterGroup.Early or EncounterGroup.Late => n.Kind == TileKind.Enemy,
                 EncounterGroup.Elite => n.Kind == TileKind.Elite,
                 EncounterGroup.Boss => n.Kind == TileKind.Boss,
                 _ => false
             }) ?? throw new InvalidDataException("この地図に対象のマスがありません。シードを変えてください。");
             mapTarget = destination.Id;
             int previous = map.Nodes.First(n => n.OutgoingNodeIds.Contains(destination.Id)).Id;
-            run = run with { CurrentNodeId = previous, VisitedNodeIds = [previous] };
+            run = run with
+            {
+                CurrentNodeId = previous, VisitedNodeIds = [previous],
+                NormalBattleCount = pool.Tier == EncounterGroup.Late ? RunConstants.EarlyNormalBattles : 0
+            };
             if (!request.Normal)
             {
                 run = pool.Tier switch
                 {
-                    EncounterGroup.Early => run with { EncounterQueueWeak = [encounter] },
-                    EncounterGroup.Late => run with { EncounterQueueStrong = [encounter] },
+                    EncounterGroup.Early => run with { EncounterQueueEarly = [encounter] },
+                    EncounterGroup.Late => run with { EncounterQueueLate = [encounter] },
                     EncounterGroup.Elite => run with { EncounterQueueElite = [encounter] },
                     _ => run with { EncounterQueueBoss = [encounter] }
                 };

@@ -27,7 +27,8 @@ public class DataCatalogPhase5Tests
         Assert.True(cat.TryGetRewardTable("act1", out var rt));
         Assert.Equal(100, rt!.Pools[EncounterGroup.Elite].PotionBasePercent);
         Assert.Equal(0, rt.Pools[EncounterGroup.Boss].PotionBasePercent);
-        Assert.Equal(3, rt.EnemyPoolRouting.WeakRowsThreshold);
+        Assert.Equal(100, rt.Pools[EncounterGroup.Early].GoldMin);
+        Assert.Equal(150, rt.Pools[EncounterGroup.Late].GoldMin);
     }
 
     [Fact]

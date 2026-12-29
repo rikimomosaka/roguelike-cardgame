@@ -22,8 +22,8 @@ public class RunStateValidateTests
             rngSeed: 1UL,
             startNodeId: 0,
             unknownResolutions: ImmutableDictionary<int, TileKind>.Empty,
-            encounterQueueWeak: ImmutableArray<string>.Empty,
-            encounterQueueStrong: ImmutableArray<string>.Empty,
+            encounterQueueEarly: ImmutableArray<string>.Empty,
+            encounterQueueLate: ImmutableArray<string>.Empty,
             encounterQueueElite: ImmutableArray<string>.Empty,
             encounterQueueBoss: ImmutableArray<string>.Empty,
             nowUtc: FixedNow);
@@ -207,8 +207,8 @@ public class RunStateValidateTests
         return RunState.NewSoloRun(
             catalog, rngSeed: 1UL, startNodeId: 0,
             unknownResolutions: ImmutableDictionary<int, TileKind>.Empty,
-            encounterQueueWeak: ImmutableArray<string>.Empty,
-            encounterQueueStrong: ImmutableArray<string>.Empty,
+            encounterQueueEarly: ImmutableArray<string>.Empty,
+            encounterQueueLate: ImmutableArray<string>.Empty,
             encounterQueueElite: ImmutableArray<string>.Empty,
             encounterQueueBoss: ImmutableArray<string>.Empty,
             nowUtc: new DateTimeOffset(2026, 4, 22, 0, 0, 0, TimeSpan.Zero));

@@ -143,7 +143,7 @@ public static class RewardGenerator
             PotionId: potionId, PotionClaimed: potionId is null,
             CardChoices: picks,
             CardStatus: picks.IsEmpty ? CardRewardStatus.Claimed : CardRewardStatus.Pending,
-            Source: SourceOf(pool.Tier));
+            Source: SourceOf(pool.Tier), BattleGroup: pool.Tier);
         return (reward, newRng);
     }
 

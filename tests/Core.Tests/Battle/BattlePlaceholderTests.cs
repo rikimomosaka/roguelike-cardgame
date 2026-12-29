@@ -17,7 +17,7 @@ public class BattlePlaceholderTests
         var cat = EmbeddedDataLoader.LoadCatalog();
         var state = TestRunStates.FreshDefault(cat);
         var pool = new EncounterPool(1, EncounterGroup.Early);
-        state = state with { EncounterQueueWeak = EncounterQueue.Initialize(pool, cat, new SystemRng(1)) };
+        state = state with { EncounterQueueEarly = EncounterQueue.Initialize(pool, cat, new SystemRng(1)) };
 
         var next = BattlePlaceholder.Start(state, pool, cat, new SystemRng(1));
 
@@ -31,7 +31,7 @@ public class BattlePlaceholderTests
             Assert.Equal(e.CurrentHp, e.MaxHp);
             Assert.Equal(def.InitialMoveId, e.CurrentMoveId);
         }
-        Assert.NotEqual(state.EncounterQueueWeak.AsEnumerable(), next.EncounterQueueWeak.AsEnumerable());
+        Assert.NotEqual(state.EncounterQueueEarly.AsEnumerable(), next.EncounterQueueEarly.AsEnumerable());
     }
 
     [Fact]

@@ -2,7 +2,7 @@
   "id": "enc_s_teahouse",
   "act": 1,
   "firstActPool": "wa-forest-shrine",
-  "tier": "Strong",
+  "tier": "Late",
   "enemyIds": [
     "key_pilgrim",
     "ladle_tanuki"

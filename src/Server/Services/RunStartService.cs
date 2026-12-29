@@ -135,8 +135,8 @@ public sealed class RunStartService
             rngSeed: unchecked((ulong)(uint)seed),
             startNodeId: map.StartNodeId,
             unknownResolutions: resolutions,
-            encounterQueueWeak: Queue(EncounterGroup.Early, 2),
-            encounterQueueStrong: Queue(EncounterGroup.Late, 3),
+            encounterQueueEarly: Queue(EncounterGroup.Early, 2),
+            encounterQueueLate: Queue(EncounterGroup.Late, 3),
             encounterQueueElite: Queue(EncounterGroup.Elite, 4),
             encounterQueueBoss: Queue(EncounterGroup.Boss, 5),
             nowUtc: _now());

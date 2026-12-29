@@ -31,8 +31,8 @@ public class FileHistoryRepositoryTests
             rngSeed: 1UL,
             startNodeId: 0,
             unknownResolutions: System.Collections.Immutable.ImmutableDictionary<int, RoguelikeCardGame.Core.Map.TileKind>.Empty,
-            encounterQueueWeak: System.Collections.Immutable.ImmutableArray<string>.Empty,
-            encounterQueueStrong: System.Collections.Immutable.ImmutableArray<string>.Empty,
+            encounterQueueEarly: System.Collections.Immutable.ImmutableArray<string>.Empty,
+            encounterQueueLate: System.Collections.Immutable.ImmutableArray<string>.Empty,
             encounterQueueElite: System.Collections.Immutable.ImmutableArray<string>.Empty,
             encounterQueueBoss: System.Collections.Immutable.ImmutableArray<string>.Empty,
             nowUtc: DateTimeOffset.UtcNow);

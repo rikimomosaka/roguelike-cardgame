@@ -132,7 +132,7 @@ public sealed partial class StrikerBattleSimulationTests
             new SystemRng(RunRngSeed.Derive(run.RngSeed, run.CurrentAct + 1, 0, RunRngPurpose.ActTransition)));
         Assert.Equal(next.MaxHp, next.CurrentHp);
         Assert.Equal(after.Backpack, next.Backpack);
-        var encounter = next.EncounterQueueWeak[0];
+        var encounter = next.EncounterQueueEarly[0];
         object Fight(BackpackState bag)
         {
             var rng = new SystemRng(RunRngSeed.Derive(next.RngSeed, next.CurrentAct, 1, RunRngPurpose.Battle));

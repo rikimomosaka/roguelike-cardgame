@@ -222,8 +222,8 @@ public class RunPartyAccessTests
             rngSeed: 42,
             startNodeId: 0,
             unknownResolutions: ImmutableDictionary<int, TileKind>.Empty,
-            encounterQueueWeak: ImmutableArray<string>.Empty,
-            encounterQueueStrong: ImmutableArray<string>.Empty,
+            encounterQueueEarly: ImmutableArray<string>.Empty,
+            encounterQueueLate: ImmutableArray<string>.Empty,
             encounterQueueElite: ImmutableArray<string>.Empty,
             encounterQueueBoss: ImmutableArray<string>.Empty,
             nowUtc: Now);

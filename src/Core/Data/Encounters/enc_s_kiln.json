@@ -2,7 +2,7 @@
   "id": "enc_s_kiln",
   "act": 1,
   "firstActPool": "wa-forest-shrine",
-  "tier": "Strong",
+  "tier": "Early",
   "enemyIds": [
     "kiln_boar"
   ]

@@ -173,7 +173,7 @@ public class PartyNodeFlowTests
     [Fact]
     public void The_battle_of_a_tile_is_shared()
     {
-        var run = AllHuman(PartyRun(Trio)) with { EncounterQueueWeak = ImmutableArray.Create(Encounter) };
+        var run = AllHuman(PartyRun(Trio)) with { EncounterQueueEarly = ImmutableArray.Create(Encounter) };
 
         var after = NodeEffectResolver.Resolve(run, TileKind.Enemy, currentRow: 0, Catalog, new SequentialRng(5UL));
 

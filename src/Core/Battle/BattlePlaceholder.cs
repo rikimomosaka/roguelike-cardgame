@@ -27,7 +27,7 @@ public static class BattlePlaceholder
             int hp = def.Hp;
             enemies.Add(new PlaceholderEnemyInstance(eid, hp, hp, def.InitialMoveId));
         }
-        var battle = new BattlePlaceholderState(encounterId, enemies.ToImmutable(), BattleOutcome.Pending);
+        var battle = new BattlePlaceholderState(encounterId, enemies.ToImmutable(), BattleOutcome.Pending, encounter.Pool.Tier);
         var next = selector(state, queueAfter) with { ActiveBattle = battle };
         return Bestiary.BestiaryTracker.NoteEnemiesEncountered(next, encounter.EnemyIds);
     }
@@ -46,7 +46,7 @@ public static class BattlePlaceholder
             var def = data.Enemies[eid];
             enemies.Add(new PlaceholderEnemyInstance(eid, def.Hp, def.Hp, def.InitialMoveId));
         }
-        var battle = new BattlePlaceholderState(encounterId, enemies.ToImmutable(), BattleOutcome.Pending);
+        var battle = new BattlePlaceholderState(encounterId, enemies.ToImmutable(), BattleOutcome.Pending, encounter.Pool.Tier);
         return Bestiary.BestiaryTracker.NoteEnemiesEncountered(state with { ActiveBattle = battle }, encounter.EnemyIds);
     }
 
@@ -63,8 +63,8 @@ public static class BattlePlaceholder
     private static (ImmutableArray<string> queue, Func<RunState, ImmutableArray<string>, RunState> updater)
         SelectQueue(RunState s, EncounterPool pool) => pool.Tier switch
         {
-            EncounterGroup.Early => (s.EncounterQueueWeak, (st, q) => st with { EncounterQueueWeak = q }),
-            EncounterGroup.Late => (s.EncounterQueueStrong, (st, q) => st with { EncounterQueueStrong = q }),
+            EncounterGroup.Early => (s.EncounterQueueEarly, (st, q) => st with { EncounterQueueEarly = q }),
+            EncounterGroup.Late => (s.EncounterQueueLate, (st, q) => st with { EncounterQueueLate = q }),
             EncounterGroup.Elite => (s.EncounterQueueElite, (st, q) => st with { EncounterQueueElite = q }),
             EncounterGroup.Boss => (s.EncounterQueueBoss, (st, q) => st with { EncounterQueueBoss = q }),
             _ => throw new ArgumentOutOfRangeException(nameof(pool))

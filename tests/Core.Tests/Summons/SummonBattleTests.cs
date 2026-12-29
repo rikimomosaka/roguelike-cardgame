@@ -100,14 +100,14 @@ public class SummonBattleTests
     public void Saved_encounter_still_starts_and_old_summon_keeps_its_hp()
     {
         // 旧ランは保存済みの抽選列・進行中の編成をそのまま参照する。
-        var old = SoloRun(HurtWorm) with { EncounterQueueWeak = ["enc_w_jaw_worm", "enc_w_cave_bats"] };
+        var old = SoloRun(HurtWorm) with { EncounterQueueEarly = ["enc_w_jaw_worm", "enc_w_cave_bats"] };
         old = BattlePlaceholder.Start(old, new EncounterPool(1, EncounterGroup.Early), Catalog, new SequentialRng(8));
         var save = System.Text.Json.Nodes.JsonNode.Parse(RunStateSerializer.Serialize(old))!.AsObject();
         Assert.True(save.Remove("firstActPatternId"));
         var loaded = RunStateSerializer.Deserialize(save.ToJsonString());
         Assert.Equal("legacy", loaded.FirstActPatternId);
 
-        Assert.Equal("enc_w_cave_bats", loaded.EncounterQueueWeak[0]);
+        Assert.Equal("enc_w_cave_bats", loaded.EncounterQueueEarly[0]);
         Assert.Equal("enc_w_jaw_worm", loaded.ActiveBattle!.EncounterId);
         Assert.Equal(HurtWorm, loaded.Deck[^1].Id);
         var (state, _) = BattleEngine.Start(loaded, loaded.ActiveBattle.EncounterId, new SequentialRng(9), Catalog);

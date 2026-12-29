@@ -75,8 +75,8 @@ public sealed class CainCharacterTests
         var run = RoguelikeCardGame.Core.Run.RunState.NewSoloRun(
             Catalog, rngSeed: 1UL, startNodeId: 0,
             unknownResolutions: ImmutableDictionary<int, RoguelikeCardGame.Core.Map.TileKind>.Empty,
-            encounterQueueWeak: ImmutableArray<string>.Empty,
-            encounterQueueStrong: ImmutableArray<string>.Empty,
+            encounterQueueEarly: ImmutableArray<string>.Empty,
+            encounterQueueLate: ImmutableArray<string>.Empty,
             encounterQueueElite: ImmutableArray<string>.Empty,
             encounterQueueBoss: ImmutableArray<string>.Empty,
             nowUtc: System.DateTimeOffset.UnixEpoch,
