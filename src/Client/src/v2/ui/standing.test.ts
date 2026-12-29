@@ -23,8 +23,8 @@ function sizeOf(src: string): [number, number] {
 }
 
 describe('きれいな立ち絵', () => {
-  it('絵のある主人公は、テーマのある主人公と、セレス（テーマはまだ無いが、きれいな絵で立つ）', () => {
-    expect([...STANDING_HEROES].sort()).toEqual([...HERO_THEMES.map(theme => theme.id), 'enhancer_ceres'].sort())
+  it('絵のある主人公と、テーマのある主人公は一致する', () => {
+    expect([...STANDING_HEROES].sort()).toEqual(HERO_THEMES.map(theme => theme.id).sort())
     expect(standingOf('enhancer_ceres')?.src).toBe('/assets/v2/standing/enhancer_ceres.webp')
     expect(standingOf('nobody')).toBeNull()
   })

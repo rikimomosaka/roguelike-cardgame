@@ -2,13 +2,13 @@
 // 窓・ボタン・枠・カーソルの絵を打ち、CSS 変数（--kv-*）として渡す。主人公ごとの色と飾り（heroThemes.ts）で打ち直せる。
 // 1 ドット = 舞台の 2 px。CSS では「border-image: var(--kv-win) 12 / 24px」のように、切り分けの 2 倍の太さで使う。
 import { MARKS, type Mark } from '../fx/marks'
+import { drawBadge } from './badges'
 import { drawBackIcon } from './cardBackIcons'
 import { BASE, type Gem, type HeroTheme, type KitTheme, type Metal } from './heroThemes'
 import { bitmap, copy, dithered, dot, enlarge, flipX, frame, legible, mixPaint, outline, ramp, stamp, type Bitmap, type Paint, type Rim } from './pixelArt'
 import { DIGIT_TONES, digitSheet, type DigitTone } from './pixelDigits'
 import { drawPennants } from './pennants'
 import { drawPlates } from './plates'
-import { drawVessel } from './vessels'
 
 const INK = '#070A1C' as const satisfies Paint
 
@@ -329,9 +329,9 @@ export function drawKit(theme: KitTheme = BASE.kit, mark: Mark | null = null) {
   const aim = theme.aim ?? gem
   const paint = shades(theme)
   const slotRims = (light: Paint, dark: Paint): Rim[] => [INK, { light: dark, mid: dark, dark: light }]
-  // 使い切った器は、縁の金属の色に沈む。
-  const dull: Gem = { shine: metal.light, light: mixPaint(metal.mid, night[1], 0.3), body: mixPaint(metal.dark, night[1], 0.45), deep: mixPaint(metal.deep, night[1], 0.55) }
-  const energy = (full: Gem, other: Gem) => vessel === 'gem' ? bigGem(full) : drawVessel(vessel, { gem: full, second: other, metal })
+  // 使い切りは地の色に沈めつつ、棘や鎖の細い照りは残す。
+  const dull: Gem = { shine: metal.light, light: mixPaint(metal.light, night[1], 0.37), body: mixPaint(metal.mid, night[1], 0.5), deep: mixPaint(metal.deep, night[1], 0.55) }
+  const energy = (full: Gem, other: Gem) => drawBadge({ vessel, gem: full, second: other, metal })
   return {
     // 窓
     win: frame({ slice: 12, cut: 4, rims: metalRims(metal), corner: cornerPlate(metal, stamp(theme.corner, cornerPalette(theme)), 4) }),
