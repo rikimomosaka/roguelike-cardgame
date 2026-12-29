@@ -9,7 +9,7 @@ import { cardDisplay, withConsumableKeyword } from './cardDisplay'
 import { cells, emptyPack, fits, needsSorting, occupiedCellCount } from './packLayout'
 import { potionTooltipContent } from './potionTooltip'
 import { MixPreview } from './MixPreview'
-import { useTooltipTarget, type TooltipContent } from './Tooltip'
+import { TooltipPanel, useTooltipTarget, type TooltipContent } from './Tooltip'
 import { UpgradeBadge } from './UpgradeBadge'
 import { usePackDrag } from './usePackDrag'
 import './Backpack.css'
@@ -37,6 +37,11 @@ type Props = {
   locked?: string
   /** 盤面の長い辺（px）。渡さなければ、窓に合わせた既定の大きさ。窓の方の大きさは、渡す側の CSS で合わせる。 */
   boardSize?: number
+  /**
+   * 選んでいる品の説明を、窓の右の欄にいつも出す（新しい画面。従来の画面は付けない）。
+   * 説明の中身と見た目は、品にカーソルを合わせた時の説明と同じ部品。何も入っていない時は、欄だけを出す。
+   */
+  detail?: boolean
   onEdit: (edit: PackEdit) => Promise<void>
   onUse?: (id: number) => void
   onClose: () => void
@@ -117,7 +122,7 @@ function PackSlot({ tooltip, onMouseEnter, ...props }: ButtonHTMLAttributes<HTML
   }} />
 }
 
-export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesThisTurn, initialId, locked, boardSize, onEdit, onUse, onClose }: Props) {
+export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesThisTurn, initialId, locked, boardSize, detail, onEdit, onUse, onClose }: Props) {
   // 旧サーバーは backpack を送らない。空の盤面は表示用にだけ使う。
   const bag = receivedBag ?? emptyPack
   const { catalog: potions } = usePotionCatalog()
@@ -173,7 +178,11 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
     ? cardTooltipContent(i, cards, bag)
     : potionTooltipContent(i.definitionId, potions, potionUsesThisTurn?.[i.definitionId], i.brewed, i.shape),
   ])), [bag, cards, potions, potionUsesThisTurn])
-  const tooltip = (i?: PackItem) => i && !drag && !busy && !modal ? tips.get(i.id) ?? null : null
+  // 右の欄に出す品: 盤面・廃棄ゾーンで選んでいる品（調合の間は、選んだ素材。無ければ 1 本目）。
+  const shown = first ? ingredient || first : item
+  const shownTip = shown ? tips.get(shown.id) ?? null : null
+  // 右の欄に出ている品は、カーソルを合わせても同じ説明を重ねて出さない。
+  const tooltip = (i?: PackItem) => i && !drag && !busy && !modal && !(detail && i.id === shown?.id) ? tips.get(i.id) ?? null : null
   const mixRestriction = drawBlocked ? '図鑑でポーションを解放してください。' : null
   const useRestriction = battle && item
     ? outside.length ? '外の品を片付けてください' : bag.restrictions?.[item.id]
@@ -352,12 +361,12 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
   return <div className={'pack-layer' + (battle ? ' is-battle' : '') + (compact ? ' is-compact' : '')} {...handlers}
     data-dragging={!!drag || undefined}
     onClick={event => { event.stopPropagation(); if (event.target === event.currentTarget) closeWindow() }}>
-    <section ref={panel} role="dialog" aria-modal="true" aria-label="バックパック" className="pack-panel">
+    <section ref={panel} role="dialog" aria-modal="true" aria-label="バックパック" className="pack-panel" data-detail={detail || undefined}>
       <header inert={modal}>
         <img src={relicIcon('wide_backpack')} alt="" />バックパック
         <span>{capacity(receivedBag)}</span>
       </header>
-      {shortcut && <div className="pack-mix-hint"><MixPreview recipe={shortcut.pair} uses={potionUsesThisTurn} /></div>}
+      {shortcut && !detail && <div className="pack-mix-hint"><MixPreview recipe={shortcut.pair} uses={potionUsesThisTurn} /></div>}
       <div className="pack-board" inert={modal} onMouseLeave={() => setHover(undefined)}
         style={{ gridTemplateColumns: 'repeat(' + bag.width + ', ' + size + 'px)', gridAutoRows: size, '--pack-cell': size + 'px' } as CSSProperties}>
         {board.map(({ p, owner, placement, clickTarget }) => (
@@ -450,6 +459,11 @@ export function BackpackWindow({ bag: receivedBag, battle, tutorial, potionUsesT
           <button type="button" className="pack-close" autoFocus disabled={busy} onClick={closeWindow}>{first ? '取消' : '閉じる'}</button>
         </div>
       </footer>
+      {detail && <aside className="pack-detail" aria-label="選んでいる品の説明" inert={modal}>
+        {shortcut ? <MixPreview recipe={shortcut.pair} uses={potionUsesThisTurn} />
+          : shownTip ? <TooltipPanel content={shownTip} />
+          : <p className="pack-detail-empty">品を選ぶと、ここに説明が出ます。</p>}
+      </aside>}
       {confirmation && <div className="pack-confirm" role="alertdialog" aria-label="外の品の確認">
         <strong>この品を廃棄しますか？</strong>
         <p>{confirmation.filter(owned).map(name).join('、')}</p>

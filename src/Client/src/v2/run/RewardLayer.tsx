@@ -2,6 +2,7 @@
 // 報酬。戦い終えた場所で、左に受け取る物、右にカードの候補を並べて見せる（窓を何枚も開かない）。
 // カードはパックを開けて 1 枚ずつめくり（CardDeal）、宝箱のマスでは、先に箱を開ける（Chest）。
 // 受け取る物が 1 つも無い報酬（イベントのカード報酬）では、左の窓を出さず、カードを真ん中に置く。
+// 「まとめて受け取る」は、カードパックがある間は「パック開封」のすぐ下（開けた後は、札の下の段の右）、無い時は左の窓の下に出す。
 import { publicPlay } from '../../publicPlay'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { returnHome } from '../../api/runs'
@@ -35,12 +36,14 @@ import { SummonReveal } from './SummonReveal'
 import type { RunClock } from './useRunClock'
 
 const CLAIM_ERROR = '報酬を受け取れませんでした。もう一度お試しください。'
+/** まとめて受け取った時に、バックパックに入らなかった消耗品に添える知らせ（品は未受取のまま残る）。 */
+const LEFT_FULL = 'バックパックに入りませんでした。「受け取る」で整理できます。'
 /** 最後の 1 つを受け取ってから、地図へ戻るまで。 */
 const LEAVE_MS = 760
 /** 金貨は、多いほどたくさん飛ぶ。 */
 const coinCount = (gold: number) => Math.max(5, Math.min(18, Math.round(gold / 50)))
 
-function Loot({ id, luck, icon, name, whose, desc, claimed, busy, action, onClaim }: {
+function Loot({ id, luck, icon, name, whose, desc, left, claimed, busy, action, onClaim }: {
   id: 'gold' | 'relic' | 'potion' | 'summon'
   /** よい物は、絵の後ろで光の筋が回る。 */
   luck?: Luck
@@ -49,13 +52,15 @@ function Loot({ id, luck, icon, name, whose, desc, claimed, busy, action, onClai
   /** 名前の 2 行目（めくったサモンカードの、呼べる相手）。 */
   whose?: string
   desc?: ReactNode
+  /** まとめて受け取った時に、受け取れずに残った理由（バックパックに入らなかった）。 */
+  left?: string
   claimed: boolean
   busy: boolean
   action: string
   onClaim: () => void
 }) {
   return (
-    <li className="kv-loot" data-loot={id} data-luck={luck} data-claimed={claimed ? 'true' : undefined}>
+    <li className="kv-loot" data-loot={id} data-luck={luck} data-claimed={claimed ? 'true' : undefined} data-left={left && !claimed ? 'true' : undefined}>
       <span className="kv-loot__icon" aria-hidden="true">{luck !== undefined && !claimed && <Rays luck={luck} radius={48} dot={2} />}{icon}</span>
       <span className="kv-loot__text">
         <b>{name}</b>
@@ -65,6 +70,7 @@ function Loot({ id, luck, icon, name, whose, desc, claimed, busy, action, onClai
       {claimed
         ? <span className="kv-loot__done">受取済</span>
         : <button type="button" className="kv-btn kv-btn--small" disabled={busy} onClick={onClaim} aria-label={`${name}${whose ? `「${whose}」` : ''}を${action}`}>{action}</button>}
+      {left && !claimed && <span className="kv-loot__left" role="status">{left}</span>}
     </li>
   )
 }
@@ -122,6 +128,8 @@ export function RewardLayer({ tools, reward, clock, chest = false, desk, onClose
   const [revealedId, setRevealedId] = useState<string | null>(null)
   /** この画面で 1 つでも受け取ったか（受け取り済みの報酬を開き直した時は、勝手に閉じない）。 */
   const [took, setTook] = useState(false)
+  /** まとめて受け取った時に、バックパックに入らなかった消耗品（ID）。未受取のまま残り、行に知らせを出す。 */
+  const [full, setFull] = useState<string | null>(null)
 
   const relic = reward.relicId ? relics?.[reward.relicId] : undefined
   const potion = reward.potionId ? potions?.[reward.potionId] : undefined
@@ -147,6 +155,8 @@ export function RewardLayer({ tools, reward, clock, chest = false, desk, onClose
   const relicOpen = !!reward.relicId && !reward.relicClaimed
   const potionOpen = !!reward.potionId && !reward.potionClaimed
   const openCount = [goldOpen, relicOpen, potionOpen].filter(Boolean).length
+  /** まとめて受け取れる物（ゴールド・レリック・消耗品）が、この報酬にあるか（受け取り済みでも）。サモンカードとカードは、まとめて受け取らない。 */
+  const hasAuto = reward.gold > 0 || !!reward.relicId || !!reward.potionId
   /** 左の窓に並ぶ物があるか（受け取り済みの物も、並んだまま残る）。 */
   const hasLoot = reward.gold > 0 || !!reward.relicId || !!reward.potionId || !!summonId
 
@@ -219,6 +229,7 @@ export function RewardLayer({ tools, reward, clock, chest = false, desk, onClose
     gold?.('gold', landCoin)
     relicFlight?.('relics')
     if (stored) potionFlight?.('pack')
+    setFull(potionOpen && !stored ? reward.potionId : null)
     setTook(true)
   }
 
@@ -243,6 +254,13 @@ export function RewardLayer({ tools, reward, clock, chest = false, desk, onClose
     if (unclaimed) return '次の層へ進むと、未受取の報酬は失われます。'
     return tools.me !== undefined ? '全員が受け取りを終えると、次の層へ進みます。' : ''
   }
+
+  /** 受け取れる物が 1 つでも残っていれば押せる（カードパックの所では、全部受け取った後も、押せない姿で同じ場所に残る）。 */
+  const allButton = (
+    <button type="button" className="kv-btn kv-btn--gold kv-reward__all" disabled={busy || openCount === 0} onClick={() => void claimAll()}>まとめて受け取る</button>
+  )
+  /** カードパックの所に出すか（パックがあり、受け取れる物がある報酬）。 */
+  const allByPack = cardsOpen && hasAuto && !sealed
 
   const foot = (
     <>
@@ -279,7 +297,7 @@ export function RewardLayer({ tools, reward, clock, chest = false, desk, onClose
             {reward.potionId && (
               <Loot id="potion" icon={<img src={potionIcon(reward.potionId)} alt="" draggable={false} width={64} height={64} />} name={potion?.name ?? reward.potionId}
                 desc={potion ? <>{potion.shape && <span className="kv-loot__spec"><PackShape shape={potion.shape} /></span>}<CardDesc text={potion.description} compress={false} /></> : undefined}
-                claimed={reward.potionClaimed} busy={busy} action="受け取る" onClaim={() => void claim(send.potion, 'reward', 'potion')} />
+                left={full === reward.potionId ? LEFT_FULL : undefined} claimed={reward.potionClaimed} busy={busy} action="受け取る" onClaim={() => void claim(send.potion, 'reward', 'potion')} />
             )}
             {summonId && (
               // めくった後も、絵は伏せたカードのまま。呼べる相手は、2 行目の名前で分かる。
@@ -288,16 +306,14 @@ export function RewardLayer({ tools, reward, clock, chest = false, desk, onClose
                 claimed={summonClaimed} busy={busy} action="めくる" onClaim={() => setRevealing(true)} />
             )}
           </ul>
-          {openCount >= 2 && (
-            <button type="button" className="kv-btn kv-btn--gold kv-reward__all" disabled={busy} onClick={() => void claimAll()}>まとめて受け取る</button>
-          )}
+          {!allByPack && openCount >= 2 && allButton}
         </section>}
         {reward.cardChoices.length > 0 && (
           <section className="kv-reward__cards" aria-label="カードの報酬" data-claimed={cardsOpen ? undefined : 'true'}>
             <h3 className="kv-ribbon">{cardsOpen ? 'カードを1枚選ぶ' : 'カードは受け取りました'}</h3>
             {cardsOpen && (
               <CardDeal key={deal} hand={hand} showKey={`cards:${spot}:${deal}`} characterId={run.characterId} design={packDesignOf(reward)} picked={picked} busy={busy} fxRef={fxRef}
-                onPick={cardId => setPicked(current => current === cardId ? null : cardId)} onOpen={onDealt}>
+                onPick={cardId => setPicked(current => current === cardId ? null : cardId)} onOpen={onDealt} side={allByPack ? allButton : undefined}>
                 <button type="button" className="kv-btn" disabled={busy || !picked} onClick={() => void takeCard('pack')}>バックパックへ</button>
                 <button type="button" className="kv-btn kv-btn--key" disabled={busy || !picked} onClick={() => void takeCard('deck')}>デッキに加える</button>
                 {/* 2 つのボタンの下に出す（あっても無くても、2 つのボタンの場所は変わらない。styles/run.css の .kv-reward__again）。 */}

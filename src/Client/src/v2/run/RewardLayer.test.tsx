@@ -282,7 +282,9 @@ describe('戦いの報酬', () => {
       const second = open({ ...cards, rerollAvailable: true }, { node: first.node })
       expect(stage()).toBe('backs')
       expect([...document.querySelectorAll<HTMLElement>('.kv-deal')].map(slot => slot.dataset.face)).toEqual(['back', 'face'])
-      await press('まとめてめくる')
+      // 開けた後は、「パック開封」は出ない。残りは、1 枚ずつめくる。
+      expect(screen.queryByRole('button', { name: 'パック開封' })).toBeNull()
+      act(() => { fireEvent.click(document.querySelectorAll('.kv-deal__back')[0], { detail: 1 }) })
       await wait(1000)
       expect(stage()).toBe('open')
       server.reroll.mockImplementation(async () => { second.renew({ rerollUsed: true, cardChoices: ['jab', 'wall'] }) })
@@ -294,7 +296,7 @@ describe('戦いの報酬', () => {
     })
 
     it('リロールできる時は、枠のあるボタンを、2 つのボタンの後ろ（下）に出す。2 つのボタンの並びは、あっても無くても同じ', () => {
-      const takes = () => [...document.querySelectorAll<HTMLElement>('.kv-reward__take > button')].map(each => each.textContent)
+      const takes = () => [...document.querySelectorAll<HTMLElement>('.kv-reward__take > button:not(.kv-reward__all)')].map(each => each.textContent)
       open(cards)
       expect(takes()).toEqual(['バックパックへ', 'デッキに加える'])
       cleanup()
@@ -306,6 +308,85 @@ describe('戦いの報酬', () => {
       cleanup()
       open({ ...cards, rerollAvailable: true, rerollUsed: true })
       expect(takes()).toEqual(['バックパックへ', 'デッキに加える'])
+    })
+  })
+
+  describe('「パック開封」と「まとめて受け取る」（2026-12-29）', () => {
+    const cards: Partial<RewardStateDto> = { cardChoices: ['jab', 'wall'], cardStatus: 'Pending' }
+    const side = () => [...document.querySelectorAll<HTMLElement>('.kv-reward__side > button')].map(each => each.textContent)
+    const all = () => screen.queryByRole('button', { name: 'まとめて受け取る' })
+    const stage = () => document.querySelector<HTMLElement>('.kv-reward__fan')?.dataset.stage
+    // 動きを止めている時は、袋が最初から開いている。閉じた袋から確かめる。
+    beforeEach(() => { stand.motion = 'full' })
+
+    it('袋が閉じている間は、袋の隣に「パック開封」、そのすぐ下に「まとめて受け取る」。案内の文は出さない。受け取る物が 1 つでも、出す', () => {
+      open(reward({ relicId: null, relicClaimed: true, ...cards }))
+      expect(side()).toEqual(['パック開封', 'まとめて受け取る'])
+      expect(document.querySelector('.kv-reward__guide')).toBeNull()
+      expect(screen.queryByText(/押すと開きます/)).toBeNull()
+      // 左の窓には、同じボタンを置かない。
+      expect(loot()!.querySelector('.kv-reward__all')).toBeNull()
+      expect(all()).toBeEnabled()
+    })
+
+    it('「パック開封」は、開けると消える。「まとめて受け取る」は、札の下の段に残る', async () => {
+      open(reward(cards))
+      await press('パック開封')
+      await wait(2000)
+      expect(stage()).toBe('open')
+      expect(screen.queryByRole('button', { name: 'パック開封' })).toBeNull()
+      expect(document.querySelector('.kv-reward__side')).toBeNull()
+      expect(document.querySelector('.kv-reward__take > .kv-reward__all')).toBe(all())
+      expect(all()).toBeEnabled()
+    })
+
+    it('「まとめて受け取る」は、ゴールド・レリック・ポーションを受け取る。カードは選ばない（袋も開けない）。受け取る物が無くなったら、その場で押せなくなる', async () => {
+      const { sent, onClose } = open(reward({ potionId: 'tonic', ...cards }))
+      await press('まとめて受け取る')
+      expect(sent).toEqual(['gold', 'relic', 'potion'])
+      expect(stage()).toBe('sealed')
+      expect(side()).toEqual(['パック開封', 'まとめて受け取る'])
+      expect(all()).toBeDisabled()
+      await wait(5000)
+      expect(onClose).not.toHaveBeenCalled()
+    })
+
+    it('入らなかったポーションは、行に残して、入らなかったことを書く（捨てない）。1 つずつ受け取るボタンは、そのまま押せる', async () => {
+      const { sent, now } = open(reward({ potionId: 'tonic', ...cards }), { fits: false })
+      const row = () => document.querySelector<HTMLElement>('.kv-loot[data-loot="potion"]')!
+      expect(row().querySelector('.kv-loot__left')).toBeNull()
+      await press('まとめて受け取る')
+      expect(sent).toEqual(['gold', 'relic'])
+      expect(now().potionClaimed).toBe(false)
+      expect(row()).toHaveAttribute('data-left')
+      expect(row().querySelector('.kv-loot__left')).toHaveTextContent('バックパックに入りませんでした。「受け取る」で整理できます。')
+      expect(screen.getByRole('button', { name: '強壮薬を受け取る' })).toBeEnabled()
+      // 残っている間は、もう一度押せる。
+      expect(all()).toBeEnabled()
+      // 自分で受け取ったら、書いた文は消える。
+      await press('強壮薬を受け取る')
+      expect(row().querySelector('.kv-loot__left')).toBeNull()
+    })
+
+    it('カードが無い時・カードを受け取った後・宝箱は、今までどおり、左の窓の下（受け取る物が 2 つ以上の時）', async () => {
+      open(reward())
+      expect(loot()!.querySelector('.kv-reward__all')).toBe(all())
+      cleanup()
+      open(reward({ relicId: null, relicClaimed: true }))
+      expect(all()).toBeNull()
+      cleanup()
+      open(reward(cards))
+      await press('パック開封')
+      await wait(2000)
+      await press('鉄壁')
+      await press('デッキに加える')
+      expect(loot()!.querySelector('.kv-reward__all')).toBe(all())
+    })
+
+    it('ゴールドも、レリックも、ポーションも無い報酬には、出さない', () => {
+      open(reward({ gold: 0, goldClaimed: true, relicId: null, relicClaimed: true, ...cards }))
+      expect(side()).toEqual(['パック開封'])
+      expect(all()).toBeNull()
     })
   })
 
@@ -324,7 +405,7 @@ describe('戦いの報酬', () => {
       expect(layer()).toHaveAttribute('data-loot', 'none')
       expect(layer()).toHaveAttribute('data-cards', 'true')
       // 袋を開けた後も、選んでいる間も、出さない。
-      await press('まとめてめくる')
+      await press('パック開封')
       await wait(2000)
       expect(loot()).toBeNull()
       await press('鉄壁')

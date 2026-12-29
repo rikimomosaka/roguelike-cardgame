@@ -1,7 +1,7 @@
 // カードパックを開けて、裏向きの札を自分でめくっていく所。
 // 段階（未開封 → 配る → めくる → 選ぶ）が混ざらないこと: 連打しても、なぞっても、めくった勢いで札を選んでしまわない。
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { createRef } from 'react'
+import { createRef, type ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MotionLevel } from '../../presentation'
 import type { Luck } from '../fx/luck'
@@ -47,7 +47,7 @@ function keyWithTell(lucks: readonly Luck[], tell: PackTell): string {
   }
 }
 
-function deal(hand: string, { showKey = `deal-test-${++round}`, busy = false } = {}) {
+function deal(hand: string, { showKey = `deal-test-${++round}`, busy = false, side = undefined as ReactNode } = {}) {
   const onPick = vi.fn()
   const onOpen = vi.fn()
   // 本物の画面と同じく、報酬の下には、見えない地図が控えている。
@@ -58,7 +58,7 @@ function deal(hand: string, { showKey = `deal-test-${++round}`, busy = false } =
         <section className="kv-scene kv-scene--reward"><div className="kv-reward">
           <section className="kv-reward__loot"><p>受け取る物</p><button type="button">受け取る</button></section>
           <section className="kv-reward__cards">
-            <CardDeal hand={hand} showKey={showKey} characterId="default" picked={null} busy={busy} fxRef={createRef<PixelFx>()} onPick={onPick} onOpen={onOpen} {...over}>
+            <CardDeal hand={hand} showKey={showKey} characterId="default" picked={null} busy={busy} fxRef={createRef<PixelFx>()} onPick={onPick} onOpen={onOpen} side={side} {...over}>
               <button type="button">デッキに加える</button>
             </CardDeal>
           </section>
@@ -343,7 +343,7 @@ describe('指で裂く', () => {
     ['遠すぎる所から', () => swipe(field(), { x: 560, y: 300 }, { x: 900, y: 300 })],
     ['縦に', () => swipe(field(), { x: 790, y: 130 }, { x: 860, y: 480 })],
     ['隣のボタンの上から', () => swipe(screen.getByRole('button', { name: '受け取る' }), { x: 640, y: 300 }, { x: 900, y: 300 })],
-    ['下のボタンの上から', () => swipe(screen.getByRole('button', { name: 'まとめてめくる' }), { x: 800, y: 560 }, { x: 900, y: 480 })],
+    ['下のボタンの上から', () => swipe(screen.getByRole('button', { name: 'パック開封' }), { x: 800, y: 560 }, { x: 900, y: 480 })],
     ['別に開いた窓の上から', () => {
       const sheet = document.querySelector('.kv-stage')!.appendChild(Object.assign(document.createElement('div'), { className: 'kv-sheet' }))
       swipe(sheet, { x: 640, y: 300 }, { x: 900, y: 300 })
@@ -563,8 +563,8 @@ describe('よい札', () => {
   })
 })
 
-describe('まとめてめくる', () => {
-  const all = () => screen.getByRole('button', { name: 'まとめてめくる' })
+describe('パック開封', () => {
+  const all = () => screen.getByRole('button', { name: 'パック開封' })
 
   it('袋を開ける前でも、残りが何枚でも、いっぺんに表になる（よい札が無い時）。名乗りと音は、いちばんよい 1 枚の分だけ', () => {
     const { onOpen, onPick } = deal('rare|common|plain|common')
@@ -604,17 +604,20 @@ describe('まとめてめくる', () => {
     expect(EDGE_MS + finishHoldMs(3, 'full') + GUARD_MS).toBeLessThanOrEqual(1000)
   })
 
-  it('そろって止まっている間に、もう一度押すと、待たずに全部開く。光と音は 1 度だけ', () => {
+  it('押した後は、ボタンが消える（そろって止まっている間も、開け終わった後も、出ない）。光と音は 1 度だけ', () => {
     const { onOpen } = deal('epic|common|legend')
     click(all())
+    expect(screen.queryByRole('button', { name: 'パック開封' })).toBeNull()
     wait(EDGE_MS + 20)
     expect(faces()).toEqual(['hold', 'face', 'hold'])
-    click(all())
+    expect(screen.queryByRole('button', { name: 'パック開封' })).toBeNull()
+    wait(finishHoldMs(3, 'full') + SHOWN_MS)
     expect(faces()).toEqual(['face', 'face', 'face'])
-    wait(SHOWN_MS)
     expect(revealed()).toEqual(['reveal3'])
     wait(GUARD_MS)
     expect(onOpen).toHaveBeenCalledTimes(1)
+    expect(stage()).toBe('open')
+    expect(screen.queryByRole('button', { name: 'パック開封' })).toBeNull()
     wait(5000)
     expect(revealed()).toEqual(['reveal3'])
     expect(heard().filter(cue => cue === 'jackpot')).toHaveLength(1)
@@ -636,28 +639,28 @@ describe('まとめてめくる', () => {
     expect(onPick).not.toHaveBeenCalled()
   })
 
-  it('1 枚ずつめくって止まっている札がある時は、待たずに全部開く', () => {
-    deal('legend|epic|common', { showKey: keyWith(3, 'burst') })
+  it('袋を手で開けた後は、「パック開封」を出さない。残りは、1 枚ずつめくる', () => {
+    deal('legend|rare|common', { showKey: keyWith(3, 'aura') })
+    expect(all()).toBeInTheDocument()
     openPack()
-    click(back(0))
-    wait(EDGE_MS + 20)
-    click(all())
-    expect(faces()).toEqual(['face', 'face', 'face'])
-    wait(SHOWN_MS)
-    expect(revealed()).toEqual(['reveal3'])
+    expect(stage()).toBe('backs')
+    expect(screen.queryByRole('button', { name: 'パック開封' })).toBeNull()
+    expect(faces()).toEqual(['back', 'back', 'back'])
+    click(back(1))
+    expect(faces()).toEqual(['back', 'face', 'back'])
   })
 
-  it('もうめくった札は、名乗り直さない', () => {
-    deal('legend|rare|common', { showKey: keyWith(3, 'aura') })
+  it('袋が閉じている間の案内は出さない（押せば開く・なぞれば破れるのは、そのまま）。「パック開封」は、袋の右の列のいちばん上', () => {
+    deal('rare|common', { side: <button type="button">まとめて受け取る</button> })
+    expect(document.querySelector('.kv-reward__guide')).toBeNull()
+    expect(document.querySelector('.kv-reward__take')).toHaveAttribute('data-stage', 'sealed')
+    expect([...document.querySelectorAll('.kv-reward__side > button')].map(each => each.textContent)).toEqual(['パック開封', 'まとめて受け取る'])
     openPack()
-    click(back(0))
-    click(slots()[0])
-    wait(CRY_MS)
-    stand.sound.se.mockClear()
-    click(all())
-    wait(SHOWN_MS)
-    expect(cries()).toEqual(['1:レア！'])
-    expect(revealed()).toEqual(['reveal1'])
+    expect(document.querySelector('.kv-reward__side')).toBeNull()
+    expect(document.querySelector('.kv-reward__take')).toHaveAttribute('data-stage', 'backs')
+    // 裏向きの札が並んでいる間の案内は、今までどおり。隣に、渡されたボタンが続く。
+    expect(document.querySelector('.kv-reward__guide')).toHaveTextContent('裏向きのカードを押すか、上をなぞって、表にしてください。')
+    expect([...document.querySelectorAll('.kv-reward__take > button')].map(each => each.textContent)).toEqual(['まとめて受け取る'])
   })
 })
 
@@ -745,10 +748,10 @@ describe('閉じた袋の先バレ', () => {
     expect(screen.queryByRole('button', { name: 'カードパックを開ける' })).toBeNull()
   })
 
-  it('「まとめてめくる」で開けても、気配は残らない', () => {
+  it('「パック開封」で開けても、気配は残らない', () => {
     deal('common|epic', { showKey: keyWithTell([0, 2], 'aura') })
     expect(packAuras()).toHaveLength(1)
-    click(screen.getByRole('button', { name: 'まとめてめくる' }))
+    click(screen.getByRole('button', { name: 'パック開封' }))
     expect(packAuras()).toHaveLength(0)
   })
 })

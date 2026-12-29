@@ -81,7 +81,7 @@ describe('カードパックを開ける拍', () => {
     }
   })
 
-  it('「まとめてめくる」で止まるのは、エピック以上が残っている時だけ。短く、レジェンダリーの方が長い', () => {
+  it('「パック開封」で止まるのは、エピック以上が残っている時だけ。短く、レジェンダリーの方が長い', () => {
     expect(finishHoldMs(0, 'full')).toBe(0)
     expect(finishHoldMs(1, 'full')).toBe(0)
     expect(finishHoldMs(2, 'full')).toBeGreaterThan(0)

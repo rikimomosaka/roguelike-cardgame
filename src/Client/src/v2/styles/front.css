@@ -283,15 +283,40 @@ button.kv-bandslot:is(:hover, :focus-visible) { outline: none; box-shadow: 0 0 0
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   gap: 12px;
-  padding: 14px 20px 14px;
+  padding: 12px 20px 12px;
   animation: kv-open 280ms steps(6) both;
 }
+/* この窓の頁は、特性・戦技・奥義を、だれの頁でも窓の中に収める。字の大きさは変えずに、すき間と行の間だけを詰める（2026-12-29。図鑑・旅の中の頁は、そのまま）。 */
+.kv-select__detail .kv-select__page { gap: 7px; }
+.kv-select__detail .kv-select__name { line-height: 1.15; }
+.kv-select__detail .kv-select__desc { line-height: 1.5; }
+.kv-select__detail .kv-statline { padding: 4px 0 5px; }
+.kv-select__detail .kv-select__abilities { gap: 6px 10px; }
+.kv-select__detail .kv-ability { padding-bottom: 5px; }
+.kv-select__detail .kv-ability__desc { line-height: 1.5; }
 .kv-select__trouble { display: grid; gap: 12px; align-content: start; justify-items: start; }
 .kv-select__page { min-height: 0; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: 9px; animation: kv-fade 200ms steps(4) both; }
 .kv-select__head { display: flex; align-items: center; gap: 14px; }
-/* 見出しの右の端（初期デッキのボタン・準備中の印）。 */
-.kv-select__corner { flex: none; margin-left: auto; }
-.kv-btn.kv-select__corner { margin-block: -8px; padding-inline: 14px; }
+/* 見出しの右の端（「遊び方」・初期デッキのボタン・準備中の印）。「遊び方」は、いつも「初期デッキ」のすぐ左。 */
+.kv-select__corner { flex: none; display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.kv-select__corner > .kv-btn { margin-block: -8px; padding-inline: 14px; }
+/*
+ * 主人公の頁の見出し（screens/HeroPick.tsx の HeroPage）: 名前とクラス名を、だれの頁でも同じ場所に置く（2026-12-29）。
+ * 名前は、決まった幅の枠の左の端から。長い名前は、枠の中で字の間を詰める（ui/FitName.tsx。折り返さない・隣を押さない）。
+ * 窓が狭い時（PC の 604px の窓など）: 1 段目は名前（左）とボタン（右の端）、2 段目の左の端がクラス名。
+ * 窓が広い時（スマホ横の 880px の窓）: 1 段に、名前の枠（8 字分）・クラス名・ボタン（右の端）。クラス名の左の端は、名前の枠のすぐ右で、名前の長さでは動かない。
+ * 窓の幅で切り替えるので、画面の幅（@media）は見ない（見出し自身の幅を見る）。
+ */
+.kv-herohead { container-type: inline-size; display: grid; grid-template-columns: minmax(0, calc(var(--kv-fs-2xl) * 8)) auto minmax(0, 1fr) auto; align-items: center; gap: 0 14px; }
+.kv-herohead > .kv-select__name { grid-area: 1 / 1 / 2 / 4; min-width: 0; }
+.kv-herohead > .kv-select__class { grid-area: 2 / 1 / 3 / -1; justify-self: start; line-height: 1.25; white-space: nowrap; }
+.kv-herohead > .kv-select__corner { grid-area: 1 / 4 / 2 / 5; margin-left: 0; }
+@container (min-width: 780px) {
+  .kv-herohead > .kv-select__name { grid-area: 1 / 1 / 2 / 2; }
+  .kv-herohead > .kv-select__class { grid-area: 1 / 2 / 2 / 3; }
+}
+.kv-fitname { display: block; overflow: hidden; white-space: nowrap; }
+.kv-fitname__text { display: inline-block; max-width: none; transform-origin: left center; white-space: nowrap; }
 .kv-select__name { margin: 0; font-size: var(--kv-fs-2xl); font-weight: 400; line-height: 1.25; text-shadow: var(--kv-shade); }
 .kv-select__class { display: inline-flex; align-items: center; gap: 7px; color: var(--kv-text-soft); }
 .kv-select__desc { margin: 0; color: var(--kv-text-soft); line-height: 1.6; }
@@ -302,11 +327,11 @@ button.kv-bandslot:is(:hover, :focus-visible) { outline: none; box-shadow: 0 0 0
 .kv-statline dt { font-size: var(--kv-fs-xs); line-height: 1.3; color: var(--kv-text-faint); white-space: nowrap; }
 .kv-statline dd { display: grid; place-items: center; min-height: 22px; margin: 0; }
 
-/* 遊び方（1 人 3 行。文は screens/playTips.ts）: 能力値の下の、特性・戦技・奥義とは別の欄。左に見出し、右に 3 行（1 行に入る長さで書いてある）。 */
-.kv-select__page[data-guided] { grid-template-rows: auto auto auto auto minmax(0, 1fr); }
-.kv-select__guide { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 0 10px; padding: 3px 11px 4px; background: rgba(7, 10, 28, 0.38); box-shadow: inset 0 0 0 2px rgba(110, 231, 162, 0.3); }
-.kv-select__guide h3 { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: var(--kv-fs-xs); font-weight: 400; line-height: 1.4; color: var(--kv-text); white-space: nowrap; }
-.kv-select__guide ol { margin: 0; padding: 0; list-style: none; font-size: var(--kv-fs-xs); line-height: 1.4; color: var(--kv-text-soft); }
+/* 遊び方の窓（1 人 3 行。文は screens/playTips.ts）: 見出しの「遊び方」を押すと開く。頁の中には置かない（特性・戦技・奥義の場所を空ける）。 */
+.kv-playtip { width: 760px; }
+.kv-playtip__lines { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: kv-tip; font-size: var(--kv-fs-md); line-height: 1.6; color: var(--kv-text); }
+.kv-playtip__lines > li { counter-increment: kv-tip; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; padding: 8px 14px 9px; background: rgba(7, 10, 28, 0.38); box-shadow: inset 0 0 0 2px rgba(110, 231, 162, 0.3); }
+.kv-playtip__lines > li::before { content: counter(kv-tip); color: var(--kv-leaf, #6ee7a2); }
 
 /* 特性・クラス特性・戦技・奥義は、1 つずつ別の欄に分ける。一番上の段が、種類の色の見出しになる。 */
 .kv-select__abilities { --kv-kindrow: 25px; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 8px 10px; padding: 1px 4px 1px 0; }

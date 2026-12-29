@@ -53,7 +53,7 @@ import { hudSpot } from './hudSpots'
 import { KeepStacks } from './KeepStacks'
 import { keepAt, savedKeeps, savedRecord } from './keeps'
 import { BannerLayer, ChoiceLayer, LegendCutin, PileViewer, type PileTab } from './layers'
-import { centerPose, fieldLayout, metricsOf, type Point, type Pose } from './layout'
+import { fieldLayout, metricsOf, victorySpot, type Point, type Pose } from './layout'
 import { PackShelf } from './PackShelf'
 import { foeOutlooksOf, outlookOf } from './outlook'
 import { packRow, type PackDrop } from './packRow'
@@ -243,8 +243,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   const won = snap.banner?.kind === 'victory' ? snap.banner.key : null
   useEffect(() => {
     if (won === null || motion !== 'full') return
-    const center = centerPose(stage)
-    const at = { x: center.x, y: center.y + 20 }
+    const at = victorySpot(stage)
     world.flash(at, LIGHTS.gold, { power: 2.4, life: 1900, r: 420 })
     fx.current?.bloom(at, { tone: 'gold', radius: 260, life: 520, delay: 80 })
     fx.current?.sparks(at, { tone: 'gold', count: 44, speed: 520, gravity: 260, size: 3, life: 1100, delay: 90 })
@@ -808,7 +807,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
         )}
         {listedView && <StatusList name={listedView.demo.charName ?? listedView.demo.name} buffs={listedView.demo.buffs} onClose={closeStatuses} />}
         {(pack || (needsSorting(state.backpack) && myTurn && !snap.busy)) && !vial && !taking && (
-          <BackpackWindow bag={state.backpack} battle boardSize={stage.compact ? PALM_BOARD.battle : undefined} potionUsesThisTurn={state.potionUsesThisTurn} initialId={pack?.initialId} locked={lockedReason ?? undefined}
+          <BackpackWindow bag={state.backpack} battle detail boardSize={stage.compact ? PALM_BOARD.battle : undefined} potionUsesThisTurn={state.potionUsesThisTurn} initialId={pack?.initialId} locked={lockedReason ?? undefined}
             onEdit={director.editPack} onUse={(id) => { const item = state.backpack.items.find(entry => entry.id === id); if (item) drinkVial(item) }}
             onClose={() => setPack(null)} />
         )}

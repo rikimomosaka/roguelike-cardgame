@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CARD, NOTE_GAP, aimBeads, centerPose, fanLayout, fieldLayout, hoverPose, metricsOf, pilePose, placeSide, playLine, tapPose, type Size } from './layout'
+import { CARD, NOTE_GAP, VICTORY_RADIUS, aimBeads, centerPose, fanLayout, fieldLayout, hoverPose, metricsOf, pilePose, placeSide, playLine, tapPose, victorySpot, type Size } from './layout'
 import { PACK_CELL } from './packRow'
 
 const base: Size = { width: 1280, height: 720 }
@@ -207,5 +207,24 @@ describe('tapPose（指で触れて立てた札）', () => {
     expect(tapPose({ x: 1279, y: 650 }, base).x).toBe(1280 - 8 - half)
     // 下は、札の下端を舞台の下に合わせる（指より上に、札の残りが出る）。
     expect(tapPose({ x: 640, y: 715 }, base).y).toBe(720 - 10 - CARD.height * HOVER_SCALE / 2)
+  })
+})
+
+describe('victorySpot', () => {
+  /** 上の帯の高さ（run.css の .kv-scene の上の端と同じ）。 */
+  const HEAD = 54
+
+  it.each([base, wide, tall, ...PHONES])('「勝利」の字と魔法陣は舞台の真ん中に出て、上の帯にも舞台の外にも掛からない（%o）', stage => {
+    const { x, y } = victorySpot(stage)
+    expect(x).toBe(stage.width / 2)
+    expect(y).toBe(Math.round(stage.height / 2))
+    expect(y - VICTORY_RADIUS).toBeGreaterThanOrEqual(HEAD)
+    expect(y + VICTORY_RADIUS).toBeLessThanOrEqual(stage.height)
+  })
+
+  it.each(PHONES.filter(stage => stage.height === 720))('札が止まる所（キャラの頭上）より下。前は、横長の小さい画面で魔法陣の上が上の帯に隠れていた（%o）', stage => {
+    const before = centerPose(stage).y + 20
+    expect(before - VICTORY_RADIUS).toBeLessThan(HEAD)
+    expect(victorySpot(stage).y).toBeGreaterThan(before)
   })
 })

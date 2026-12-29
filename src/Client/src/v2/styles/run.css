@@ -472,6 +472,9 @@
 /* 消耗品のサイズと形状（説明の文の上の 1 行）。 */
 .kv-loot__spec { display: block; }
 .kv-loot__done { font-size: var(--kv-fs-xs); color: var(--kv-leaf); }
+/* まとめて受け取った時に、バックパックに入らず残った品の知らせ。 */
+.kv-loot__left { grid-column: 1 / -1; font-size: var(--kv-fs-xs); line-height: 1.4; color: var(--kv-ruby-hi); }
+.kv-loot[data-left] { box-shadow: inset 0 0 0 2px var(--kv-ruby-hi); }
 .kv-loot[data-claimed] :is(.kv-loot__icon, .kv-loot__text) { opacity: 0.45; }
 .kv-loot[data-claimed] .kv-loot__icon > img { animation: none; }
 .kv-reward__all { justify-self: stretch; }
@@ -485,8 +488,9 @@
 .kv-reward__cards:has(> .kv-reward__fan:not([data-open])) > .kv-ribbon { opacity: 0; transition: none; }
 
 /* カードパック。押すと開き、端から横になぞると裂ける（絵は CardPack.tsx）。 */
-/* 下の端を、札の場所の下の端にそろえる（--kv-pack-up = 札の場所の真ん中から、どれだけ上げるか）。 */
-.kv-pack { position: absolute; left: 50%; top: calc(50% - var(--kv-pack-up, 68px)); z-index: 4; transform: translate(-50%, -50%); padding: 0; border: 0; background: none; cursor: pointer; animation: kv-pack-in 460ms both 160ms; }
+/* 下の端を、札の下の段（ボタンの段）の下の端にそろえる（--kv-pack-up = 札の場所の真ん中から、どれだけ上げるか。--kv-pack-drop = そこから下げる分 = 札の場所と段の間 + 段の高さ）。
+   前は、袋の下の段に開け方の案内文があり、袋の下の端は札の場所の下の端だった。案内文を無くした分だけ、袋を下げた（2026-12-29〜）。 */
+.kv-pack { position: absolute; left: 50%; top: calc(50% - var(--kv-pack-up, 68px) + var(--kv-pack-drop, 58px)); z-index: 4; transform: translate(-50%, -50%); padding: 0; border: 0; background: none; cursor: pointer; animation: kv-pack-in 460ms both 160ms; }
 @keyframes kv-pack-in { 0% { opacity: 0; translate: 0 -150px; animation-timing-function: steps(7); } 55% { opacity: 1; translate: 0 8px; animation-timing-function: steps(3); } 78% { translate: 0 -4px; animation-timing-function: steps(2); } 100% { translate: 0 0; } }
 .kv-pack__art { position: absolute; pointer-events: none; animation: kv-sway 1.8s steps(4) infinite 700ms; }
 .kv-pack:active > .kv-pack__art, .kv-reward__fan:not([data-stage='sealed']) .kv-pack__art { animation: none; }
@@ -500,7 +504,7 @@
 .kv-deal { position: relative; }
 .kv-reward__fan:is([data-stage='sealed'], [data-stage='tearing']) > .kv-deal { visibility: hidden; }
 .kv-reward__fan[data-stage='dealing'] > .kv-deal { animation: kv-deal-out 280ms steps(5) both; animation-delay: calc(var(--kv-i) * var(--kv-deal-step)); }
-@keyframes kv-deal-out { 0% { opacity: 0; translate: var(--kv-from) 30px; scale: 0.7; } 6% { opacity: 1; } 42% { translate: var(--kv-from) var(--kv-rise, -214px); scale: 0.76; } 100% { translate: 0 0; scale: 1; } }
+@keyframes kv-deal-out { 0% { opacity: 0; translate: var(--kv-from) calc(30px + var(--kv-pack-drop, 58px)); scale: 0.7; } 6% { opacity: 1; } 42% { translate: var(--kv-from) calc(var(--kv-rise, -214px) + var(--kv-pack-drop, 58px)); scale: 0.76; } 100% { translate: 0 0; scale: 1; } }
 html[data-motion='reduced'] .kv-reward__fan[data-stage='dealing'] > .kv-deal { animation: kv-fade 160ms steps(4) both; }
 .kv-deal__front { pointer-events: none; transition: scale 100ms steps(4) 100ms; }
 .kv-deal[data-held] > .kv-deal__front { transition-delay: 0ms; }
@@ -537,7 +541,14 @@ html[data-motion='reduced'] .kv-reward__fan[data-stage='dealing'] > .kv-deal { a
 .kv-chest__prize[data-calm] .kv-chest__cry > b { animation: none; }
 @keyframes kv-prize-up { from { translate: 0 250px; scale: 0.4; animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1); } }
 .kv-reward[data-chest] .kv-reward__loot { animation-delay: 60ms; }
-.kv-reward__take { position: relative; display: flex; align-items: center; gap: 12px; }
+/* 段の高さは、いつもボタン 1 つ分（袋が閉じている間も、開けた後も、同じ。--kv-pack-drop と合わせる）。 */
+.kv-reward__take { position: relative; display: flex; align-items: center; gap: 12px; min-height: 42px; }
+/* 袋が閉じている間: 段は袋の真下の幅 0 の箱になり、「パック開封」と「まとめて受け取る」を、袋の右に、袋の下の端にそろえて縦に並べる。 */
+.kv-reward__take[data-stage='sealed'] { width: 0; }
+.kv-reward__side { position: absolute; left: calc(var(--kv-pack-w, 240px) / 2 + 18px); bottom: 0; display: grid; gap: 10px; width: max-content; animation: kv-fade 200ms steps(4) both 420ms; }
+.kv-reward__side > .kv-btn { justify-self: stretch; }
+/* 袋を開けた後の「まとめて受け取る」は、段の並びに数えずに、右の隣へ浮かせる（あっても無くても、札の下のボタンと案内の場所は変わらない）。 */
+.kv-reward__take:not([data-stage='sealed']) > .kv-reward__all { position: absolute; left: calc(100% + 12px); top: 50%; translate: 0 -50%; width: max-content; }
 /* リロールのボタンは、2 つのボタンの下に浮かせる（並びの高さに数えないので、あっても無くても、上の物が動かない）。 */
 .kv-reward__again { position: absolute; left: 50%; top: calc(100% + 10px); transform: translateX(-50%); }
 .kv-reward__again > small { font-size: var(--kv-fs-xs); color: var(--kv-gold-hi); }
@@ -868,6 +879,15 @@ html[data-ui='v2'] .pack-confirm strong { color: var(--kv-text); font-family: va
 html[data-ui='v2'] .pack-drag { --pack-fill: rgba(181, 100, 27, 0.6); --pack-edge: var(--kv-gold); }
 html[data-ui='v2'] .pack-drag[data-fit='valid'] { --pack-fill: rgba(55, 194, 127, 0.45); --pack-edge: var(--kv-leaf); }
 html[data-ui='v2'] .pack-drag[data-fit='invalid'] { --pack-fill: rgba(212, 46, 88, 0.45); --pack-edge: var(--kv-ruby); }
+/* 選んでいる品の説明: 窓の右の欄に、いつも出す（components/Backpack.tsx の detail）。窓は、その欄の分だけ右へ広がる。
+   中身は、品にカーソルを合わせた時の説明と同じ部品（.tip）。用語の説明は、横ではなく下に続ける。長い時は、欄の中だけで巻く。 */
+html[data-ui='v2'] .pack-panel[data-detail] { --pack-detail: 324px; width: calc(448px + 16px + var(--pack-detail)); grid-template-columns: minmax(0, 1fr) var(--pack-detail); column-gap: 16px; }
+html[data-ui='v2'] .is-battle .pack-panel[data-detail] { width: calc(396px + 16px + var(--pack-detail)); }
+html[data-ui='v2'] .pack-panel[data-detail] > :is(header, .pack-board, .pack-tray, .pack-reason, .pack-controls) { grid-column: 1; }
+html[data-ui='v2'] .pack-detail { grid-column: 2; grid-row: 1 / -1; min-width: 0; min-height: 0; overflow: hidden auto; padding: 6px 6px 12px; scrollbar-width: thin; }
+html[data-ui='v2'] .pack-detail .tip { width: 100%; max-width: none; opacity: 1; transition: none; z-index: auto; pointer-events: auto; }
+html[data-ui='v2'] .pack-detail .tip__side { position: static; width: 100%; margin-top: 12px; }
+html[data-ui='v2'] .pack-detail-empty { display: grid; place-items: center; height: 100%; margin: 0; padding: 0 12px; box-sizing: border-box; border: 2px dashed var(--kv-line); color: var(--kv-text-faint); font-size: var(--kv-fs-sm); text-align: center; }
 html[data-ui='v2'] .pack-hand-drop { border-color: var(--kv-leaf); border-radius: 0; background: rgba(15, 58, 58, 0.72); color: var(--kv-text); }
 html[data-ui='v2'] .pack-hand-drop span { background: var(--kv-well); border-radius: 0; box-shadow: 0 0 0 2px var(--kv-leaf); }
 html[data-ui='v2'] .pack-hand-drop[data-drop] { border-color: var(--kv-leaf); background: rgba(28, 107, 88, 0.85); box-shadow: none; }

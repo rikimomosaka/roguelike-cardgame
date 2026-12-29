@@ -62,16 +62,55 @@ afterEach(() => {
 })
 
 describe('キャラクター選択', () => {
-  it('見ている人の「遊び方」を 3 行で出す（特性・戦技・奥義とは別の欄）。文の無い人では、欄を出さない', async () => {
+  it('「初期デッキ」のすぐ左に「遊び方」のボタン。押すと、見ている人の遊び方が 3 行の窓で開く（頁の中には、欄を置かない）。文の無い人では、ボタンを出さない', async () => {
     await open(1)
-    const guide = screen.getByRole('region', { name: '遊び方' })
-    expect(within(guide).getAllByRole('listitem')).toHaveLength(3)
-    expect(guide.textContent).toContain('残光')
-    expect(guide.closest('.kv-select__abilities')).toBeNull()
-    await press('シオン')
-    expect(screen.getByRole('region', { name: '遊び方' }).textContent).toContain('位相')
-    await press('だれか（準備中）')
+    // 頁の中の欄は無くした（特性・戦技・奥義を、窓の中に収めるため）。
     expect(screen.queryByRole('region', { name: '遊び方' })).toBeNull()
+    expect(document.querySelector('.kv-select__guide')).toBeNull()
+    const corner = () => [...document.querySelectorAll('.kv-select__corner > *')].map(each => each.textContent)
+    expect(corner()).toEqual(['遊び方', '初期デッキ1'])
+    await press('遊び方')
+    const sheet = screen.getByRole('dialog', { name: 'セラの遊び方' })
+    expect(within(sheet).getAllByRole('listitem')).toHaveLength(3)
+    expect(sheet.textContent).toContain('残光')
+    // 窓は、右の窓の中ではなく、画面の上に重ねる。
+    expect(sheet.closest('.kv-select__detail')).toBeNull()
+    fireEvent.click(within(sheet).getByRole('button', { name: '閉じる' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    await press('シオン')
+    await press('遊び方')
+    expect(screen.getByRole('dialog', { name: 'シオンの遊び方' }).textContent).toContain('位相')
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    await press('だれか（準備中）')
+    expect(screen.queryByRole('button', { name: '遊び方' })).toBeNull()
+    expect(corner()).toEqual(['準備中'])
+  })
+
+  it('遊び方の窓を閉じても、見ている人・チーム・頁は、そのまま（描き直さない）', async () => {
+    await open(3)
+    await join('シオン')
+    await press('カイン')
+    const page = document.querySelector('.kv-select__page')
+    await press('遊び方')
+    expect(screen.getByRole('dialog', { name: 'カインの遊び方' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '閉じる' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(button(/^カイン/)).toHaveAttribute('aria-pressed', 'true')
+    expect(document.querySelector('.kv-select__page')).toBe(page)
+    expect(document.querySelector('.kv-select__name')).toHaveTextContent('カイン')
+    expect(order()).toEqual(['1人目 シオン'])
+  })
+
+  it('名前とクラス名は、だれの頁でも同じ並び: 名前は決まった幅の枠の中（長い名前は字の間を詰める部品）、クラス名は見出しの決まった場所', async () => {
+    await open(1)
+    for (const name of ['セラ', 'シオン', 'だれか（準備中）']) {
+      await press(name)
+      const head = document.querySelector('.kv-select__head')!
+      expect(head).toHaveClass('kv-herohead')
+      expect([...head.children].map(each => each.className)).toEqual(['kv-select__name', 'kv-select__class', 'kv-select__corner'])
+      expect(head.querySelector('.kv-select__name > .kv-fitname > .kv-fitname__text')).toHaveTextContent(name.replace('（準備中）', ''))
+    }
   })
 
   it('1 人だけのサーバーでは、チームの欄を出さず、見ている人で始める。準備中の人では始められない', async () => {

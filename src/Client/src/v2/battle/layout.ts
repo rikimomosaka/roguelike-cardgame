@@ -100,6 +100,17 @@ export function centerPose(stage: Size): Pose {
   return { ...center, r: 0, s: metricsOf(stage).centerScale }
 }
 
+/** 勝った時の魔法陣の半径（舞台の px）。 */
+export const VICTORY_RADIUS = 210
+
+/**
+ * 勝った時の「勝利」の字・魔法陣・光の真ん中。舞台の真ん中に置く。
+ * 札が止まる所（centerPose）は、キャラの頭上へ寄せてあるので使わない（小さい画面では、魔法陣の上が上の帯に隠れていた）。
+ */
+export function victorySpot(stage: Size): Point {
+  return { x: stage.width / 2, y: Math.round(stage.height / 2) }
+}
+
 /** 手札の扇。hovered（選んでいるカード）の両隣は、見やすいように少し退く。 */
 export function fanLayout(count: number, stage: Size, hovered: number | null = null): Pose[] {
   const m = metricsOf(stage)

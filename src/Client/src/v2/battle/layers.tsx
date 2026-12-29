@@ -21,7 +21,7 @@ import { BattleCardFace } from './BattleCardFace'
 import { choiceCards, choiceTitle, choiceWord, encounterLine, foeBands, toggleChoice, type FoeBand } from './battleModel'
 import type { Banner } from './director'
 import { plannedText, savedRecord, savedText } from './keeps'
-import { centerPose, type Size } from './layout'
+import { centerPose, VICTORY_RADIUS, victorySpot, type Size } from './layout'
 
 // ---------------------------------------------------------------- カードを選ぶ窓
 
@@ -189,10 +189,12 @@ export function BannerLayer({ banner, kind, foes, stage, theme }: BannerProps) {
     )
   }
   if (banner.kind === 'victory') {
+    // 舞台の真ん中に出す（上の帯に掛からない。layout.ts の victorySpot）。
+    const spot = victorySpot(stage)
     return (
       <div key={banner.key} className="kv-banner" data-kind="victory" role="status">
-        <MagicCircle className="kv-banner__circle" tone="gold" radius={210} spin={0.7} style={{ left: center.x, top: center.y + 20 }} />
-        <span className="kv-banner__word" style={{ top: center.y + 20 }} aria-label="勝利"><b>勝</b><b>利</b></span>
+        <MagicCircle className="kv-banner__circle" tone="gold" radius={VICTORY_RADIUS} spin={0.7} style={{ left: spot.x, top: spot.y }} />
+        <span className="kv-banner__word" style={{ top: spot.y }} aria-label="勝利"><b>勝</b><b>利</b></span>
       </div>
     )
   }

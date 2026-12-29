@@ -1,6 +1,7 @@
 // src/Client/src/v2/run/CardDeal.tsx
 // カードの報酬。カードパックを開けると、札が裏向きに配られ、自分で 1 枚ずつめくる。全部表になってから、1 枚を選べる。
 // 袋は、押すと開く。横になぞれば、指の所まで裂ける。裏の札も、押すか、なぞればめくれる。なぞりは、近くの何も無い所から始めてもよい。
+// 袋が閉じている間だけ、袋の右に「パック開封」を出す（押すと、袋を開けて、札をまとめて表にする）。開け方の案内文は置かない。
 // 進行（段階・拍）は packTable.ts、長さと光り方の割合は packShow.ts、なぞりの決まりは swipe.ts。引き直した時は、key を替えて作り直す（新しいパックになる）。
 // エピック以上の札は、めくる時に横を向いて短く止まり、光をためてから開く。中にエピック以上がある袋は、開ける前から、確率で気配が立つ（先バレ）。
 import {
@@ -50,6 +51,8 @@ type Props = {
   onOpen?: () => void
   /** 選べるようになってから、札の下に出すボタン。 */
   children: ReactNode
+  /** いつも出すボタン（「まとめて受け取る」）。袋が閉じている間は「パック開封」のすぐ下、開けた後は、札の下の段の右の端。 */
+  side?: ReactNode
 }
 
 /** 気配と光の 1 ドット（舞台の px）。 */
@@ -90,7 +93,7 @@ function Blade({ h, ms, grand }: { h: number; ms: number; grand: boolean }) {
   return <PaintLoop className="kv-deal__blade" width={90} height={h + 38} dot={DOT} ms={ms} paint={paint} />
 }
 
-export function CardDeal({ hand, showKey, characterId, design = PLAIN_PACK, picked, busy, fxRef, onPick, onOpen, children }: Props) {
+export function CardDeal({ hand, showKey, characterId, design = PLAIN_PACK, picked, busy, fxRef, onPick, onOpen, children, side }: Props) {
   const { effectiveMotionLevel: motion } = usePresentationSettings()
   const { catalog } = useCardCatalog()
   const sound = useKvSound()
@@ -314,11 +317,17 @@ export function CardDeal({ hand, showKey, characterId, design = PLAIN_PACK, pick
           </button>
         )}
       </div>
-      <div className="kv-reward__take">
-        {open ? children : (
+      {/* 袋が閉じている間は、袋がこの段まで下りてくる（案内文があった分）。ボタンは、袋の右に縦に並べる。 */}
+      <div className="kv-reward__take" data-stage={packed ? 'sealed' : open ? 'open' : 'backs'} style={{ '--kv-pack-w': `${PACK.w * packDot}px` } as CSSProperties}>
+        {packed ? (
+          <div className="kv-reward__side">
+            <button type="button" className="kv-btn" onClick={() => table.finish()}>パック開封</button>
+            {side}
+          </div>
+        ) : (
           <>
-            <p className="kv-reward__guide">{packed ? '押すと開きます。上を横になぞると、手で破れます。' : '裏向きのカードを押すか、上をなぞって、表にしてください。'}</p>
-            <button type="button" className="kv-btn" onClick={() => table.finish()}>まとめてめくる</button>
+            {open ? children : <p className="kv-reward__guide">裏向きのカードを押すか、上をなぞって、表にしてください。</p>}
+            {side}
           </>
         )}
       </div>

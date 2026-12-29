@@ -638,7 +638,7 @@ export function RunScreen({ snapshot: initial, ended, onExitToHub, onFinished, o
           onMap={canPeek ? toggleMap : undefined} mapOpen={peeking} />
         {(panel === 'hero' || panel === 'deck') && <DeckViewer key={panel} run={run} start={panel} onClose={() => setPanel(null)} />}
         {packOpen && !battleOn && (
-          <BackpackWindow key={`pack:${viewed}`} bag={run.backpack} boardSize={stage.compact ? PALM_BOARD.road : undefined} onEdit={packEdit} onClose={() => setPanel(null)}
+          <BackpackWindow key={`pack:${viewed}`} bag={run.backpack} detail boardSize={stage.compact ? PALM_BOARD.road : undefined} onEdit={packEdit} onClose={() => setPanel(null)}
             locked={raw.run.room?.destinationVotes[viewed] === undefined ? undefined : '行き先の票を取り消すと整理できます'} />
         )}
         {panel === 'menu' && (

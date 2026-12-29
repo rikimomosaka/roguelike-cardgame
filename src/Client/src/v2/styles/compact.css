@@ -69,8 +69,14 @@ html[data-ui='v2'][data-compact] .kv-pause { width: 540px; }
 /* ---------------------------------------------------------- キャラクター選択（右の窓を広げて、選んだ人は棚と窓の真ん中に立たせる） */
 
 html[data-ui='v2'][data-compact] .kv-select { --kv-page: min(880px, 100% - 572px); }
-html[data-ui='v2'][data-compact] .kv-select__detail { width: var(--kv-page); padding: 10px 18px 12px; gap: 8px; }
+html[data-ui='v2'][data-compact] .kv-select__detail { width: var(--kv-page); padding: 8px 18px 10px; gap: 8px; }
 html[data-ui='v2'][data-compact] .kv-select__page { gap: 8px; }
+/* キャラクター選択の窓の頁は、特性・戦技・奥義を窓の中に収めるために、すき間だけをもう少し詰める（字の大きさは変えない。2026-12-29）。 */
+html[data-ui='v2'][data-compact] .kv-select__detail .kv-select__page { gap: 6px; }
+html[data-ui='v2'][data-compact] .kv-select__detail .kv-statline { padding: 3px 0 5px; }
+html[data-ui='v2'][data-compact] .kv-select__detail .kv-select__abilities { gap: 6px 10px; }
+html[data-ui='v2'][data-compact] .kv-select__detail .kv-ability { padding-bottom: 4px; }
+html[data-ui='v2'][data-compact] .kv-playtip { width: 1040px; }
 html[data-ui='v2'][data-compact] .kv-select__ring { left: calc((100% - var(--kv-page) + 308px) / 2); }
 html[data-ui='v2'][data-compact] .kv-select__desc { font-size: var(--kv-fs-sm); line-height: 1.45; }
 html[data-ui='v2'][data-compact] :is(.kv-select__abilities, .kv-ability__desc) { line-height: 1.45; }
@@ -223,7 +229,11 @@ html[data-ui='v2'][data-compact] .kv-reward { top: 60px; bottom: 88px; }
 html[data-ui='v2'][data-compact] .kv-reward[data-cards] { grid-template-columns: 480px minmax(0, 1fr); }
 html[data-ui='v2'][data-compact] .kv-reward[data-cards][data-loot='none'] { grid-template-columns: minmax(0, 1fr); }
 html[data-ui='v2'][data-compact] .kv-reward__cards { gap: 10px; padding-top: 0; }
-html[data-ui='v2'][data-compact] .kv-reward__fan { min-height: 396px; --kv-pack-up: 31px; --kv-rise: -176px; }
+html[data-ui='v2'][data-compact] .kv-reward__fan { min-height: 396px; --kv-pack-up: 31px; --kv-pack-drop: 70px; --kv-rise: -176px; }
+html[data-ui='v2'][data-compact] .kv-reward__take { min-height: 60px; }
+html[data-ui='v2'][data-compact] .kv-reward__side { gap: 8px; }
+/* 小さい画面では、右の隣に浮かせる幅が無い（16:9 のスマホ）ので、段の並びに入れる。 */
+html[data-ui='v2'][data-compact] .kv-reward__take:not([data-stage='sealed']) > .kv-reward__all { position: static; translate: none; }
 html[data-ui='v2'][data-compact] .kv-reward__loot { gap: 6px; padding: 4px 8px 8px; }
 html[data-ui='v2'][data-compact] .kv-loot { grid-template-columns: 72px minmax(0, 1fr) auto; gap: 10px; min-height: 82px; }
 html[data-ui='v2'][data-compact] .kv-loot__text b { line-height: 1.25; }
@@ -251,6 +261,9 @@ html[data-ui='v2'][data-compact] .kv-band:not([data-shout]) .kv-band__text { top
 html[data-ui='v2'][data-compact] .kv-band__tools { top: -44px; }
 /* 下に出た帯のボタンが、札の下の段にかかる。開け方は帯が話すので、同じ事を書いた字は隠し、ボタンどうしも離す。 */
 html[data-ui='v2'][data-compact] .kv-lesson .kv-reward__guide { visibility: hidden; }
+/* チュートリアルでは、札の下の段の所に話の帯が来る。袋は下げずに、前と同じ高さに置き、「パック開封」「まとめて受け取る」も、袋の下の端にそろえて上げる（70px = 段の高さ 60 + 間 10）。 */
+html[data-ui='v2'][data-compact] .kv-lesson .kv-reward__fan { --kv-pack-drop: 0px; }
+html[data-ui='v2'][data-compact] .kv-lesson .kv-reward__side { bottom: 70px; }
 html[data-ui='v2'][data-compact] .kv-band[data-low] .kv-band__tools { right: 44px; }
 
 /* ---------------------------------------------------------- バックパック（v1 の部品。マスの大きさは boardSize で渡す） */
@@ -268,6 +281,11 @@ html[data-ui='v2'][data-compact] .pack-product b { font-size: 21px; }
 html[data-ui='v2'][data-compact] .pack-product small { font-size: 18px; }
 html[data-ui='v2'][data-compact] .pack-brewed { font-size: min(17px, calc((var(--pack-cell, 62px) - 5px) / 3)); line-height: 20px; }
 html[data-ui='v2'][data-compact] .pack-confirm strong { font-size: 26px; }
+/* 右の説明の欄は、説明のポップと同じ幅（430px）。 */
+html[data-ui='v2'][data-compact] .pack-panel[data-detail] { --pack-detail: 430px; width: calc(620px + 16px + var(--pack-detail)); }
+html[data-ui='v2'][data-compact] .is-battle .pack-panel[data-detail] { width: calc(620px + 16px + var(--pack-detail)); }
+/* 収納したカードを手札へ引いている間は、右の欄を空けて、手札へ加える所をその上に出す。 */
+html[data-ui='v2'][data-compact] .pack-layer.is-battle[data-dragging]:has(.pack-hand-drop) .pack-detail { visibility: hidden; }
 /* 戦闘中は、上の帯の下・左に寄せ、手札へ加える所を右に置く。 */
 html[data-ui='v2'][data-compact] .pack-layer.is-battle { justify-content: flex-start; align-items: flex-end; padding: 0 0 6px 16px; }
 html[data-ui='v2'][data-compact] .is-battle .pack-panel { height: 656px; grid-template-rows: 46px 1fr 100px 80px; }

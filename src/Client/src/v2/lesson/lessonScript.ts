@@ -162,7 +162,7 @@ export const REWARD_TASKS: Readonly<Record<RewardTask, Task>> = {
   pack: {
     lines: [
       { face: 'smile', voice: 'reward-pack-1', text: '右はカードの報酬！ カードパックを押すと、開けられるよ。\n端から横になぞって、自分の手で破るのも楽しいんだ～！', at: '.kv-pack' },
-      { face: 'talk', voice: 'reward-pack-2', text: '中のカードは、裏向きで出てくるの。押すか、なぞって、表にしてね。\n待ちきれない時は「まとめてめくる」！', at: '.kv-reward__take .kv-btn', high: true },
+      { face: 'talk', voice: 'reward-pack-2', text: '中のカードは、裏向きで出てくるの。押すか、なぞって、表にしてね。\n待ちきれない時は「パック開封」！', at: '.kv-reward__take .kv-btn', high: true },
     ],
     band: 'カードパックを開けて、カードを全部表にしよう', at: '.kv-pack, .kv-reward__fan',
   },

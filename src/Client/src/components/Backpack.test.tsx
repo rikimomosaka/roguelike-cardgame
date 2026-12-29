@@ -776,4 +776,63 @@ describe('バックパック', () => {
       vi.useRealTimers()
     }
   })
+
+  describe('選んでいる品の説明の欄（新しい画面。2026-12-29）', () => {
+    const fire = { ...potion, id: 14, definitionId: 'fire_potion', position: null }
+    const detail = () => screen.getByRole('complementary', { name: '選んでいる品の説明' })
+
+    it('盤面で選んだ品・廃棄ゾーンで選んだ品の説明を、押さなくても欄に出し続ける。選び直すと、切り替わる', () => {
+      render(<TooltipHost>
+        <BackpackWindow detail battle bag={pack(potion, fire)} potionUsesThisTurn={{ fire_potion: 1 }} onEdit={vi.fn()} onClose={vi.fn()} />
+      </TooltipHost>)
+      fireEvent.click(button('回復薬 3列 1行'))
+      expect(detail()).toHaveTextContent('回復薬')
+      expect(detail()).toHaveTextContent('HPを回復する')
+      expect(detail()).not.toHaveTextContent('敵を燃やす')
+      // カーソルを合わせた時の説明と同じ部品（名前・効果・使用回数まで同じ）。
+      expect(within(detail()).getByRole('status')).toHaveClass('tip--inline')
+      fireEvent.click(button('火炎瓶'))
+      expect(detail()).toHaveTextContent('火炎瓶')
+      expect(detail()).toHaveTextContent('(1/2) 敵を燃やす')
+      expect(detail()).not.toHaveTextContent('HPを回復する')
+    })
+
+    it('欄に出ている品にカーソルを合わせても、同じ説明を重ねて出さない。ほかの品は、今までどおり出す', () => {
+      render(<TooltipHost><BackpackWindow detail battle bag={pack(potion, fire)} onEdit={vi.fn()} onClose={vi.fn()} /></TooltipHost>)
+      fireEvent.click(button('回復薬 3列 1行'))
+      fireEvent.mouseEnter(button('回復薬 3列 2行'))
+      expect(screen.queryByRole('tooltip')).toBeNull()
+      fireEvent.mouseLeave(button('回復薬 3列 2行'))
+      fireEvent.mouseEnter(button('火炎瓶'))
+      expect(screen.getByRole('tooltip')).toHaveTextContent('敵を燃やす')
+      expect(detail()).toHaveTextContent('HPを回復する')
+    })
+
+    it('何も入っていない時は、欄だけを出す（窓の形は変わらない）', () => {
+      const { container } = render(<BackpackWindow detail bag={pack()} onEdit={vi.fn()} onClose={vi.fn()} />)
+      expect(container.querySelector('.pack-panel')).toHaveAttribute('data-detail')
+      expect(detail()).toHaveTextContent('品を選ぶと、ここに説明が出ます。')
+      expect(within(detail()).queryByRole('status')).toBeNull()
+    })
+
+    it('調合の予告は、盤面の上ではなく、欄の中に出す', () => {
+      const dawn = { ...potion, id: 1, definitionId: 'arle_dawn', brewed: true, position: { x: 0, y: 0 } }
+      const bag: BackpackDto = { ...pack(dawn, potion), recipes: { 1: { 13: { resultId: 'health_potion', copy: true, draw: false } } } }
+      const { container } = render(<BackpackWindow detail battle bag={bag} onEdit={vi.fn()} onClose={vi.fn()} />)
+      startDrag(button('回復薬 3列 2行'), button('暁光の神薬 1列 1行'))
+      expect(container.querySelector('.pack-mix-hint')).toBeNull()
+      expect(detail()).toHaveTextContent('離して調合')
+      expect(detail()).toHaveTextContent('回復薬を複製')
+    })
+
+    it('付けなければ（従来の画面）、欄は無く、説明はカーソルを合わせた時だけ', () => {
+      const { container } = render(<TooltipHost><BackpackWindow battle bag={pack(potion)} onEdit={vi.fn()} onClose={vi.fn()} /></TooltipHost>)
+      expect(container.querySelector('.pack-detail')).toBeNull()
+      expect(container.querySelector('.pack-panel')).not.toHaveAttribute('data-detail')
+      fireEvent.click(button('回復薬 3列 1行'))
+      expect(screen.getByRole('dialog')).not.toHaveTextContent('HPを回復する')
+      fireEvent.mouseEnter(button('回復薬 3列 2行'))
+      expect(screen.getByRole('tooltip')).toHaveTextContent('HPを回復する')
+    })
+  })
 })

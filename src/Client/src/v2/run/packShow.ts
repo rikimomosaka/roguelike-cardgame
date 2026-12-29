@@ -110,7 +110,7 @@ export function sharedHoldMs(hold: number, since: number): number {
   return Math.min(hold, Math.max(HOLD_FLOOR_MS, room))
 }
 
-/** 「まとめてめくる」で、よい札がそろって止まる長さ（見せ方によらず、よさだけで決まる。短い）。止まっている間にもう一度押すと、待たずに開く。 */
+/** 「パック開封」で、よい札がそろって止まる長さ（見せ方によらず、よさだけで決まる。短い）。止まっている間にもう一度押すと、待たずに開く。 */
 const FINISH_HOLD_MS: Readonly<Record<Luck, number>> = { 0: 0, 1: 0, 2: 200, 3: 340 }
 export const finishHoldMs = (luck: Luck, motion: MotionLevel): number => motion === 'full' ? FINISH_HOLD_MS[luck] : 0
 

@@ -6,6 +6,7 @@ import { FitText } from '../../components/FitText'
 import { GLOW } from '../fx/glow'
 import { Ability } from '../ui/Ability'
 import { CardFace } from '../ui/CardFace'
+import { FitName } from '../ui/FitName'
 import { DeckShelf } from '../ui/DeckShelf'
 import { HeroIcon } from '../ui/HeroIcon'
 import { Sheet } from '../ui/kv'
@@ -108,49 +109,65 @@ export function HeroRing({ id, height: wish = 440, ceiling }: { id: string | nul
   )
 }
 
-/** 右の窓: 説明と能力。children は、下の段（始めるボタンなど）。guide = 「遊び方」の欄を出す（キャラクター選択と、ルームの待合）。 */
+/**
+ * 右の窓: 説明と能力。children は、下の段（始めるボタンなど）。
+ * guide = 「初期デッキ」のすぐ左に「遊び方」のボタンを出す（キャラクター選択と、ルームの待合）。押すと、その人の遊び方の窓が、画面の上に開く。
+ * 閉じても、見ている人・チーム・頁の中の送り位置は、そのまま（窓は頁の外に重ねるだけで、頁は描き直さない）。
+ */
 export function HeroWindow({ roster, hero, onDeck, guide, children }: { roster: Roster; hero: Hero | null; onDeck: () => void; guide?: boolean; children: ReactNode }) {
+  /** 遊び方の窓を開いている人（見ている人が替わったら、閉じた扱い）。 */
+  const [tipFor, setTipFor] = useState<string | null>(null)
+  const tip = guide && hero ? playTipOf(hero.id) : null
   return (
-    <section className="kv-win kv-select__detail" aria-live="polite">
-      {roster.failed ? (
-        <div className="kv-select__trouble">
-          <p className="kv-alert" role="alert">キャラクターデータを読み込めませんでした。</p>
-          <button type="button" className="kv-btn" onClick={roster.retry}>もう一度読み込む</button>
-        </div>
-      ) : hero ? <HeroPage key={hero.id} hero={hero} names={roster.names} onDeck={onDeck} guide={guide} /> : <p className="kv-muted">キャラクターを読み込んでいます…</p>}
-      {children}
-    </section>
+    <>
+      <section className="kv-win kv-select__detail" aria-live="polite">
+        {roster.failed ? (
+          <div className="kv-select__trouble">
+            <p className="kv-alert" role="alert">キャラクターデータを読み込めませんでした。</p>
+            <button type="button" className="kv-btn" onClick={roster.retry}>もう一度読み込む</button>
+          </div>
+        ) : hero ? <HeroPage key={hero.id} hero={hero} names={roster.names} onDeck={onDeck} onGuide={tip ? () => setTipFor(hero.id) : undefined} />
+          : <p className="kv-muted">キャラクターを読み込んでいます…</p>}
+        {children}
+      </section>
+      {hero && tip && tipFor === hero.id && (
+        <Sheet title={`${hero.name}の遊び方`} onClose={() => setTipFor(null)} className="kv-playtip">
+          <ol className="kv-playtip__lines">{tip.map((line, index) => <li key={index}>{line}</li>)}</ol>
+        </Sheet>
+      )}
+    </>
   )
 }
 
 /**
  * 1 人分の頁（名前・説明・能力値・特性・戦技・奥義）。onDeck = 右上に、初期デッキを見るボタンを出す（準備中の人は非公開）。
- * guide = 能力値の下に「遊び方」の欄（3 行。screens/playTips.ts）を出す。特性・戦技・奥義の自動の説明とは別の欄で、文の無いキャラでは出さない。
+ * onGuide = 「初期デッキ」のすぐ左に「遊び方」のボタンを出す（押した時に呼ぶ。遊び方の窓は HeroWindow が開く。文の無いキャラには渡さない）。
+ * 遊び方を頁の中に欄として置かないのは、特性・戦技・奥義を、だれの頁でも画面の中に収めるため（2026-12-29）。
+ * 名前とクラス名は、だれの頁でも同じ場所。名前は決まった幅の枠に入れ、長い名前は字の間を詰める（ui/FitName.tsx）。
  */
-export function HeroPage({ hero, names, onDeck, guide = false }: { hero: Hero; names: Roster['names']; onDeck?: () => void; guide?: boolean }) {
+export function HeroPage({ hero, names, onDeck, onGuide }: { hero: Hero; names: Roster['names']; onDeck?: () => void; onGuide?: () => void }) {
   const tactical = hero.skills?.find(skill => skill.id === 'tactical')
   const ultimate = hero.skills?.find(skill => skill.id === 'ultimate')
   const klass = classOf(hero)
-  const tip = guide ? playTipOf(hero.id) : null
+  const locked = hero.playable === false
   return (
-    <div className="kv-select__page" data-guided={tip ? 'true' : undefined}>
-      <header className="kv-select__head">
-        <h2 className="kv-select__name">{hero.name}</h2>
+    <div className="kv-select__page">
+      <header className="kv-select__head kv-herohead">
+        <h2 className="kv-select__name"><FitName>{hero.name}</FitName></h2>
         <span className="kv-select__class"><i className="kv-gem" data-tone={CLASS_GEM[klass]} aria-hidden="true" />{CLASS_NAME[klass]}</span>
-        {hero.playable === false ? <span className="kv-chip kv-select__corner">準備中</span> : onDeck && (
-          <button type="button" className="kv-btn kv-select__corner" onClick={onDeck} disabled={!hero.deck?.length}>
-            初期デッキ{hero.deck?.length ? <span>{hero.deck.length}</span> : null}
-          </button>
+        {(onGuide || locked || onDeck) && (
+          <div className="kv-select__corner">
+            {onGuide && <button type="button" className="kv-btn" aria-haspopup="dialog" onClick={onGuide}>遊び方</button>}
+            {locked ? <span className="kv-chip">準備中</span> : onDeck && (
+              <button type="button" className="kv-btn" onClick={onDeck} disabled={!hero.deck?.length}>
+                初期デッキ{hero.deck?.length ? <span>{hero.deck.length}</span> : null}
+              </button>
+            )}
+          </div>
         )}
       </header>
       <p className="kv-select__desc">{hero.description?.trim() || 'キャラクター説明は未設定です。'}</p>
       <StatLine hp={hero.maxHp} attack={hero.attack} defense={hero.defense} energy={hero.energyPerTurn} draw={hero.drawPerTurn} />
-      {tip && (
-        <section className="kv-select__guide" aria-label="遊び方">
-          <h3><i className="kv-gem" data-tone="leaf" aria-hidden="true" />遊び方</h3>
-          <ol>{tip.map((line, index) => <li key={index}>{line}</li>)}</ol>
-        </section>
-      )}
       <div className="kv-select__abilities kv-scroll">
         {(hero.traitName || hero.traitEffects || hero.traitDescription) && (
           <Ability kind="特性" name={hero.traitName ?? '特性'} text={hero.traitEffects ?? hero.traitDescription ?? ''} cardNames={names} />

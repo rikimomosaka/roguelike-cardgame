@@ -28,8 +28,8 @@ async function expectCast(shelf: Locator) {
   for (const tile of await tiles.all()) await expect(tile).toBeInViewport({ ratio: 0.99 })
 }
 
-/** 右の頁: 能力値の 5 つが 1 列、4 つの欄が同じ幅で 2 つずつそろい、どれも窓（と、あれば下のボタン）の中に収まる。返すのは、窓の枠。 */
-async function expectPage(window: Locator, floor?: Locator): Promise<Box> {
+/** 右の頁: 能力値の 5 つが 1 列、4 つの欄が同じ幅で 2 つずつそろい、どれも窓（と、あれば下のボタン）の中に収まる。返すのは、窓の枠と、名前・クラス名の場所。 */
+async function expectPage(window: Locator, floor?: Locator): Promise<{ frame: Box; name: Box; klass: Box }> {
   await expect(window.locator('.kv-ability')).toHaveCount(4)
   const measured = await window.evaluate(node => {
     const box = (element: Element) => {
@@ -42,14 +42,20 @@ async function expectPage(window: Locator, floor?: Locator): Promise<Box> {
       klass: box(node.querySelector('.kv-select__class')!),
       stats: [...node.querySelectorAll('.kv-statline > div')].map(box),
       abilities: [...node.querySelectorAll('.kv-ability')].map(ability => ({ kind: ability.querySelector('.kv-ability__kind')?.textContent ?? '', ...box(ability) })),
+      // 欄の中身が、欄の高さに入りきっているか（入りきらない時は、欄の中で巻く）。
+      spill: [...node.querySelectorAll<HTMLElement>('.kv-select__abilities')].map(list => list.scrollHeight - list.clientHeight),
     }
   })
-  const { frame, name, klass, stats, abilities } = measured
+  const { frame, name, klass, stats, abilities, spill } = measured
   const bottom = floor ? (await floor.boundingBox())!.y : frame.bottom
-  // 名前とクラス名は 1 行に並び、重ならない。
+  // 名前とクラス名は重ならない: クラス名は、名前の枠の右（同じ段）か、すぐ下の段（キャラクター選択の PC の窓。2026-12-29〜）。
   expect(klass.left).toBeGreaterThanOrEqual(name.left)
   expect(klass.right).toBeLessThanOrEqual(frame.right + 1)
-  expect(Math.abs((klass.top + klass.bottom) / 2 - (name.top + name.bottom) / 2)).toBeLessThanOrEqual(name.height / 2)
+  const beside = klass.left >= name.right - 1 && Math.abs((klass.top + klass.bottom) / 2 - (name.top + name.bottom) / 2) <= name.height / 2
+  const below = klass.top >= name.bottom - 1 && klass.top <= name.bottom + 8
+  expect(beside || below, `クラス名の場所 ${JSON.stringify({ name, klass })}`).toBe(true)
+  // キャラクター選択の窓では、特性・戦技・奥義を巻かずに全部見せる（図鑑の頁は、欄の中で巻いてよい）。
+  if (floor) expect(spill, '特性・戦技・奥義のはみ出し').toEqual([0])
   expect(stats).toHaveLength(5)
   for (const stat of stats) {
     expect(Math.abs(stat.top - stats[0].top)).toBeLessThanOrEqual(1)
@@ -68,7 +74,7 @@ async function expectPage(window: Locator, floor?: Locator): Promise<Box> {
     expect(ability.right).toBeLessThanOrEqual(frame.right + 1)
     expect(ability.bottom).toBeLessThanOrEqual(bottom + 1)
   }
-  return frame
+  return { frame, name, klass }
 }
 
 /** 1 人目と 3 人目を見比べる: 見ている人が替わっても、窓の枠は動かない。クラス特性は、欄として名前まで出る。 */
@@ -79,7 +85,12 @@ async function expectSameFrame(page: Page, shelf: Locator, window: Locator, floo
   await shelf.getByRole('button', { name: /カイン/ }).click()
   await expect(window.locator('.kv-select__name')).toContainText('カイン')
   const third = await expectPage(window, floor)
-  for (const side of ['left', 'top', 'right', 'bottom'] as const) expect(Math.abs(third[side] - first[side]), `窓の${side}`).toBeLessThanOrEqual(1)
+  for (const side of ['left', 'top', 'right', 'bottom'] as const) expect(Math.abs(third.frame[side] - first.frame[side]), `窓の${side}`).toBeLessThanOrEqual(1)
+  // 名前とクラス名の場所は、見ている人が替わっても動かない（名前の長さで、クラス名が左右へ動かない）。
+  for (const side of ['left', 'top'] as const) {
+    expect(Math.abs(third.name[side] - first.name[side]), `名前の${side}`).toBeLessThanOrEqual(1)
+    expect(Math.abs(third.klass[side] - first.klass[side]), `クラス名の${side}`).toBeLessThanOrEqual(1)
+  }
   await page.mouse.move(0, 0)
 }
 
@@ -110,6 +121,22 @@ test('the pixel-fantasy archive and character select list everyone in order, and
   await expectCast(heroes)
   await expectSameFrame(page, heroes, page.locator('.kv-select__detail'), start)
   await expect(start).toBeInViewport({ ratio: 0.99 })
+
+  // 「遊び方」は「初期デッキ」のすぐ左。押すと窓が開き、閉じても、見ている人はそのまま。
+  const guide = page.getByRole('button', { name: '遊び方', exact: true })
+  const deck = page.getByRole('button', { name: /^初期デッキ/ })
+  const [guideBox, deckBox] = [(await guide.boundingBox())!, (await deck.boundingBox())!]
+  expect(guideBox.x + guideBox.width).toBeLessThanOrEqual(deckBox.x)
+  expect(deckBox.x - (guideBox.x + guideBox.width)).toBeLessThanOrEqual(16)
+  expect(Math.abs(guideBox.y - deckBox.y)).toBeLessThanOrEqual(1)
+  await guide.click()
+  const tips = page.getByRole('dialog', { name: /の遊び方$/ })
+  await expect(tips.getByRole('listitem')).toHaveCount(3)
+  await expect(tips).toBeInViewport({ ratio: 0.99 })
+  await tips.getByRole('button', { name: '閉じる' }).click()
+  await expect(tips).toHaveCount(0)
+  await expect(page.locator('.kv-select__detail .kv-select__name')).toContainText('カイン')
+  await expect(heroes.getByRole('button', { name: /カイン/ })).toHaveAttribute('aria-pressed', 'true')
 
   expect(failures).toEqual([])
 })
