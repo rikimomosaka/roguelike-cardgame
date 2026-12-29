@@ -27,7 +27,9 @@ public sealed record EnemyDefinition(
     int Defense = 0,
     IReadOnlyList<string>? OpeningActions = null,
     string? Description = null,
-    string? SummonRole = null)
+    string? SummonRole = null,
+    EnemySkillDefinition? TacticalSkill = null,
+    EnemySkillDefinition? UltimateSkill = null)
     : CombatActorDefinition(Id, Name, ImageId, Hp, HeightTier, InitialMoveId, Moves)
 {
     /// <summary>通常行動デッキ（共通カード＋固有カード）。登場時行動はここに含めない。</summary>

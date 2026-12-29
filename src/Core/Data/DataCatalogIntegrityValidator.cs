@@ -143,6 +143,15 @@ public static class DataCatalogIntegrityValidator
     private static void ValidateEnemy(DataCatalog catalog, EnemyDefinition enemy)
     {
         var location = $"enemy '{enemy.Id}'";
+        void ValidateSkill(string key, EnemySkillDefinition? skill)
+        {
+            if (skill is null) return;
+            if (!enemy.IsCardControlled) Fail(location, $"{key} requires a card-controlled deck.");
+            if (skill.ValidationError() is { } error) Fail(location, $"{key}: {error}");
+            ValidateEffects(catalog, $"{location} {key}", skill.Effects);
+        }
+        ValidateSkill("tacticalSkill", enemy.TacticalSkill);
+        ValidateSkill("ultimateSkill", enemy.UltimateSkill);
         if (enemy.Attack < 0 || enemy.Defense < 0)
             Fail(location, "attack and defense must be non-negative.");
         foreach (var openingCardId in enemy.EffectiveOpeningActions)

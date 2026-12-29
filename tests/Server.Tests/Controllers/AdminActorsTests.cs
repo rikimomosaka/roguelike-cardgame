@@ -240,6 +240,12 @@ public class AdminActorsTests
         var workspace = host.Services.GetRequiredService<AdminWorkspace>();
         var art = AdminWorkspaceTests.Art();
         var foe = Foe() with {Publish=true,Art=art.Id};
+        foe.Document["tacticalSkill"] = JsonNode.Parse("""
+            {"name":"身構え","periodTurns":3,"effects":[{"action":"block","scope":"self","amount":2}]}
+            """);
+        foe.Document["ultimateSkill"] = JsonNode.Parse("""
+            {"name":"突進","gaugeCost":6,"effects":[{"action":"attack","scope":"all","side":"enemy","amount":7}]}
+            """);
         var pair = Pair() with {Publish=true};
         var unit = Unit() with {Publish=true,Art=art.Id};
         var hero = Hero() with {Publish=true,Art=art.Id};
@@ -272,6 +278,8 @@ public class AdminActorsTests
         var review = await Post(client,"review",batch);
         var applied = await Post(client,"apply",batch with {Review=review.GetProperty("review").GetString()});
         Assert.True(workspace.Current.Units!.ContainsKey(unit.Id));
+        Assert.Equal(3, workspace.Current.Enemies[foe.Id].TacticalSkill!.PeriodTurns);
+        Assert.Equal("突進", workspace.Current.Enemies[foe.Id].UltimateSkill!.Name);
         Assert.Contains("enemies/admin_foe_0001",workspace.Art.Keys);
         var heroes=await client.GetFromJsonAsync<JsonElement>("/api/v1/catalog/characters");
         Assert.False(heroes.GetProperty(hero.Id).GetProperty("playable").GetBoolean());

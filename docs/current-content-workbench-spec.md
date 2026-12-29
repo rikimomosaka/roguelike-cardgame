@@ -271,6 +271,10 @@ URL の `?dev=` と同じく開発用のビルドの時だけ効く（本番の�
 
 変更時は `ClassTraitDefinition` の契機と効果の対応、`CharacterAbilityTextFormatter` と `CardTextFormatter` の翻訳、`ClassTraitTests` の期待値を照合する。管理画面ではキャラのクラスに対応する説明をプレビューする。個人特性の編集候補やキャラごとの保存データには加えない。
 
+### 敵の戦技・奥義（2026-12-29）
+
+カード制御の敵は [敵定義の戦技・奥義](current-enemy-card-ai-spec.md#1-定義) を JSON で指定できる。敵の編集時は `tacticalSkill`・`ultimateSkill` をそのまま保存する。技の説明は `effects` から自動生成し、編集用の説明文は持たない。
+
 ### キャラクターの特性・戦技・奥義（2026-12-09 追加）
 
 キャラクター一覧、参照候補、カードの絵違いは[共通の表示順](current-characters-and-class-cards.md#キャラクターの表示順)で並べる。共通絵は絵違いの前に置く。管理用の一覧にはチュートリアル専用のつかさも残す。
