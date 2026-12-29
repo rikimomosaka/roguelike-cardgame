@@ -7,3 +7,9 @@
 - 開始時の未追跡ファイルはこの依頼の指示書だけ。報告の参照先を残しクリーンに引き渡すため、原文のまま同梱した。このツリーにローカル上書きはない。
 
 ## 作業記録
+
+### 1-A 基本形
+
+樽形のふたの曲面、暗い小口、木目、鋲付きの帯、面取りした台座と左右の脚、鍵穴を抜いた盾形の錠を描き直した。104×96、足元 (52,88)、口の位置、拍・音・当たり判定は維持。ここでは Chest / RewardLayer は変更なし。Vitest luck・Chest・RewardLayer 3ファイル43件成功。
+
+作業環境の記録。共有 Git の index.lock にアクセスできず、権限申請も approval request failed。ツリー内の `.artifacts/history` で同じ基点・ブランチ名に項目別コミットを保存。Vite が Windows のネットワークドライブ調査で spawn EPERM となるため、無視対象の手元の Vite だけを通常の fs.realpathSync に固定し、Vitest は threads で実行。

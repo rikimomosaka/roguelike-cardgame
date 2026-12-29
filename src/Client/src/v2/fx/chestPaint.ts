@@ -15,10 +15,10 @@ const WOOD = inks('#2b1310', '#43201a', '#653022', '#8a4a2c', '#b06a3a', '#d4935
 const GOLD = inks('#3d1f0c', '#7d4a17', '#c08428', '#eebb48', '#ffe596', '#fffdea')
 const VELVET = inks('#2c0916', '#4f1026', '#7d1d38', '#b23a52')
 
-const HALF = 32
+const HALF = 35
 /** 箱の前の面の上の端と、ふたの下の端。 */
 const RIM = CHEST.footY - 34
-const LID_ROWS = 26
+const LID_ROWS = 31
 
 export type ChestPose = {
   /** ふたの開き（0〜1）。 */
@@ -39,24 +39,22 @@ const grain = (x: number, y: number) => {
   return n - Math.floor(n)
 }
 
-/** 金具の帯（縦）。帯の左端からの位置を返す。帯の外は -1。 */
-function strap(x: number): number {
-  for (const [left, width] of [[-HALF, 6], [-15, 5], [11, 5], [HALF - 6, 6]] as const) if (x >= left && x < left + width) return (x - left) / (width - 1)
-  return -1
-}
-
-/** 箱の前の面・ふたの表の、木と金具の色。x は真ん中から、v は上の端からの行。 */
+/** 丸いふたと前板。端を斜めに落として、右の小口を暗くする。 */
 function skin(x: number, v: number, plank: number, light: number): number {
-  const side = x < -26 ? 0.7 : x > 24 ? -1 : 0
-  const band = strap(x)
-  if (band >= 0) {
-    // 帯には鋲を打つ。
-    const rivet = v % 11 === 5 || v % 11 === 6
-    return at(GOLD, (band < 0.2 ? 4 : band < 0.7 ? 3 : 1.6) + side * 0.6 + light * 0.5 + (rivet && band > 0.2 && band < 0.7 ? 1.4 : 0))
+  const d = Math.abs(x)
+  const side = d >= 30 ? (x < 0 ? 0.3 : -1.7) : (x < 0 ? 0.2 : -0.3)
+  const band = d >= 24 ? d - 24 : d - 13
+  if (band >= 0 && band < 7) {
+    if (band === 0 || band === 6) return NIGHT
+    const stud = Math.abs(v % 13 - 6) + Math.abs(band - 3)
+    if (stud <= 1) return at(GOLD, v % 13 <= 6 ? 5 : 0)
+    const bevel = x < 0 ? 6 - band : band
+    return at(GOLD, [0, 4, 3, 2.7, 2.3, 1][bevel] + light + side)
   }
   const row = v % plank
-  if (row === plank - 1) return at(WOOD, 0.4)
-  return at(WOOD, (row === 0 ? 4 : 2.8) + side + light + (grain(Math.floor(x / 3), v) > 0.8 ? -0.9 : grain(x, v * 3) > 0.94 ? 0.9 : 0))
+  if (row === plank - 1) return WOOD[0]
+  const streak = grain(Math.floor((x + 42) / 6), v)
+  return at(WOOD, (row === 0 ? 4 : row === 1 ? 3 : 2.6) + side + light + (streak - 0.5) * 1.7)
 }
 
 /** 箱を 1 つ打つ。 */
@@ -74,6 +72,17 @@ export function paintChest(field: Field, { open, leak, tone, lean, hop }: ChestP
   const wide = 40 - hop
   for (let y = -3; y <= 3; y++) for (let x = -wide; x <= wide; x++) {
     if ((x / wide) ** 2 + (y / 3.4) ** 2 <= 1 && bayer((footX + x) & 3, y & 3) < 0.6) field.out[Math.min(field.height - 1, footY + y) * field.width + footX + x] = NIGHT
+  }
+
+  // 縁を受ける左右の鋳金の脚。床に触れる行は変えない。
+  for (const sign of [-1, 1]) {
+    for (let v = 0; v <= 9; v++) {
+      const width = v < 5 ? 7 - Math.floor(v / 2) : 5 + Math.floor((v - 5) / 2)
+      for (let x = -width; x <= width; x++) {
+        const edge = Math.abs(x) === width || v === 9
+        plot(sign * 26 + x, footY - 9 + v, edge ? NIGHT : at(GOLD, (v === 6 ? 4 : v < 5 ? 1 : 2) - x * 0.23))
+      }
+    }
   }
 
   const lifting = Math.min(1, open / 0.45)
@@ -118,61 +127,61 @@ export function paintChest(field: Field, { open, leak, tone, lean, hop }: ChestP
   }
 
   // ---- 箱の前の面
-  for (let y = RIM; y < footY; y++) {
+  for (let y = RIM; y <= footY - 6; y++) {
     const v = y - RIM
-    const cut = v > 32 ? 1 : 0
-    for (let x = -HALF - 1; x <= HALF; x++) {
+    const cut = v < 5 || v > 23 ? -2 : 0
+    for (let x = -HALF + cut - 1; x <= HALF - cut; x++) {
       if (x < -HALF + cut || x >= HALF - cut) { plot(x, y, NIGHT); continue }
-      const band = v < 4 ? [4.4, 3.4, 2.4, 1][v] : v > 29 ? [3.6, 2.8, 1.8, 0.8][v - 30] : -1
+      const band = v < 4 ? [4.4, 3.4, 2.4, 1][v] : v >= 24 ? [4, 3, 2, 1, 0][v - 24] : -1
       plot(x, y, band >= 0 ? at(GOLD, band + (x < -24 ? 0.6 : x > 22 ? -0.8 : 0)) : skin(x, v, 10, 0.3 - v * 0.04))
     }
   }
-  for (let x = -HALF; x < HALF; x++) plot(x, footY, NIGHT)
+  for (let x = -HALF - 2; x < HALF + 2; x++) plot(x, footY - 5, NIGHT)
 
   // ---- ふた（閉じている間と、持ち上がる途中）
   if (inside <= 0) {
     for (let v = 0; v < lidRows; v++) {
       const y = lidBottom - lidRows + v
       const u = v / (lidRows - 1)
-      const half = Math.round(HALF + 2 - 9 * Math.max(0, 1 - u / 0.34) ** 2)
+      const half = Math.round(HALF + 2 - 13 * Math.max(0, 1 - u / 0.52) ** 2)
       const from = Math.round(u * (LID_ROWS - 1))
       for (let x = -half - 1; x <= half; x++) {
         if (x < -half || x >= half || v === 0) { plot(x, y, NIGHT); continue }
         const rim = lidRows - 1 - v
         const paint = rim < 4 ? at(GOLD, [1, 2.4, 3.6, 4.6][rim] + (x < -24 ? 0.4 : x > 22 ? -0.8 : 0))
           : v === 1 ? at(GOLD, 4.4) : v === 2 ? at(GOLD, 2.4)
-            : skin(x, from, 8, u < 0.16 ? 1 : u < 0.4 ? 0.9 : 0.4 - u * 0.9)
+            : skin(x, from, 8, u < 0.21 ? 1.2 : u < 0.32 ? 1.8 : 0.8 - u * 2)
         plot(x, y, paint)
       }
     }
   }
 
-  // ---- 留め金と、宝石の錠（中の物の色で光る）
-  const lock = RIM + (open > 0 ? 2 : -3)
-  for (let v = 0; v < (open > 0 ? 10 : 15); v++) {
-    for (let x = -7; x < 7; x++) {
-      const side = Math.min(x + 7, 6 - x)
-      const depth = Math.min(side, v, (open > 0 ? 9 : 14) - v)
-      if (side + v < 1 || side + ((open > 0 ? 9 : 14) - v) < 1) continue
-      plot(x, lock + v, depth === 0 ? NIGHT : depth === 1 ? at(GOLD, x < 0 ? 4.6 : 2) : at(GOLD, 3 - v * 0.08))
-    }
-  }
-  if (open <= 0) {
-    for (let v = 0; v < 9; v++) {
-      const reach = v < 5 ? v : 8 - v
-      for (let x = -reach - 1; x <= reach; x++) {
-        const edge = x === -reach - 1 || x === reach
-        plot(x, lock + 3 + v, edge ? NIGHT : leak < 0.05 ? deep : v < 3 && x < 0 ? shine : x < 0 ? light : v > 5 ? deep : body)
+  // 錠の盾板。磨いた縁と下の影を分け、中央に黒い鍵穴を抜く。
+  const closed = open === 0
+  const height = closed ? 23 : 13
+  for (let v = 0; v <= height; v++) {
+    const y = RIM + (closed ? -10 : 1) + v
+    const radius = Math.min(10, 5 + v, 3 + height - v)
+    for (let x = -radius; x <= radius; x++) {
+      const edge = Math.min(radius - Math.abs(x), v, height - v)
+      const bevel = v < 5 || (x < 0 && v < height - 4)
+      const depth = Math.abs(x) + Math.abs(v - 10)
+      let color = edge === 0 ? NIGHT : edge === 1 ? at(GOLD, bevel ? 5 : 1)
+        : edge === 2 ? GOLD[2] : at(GOLD, 3.4 - v / height - x * 0.09)
+      if (closed && depth <= 8) {
+        color = depth === 8 ? NIGHT : depth === 7 ? GOLD[4]
+          : leak < 0.05 ? deep : x + v < 7 ? shine : x < 0 ? light : v < 11 ? body : deep
       }
+      const key = v - (closed ? 9 : 5)
+      if (x * x + key * key <= 5 || (key >= 0 && key <= 5 && Math.abs(x) <= 1)) color = NIGHT
+      plot(x, y, color)
     }
-  } else {
-    for (let v = 0; v < 4; v++) for (let x = -1; x < 1; x++) plot(x, lock + 3 + v, NIGHT)
   }
 
   // ---- もれる光
   if (leak > 0 && open <= 0) {
     for (let x = -HALF - 1; x <= HALF; x++) {
-      if (Math.abs(x) < 7) continue
+      if (Math.abs(x) <= 10) continue
       plot(x, RIM, leak > 0.3 ? shine : light)
       veil(x, RIM - 1, light, leak * 1.4)
       for (let k = 1; k < 16 * leak + 3; k++) {
