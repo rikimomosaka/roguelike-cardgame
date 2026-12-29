@@ -1,3 +1,4 @@
+import { eventVariants } from './eventScenery'
 import type { RunStateDto, TileKind } from '../api/types'
 
 // 両画面で共有する地名と背景 ID。従来の層別の景色は各画面に残す。
@@ -6,10 +7,6 @@ const shrine = {
   field: 'shrine_path',
   elite: 'shrine_cedar',
   boss: 'shrine_court',
-  // しめ縄の祠は元の絵、隊商の絵を借りていた2件はそれぞれの専用絵を使う。
-  eventArt: new Map<string, 'original' | 'v2'>([
-    ['forest_shrine', 'original'], ['crossroads_signpost', 'v2'], ['fallen_porter', 'v2'],
-  ]),
   labels: {
     Start: '参道口', Rest: '茶屋', Merchant: '行商', Treasure: 'つづら', Event: '出会い', Boss: '奥宮',
   } as Partial<Record<TileKind, string>>,
@@ -19,12 +16,12 @@ type Act = Pick<RunStateDto, 'currentAct' | 'firstAct'>
 
 // 新しい地形はここへ。箱の意匠・設置場所・イベントの絵を同じ行から選ぶ。
 const concepts = [
-  { act: 1, first: 'wa-forest-shrine', chest: 'shrine', treasure: 'treasure_shrine', scenery: shrine },
-  { act: 1, first: 'legacy', chest: 'forest', treasure: 'treasure_forest' },
-  { act: 2, chest: 'cave', treasure: 'treasure_cave' },
-  { act: 3, chest: 'hell', treasure: 'treasure_hell' },
+  { act: 1, first: 'wa-forest-shrine', chest: 'shrine', treasure: 'treasure_shrine', scenery: shrine, events: eventVariants.shrine },
+  { act: 1, first: 'legacy', chest: 'forest', treasure: 'treasure_forest', events: eventVariants.forest },
+  { act: 2, chest: 'cave', treasure: 'treasure_cave', events: eventVariants.cave },
+  { act: 3, chest: 'hell', treasure: 'treasure_hell', events: eventVariants.hell },
 ] as const
-const basic = { chest: 'basic', treasure: 'treasure' } as const
+const basic = { chest: 'basic', treasure: 'treasure', events: eventVariants.basic } as const
 
 export function mapConcept({ currentAct, firstAct }: Act) {
   return concepts.find(entry => entry.act === currentAct && (!('first' in entry) || entry.first === (firstAct?.id ?? 'legacy'))) ?? basic

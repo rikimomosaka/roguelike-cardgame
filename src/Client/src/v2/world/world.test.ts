@@ -1,4 +1,5 @@
 // 世界の場所と、絵から見つける灯り。
+import { variantByName } from '../../presentation/eventScenery'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { cleanup, renderHook } from '@testing-library/react'
@@ -78,6 +79,8 @@ describe('場所', () => {
   /** ゲームに出るイベントの、景色。 */
   const events = readdirSync(EVENTS).filter(name => name.endsWith('.json'))
     .map(name => JSON.parse(readFileSync(join(EVENTS, name), 'utf8')) as { id: string; backgroundId?: string }).map(({ id, backgroundId }) => eventPlace(id, backgroundId))
+
+  events.push(...Array.from(variantByName.keys(), name => eventPlace(name)))
 
   it('どの場所にも、どのイベントにも、絵のファイルがある', () => {
     expect(events.length).toBeGreaterThan(25)

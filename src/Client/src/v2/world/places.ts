@@ -3,7 +3,9 @@
 // 1 枚の絵は、1 つの場面だけで使う。イベントの絵は、そのイベントだけの物で、ほかの画面や別のイベントへ使い回さない。合う絵が無ければ、新しい絵を足す。
 // 座標はどれも、絵のドット（戦場と地図は 640×360、ほかは 480×320）で書く。灯りは絵から自動で見つける（lights.ts）。
 // 暗くて見つからない灯りだけ、lamps に書き足す。
-import { background } from '../../presentation/assets'
+import { mapConcept } from '../../presentation/actScenery'
+import { dedicatedEventArt, variantByName } from '../../presentation/eventScenery'
+import { background, eventIllustration } from '../../presentation/assets'
 import { HERO_PLACES } from './heroPlaces'
 import type { Lamp } from './lights'
 
@@ -232,18 +234,25 @@ export const relicPlace = (act: number): PlaceId => `relic${clampAct(act)}`
  * この画面だけの絵があるイベント。森の祠は、元の絵にしめ縄と石灯籠があって和風なので替えた（tools/art-pipeline/v2-event-backgrounds.mjs）。
  * ほかの 7 つは、元のデータでは別のイベントの絵を借りているので、自分の絵を持たせた。
  */
-const OWN_ART: ReadonlySet<string> = new Set([
-  'forest_shrine', 'thorn_chalice', 'crossroads_signpost', 'cursed_mirror', 'fallen_porter', 'forbidden_archive', 'gamblers_table', 'whispering_chest',
-])
-/** 差し替えた絵の名前。端末に残った前の絵と取り違えないよう、イベントの ID とは別の名前にする。 */
-const REPAINTED: Readonly<Record<string, string>> = { thorn_chalice: 'thorn_chalice_2' }
-/** イベントの景色。この画面だけの絵があればそれを、無ければイベントに決めてある背景（それも無ければ、イベントと同じ名前）を使う。 */
-export const eventPlace = (eventId: string, backgroundId?: string | null): PlaceId => `event:${(import.meta.env.DEV && typeof window !== "undefined" && window.developmentArt?.["events/"+eventId]) || OWN_ART.has(eventId) ? eventId : backgroundId ?? eventId}`
+type Act = Parameters<typeof mapConcept>[0]
+
+export function eventPlace(eventId: string, backgroundId?: string | null, run?: Act): PlaceId {
+  if (import.meta.env.DEV && typeof window !== 'undefined' && window.developmentArt?.['events/' + eventId]) return `event:${eventId}`
+  const concept = run && mapConcept(run)
+  const variant = concept?.events.get(eventId)
+  if (variant) return `event:${variant.name}`
+  if (eventId === 'forest_shrine' && concept?.chest === 'shrine') return 'originalEvent:forest_shrine'
+  return `event:${dedicatedEventArt.has(eventId) || eventId === 'forest_shrine' ? eventId : backgroundId ?? eventId}`
+}
 
 /** 主役が左に描いてあるイベントの絵。ほかの絵は、主役が右にある（左は暗く空けてある）。 */
 const SUBJECT_ON_LEFT: ReadonlySet<string> = new Set(['blessing_fountain', 'training_ground', 'travelers_camp'])
 /** 行動を選ぶ窓を置く側。絵の主役を隠さないよう、反対の側に置く。 */
-export const choicesSide = (eventId: string, backgroundId?: string | null): 'left' | 'right' => SUBJECT_ON_LEFT.has(backgroundId ?? eventId) ? 'right' : 'left'
+export function choicesSide(eventId: string, backgroundId?: string | null, run?: Act): 'left' | 'right' {
+  const place = eventPlace(eventId, backgroundId, run)
+  const name = place.slice(place.indexOf(':') + 1)
+  return variantByName.get(name)?.choices ?? (SUBJECT_ON_LEFT.has(name) ? 'right' : 'left')
+}
 
 /** イベントの絵ごとの、光と切り取りの決まり。書いていない絵は、下の placeOf の決まりだけで出す。 */
 const EVENT_LIGHT: Readonly<Record<string, Partial<Place>>> = {
@@ -312,11 +321,14 @@ const EVENT_LIGHT: Readonly<Record<string, Partial<Place>>> = {
 export function placeOf(id: PlaceId): Place {
   if (id in PLACES) return PLACES[id as PlaceName]
   const name = id.slice(id.indexOf(':') + 1)
+  const variant = variantByName.get(name)
+  if (variant && id.startsWith('event:')) return { ...variant, art: eventIllustration(name) }
+  const dedicated = name === 'forest_shrine' ? name : dedicatedEventArt.get(name)
   if (id.startsWith('hero:')) return { ...HERO_PLACES[name], art: own('showcase', name) }
   return {
     focus: [0.5, 0.5], vanish: [0.5, 0.42], air: 'dust', light: 1.08, ...EVENT_LIGHT[name],
     art: (import.meta.env.DEV && typeof window !== 'undefined' && window.developmentArt?.['events/'+name])
-      || (id.startsWith('event:') && OWN_ART.has(name) ? own('events', REPAINTED[name] ?? name) : background('events', name)),
+      || (id.startsWith('event:') && dedicated ? eventIllustration(dedicated) : background('events', name)),
   }
 }
 

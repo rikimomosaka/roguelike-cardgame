@@ -22,6 +22,7 @@ function safe(id: string | null | undefined, fallback: string): string {
 }
 
 // ---- 背景 ----
+export const eventIllustration = (id: string) => `${ROOT}/v2/events/${id}.png`
 export type BackgroundKind = 'battle' | 'map' | 'events'
 export const background = (kind: BackgroundKind, id: string) => `${ROOT}/backgrounds/${kind}/${id}.png`
 

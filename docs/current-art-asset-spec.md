@@ -370,7 +370,7 @@ node tools/art-pipeline/build-assets.mjs icons/relics   # 種類を指定
 |---|---|---|
 | `places/` | 480×320・96 色・不透明 | 画面ごとの背景（メニュー・キャラクター選択・休憩・宝箱・結果など） |
 | `showcase/` | 480×320・96 色・不透明 | 紹介の画面の、主人公ごとの背景（名前はキャラクターの ID） |
-| `events/` | 480×320・96 色・不透明 | イベントの背景（名前はイベントの ID。差し替えた絵は後ろに `_2`） |
+| `events/` | 480×320・96 色・不透明 | イベントの背景（名前はイベントの ID。差し替えた絵は後ろに `_2`、地形別は `_shrine`・`_cave`・`_hell`） |
 | `fields/` | 640×360・96 色・不透明 | 戦いの背景（層ごとの、強敵の 3 枚とボスの 3 枚。壁と床の境は、上から 184〜190 行目にそろえる） |
 | `actors/` | 128×128・48 色 | セレスの旧仮立ち絵。紹介画面も §3.1 の戦闘絵に移行済み |
 | `standing/` | 600×870・WebP・背景は透明・200 KB 未満 | きれいな立ち絵。後から加わった 5 人とセレスの分（ほかの 6 人とつかさは、旧 UI と同じ場所の `standing_hd/`） |
@@ -378,7 +378,7 @@ node tools/art-pipeline/build-assets.mjs icons/relics   # 種類を指定
 
 - **1 枚の絵は、1 つの場面だけで使う。** イベントの絵を、ほかの画面や別のイベントへ使い回さない。合う絵が無い場面は、使い回しで済ませずに不足として報告する。
   今、足りない絵は無い（2026-12-24 に、茨の聖杯と、強敵との戦いの 3 枚が入った）。
-- どの場面がどの絵を使うかは `src/Client/src/v2/world/places.ts` と `heroPlaces.ts` だけで決める。場面の一覧と光の粒は [current-ui-v2-spec.md](current-ui-v2-spec.md) §6.2・§6.3。
+- どの場面がどの絵を使うかは `src/Client/src/v2/world/places.ts` と `heroPlaces.ts`、地形別の登録は `presentation/actScenery.ts` と `eventScenery.ts` で決める。場面の一覧と光の粒は [current-ui-v2-spec.md](current-ui-v2-spec.md) §6.2・§6.3。
 - 作り方: `node tools/art-pipeline/v2-places.mjs`（原画を規格の大きさへ縮め、減色し、検査する。原画の一部だけを使う絵は、その中の `CROPS` に範囲を書く）。
   `events/forest_shrine`（森の祠）だけは、前からある背景を `node tools/art-pipeline/v2-event-backgrounds.mjs` で組み替えて作る。
   仮の立ち絵は `node tools/art-pipeline/v2-stand.mjs <元の絵> <キャラクターの ID>`。

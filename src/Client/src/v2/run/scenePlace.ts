@@ -17,8 +17,7 @@ export const mapPlace = (run: RunStateDto): PlaceId => actScenery(run)?.map ?? a
 export function runEventPlace(run: RunStateDto): PlaceId | null {
   if (!run.activeEvent) return null
   const { eventId, backgroundId } = run.activeEvent
-  return actScenery(run)?.eventArt.get(eventId) === 'original'
-    ? `originalEvent:${eventId}` : eventPlace(eventId, backgroundId)
+  return eventPlace(eventId, backgroundId, run)
 }
 
 /** 着く前に、絵を読んでおく戦場: 今いるマスと、次に行けるマスの物。 */
