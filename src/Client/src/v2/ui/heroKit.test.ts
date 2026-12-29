@@ -116,6 +116,44 @@ describe('エナジーとパックのバッジ', () => {
     expect(new Set(everyone.map(t => silhouette(drawBadge(t.kit)))).size).toBe(15)
   })
 
+  it.each([37, 40, 80, 84])('セラの剣と残光は %i 角で、縁を除いてもひと続き', size => {
+    const pixels = dots(drawBadge(themeOf('default').kit, size))
+    for (const withEdge of [true, false]) {
+      const remaining = pixels.map(c => c && (withEdge || c !== NIGHT) ? 1 : 0)
+      const start = remaining.indexOf(1)
+      expect(start).toBeGreaterThanOrEqual(0)
+      // 外周は透明。上下左右だけで両方の剣先から柄までたどれること。
+      const stack = [start]
+      while (stack.length) {
+        const i = stack.pop()!
+        if (!remaining[i]) continue
+        remaining[i] = 0
+        stack.push(i - 1, i + 1, i - size, i + size)
+      }
+      expect(remaining.includes(1)).toBe(false)
+    }
+  })
+
+  it('セラの残光は分身の斬撃と同じ青、実体は銀。使い切りで残光も暗くなる', () => {
+    const kit = themeOf('default').kit
+    const low = dots(drawKit(kit)['energy-low'])
+    for (const size of [37, 40]) {
+      const pixels = dots(drawBadge(kit, size))
+      for (const color of TONE.azure) expect(pixels).toContain(color)
+      expect(pixels).toContain(TONE.silver[1])
+    }
+    for (const color of TONE.azure) expect(low).not.toContain(color)
+  })
+
+  it('羽根を除いたシルヴィの小盾は丸く、泡を除いたアルルの瓶は縦長', () => {
+    const span = (line: string) => line.replace(/^\.+|\.+$/g, '').length
+    const height = (rows: readonly string[]) => span(rows.map(row => row[20]).join(''))
+    const { gale, flask } = BADGE_PIXELS
+    // 羽根は左上に、瓶の外の泡は上半分にある。
+    expect(span(gale[20])).toBe(height(gale))
+    expect(Math.max(...flask.slice(20).map(span))).toBeLessThan(height(flask))
+  })
+
   it.each(everyone)('$id は全サイズで縁が閉じ、中央が塗られ、外周に余白がある', ({ kit }) => {
     const rows = BADGE_PIXELS[kit.vessel]
     expect(rows).toHaveLength(40)
