@@ -35,6 +35,7 @@ import { Actor } from './Actor'
 import type { Face } from './ActorFace'
 import { fieldView, nextLine, spotlightOf } from './battleField'
 import { comboView, hasPlayableCard, heroOf, skillViews, ultimateNews, type BattleTurn, type SkillId } from './battleModel'
+import { checkBoardOf } from './checkBoard'
 import { chargeTags, strikeWarning } from './charge'
 import type { Cause, Topic } from './chronicle'
 import { ComboBadge } from './Combo'
@@ -49,7 +50,7 @@ import { FieldCard, FieldWeather } from './FieldWeather'
 import { Flights } from './Flights'
 import { FloatMark } from './FloatMark'
 import type { Lane } from './floats'
-import { FoeSkillBoard } from './FoeSkillBoard'
+import { CheckBoard } from './FoeSkillBoard'
 import type { BattleGuide, GuideAction } from './guide'
 import { Hand, type HandGuest } from './Hand'
 import { hudSpot } from './hudSpots'
@@ -67,7 +68,7 @@ import { RecordWindow } from './RecordWindow'
 import { battleSeats, characterOf, heroNameOf, waitingFor, type BattleCompany } from './seats'
 import { createStageFx } from './stageEffects'
 import { StatusList } from './StatusList'
-import { deskLookOf, usesGauge, WATCH_LOCK, watchableOf, watchedFoeSkills, watchedSkills } from './takeover'
+import { deskLookOf, usesGauge, WATCH_LOCK, watchableOf, watchedSkills } from './takeover'
 import { TakeoverBar } from './TakeoverBar'
 import { useTakeover } from './useTakeover'
 import '../styles/battle.css'
@@ -357,7 +358,6 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
     [units, watchedDefinition, watchedHero, watchedSide])
   const deskTheme = deskLook?.theme ?? theme
   useKitOver(deskLook?.theme ?? null)
-  const foePlans = useMemo(() => taking && scene ? watchedFoeSkills(watchedActor, scene.turn) : [], [scene, taking, watchedActor])
 
   // コンボがつながるたびに光が弾け、3 つ以上から切れると、数字が砕ける。動かす人を替えて数が変わった時は、何もしない。
   // 行動確認の間は、見ている人のコンボ。流している間だけ弾ける（止めて前後へ移った時は、何もしない）。
@@ -453,6 +453,10 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   /** 行動確認で見ている人の戦技・奥義（押しても使えない）。 */
   const watchedDefs = watchedHero ? characters?.[watchedHero]?.skills : watchedActor ? units?.[watchedActor.definitionId]?.skills : undefined
   const deskSkills = useMemo(() => taking && board ? watchedSkills(board, watchedActor, watchedDefs) : skills, [board, skills, taking, watchedActor, watchedDefs])
+  /** 見ている人の、帯電・ゲージと、戦技・奥義・札の一覧（右下。checkBoard.ts）。敵の手札は届かないので、図鑑の行動デッキから出す。 */
+  const checkBoard = useMemo(() => taking && board && watchedActor ? checkBoardOf({
+    desk: board, actor: watchedActor, defs: watchedDefs, views: deskSkills, cards, deck: watchedActor.side === 'Enemy' ? enemies?.[watchedActor.definitionId]?.deck : null,
+  }) : null, [board, cards, deskSkills, enemies, taking, watchedActor, watchedDefs])
 
   const castSkill = useCallback((id: SkillId) => {
     if (taking) return
@@ -778,8 +782,8 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
           <PackShelf bag={table.backpack} uses={table.potionUsesThisTurn ?? NO_USES} energy={table.energy} stage={stage} locked={lockedReason} activeId={vial?.id ?? null} flying={flying}
             onOpen={taking ? undefined : openPack} onUse={drinkVial} mayGrab={mayGrab} actorAt={whoIsAt} onAim={takeAim} onGuest={setGuest} onDrop={dropItem} />
         )}
-        {/* 敵の戦技・奥義は、その敵の画面を見ている間だけ、READY の場所に並べる（頭上には出さない。あと何ターンかは、その人の画面で分かる）。 */}
-        {taking && foePlans.length > 0 && <FoeSkillBoard skills={foePlans} stage={stage} />}
+        {/* 見ている人の帯電・ゲージ・戦技・奥義などは、READY の場所に並べる（頭上・足元には出さない。あと何ターンかは、その人の画面で分かる）。 */}
+        {checkBoard && <CheckBoard view={checkBoard} stage={stage} />}
         {watch && deskLook && (
           <TakeoverBar watch={watch} name={watchName} face={watchFace} desk={deskLook.kind} hiddenHand={counts?.handCount ?? 0} onToggle={take.toggle} onRestart={take.restart} onBack={take.back} onForward={take.forward}
             onRetry={take.retry} onClose={closeCheck} />

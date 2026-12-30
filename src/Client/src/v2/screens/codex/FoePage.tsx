@@ -8,7 +8,7 @@ import { useCardCatalog } from '../../../hooks/useCardCatalog'
 import { useEnemyCatalog } from '../../../hooks/useEnemyCatalog'
 import { actorMetrics, actorSheet } from '../../../presentation/assets'
 import { usesCharge, withKyoshokuFoes, withKyoshokuIds } from '../../../presentation/kyoshokuFoes'
-import { foeSkillsOf } from '../../battle/foeSkills'
+import { foeSkillPage, foeSkillsOf } from '../../battle/foeSkills'
 import { Ability } from '../../ui/Ability'
 import { CardFace } from '../../ui/CardFace'
 import { DeckShelf } from '../../ui/DeckShelf'
@@ -121,7 +121,7 @@ export function FoePage({ bestiary }: { bestiary: BestiaryDto }) {
                     const skill = skills.find(one => one.id === id)
                     return (
                       <section key={id} className="kv-foe__slot" aria-label={kind}>
-                        <Ability kind={kind} name={skill?.name ?? NONE} cost={skill?.triggerText || undefined} text={skill?.description ?? ''} cardNames={names} empty={!skill} />
+                        <Ability kind={kind} name={skill?.name ?? NONE} cost={skill && foeSkillPage(skill).cost} text={skill ? foeSkillPage(skill).text : ''} cardNames={names} empty={!skill} />
                       </section>
                     )
                   })}

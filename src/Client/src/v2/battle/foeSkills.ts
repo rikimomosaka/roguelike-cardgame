@@ -1,10 +1,12 @@
 // src/Client/src/v2/battle/foeSkills.ts
-// 敵の戦技・奥義（CombatActorDto の gauge / gaugeMax / tacticalSkill / ultimateSkill）を、画面に出す形に直す。純粋関数だけ。
+// 敵（と、味方にした敵）の戦技・奥義（CombatActorDto の gauge / gaugeMax / tacticalSkill / ultimateSkill）を、画面に出す形に直す。純粋関数だけ。
 // サーバーが送って来ない間（項目が無い・null）は、何も返さない（画面は、今までどおり何も出さない）。
-// 出す所は、行動確認でその敵の画面を見ている間の右下の一覧（FoeSkillBoard.tsx）と、ゲージ型だけ左下の札（takeover.ts の watchedSkills）。戦場の頭上には出さない。
+// 出す所は、行動確認の右下の一覧（checkBoard.ts・FoeSkillBoard.tsx）と、左下の札（takeover.ts の watchedSkills）、図鑑（FoePage.tsx）。戦場の頭上には出さない。
+// 「nターンごとに使用」は、2026-12-31 から「nターンに1度だけ使用可能」と書く（カード・主人公と同じ書き方。文は components/skillUsage.ts）。
 import type { CombatActorDto, EnemySkillDto } from '../../api/types'
+import { periodLine, periodNow, periodRule, skillPeriod } from '../../components/skillUsage'
 
-/** ゲージ型: 今のゲージ（計画後の残量）／要るゲージ（gaugeCost）。周期型: 何ターンごとか・次に発動するターン・あと何ターンか（0 = このターン）。 */
+/** ゲージ型: 今のゲージ（計画後の残量）／要るゲージ（gaugeCost）。周期型: 何ターンに1度か・次に使えるターン・あと何ターンか（0 = このターン）。 */
 export type FoeSkillMeter =
   | { mode: 'gauge'; now: number; max: number; filled: number }
   | { mode: 'cycle'; every: number | null; next: number; left: number }
@@ -18,12 +20,18 @@ export type FoeSkill = {
   kind: string
   name: string
   description: string
-  /** 「ゲージ4で使用」「3ターンごとに使用」などの条件文。 */
+  /** 「ゲージ4で使用」（ゲージ型の、サーバーの文）。周期型は「3ターンに1度だけ使用可能。初回は3ターン目。」。 */
   triggerText: string
+  /** 周期型（nターンに1度）か。 */
+  cyclic: boolean
   /** このターンに予約済み（「このターン」と強調して出す）。 */
   planned: boolean
   /** 今のゲージで支払える（周期型は planned と同じ）。 */
   ready: boolean
+  /** 封印などで使えない。 */
+  sealed: boolean
+  /** 「条件：〇〇。」を満たさない理由。 */
+  unmet: string | null
   /** 数が届いていない時は null（名前だけ出す）。 */
   meter: FoeSkillMeter | null
 }
@@ -48,7 +56,21 @@ function meterOf(skill: EnemySkillDto, gauge: number | null | undefined, turn: n
   return null
 }
 
-/** その敵の戦技・奥義（戦技、奥義の順）。turn = 今のターン（見せている状態の物）。 */
+/**
+ * いつ使うかの文。周期型は、画面で「3ターンに1度だけ使用可能。初回は3ターン目。」に直す（サーバーの古い文「3ターンごとに使用」は出さない）。
+ * 初めて使うターンが届いていなければ、周期と同じターン（今のエンジンの決まり）。ゲージ型・周期の分からない物は、サーバーの文のまま。
+ */
+export function foeTrigger(skill: Pick<EnemySkillDto, 'triggerKind' | 'triggerText' | 'periodTurns' | 'firstTurn'>): string {
+  const every = skillPeriod({ everyTurns: skill.triggerKind === 'turnCycle' ? skill.periodTurns : null })
+  return every > 0 ? periodLine(every, skill.firstTurn ?? every) : skill.triggerText ?? ''
+}
+
+/** 図鑑に出す、技の見出しの横の字（ゲージ型だけ）と文。周期型は、使用制限の行を、文の先頭に書く。 */
+export function foeSkillPage({ cyclic, triggerText, description }: Pick<FoeSkill, 'cyclic' | 'triggerText' | 'description'>): { cost: string | undefined; text: string } {
+  return cyclic ? { cost: undefined, text: [triggerText, description].filter(Boolean).join('\n') } : { cost: triggerText || undefined, text: description }
+}
+
+/** その人の戦技・奥義（戦技、奥義の順）。turn = 今のターン（見せている状態の物）。 */
 export function foeSkillsOf(
   actor: Pick<CombatActorDto, 'gauge' | 'gaugeMax' | 'tacticalSkill' | 'ultimateSkill'>,
   turn: number,
@@ -61,8 +83,8 @@ export function foeSkillsOf(
     if (!skill || typeof skill.name !== 'string' || skill.name === '') return []
     return [{
       key: `${id}:${skill.name}`, id, kind, name: skill.name,
-      description: skill.description ?? '', triggerText: skill.triggerText ?? '',
-      planned: skill.planned === true, ready: skill.ready === true,
+      description: skill.description ?? '', triggerText: foeTrigger(skill), cyclic: skill.triggerKind === 'turnCycle',
+      planned: skill.planned === true, ready: skill.ready === true, sealed: skill.sealed === true, unmet: skill.unmetReason || null,
       meter: meterOf(skill, actor.gauge, turn),
     }]
   })
@@ -71,25 +93,35 @@ export function foeSkillsOf(
 /** 周期型の、あと何ターンか。 */
 export const turnsLeftText = (left: number): string => left <= 0 ? 'このターン' : `あと${left}ターン`
 
-/** 一覧の行に添える、短い数（予約済みは「このターン」、ゲージ型は「2/5」、周期型は「あと2ターン」）。 */
-export function meterText(skill: Pick<FoeSkill, 'meter' | 'planned'>): string {
-  if (skill.planned) return 'このターン'
-  const meter = skill.meter
-  if (!meter) return ''
-  return meter.mode === 'gauge' ? `${meter.now}/${meter.max}` : turnsLeftText(meter.left)
+/** 右の欄に出す、今の様子。now = 金色（このターンに使う・使える）、lit = 放電できる、wait = 待っている、unmet = 条件に足りない（灰色）、sealed = 封印中。 */
+export type CheckState = { tone: 'now' | 'lit' | 'wait' | 'unmet' | 'sealed'; text: string }
+
+/** その技の、今の様子（数が届いていなければ null）。予約 → 封印 → 回数待ち → ゲージ待ち → 条件 の順に、最初に当たる物。 */
+export function foeSkillState({ planned, sealed, unmet, ready, meter }: Pick<FoeSkill, 'planned' | 'sealed' | 'unmet' | 'ready' | 'meter'>): CheckState | null {
+  if (planned) return { tone: 'now', text: 'このターン' }
+  if (sealed) return { tone: 'sealed', text: '封印中' }
+  if (meter?.mode === 'cycle' && meter.left > 0) return { tone: 'wait', text: turnsLeftText(meter.left) }
+  if (meter?.mode === 'gauge' && meter.now < meter.max && !ready) return { tone: 'wait', text: `ゲージ ${meter.now}/${meter.max}` }
+  if (unmet) return { tone: 'unmet', text: unmet }
+  if (!meter) return null
+  return { tone: 'now', text: meter.mode === 'gauge' ? `ゲージ ${meter.max}/${meter.max}` : turnsLeftText(0) }
 }
 
-/** 行動確認の画面と説明のポップに出す、詳しい 1 行。 */
-export function meterLine(skill: Pick<FoeSkill, 'meter' | 'planned' | 'ready' | 'triggerText'>): string {
-  const trigger = skill.triggerText ? `${skill.triggerText}。` : ''
-  if (skill.planned) return `このターン発動する。${trigger}`
-  const meter = skill.meter
-  if (!meter) return trigger
-  if (meter.mode === 'gauge') {
-    return `ゲージ ${meter.now}/${meter.max}${skill.ready || meter.now >= meter.max ? '（発動できる）' : ''}。${trigger || '貯まると発動して、ゲージを使う。'}`
-  }
-  return `${meter.every ? `${meter.every}ターンごとに発動。` : trigger}次はターン${meter.next}（${turnsLeftText(meter.left)}）。`
-}
+/** 一覧に出す、使用制限の短い形（「3ターンに1度」「ゲージ5」）。 */
+export const foeSkillRule = ({ meter }: Pick<FoeSkill, 'meter'>): string =>
+  !meter ? '' : meter.mode === 'gauge' ? `ゲージ${meter.max}` : meter.every ? periodRule(meter.every) : ''
 
-/** 読み上げ用の 1 行（「奥義「業火」 このターン」）。 */
-export const foeSkillLabel = (skill: FoeSkill): string => [`${skill.kind}「${skill.name}」`, meterText(skill)].filter(Boolean).join(' ')
+/** 説明のポップに出す文。使用制限の行（周期型）→ 効果 → いつ使うか の順。 */
+export function foeSkillText(skill: Pick<FoeSkill, 'description' | 'meter' | 'planned' | 'ready' | 'triggerText' | 'cyclic'>): string {
+  const { meter, planned, triggerText } = skill
+  const lines = [skill.description]
+  if (meter?.mode === 'cycle') {
+    lines.unshift(meter.every ? periodNow(meter.every, planned ? 0 : meter.left) : triggerText)
+    lines.push(planned ? 'このターンに使用する。' : `次に使用できるのは、ターン${meter.next}。`)
+  } else if (meter) {
+    lines.push(planned ? `このターンに使用する。${triggerText ? `${triggerText}。` : ''}`
+      : `ゲージ ${meter.now}/${meter.max}${skill.ready || meter.now >= meter.max ? '（使用できる）' : ''}。${triggerText ? `${triggerText}。` : ''}`)
+  } else if (skill.cyclic) lines.unshift(triggerText)
+  else if (triggerText) lines.push(`${triggerText}。`)
+  return lines.filter(Boolean).join('\n')
+}

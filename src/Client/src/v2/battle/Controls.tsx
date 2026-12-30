@@ -10,6 +10,7 @@ import { ENERGY_CARRYOVER_DESCRIPTION, formatEnergyTooltipStatusLine } from '../
 import type { HeroTheme } from '../ui/heroThemes'
 import { usePressQuietTip } from '../ui/kvHooks'
 import { PixelNumber } from '../ui/PixelNumber'
+import type { CardConditionView } from '../../components/cardLines'
 import { gaugeSpend, gaugeTicks, heroOf, type SkillView } from './battleModel'
 import { fieldLayout, type PileId, type Size } from './layout'
 
@@ -24,19 +25,22 @@ const byKey = (element: Element) => {
 
 type SkillProps = {
   skill: SkillView
+  /** 使う人の、今の帯電（説明の「放電」の行の色）。 */
+  charge: number | null
   onUse: (id: SkillView['id']) => void
   /** カーソルを合わせた・フォーカスした・指で押さえている間、その技（離れたら null）。ゲージに、使うと減る分を出す。 */
   onAim: (id: SkillView['id'] | null) => void
   hotkey?: string
 }
 
-function SkillButton({ skill, onUse, onAim, hotkey }: SkillProps) {
+function SkillButton({ skill, charge, onUse, onAim, hotkey }: SkillProps) {
   const { reason } = skill
+  const conditions = useMemo<CardConditionView>(() => ({ charge, unmet: skill.unmet === true }), [charge, skill.unmet])
   const tip = usePressQuietTip(useMemo<TooltipContent>(() => ({
     name: `${skill.kind}「${skill.name}」`,
     statusLine: [`ゲージ ${skill.gaugeCost}`, skill.energyCost > 0 ? `エナジー ${skill.energyCost}` : '', reason ? `(${reason})` : ''].filter(Boolean).join(' '),
-    desc: skill.description,
-  }), [reason, skill.description, skill.energyCost, skill.gaugeCost, skill.kind, skill.name]))
+    desc: skill.description, conditions,
+  }), [conditions, reason, skill.description, skill.energyCost, skill.gaugeCost, skill.kind, skill.name]))
   // 説明のポップと同じ時に、ゲージの予告も出す。指では、押さえている間だけ。
   const aim = {
     onMouseEnter: (event: MouseEvent) => { tip.onMouseEnter(event); onAim(skill.id) },
@@ -122,7 +126,7 @@ export function PowerConsole({ state, skills, stage, theme, onSkill, onTrace, ow
       </div>
       {onLog !== undefined && <LogButton onLog={onLog} />}
       <div className="kv-skills" role="group" aria-label="戦技と奥義" data-kv-sound="off">
-        {skills.map(skill => <SkillButton key={skill.id} skill={skill} onUse={onSkill} onAim={setAimed} hotkey={owner ? undefined : skill.id === 'tactical' ? 'q' : 'w'} />)}
+        {skills.map(skill => <SkillButton key={skill.id} skill={skill} charge={(owner ?? heroOf(state))?.charge ?? null} onUse={onSkill} onAim={setAimed} hotkey={owner ? undefined : skill.id === 'tactical' ? 'q' : 'w'} />)}
       </div>
       {!noGauge && <div className="kv-gauge" {...gaugeTip} role="meter" aria-label="ゲージ" aria-valuemin={0} aria-valuemax={COMBO_GAUGE_MAX} aria-valuenow={comboGauge}
         data-spend={spend > 0 ? spend : undefined} aria-valuetext={spend > 0 ? `${comboGauge}（使うと${comboGauge - spend}）` : undefined}>

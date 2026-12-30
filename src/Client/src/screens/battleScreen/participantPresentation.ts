@@ -325,6 +325,8 @@ export function projectParticipantForDisplay(
     usedCharacterSkillIdsThisTurn: participant.usedCharacterSkillIdsThisTurn,
     characterSkillUsesThisTurn: participant.characterSkillUsesThisTurn,
     skillRestrictions: participant.skillRestrictions,
+    characterSkillUnmetReasons: participant.characterSkillUnmetReasons,
+    characterSkillTurnsUntilUsable: participant.characterSkillTurnsUntilUsable,
     lastPlayedOrigCost: participant.lastPlayedOrigCost,
     nextCardComboFreePass: participant.nextCardComboFreePass,
     comboCarryoverPending: participant.comboCarryoverPending

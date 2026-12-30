@@ -46,6 +46,11 @@ describe('条件の行・使用制限の行', () => {
     expect(withWait(text, 2)).toBe('3ターンに1度だけ使用可能(あと2ターン)。\n敵に[N:9]アタック。')
     expect(withWait(text, 0)).toBe(text)
     expect(withWait(text, undefined)).toBe(text)
+    // 図鑑の書き方で届いた文は、戦闘中だけ直す。
+    const codex = '3ターンに1度だけ使用可能。初回は3ターン目。\n敵に[N:9]アタック。'
+    expect(withWait(codex, 1)).toBe('3ターンに1度だけ使用可能(あと1ターン)。\n敵に[N:9]アタック。')
+    expect(withWait(codex, 0)).toBe(text)
+    expect(withWait(codex, null)).toBe(codex)
     // 「ターン中1度」の方は、待つ物ではないので直さない。
     expect(withWait('ターン中1度だけ使用可能(1/1)。', 2)).toBe('ターン中1度だけ使用可能(1/1)。')
   })

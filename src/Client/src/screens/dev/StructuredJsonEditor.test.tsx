@@ -127,13 +127,13 @@ describe('StructuredJsonEditor', () => {
     ['block', 'OnBattleStart'],
     ['gainMaxHp', 'OnPickup'],
     ['shopPriceMultiplier', 'Passive'],
-  ])('レリックの %s に発動条件を戻す候補は1つだけ出す', (action, trigger) => {
+  ])('レリックの %s に発動タイミングを戻す候補は1つだけ出す', (action, trigger) => {
     const onChange = vi.fn()
     const value = { effects: [{ action, scope: 'self', amount: 5 }] }
     const view = render(
       <StructuredJsonEditor contentKind="relics" meta={meta} value={value} onChange={onChange} references={{}} />,
     )
-    const option = view.getByRole('option', { name: 'trigger(発動条件)' })
+    const option = view.getByRole('option', { name: 'trigger(発動タイミング)' })
     fireEvent.change(option.closest('select')!, { target: { value: 'trigger' } })
     expect(onChange.mock.calls[0][0].effects[0]).toEqual({ ...value.effects[0], trigger })
   })
@@ -922,11 +922,11 @@ describe('StructuredJsonEditor', () => {
       />,
     )
 
-    expect(view.getByLabelText('発動条件')).toHaveDisplayValue('最大コンボ達成時（OnComboReached）')
+    expect(view.getByLabelText('発動タイミング')).toHaveDisplayValue('最大コンボ達成時（OnComboReached）')
     expect(view.getByLabelText('発動しきい値')).toHaveValue(4)
     expect(view.getByLabelText('特性の1ターン発動回数（0は無制限）')).toHaveValue(1)
 
-    fireEvent.change(view.getByLabelText('発動条件'), { target: { value: 'OnTurnStart' } })
+    fireEvent.change(view.getByLabelText('発動タイミング'), { target: { value: 'OnTurnStart' } })
     expect(onChange).toHaveBeenCalledWith({
       ...value,
       trait: {
@@ -1064,7 +1064,7 @@ describe('StructuredJsonEditor', () => {
       />,
     )
 
-    fireEvent.change(view.getByLabelText('発動条件'), { target: { value: 'OnPlayCard' } })
+    fireEvent.change(view.getByLabelText('発動タイミング'), { target: { value: 'OnPlayCard' } })
     expect(onChange).toHaveBeenCalledWith({
       action: 'modifyCardCost', scope: 'self', amount: -1,
       pile: 'hand', select: 'all', costDuration: 'untilPlayed', trigger: 'OnPlayCard',

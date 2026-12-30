@@ -752,6 +752,10 @@ export type BattleStateDto = {
   usedCharacterSkillIdsThisTurn: string[]
   characterSkillUsesThisTurn?: Record<string, number>
   skillRestrictions?: Record<string, string> | null
+  /** 「条件：〇〇。」を満たさない戦技・奥義の理由（'tactical' / 'ultimate' → 「エナジーがあと1足りない」）。満たしている物は入れない。 */
+  characterSkillUnmetReasons?: Record<string, string> | null
+  /** 「nターンに1度」の戦技・奥義が、使えるまであと何ターンか（'tactical' / 'ultimate' → 1 以上。使える物は 0 か、入れない）。 */
+  characterSkillTurnsUntilUsable?: Record<string, number> | null
   lastPlayedOrigCost: number | null
   nextCardComboFreePass: boolean
   ownedRelicIds: string[]
@@ -889,6 +893,10 @@ export type BattleParticipantDto = {
   usedCharacterSkillIdsThisTurn: string[]
   characterSkillUsesThisTurn: Record<string, number>
   skillRestrictions?: Record<string, string> | null
+  /** 「条件：〇〇。」を満たさない戦技・奥義の理由（'tactical' / 'ultimate' → 「エナジーがあと1足りない」）。満たしている物は入れない。 */
+  characterSkillUnmetReasons?: Record<string, string> | null
+  /** 「nターンに1度」の戦技・奥義が、使えるまであと何ターンか（'tactical' / 'ultimate' → 1 以上。使える物は 0 か、入れない）。 */
+  characterSkillTurnsUntilUsable?: Record<string, number> | null
   cardUsesThisTurn: Record<string, number>
   cardUseLockedThisTurn: boolean
   ownedRelicIds: string[]
@@ -1175,6 +1183,9 @@ export type CharacterSkillCatalogEntryDto = {
   usesPerTurn?: number
   description: string
   requiresCardsInHand: boolean
+  /** nターンに1度だけ使える（2 以上。無ければ、その制限は無い）と、初めて使えるターン（無ければ 1 ターン目から）。 */
+  everyTurns?: number | null
+  firstTurn?: number | null
   /** 使用者が位相（静・動）を持つ時だけ使える。旧サーバーでは省略。 */
   requiresPhase?: boolean
   requiresBlock?: boolean

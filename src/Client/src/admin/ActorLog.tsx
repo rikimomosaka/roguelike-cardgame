@@ -6,7 +6,7 @@ import type { Doc, Item, Preview } from './model'
 import type { Result } from './Trial'
 
 type Props = {item:Item, preview:Preview, refs:ReferenceCatalog,
-  /** サーバーが持つ選択肢の表示名（「分類:値」→ 名前）。特性の発動条件を日本語で出す。 */
+  /** サーバーが持つ選択肢の表示名（「分類:値」→ 名前）。特性の発動タイミングを日本語で出す。 */
   labels:Record<string,string>,
   trial?:Result, battle?:BattleStateDto, seat?:BattleParticipantDto, busy:boolean, push:(step:Doc)=>void}
 

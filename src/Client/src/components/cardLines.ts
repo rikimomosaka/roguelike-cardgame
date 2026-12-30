@@ -46,6 +46,9 @@ export function lineLooks(lines: readonly string[], view: CardConditionView | nu
 /** 放電の行の後ろに添える字。 */
 export const shortText = (short: number): string => `帯電があと${short}足りない`
 
-/** 「nターンに1度だけ使用可能(0/1)。」の行を、待っている間の「(あとNターン)」に直す。サーバーがもう直してある文は、そのまま。 */
-export const withWait = (text: string, turns: number | null | undefined): string =>
-  turns && turns > 0 ? text.replace(/(\d+ターンに1度だけ使用可能)\(\d+\/\d+\)。/, `$1(あと${turns}ターン)。`) : text
+/**
+ * 「nターンに1度だけ使用可能」の行を、戦闘中の形に直す: 使える間は「(0/1)」、待っている間は「(あとNターン)」。
+ * 図鑑の書き方（「…使用可能。初回は3ターン目。」）で届いた文も直す。turns が届かない時（戦闘の外）と、サーバーがもう直してある文は、そのまま。
+ */
+export const withWait = (text: string, turns: number | null | undefined): string => typeof turns !== 'number' ? text
+  : text.replace(/(\d+ターンに1度だけ使用可能)(?:\(\d+\/\d+\))?。(?:初回は\d+ターン目。)?/, `$1(${turns > 0 ? `あと${turns}ターン` : '0/1'})。`)

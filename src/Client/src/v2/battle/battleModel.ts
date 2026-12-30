@@ -30,6 +30,8 @@ export type SkillView = {
   filled: number
   /** 使えない理由。使える時は null。 */
   reason: string | null
+  /** 「条件：〇〇。」を満たしていない（説明の、その行だけを赤くする）。 */
+  unmet?: boolean
   /** 種類の横に添える短い一言（行動確認で見ている敵の、決まったターンごとに使う技の「あと2ターン」「このターン」）。 */
   note?: string
 }
@@ -81,14 +83,17 @@ export function skillViews(
               ? (hero?.statuses.sleep ?? 0) > 0 ? '休眠中のため使用できません' : '戦技・奥義が封印中'
               : null
   const phase = hero?.phase ?? 'none'
+  const wait = (id: SkillId) => Math.max(0, state.characterSkillTurnsUntilUsable?.[id] ?? 0)
   const reasonOf = (id: SkillId, skill: CharacterSkillCatalogEntryDto, gaugeCost: number): string | null => {
     if (shared) return shared
+    if (wait(id) > 0) return `あと${wait(id)}ターンで使用可能`
     const limit = perTurn(skill)
     if (limit > 0 && used(id) >= limit) return 'このターンの使用回数に到達'
     if (state.comboGauge < gaugeCost) return `ゲージ不足 ${state.comboGauge}/${gaugeCost}`
     if (state.energy < (skill.energyCost ?? 0)) return `エナジー不足 ${state.energy}/${skill.energyCost}`
     if (skill.requiresBlock && (hero?.blockDisplay ?? 0) < 1) return 'ブロックが1以上必要です'
     if (skill.requiresPhase && phase === 'none') return '位相がないため使用できません'
+    if (state.characterSkillUnmetReasons?.[id]) return state.characterSkillUnmetReasons[id]
     if (state.skillRestrictions?.[id]) return state.skillRestrictions[id]
     return (id === 'tactical' ? available.tacticalDisabled : available.ultimateDisabled) ? '現在使用できません' : null
   }
@@ -96,9 +101,9 @@ export function skillViews(
     if (!skill) return []
     const gaugeCost = skill.comboGaugeCost ?? fallback
     return [{
-      id, kind: KIND[id], name: skill.name, description: skillText(skill, used(id)), gaugeCost, energyCost: skill.energyCost ?? 0,
+      id, kind: KIND[id], name: skill.name, description: skillText(skill, used(id), wait(id)), gaugeCost, energyCost: skill.energyCost ?? 0,
       filled: gaugeCost > 0 ? Math.max(0, Math.min(1, state.comboGauge / gaugeCost)) : 1,
-      reason: reasonOf(id, skill, gaugeCost),
+      reason: reasonOf(id, skill, gaugeCost), ...(state.characterSkillUnmetReasons?.[id] ? { unmet: true } : {}),
     }]
   })
 }
