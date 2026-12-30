@@ -7,6 +7,7 @@ import {
 import { roadAt, roadStones } from './roads'
 import { fieldsAhead, scenePlace } from './scenePlace'
 import { placeOf } from '../world/places'
+import { rougeAdOf } from '../world/rougeSpots'
 import { actWipe, battleWipe, paintWipe } from './wipes'
 
 const map: MapDto = {
@@ -225,6 +226,38 @@ describe('場面ごとの、世界の場所', () => {
       expect(scenePlace(later, 'Enemy', null, false).place).toBe(`act${currentAct}`)
       expect(scenePlace(later, 'Elite', null, true).place).toBe(`elite${currentAct}`)
     }
+  })
+
+  it('虚飾の廃都は、戦いの区分ごとに背景が替わる。地図は、絵ができるまで層の景色のまま', () => {
+    const { run } = snapshot({ sceneryId: 'neon-ruins', currentAct: 2 })
+    for (const [kind, place] of [['Enemy', 'neon_alley'], ['Event', 'neon_alley'], ['Elite', 'billboard_crossing'], ['Boss', 'control_plaza']] as const) {
+      expect(scenePlace(run, kind, null, true)).toEqual({ place, dim: 0 })
+      expect(scenePlace(run, kind, 'reward', false).place).toBe(place)
+    }
+    expect(scenePlace(run, 'Enemy', null, false).place).toBe('act2')
+    // 第1層の候補として出た時は、firstAct の ID だけでも分かる。
+    expect(scenePlace(snapshot({ firstAct: { id: 'neon-ruins', name: '虚飾の廃都' } }).run, 'Enemy', null, true).place).toBe('neon_alley')
+    expect(scenePlace(snapshot({ currentAct: 2, firstAct: { id: 'neon-ruins', name: '虚飾の廃都' } }).run, 'Enemy', null, true).place).toBe('field2')
+    // サーバーが別の景色だと言えば、それに従う。
+    expect(scenePlace(snapshot({ sceneryId: 'other', firstAct: { id: 'neon-ruins', name: '虚飾の廃都' } }).run, 'Enemy', null, true).place).toBe('field1')
+  })
+
+  it('虚飾の廃都だと届かなくても、敵の ID から背景と区分が分かる。ルージュの広告は、通常は小さく、強敵は大きく、ボスでは出さない', () => {
+    const fight = (ids: string[], more: Partial<RunStateDto> = {}, encounterTier?: 'Normal' | 'Elite' | 'Boss') => {
+      const enemies = ids.map(id => ({ enemyDefinitionId: id, name: id, imageId: id, currentHp: 1, maxHp: 1, currentMoveId: '' }))
+      const { run } = snapshot({ ...more, activeBattle: { encounterId: 'e', enemies, outcome: 'Pending', encounterTier } })
+      const { place } = scenePlace(run, 'Enemy', null, true)
+      return [place, rougeAdOf(place, run, 'Enemy')?.size ?? null]
+    }
+    expect(fight(['ringing_ghost', 'ringing_ghost', 'ringing_ghost'])).toEqual(['neon_alley', 'small'])
+    expect(fight(['howl_engine'])).toEqual(['billboard_crossing', 'large'])
+    expect(fight(['rouge_queen'])).toEqual(['control_plaza', null])
+    expect(fight(['ordox_ai'])).toEqual(['control_plaza', null])
+    // 区分が届いていれば、それが先。ルージュ本人がいる戦いには、区分が何でも広告を出さない。
+    expect(fight(['neon_drone'], {}, 'Elite')).toEqual(['billboard_crossing', 'large'])
+    expect(fight(['rouge_queen'], {}, 'Elite')).toEqual(['billboard_crossing', null])
+    // ほかの層の戦いには、背景も広告も出ない。
+    expect(fight(['jaw_worm'])).toEqual(['field1', null])
   })
 
   it('戦闘は戦場、地図は層の景色、イベントはその絵', () => {

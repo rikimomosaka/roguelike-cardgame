@@ -1,16 +1,20 @@
 // src/Client/src/v2/run/scenePlace.ts
 // ランの今の場面が、世界のどこか（背景に出す場所と、その暗さ）を決める。純粋関数だけ。
-import type { RunSnapshotDto, RunStateDto, TileKind } from '../../api/types'
+import type { EnemyTier, RunSnapshotDto, RunStateDto, TileKind } from '../../api/types'
 import { actScenery, battleScenery, mapConcept } from '../../presentation/actScenery'
+import { battleTier, inKyoshoku } from '../../presentation/kyoshokuScene'
 import { actPlace, bossPlace, elitePlace, eventPlace, fieldPlace, relicPlace, type PlaceId } from '../world/places'
 import { currentNode, shownKind, type LayerKind } from './runLogic'
 
 /** 絵の暗さ（窓や印を読ませるために、少しだけ落とす）。 */
 const DIM: Readonly<Partial<Record<LayerKind | 'map', number>>> = { map: 0.2, reward: 0.34, merchant: 0.24, relic: 0.24 }
 
+/** 虚飾の廃都の戦場（地図・宝物室・イベントの絵はまだ無いので、層の番号の物を使う）。 */
+const KYOSHOKU_FIELD = { Normal: 'neon_alley', Elite: 'billboard_crossing', Boss: 'control_plaza' } as const satisfies Record<EnemyTier, PlaceId>
+
 /** 戦う所。強敵とボスには、層ごとの、その戦いだけの戦場がある。 */
 export const fightPlace = (kind: TileKind, run: RunStateDto): PlaceId =>
-  battleScenery(run, kind) ?? (kind === 'Boss' ? bossPlace : kind === 'Elite' ? elitePlace : fieldPlace)(run.currentAct)
+  inKyoshoku(run) ? KYOSHOKU_FIELD[battleTier(run, kind)] : battleScenery(run, kind) ?? (kind === 'Boss' ? bossPlace : kind === 'Elite' ? elitePlace : fieldPlace)(run.currentAct)
 
 export const mapPlace = (run: RunStateDto): PlaceId => actScenery(run)?.map ?? actPlace(run.currentAct)
 

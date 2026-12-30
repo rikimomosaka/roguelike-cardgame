@@ -177,6 +177,11 @@
 /* ---------------------------------------------------------- 地図 */
 
 /* 場面を閉じた後は、景色が地図の物に入れ替わってから印を出す。 */
+/* ルージュの広告（虚飾の廃都。world/RougeAd.tsx）: 景色の中の画面に重ねる。景色が組み替わり終わる頃に、ふっと点く。 */
+.kv-rougead { position: absolute; inset: 0; pointer-events: none; filter: brightness(calc(1 - var(--kv-dim, 0))); animation: kv-fade 320ms steps(4) backwards 420ms; }
+.kv-rougead > img { position: absolute; display: block; image-rendering: pixelated; }
+/* 遠くの小さい画面は、空気に沈める。 */
+.kv-rougead[data-size='small'] > img { filter: brightness(0.82) saturate(0.85); }
 .kv-map { position: absolute; inset: 0; transition: opacity 240ms steps(4) 380ms, visibility 0s 380ms; }
 .kv-map > * { position: absolute; }
 /* 場面（報酬・イベントなど）を開いている間は、その場所の景色だけを見せる。 */
