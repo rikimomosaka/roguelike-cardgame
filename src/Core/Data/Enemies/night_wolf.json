@@ -15,9 +15,16 @@
   "aiProfileId": "low_cost_combo",
   "tacticalSkill": {
     "name": "月下の一牙",
-    "gaugeCost": 4,
+    "gaugeCost": 3,
     "effects": [
-      { "action": "attack", "scope": "single", "side": "enemy", "amount": 5 }
+      { "action": "debuff", "scope": "all", "side": "enemy", "name": "vulnerable", "amount": 1 }
+    ]
+  },
+  "ultimateSkill": {
+    "name": "月食",
+    "periodTurns": 5,
+    "effects": [
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 10 }
     ]
   },
   "deck": [
@@ -42,6 +49,6 @@
       "count": 1
     }
   ],
-  "description": "旗を掲げて攻勢を高め、ブロックを得る。月の欠け牙は一体を二度狙う。",
-  "summonRole": "攻勢を積み、単体二連撃と全体攻撃に乗せる。"
+  "description": "旗を掲げて攻勢を高め、ブロックを得る。月の欠け牙は全体に二度届く。",
+  "summonRole": "攻勢を積み、全体への二連撃と一撃に乗せる。"
 }

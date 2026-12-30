@@ -27,8 +27,9 @@
           },
           {
             "action": "block",
-            "scope": "self",
-            "amount": 7
+            "scope": "single",
+            "amount": 7,
+            "side": "ally"
           }
         ],
         "upgradedEffects": [
@@ -40,8 +41,9 @@
           },
           {
             "action": "block",
-            "scope": "self",
-            "amount": 9
+            "scope": "single",
+            "amount": 9,
+            "side": "ally"
           }
         ]
       }

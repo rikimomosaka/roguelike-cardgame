@@ -494,6 +494,10 @@ function statusMeta(id: string, amount: number): {
     case 'fortify':
       return { kind: 'buff', icon: statusIcon('fortify'), name: '堅牢',
                desc: `ブロックを最大${amount}まで次のターンに持ち越す。` }
+    case 'buffLock':
+      return { kind: 'debuff', icon: statusIcon('buffLock'), name: '強化封じ', desc: '新たに受けるバフをすべて無効化する。自陣のターン終了時に1減る。' }
+    case 'debuffWard':
+      return { kind: 'buff', icon: statusIcon('debuffWard'), name: '弱体無効', desc: '新たに受けるデバフを耐性より先にすべて無効化する。自陣のターン終了時に1減る。' }
     case 'resistance':
       return { kind: 'buff', icon: statusIcon('resistance'), name: '耐性',
                desc: `デバフを無効化し、${amount}が1減少する。` }

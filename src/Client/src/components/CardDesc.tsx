@@ -122,6 +122,8 @@ export const STATUS_DEFS: Record<string, { name: string; desc: string }> = {
   pursuit: { name: '追撃', desc: '攻撃直前に、「敵全体に[N:X]アタック。」を得て、[S:pursuit]が1減少する。' },
   regeneration: { name: '再生', desc: 'ターン開始時にHPを[N:X]回復し、[S:regeneration]が1減少する。' },
   fortify: { name: '堅牢', desc: 'ブロックを最大[N:X]まで次のターンに持ち越す。' },
+  buffLock: { name: '強化封じ', desc: '新たに受けるバフをすべて無効化する。自陣のターン終了時に1減る。' },
+  debuffWard: { name: '弱体無効', desc: '新たに受けるデバフを耐性より先にすべて無効化する。自陣のターン終了時に1減る。' },
   resistance: { name: '耐性', desc: 'デバフを無効化し、[S:resistance]が1減少する。' },
   revive: { name: '復活', desc: '死亡時に1度だけHPを[N:X]回復し、[S:revive]が消滅する。' },
   growth: { name: '成長', desc: 'ターン開始時に[S:strength][N:X]を得る。' },

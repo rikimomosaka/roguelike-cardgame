@@ -15,9 +15,10 @@
   "aiProfileId": "low_cost_combo",
   "tacticalSkill": {
     "name": "年輪の盾",
-    "periodTurns": 3,
+    "periodTurns": 2,
     "effects": [
-      { "action": "block", "scope": "self", "amount": 5 }
+      { "action": "buff", "scope": "self", "name": "fortify", "amount": 2 },
+      { "action": "buff", "scope": "self", "name": "regeneration", "amount": 1 }
     ]
   },
   "deck": [

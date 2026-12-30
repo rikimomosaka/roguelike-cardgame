@@ -15,10 +15,16 @@
   "aiProfileId": "low_cost_combo",
   "tacticalSkill": {
     "name": "鉄壁",
-    "periodTurns": 4,
+    "gaugeCost": 3,
     "effects": [
-      { "action": "block", "scope": "self", "amount": 6 },
       { "action": "buff", "scope": "self", "name": "fortify", "amount": 3 }
+    ]
+  },
+  "ultimateSkill": {
+    "name": "鉄杭",
+    "periodTurns": 6,
+    "effects": [
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 8 }
     ]
   },
   "deck": [

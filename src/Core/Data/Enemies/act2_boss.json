@@ -15,18 +15,19 @@
   "aiProfileId": "low_cost_combo",
   "tacticalSkill": {
     "name": "装甲展開",
-    "gaugeCost": 4,
+    "gaugeCost": 3,
     "effects": [
-      { "action": "block", "scope": "self", "amount": 15 }
+      { "action": "buff", "scope": "self", "name": "barrier", "amount": 1 },
+      { "action": "buff", "scope": "self", "name": "debuffWard", "amount": 2 }
     ]
   },
   "ultimateSkill": {
     "name": "斉射命令",
-    "periodTurns": 6,
+    "periodTurns": 5,
     "effects": [
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 9 },
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 9 },
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 9 }
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 10 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 10 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 10 }
     ]
   },
   "deck": [

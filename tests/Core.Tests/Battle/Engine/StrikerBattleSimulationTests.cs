@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using RoguelikeCardGame.Core.Battle.Engine;
+using RoguelikeCardGame.Core.Battle.Events;
 using RoguelikeCardGame.Core.Battle.State;
 using RoguelikeCardGame.Core.Cards;
 using RoguelikeCardGame.Core.Data;
@@ -99,7 +100,8 @@ public sealed partial class StrikerBattleSimulationTests
     }
     private const int MaxTurns = 40;
 
-    private sealed record Result(bool Won, int Turns, int HpLeft, int MaxHp);
+    private sealed record Result(bool Won, int Turns, int HpLeft, int MaxHp,
+        bool Capped, int Finishers, int Ultimates, int EchoCards);
 
     /// <summary>誰が主人公を動かすか。</summary>
     private enum SimCpu
@@ -247,18 +249,28 @@ public sealed partial class StrikerBattleSimulationTests
                     })
                     .ToImmutableArray(),
             };
-        int turns = 0;
+        int turns = 0, finishers = 0, ultimates = 0, echoCards = 0;
         while (state.Outcome == RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending && turns < maxTurns)
         {
             turns++;
             // 本番の AUTO と同じ入口: このターンの残りを CPU が使い、READY まで済ませる（1 人の戦闘なのでターンも解決する）。
-            state = BattleEngine.AutoPlayTurn(
-                state, BattleParticipantAccess.DefaultPrimaryParticipantId, rng, Catalog).State;
+            const string player = BattleParticipantAccess.DefaultPrimaryParticipantId;
+            var step = BattleEngine.AutoPlayTurn(state, player, rng, Catalog);
+            foreach (var action in step.CpuActionsBeforeResolution)
+            {
+                if (action.ParticipantId != player) continue;
+                if (action.SkillId == "ultimate") ultimates++;
+                finishers += action.Events.Count(e => e.Kind == BattleEventKind.FinisherResolved);
+            }
+            echoCards += step.ResolutionEvents.Count(e => e.Kind == BattleEventKind.ReenactCardEffects
+                && e.CasterInstanceId == state.Allies[0].InstanceId && e.Note?.StartsWith("afterimage:") == true);
+            state = step.State;
         }
         var hero = state.Allies[0];
         return new Result(
             state.Outcome == RoguelikeCardGame.Core.Battle.State.BattleOutcome.Victory,
-            turns, Math.Max(0, hero.CurrentHp), hero.MaxHp);
+            turns, Math.Max(0, hero.CurrentHp), hero.MaxHp,
+            state.Outcome == RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending, finishers, ultimates, echoCards);
     }
 
     /// <summary>同じ条件の戦闘を、種を変えて runs 回（並列で）流して合計する。</summary>

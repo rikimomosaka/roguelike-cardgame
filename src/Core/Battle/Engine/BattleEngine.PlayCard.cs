@@ -666,7 +666,8 @@ public static partial class BattleEngine
         IRng rng, DataCatalog catalog,
         bool planEnemyEffects = false)
     {
-        var s = state;
+        // 通常の手札も残光・伏策と同じ入口。選択待ちの続きでは対象を決め直さない。
+        var s = !planEnemyEffects && startIndex == 0 ? CardTargetRules.BeginAllyCard(state) : state;
         var events = new List<BattleEvent>();
         var summonedActorInstanceIds = summonedActorInstanceIdsIn.IsDefault
             ? ImmutableArray.CreateBuilder<string>()

@@ -202,7 +202,7 @@ public class CpuTurnSearchGimmickTests
     public void Sera_ends_on_her_strongest_attack_when_afterimage_repeats_it()
     {
         // 朧残光（残光 1）: 終撃が無いターンは、最後に使ったアタックカードをもう一度実行する。
-        // 最後のアタックを袈裟斬り（13）にする。貪欲法は攻撃の基本（5）が最後になる。
+        // 最後のアタックを袈裟斬り（15）にする。貪欲法は攻撃の基本（5）が最後になる。
         string[] hand = { HazyAfterglow, Kesa, Attack, Quickdraw };
         BattleState NewState() => NewCharacterBattle(
             Game, Sera, hand, drawPile: new[] { Defense, Defense, Defense, Defense, Defense },
@@ -233,9 +233,9 @@ public class CpuTurnSearchGimmickTests
         Assert.Contains(FinishingSlash, played);
         Assert.Contains(HazyAfterglow, played);
         Assert.True(HeroSeat(result.State).MaxComboThisTurn >= 4);
-        // 抜き打ち 2 + 攻撃の基本 5 + 袈裟斬り 13 + 決着斬り (12 + 6) = 38。残光でもう一度 = 76。
+        // 抜き打ち 2 + 攻撃の基本 5 + 袈裟斬り 15 + 決着斬り (15 + 6) = 43。残光でもう一度 = 86。
         Assert.True(
-            end.Enemies[0].CurrentHp <= 200 - 76,
+            end.Enemies[0].CurrentHp <= 200 - 86,
             $"enemy hp {end.Enemies[0].CurrentHp}; played [{string.Join(", ", played)}]");
     }
 
@@ -252,7 +252,7 @@ public class CpuTurnSearchGimmickTests
 
         Assert.Contains(Ultimate, Played(result));
         Assert.Contains(FinishingSlash, Played(result));
-        Assert.True(end.Enemies[0].CurrentHp <= 200 - 76, $"enemy hp {end.Enemies[0].CurrentHp}");
+        Assert.True(end.Enemies[0].CurrentHp <= 200 - 86, $"enemy hp {end.Enemies[0].CurrentHp}");
     }
 
     // ------------------------------------------------------------------
@@ -401,11 +401,11 @@ public class CpuTurnSearchGimmickTests
     [Fact]
     public void Recovers_the_card_it_can_use_best_from_the_discard_pile()
     {
-        // 再構成（捨札から 1 枚を選んで手札へ）。残りエナジー 3 で一番効くのは袈裟斬り（13）。
-        // 決着斬り（3 コスト・乗勢なしでは 12）でも、候補の先頭の防御の基本でもない。
+        // 再構成（捨札から 1 枚を選んで手札へ）。袈裟斬りと決着斬りは通常版がともに15なので、
+        // 強化した袈裟斬り（19）を候補の途中に入れ、先頭でなく最大打点を選ぶか確認。
         string[] hand = { Reconstruction };
         var state = NewCharacterBattle(
-            Game, Sera, hand, discardPile: new[] { Defense, Kesa, FinishingSlash, Quickdraw },
+            Game, Sera, hand, discardPile: new[] { Defense, Kesa + "+", FinishingSlash, Quickdraw },
             enemies: new EnemySpec(100));
 
         var result = Plan(state, Game);

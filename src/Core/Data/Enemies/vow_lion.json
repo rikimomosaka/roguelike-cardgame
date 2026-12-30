@@ -15,14 +15,14 @@
   "aiProfileId": "low_cost_combo",
   "tacticalSkill": {
     "name": "護りの輪",
-    "periodTurns": 4,
+    "periodTurns": 3,
     "effects": [
-      { "action": "buff", "scope": "self", "name": "reflect", "amount": 1 }
+      { "action": "buff", "scope": "self", "name": "debuffWard", "amount": 2 }
     ]
   },
   "ultimateSkill": {
     "name": "三重の誓約",
-    "gaugeCost": 8,
+    "gaugeCost": 7,
     "effects": [
       { "action": "attack", "scope": "all", "side": "enemy", "amount": 5 },
       { "action": "attack", "scope": "all", "side": "enemy", "amount": 5 },
@@ -54,6 +54,6 @@
   "openingActions": [
     "enemy_vow_lion_oath"
   ],
-  "description": "登場時から守勢を高める。裁きの一牙は一体に、赦しの三声は全体に三度届く。",
-  "summonRole": "守勢で防御を固め、単体の大技と全体三連撃で攻める。"
+  "description": "登場時から守勢を高める。裁きの一牙は全体に一度、赦しの三声は全体に三度届く。",
+  "summonRole": "守勢で防御を固め、全体への大技と三連撃で攻める。"
 }

@@ -266,6 +266,11 @@ public static class CombatIntentProjector
                     block = unchecked(block + effect.Amount);
                     break;
 
+                case "dispelBuff":
+                    hasDebuff = true;
+                    target = IntentTarget.AfterEffect(state, actor, target, effect);
+                    break;
+
                 case "buff":
                 case "debuff":
                     hasBuff |= effect.Action == "buff";

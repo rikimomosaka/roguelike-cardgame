@@ -15,17 +15,16 @@
   "aiProfileId": "low_cost_combo",
   "tacticalSkill": {
     "name": "断罪の構え",
-    "gaugeCost": 4,
+    "gaugeCost": 3,
     "effects": [
-      { "action": "block", "scope": "self", "amount": 12 },
-      { "action": "buff", "scope": "self", "name": "strength", "amount": 1 }
+      { "action": "debuff", "scope": "all", "side": "enemy", "name": "buffLock", "amount": 1 }
     ]
   },
   "ultimateSkill": {
     "name": "深淵の斬撃",
-    "periodTurns": 6,
+    "periodTurns": 5,
     "effects": [
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 25 }
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 28 }
     ]
   },
   "deck": [

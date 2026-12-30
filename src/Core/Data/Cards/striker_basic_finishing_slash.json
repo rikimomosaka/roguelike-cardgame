@@ -25,7 +25,7 @@
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 12
+            "amount": 15
           },
           {
             "action": "attack",
@@ -40,7 +40,7 @@
             "action": "attack",
             "scope": "single",
             "side": "enemy",
-            "amount": 15
+            "amount": 18
           },
           {
             "action": "attack",

@@ -525,7 +525,27 @@ public sealed class ExpandedRewardCardCatalogTests
     }
 
     [Fact]
-    public void Only_guardian_cards_grant_block_to_other_allies()
+    public void Cards_with_enemy_effects_direct_support_to_allies_in_both_forms()
+    {
+        var catalog = EmbeddedDataLoader.LoadCatalog();
+        int guardianBlocks = 0;
+        foreach (var card in catalog.Cards.Values.Where(c => !c.IsEnemyCard))
+        foreach (var effects in new[] { card.Effects, card.UpgradedEffects ?? [] })
+        {
+            if (!effects.Any(e => e.Side == EffectSide.Enemy && e.Scope != EffectScope.Self)) continue;
+            foreach (var effect in effects.Where(e => e.Action is "block" or "heal"))
+            {
+                Assert.True(effect.Side == EffectSide.Ally && effect.Scope is EffectScope.Single or EffectScope.All, card.Id);
+                if (effect.Action == "block" && card.PoolClass == CardPoolClass.Guardian
+                    && effects.Any(e => e.Side == EffectSide.Enemy && e.Scope == EffectScope.Single))
+                    guardianBlocks++;
+            }
+        }
+        Assert.Equal(15 * 2, guardianBlocks);
+    }
+
+    [Fact]
+    public void Outside_guardian_single_ally_block_is_paired_with_an_enemy_effect()
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
         var normalCards = ApprovedBasicIds.Concat(ApprovedRewardIds)
@@ -535,6 +555,7 @@ public sealed class ExpandedRewardCardCatalogTests
         Assert.DoesNotContain(normalCards, card =>
             card.PoolClass != CardPoolClass.Guardian &&
             card.Id != "tactician_rare_chain_plan" &&
+            !card.Effects.Any(e => e.Side == EffectSide.Enemy && e.Scope != EffectScope.Self) &&
             card.Effects.Concat(card.UpgradedEffects!)
                 .Any(effect =>
                     effect.Action == "block" &&

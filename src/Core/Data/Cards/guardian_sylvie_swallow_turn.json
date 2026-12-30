@@ -29,8 +29,9 @@
           },
           {
             "action": "block",
-            "scope": "self",
-            "amount": 2
+            "scope": "single",
+            "amount": 2,
+            "side": "ally"
           },
           {
             "action": "attack",
@@ -48,8 +49,9 @@
           },
           {
             "action": "block",
-            "scope": "self",
-            "amount": 2
+            "scope": "single",
+            "amount": 2,
+            "side": "ally"
           },
           {
             "action": "attack",

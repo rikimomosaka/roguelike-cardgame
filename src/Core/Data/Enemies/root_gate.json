@@ -2,7 +2,7 @@
   "id": "root_gate",
   "name": "結願門アラネ",
   "imageId": "root_gate",
-  "hp": 235,
+  "hp": 240,
   "act": 1,
   "heightTier": 10,
   "tier": "Boss",
@@ -15,14 +15,14 @@
   "aiProfileId": "low_cost_combo",
   "tacticalSkill": {
     "name": "絡み根",
-    "periodTurns": 4,
+    "periodTurns": 3,
     "effects": [
-      { "action": "buff", "scope": "self", "name": "fortify", "amount": 4 }
+      { "action": "debuff", "scope": "all", "side": "enemy", "name": "buffLock", "amount": 1 }
     ]
   },
   "ultimateSkill": {
     "name": "千願の奔流",
-    "gaugeCost": 8,
+    "gaugeCost": 7,
     "effects": [
       { "action": "attack", "scope": "all", "side": "enemy", "amount": 8 },
       { "action": "attack", "scope": "all", "side": "enemy", "amount": 8 }

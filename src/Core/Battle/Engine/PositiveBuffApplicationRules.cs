@@ -71,7 +71,7 @@ internal static class PositiveBuffApplicationRules
             foreach (var change in changes)
             {
                 var current = FindActor(s, targetId);
-                if (current is null || !current.IsAlive)
+                if (current is null || !current.IsAlive || current.GetStatus(BattleStatusIds.BuffLock) > 0)
                     break;
 
                 int before = current.GetStatus(change.Name);

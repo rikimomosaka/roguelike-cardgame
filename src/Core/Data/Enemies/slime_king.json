@@ -15,16 +15,17 @@
   "aiProfileId": "low_cost_combo",
   "tacticalSkill": {
     "name": "粘膜の鎧",
-    "periodTurns": 4,
+    "gaugeCost": 2,
     "effects": [
-      { "action": "block", "scope": "self", "amount": 14 }
+      { "action": "buff", "scope": "self", "name": "fortify", "amount": 3 },
+      { "action": "buff", "scope": "self", "name": "regeneration", "amount": 2 }
     ]
   },
   "ultimateSkill": {
     "name": "王の大跳躍",
-    "gaugeCost": 7,
+    "periodTurns": 5,
     "effects": [
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 22 }
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 24 }
     ]
   },
   "deck": [

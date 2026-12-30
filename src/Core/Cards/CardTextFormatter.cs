@@ -500,6 +500,7 @@ public static class CardTextFormatter
         "drawWithWild" => "自分の山札の[N:1]番上のカードに[K:wild]を刻印する。[N:1]枚引く",
         "clearBlock" => "自身のブロックを[N:0]にする",
         "attackPerStrength" => $"{TargetPrefix(e.Scope, e.Side)}{AmountToken(e, context)}アタック×[V:X|自身の攻勢の数]",
+        "dispelBuff" => "敵全体のバフを表示順に各[N:1]種類解除する",
         "stealBuff" => "敵単体のバフをランダムに[N:1]種類消し、自身に同じ量を付与する",
         "healAttackDamagePercent" => $"減らしたHPの[N:{e.Amount}]%だけ味方全体のHPを回復する（端数切り捨て）",
         "spendAllBlock" => "自身のブロックを全て失う（1以上必要）",

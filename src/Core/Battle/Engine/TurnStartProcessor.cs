@@ -307,7 +307,7 @@ internal static class TurnStartProcessor
 
             actor = FindActor(s, actorId)!;
             int growth = actor.GetStatus(BattleStatusIds.Growth);
-            if (growth > 0)
+            if (growth > 0 && actor.GetStatus(BattleStatusIds.BuffLock) <= 0)
             {
                 int strengthBefore = actor.GetStatus(BattleStatusIds.Strength);
                 int resonanceBefore = actor.GetStatus(BattleStatusIds.Resonance);

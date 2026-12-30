@@ -31,14 +31,16 @@ public sealed partial class StrikerBattleSimulationTests
     public void Shrine_battle_rows()
     {
         if (Environment.GetEnvironmentVariable("RCG_SHRINE_OUT") is not { Length: > 0 } path) return;
+        bool all = Environment.GetEnvironmentVariable("RCG_SHRINE_ALL") == "1";
+        var roster = all ? Catalog.Characters.Values.Where(c => !c.Hidden).Select(c => c.Id).Order().ToArray() : Strikers;
         var jobs = (from encounter in FirstActEncounters()
-                    from character in Strikers
+                    from character in roster
                     from i in Enumerable.Range(0, RunsOr(8))
                     from grown in new[] { false, true }
-                    where !grown || encounter.StartsWith("enc_b_", StringComparison.Ordinal)
+                    where !grown || Strikers.Contains(character) && encounter.StartsWith("enc_b_", StringComparison.Ordinal)
                     select (encounter, character, seed: 7919UL + (ulong)i * 104729, grown)).ToArray();
         var rows = new string[jobs.Length];
-        Parallel.For(0, rows.Length, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i =>
+        Parallel.For(0, rows.Length, new ParallelOptions { MaxDegreeOfParallelism = all ? 6 : 4 }, i =>
         {
             var (encounter, character, seed, grown) = jobs[i];
             var run = grown ? ShrineBossDeck(character, seed) : NewRun(character, seed);

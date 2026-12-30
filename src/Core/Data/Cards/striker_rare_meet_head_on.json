@@ -21,8 +21,9 @@
         "effects": [
           {
             "action": "block",
-            "scope": "self",
-            "amount": 10
+            "scope": "single",
+            "amount": 10,
+            "side": "ally"
           },
           {
             "action": "attack",
@@ -34,8 +35,9 @@
         "upgradedEffects": [
           {
             "action": "block",
-            "scope": "self",
-            "amount": 13
+            "scope": "single",
+            "amount": 13,
+            "side": "ally"
           },
           {
             "action": "attack",

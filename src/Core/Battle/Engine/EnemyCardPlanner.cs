@@ -32,7 +32,7 @@ internal static class EnemyCardPlanner
     /// エナジー等の手札／資源系）は予約時に即時処理する。
     /// </summary>
     public static bool IsDeferredBattlefieldAction(string action) => action is
-        "attack" or "block" or "buff" or "debuff" or "heal" or "selfDamage" or "summon";
+        "attack" or "block" or "buff" or "debuff" or "dispelBuff" or "heal" or "selfDamage" or "summon";
 
     /// <summary>
     /// 相手のデッキへカードを混ぜる addCard（scope: all / side: enemy。カースを押し付ける行動、2026-12-05〜）。

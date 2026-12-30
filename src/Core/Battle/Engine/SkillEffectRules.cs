@@ -91,6 +91,33 @@ internal static partial class EffectApplier
         }
     }
 
+    // 解除は表示順で最初の正のバフ1種。執行の派生分は執行そのものと一緒に消える。
+    internal static string? FirstDispellableBuff(CombatActor target) =>
+        BattleStatusRules.NormalizeStatusDisplayOrder(target).FirstOrDefault(id =>
+            StatusDefinition.Get(id).Kind == StatusKind.Buff
+            && target.GetStatus(id) > (id == BattleStatusIds.Strength ? target.ExecutionStrengthBonus : 0));
+
+    internal static CombatActor Dispel(CombatActor target, string id) =>
+        id == BattleStatusIds.Strength && target.ExecutionStrengthBonus > 0
+            ? target with { Statuses = target.Statuses.SetItem(id, target.ExecutionStrengthBonus) }
+            : BattleStatusRules.Clear(target, id);
+
+    private static (BattleState, IReadOnlyList<BattleEvent>) DispelBuff(
+        BattleState state, CombatActor caster, CardEffect effect, IRng rng, CombatSource? source)
+    {
+        var events = new List<BattleEvent>();
+        foreach (var target in ResolveTargets(state, caster, effect, rng))
+        {
+            if (FirstDispellableBuff(target) is not { } name) continue;
+            var updated = Dispel(target, name);
+            state = ReplaceActor(state, target.InstanceId, updated);
+            events.Add(new(updated.GetStatus(name) == 0 ? BattleEventKind.RemoveStatus : BattleEventKind.ApplyStatus,
+                Order: events.Count, CasterInstanceId: caster.InstanceId, TargetInstanceId: target.InstanceId,
+                Amount: updated.GetStatus(name) - target.GetStatus(name), Note: name, Source: source));
+        }
+        return (state, events);
+    }
+
     // 定義順で種類ごとに一票。ブロック・位相・負の攻勢等は含めない。
     internal static IEnumerable<StatusDefinition> StealableBuffs(BattleState state) =>
         CardTargetRules.LivingEnemyIndex(state, state.TargetEnemyIndex) is { } index

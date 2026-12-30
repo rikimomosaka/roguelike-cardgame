@@ -15,10 +15,9 @@
   "aiProfileId": "low_cost_combo",
   "tacticalSkill": {
     "name": "黒鉄の守り",
-    "periodTurns": 3,
+    "periodTurns": 2,
     "effects": [
-      { "action": "block", "scope": "self", "amount": 10 },
-      { "action": "buff", "scope": "self", "name": "reflect", "amount": 1 }
+      { "action": "buff", "scope": "self", "name": "barrier", "amount": 1 }
     ]
   },
   "deck": [

@@ -46,6 +46,17 @@ internal static class CardTargetRules
             : state with { TargetEnemyIndex = target };
     }
 
+    // 味方を選んでいない時だけ、使用者自身へ。敵の単体行動で対象が消えた時は不発のまま。
+    public static IReadOnlyList<CombatActor> SelectedAlly(BattleState state, CombatActor caster)
+    {
+        if (state.TargetAllyIndex is { } index)
+            return (uint)index < (uint)state.Allies.Length ? [state.Allies[index]] : [];
+        if (caster.Side == ActorSide.Ally)
+            foreach (var actor in state.Allies)
+                if (actor.InstanceId == caster.InstanceId) return [actor];
+        return [];
+    }
+
     /// <summary>
     /// 敵の行動の、アタック以外の効果の対象を、その行動のアタックと同じ味方にした状態を返す。
     /// プレイヤーが選んでいる味方（TargetAllyIndex）は関係ない。その味方がもう倒れていれば対象なし

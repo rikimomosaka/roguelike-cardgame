@@ -15,21 +15,21 @@
   "aiProfileId": "low_cost_combo",
   "tacticalSkill": {
     "name": "鬼火の輪",
-    "gaugeCost": 4,
+    "gaugeCost": 3,
     "effects": [
-      { "action": "block", "scope": "self", "amount": 6 }
+      { "action": "debuff", "scope": "all", "side": "enemy", "name": "burn", "amount": 3 }
     ]
   },
   "ultimateSkill": {
     "name": "六灯送り",
-    "periodTurns": 6,
+    "periodTurns": 5,
     "effects": [
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 2 },
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 2 },
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 2 },
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 2 },
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 2 },
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 2 }
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 3 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 3 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 3 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 3 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 3 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 3 }
     ]
   },
   "deck": [

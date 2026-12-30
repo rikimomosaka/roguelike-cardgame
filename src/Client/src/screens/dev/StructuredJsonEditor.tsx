@@ -921,6 +921,7 @@ function buildEffectForAction(
     next.battleOnly=action!=='heal'||!!current.battleOnly
     delete next.trigger
   }
+  if(action==='dispelBuff') Object.assign(next, {scope:'all',side:'enemy',amount:1})
   if((contentKind==='relics'||contentKind==='potions')&&next.select==='choose')next.select='random'
 
   return normalizeEffectSelection(normalizeEffectTrigger(normalizeEffectScope(next, meta)))
