@@ -197,7 +197,7 @@ public static class ContentAuthoringCatalog
 
             ["statuses:sparkRecoil"] = "攻勢減少", ["statuses:frostRecoil"] = "守勢減少",
             ["statuses:strength"] = "攻勢", ["statuses:dexterity"] = "守勢", ["statuses:omnistrike"] = "拡散",
-            ["statuses:vulnerable"] = "手薄", ["statuses:weak"] = "萎縮", ["statuses:poison"] = "毒",
+            ["statuses:marked"] = "標的", ["statuses:vulnerable"] = "手薄", ["statuses:weak"] = "萎縮", ["statuses:poison"] = "毒",
             ["statuses:barrier"] = "バリア", ["statuses:lifesteal"] = "吸血", ["statuses:reflect"] = "反射",
             ["statuses:handCostReduction"] = "節制", ["statuses:handCostIncrease"] = "浪費",
             ["statuses:vigor"] = "元気", ["statuses:execution"] = "執行", ["statuses:pursuit"] = "追撃", ["statuses:regeneration"] = "再生",
@@ -219,7 +219,7 @@ public static class ContentAuthoringCatalog
     public static IReadOnlyList<string> EffectActions { get; } = Array.AsReadOnly(new[]
     {
         "attack", "block", "buff", "debuff", "heal", "draw", "discard",
-        "searchContingency", "copyContingencies", "drawWithWild", "stealBuff", "dispelBuff", "healAttackDamagePercent",
+        "searchContingency", "copyContingencies", "drawWithWild", "stealBuff", "dispelBuff", "gatherMarks", "healAttackDamagePercent",
         "temporaryBlock", "nextAttackBlock", "blockReserve", "preserveBlock", "spendAllBlock", "clearBlock", "attackPerStrength",
         "expandBattleBackpackUp", "brewReagent", "fillReagents", "brewItem", "gainEnergy", "gainComboGauge", "gainMaxEnergy", "exhaustCard", "upgrade", "summon",
         "selfDamage", "addCard", "recoverFromDiscard", "recoverFromExhaust", "modifyCardCost", "setPhase", "invertPhase", "augmentCards", "saveComboAttacks", "resetCombo",

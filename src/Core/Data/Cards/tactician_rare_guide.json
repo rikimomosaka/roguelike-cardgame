@@ -8,7 +8,7 @@
   ],
   "poolClass": "Tactician",
   "eligibleCharacterIds": [],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -54,6 +54,56 @@
             "action": "gainComboGauge",
             "scope": "self",
             "amount": 3
+          }
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2026-12-30T18:18:00Z",
+      "label": "標的導入",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 1,
+            "side": "enemy",
+            "name": "marked"
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
+          },
+          {
+            "action": "gainComboGauge",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 1,
+            "side": "enemy",
+            "name": "marked"
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
+          },
+          {
+            "action": "gainComboGauge",
+            "scope": "self",
+            "amount": 2
           }
         ],
         "usesPerTurn": 1,

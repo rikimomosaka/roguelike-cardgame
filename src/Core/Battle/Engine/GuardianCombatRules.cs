@@ -84,9 +84,10 @@ internal static class GuardianCombatRules
 
         var originalTarget = state.Allies[targetIndex];
         context ??= HitContext.Attack(CombatSource.Unattributed, hitIndex);
-        int totalAttack = DealDamageHelper.CalculateTotalAttack(attacker, baseAmount);
-
-        var s = state;
+        int power = DealDamageHelper.CalculateTotalAttack(attacker, baseAmount);
+        int totalAttack = DealDamageHelper.MarkedPower(originalTarget, power);
+        if (totalAttack > power) originalTarget = originalTarget with { MarkTriggered = true };
+        var s = state with { Allies = state.Allies.SetItem(targetIndex, originalTarget) };
         var blockEvents = new List<BattleEvent>();
         var reactions = new List<BattleEvent>();
         int reactionOrder = 0;

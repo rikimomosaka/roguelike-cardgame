@@ -60,7 +60,7 @@ internal static class IntentTarget
         bool applies = effect.Scope switch
         {
             EffectScope.Single => caster.Side != ActorSide.Enemy
-                || EnemyAttackingResolver.FirstLivingAllyId(state) == target.InstanceId,
+                || EffectApplier.AimedTarget(state, effect.Aim)?.InstanceId == target.InstanceId,
             EffectScope.All => !effect.ExcludeCasterClass || target.CharacterClass != caster.CharacterClass,
             EffectScope.Random => opponents.Count(a => a.IsAlive) == 1 && target.IsAlive,
             _ => false,
@@ -68,6 +68,8 @@ internal static class IntentTarget
         if (!applies) return target;
         if (effect.Action == "dispelBuff")
             return EffectApplier.FirstDispellableBuff(target) is { } id ? EffectApplier.Dispel(target, id) : target;
+        if (caster.Side == ActorSide.Enemy && target.GetStatus("marked") > 0
+            && effect.EffectiveStatusChanges().Any(c => c.Name == "marked")) return target;
         return WithStatuses(target, effect);
     }
 

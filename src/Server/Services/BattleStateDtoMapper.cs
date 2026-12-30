@@ -488,6 +488,7 @@ internal static class BattleStateDtoMapper
             IntentByMember = variants,
             Gauge = gauge,
             GaugeMax = gauge.HasValue ? BattleEngine.MaxComboGauge : null,
+            StatusForecasts = CombatIntentProjector.StatusForecasts(state, actor),
             TacticalSkill = Skill(enemy?.TacticalSkill, BattleEngine.TacticalSkillId),
             UltimateSkill = Skill(enemy?.UltimateSkill, BattleEngine.UltimateSkillId),
         };

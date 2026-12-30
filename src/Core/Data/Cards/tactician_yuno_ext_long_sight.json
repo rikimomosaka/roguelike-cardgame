@@ -8,7 +8,7 @@
   ],
   "poolClass": "Tactician",
   "eligibleCharacterIds": [],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -51,6 +51,58 @@
             "amount": 3,
             "side": "enemy",
             "name": "vulnerable"
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2026-12-30T18:18:00Z",
+      "label": "標的導入",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 23,
+            "side": "enemy"
+          },
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 1,
+            "side": "enemy",
+            "name": "marked"
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 28,
+            "side": "enemy"
+          },
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 1,
+            "side": "enemy",
+            "name": "marked"
           },
           {
             "action": "draw",

@@ -317,6 +317,11 @@ public static partial class BattleEngine
         events.AddRange(evsEnemyCd);
 
         // 5. ターン終了処理
+        s = s with
+        {
+            Allies = s.Allies.Select(BattleStatusRules.FinishMark).ToImmutableArray(),
+            Enemies = s.Enemies.Select(BattleStatusRules.FinishMark).ToImmutableArray(),
+        };
         var (afterEnd, evsEnd) = TurnEndProcessor.Process(s, rng, catalog);
         s = afterEnd;
         AddWithOrder(events, evsEnd, ref order);

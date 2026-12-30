@@ -50,7 +50,7 @@ internal static class EmbeddedDataCatalogValidator
         "draw",
         "drawCards",
         "discard",
-        "searchContingency", "copyContingencies", "drawWithWild", "stealBuff", "dispelBuff",
+        "searchContingency", "copyContingencies", "drawWithWild", "stealBuff", "dispelBuff", "gatherMarks",
         "temporaryBlock", "nextAttackBlock", "blockReserve", "preserveBlock", "spendAllBlock", "clearBlock", "attackPerStrength",
         "expandBattleBackpackUp", "brewReagent", "fillReagents", "brewItem",
         "gainEnergy",

@@ -27,7 +27,9 @@ internal static class DealDamageHelper
         context ??= HitContext.Attack(CombatSource.Unattributed, hitIndex);
 
         bool reflected = context.DamageType == DamageType.Reflected;
-        int totalAttack = reflected ? baseAmount : CalculateTotalAttack(attacker, baseAmount);
+        int power = CalculateTotalAttack(attacker, baseAmount);
+        int totalAttack = reflected ? baseAmount : MarkedPower(target, power);
+        if (!reflected && totalAttack > power) target = target with { MarkTriggered = true };
         var block = MeasureBlock(target, totalAttack);
         if (reflected) block = block with { Kind = null };
         return ApplyAfterBlock(
@@ -46,6 +48,9 @@ internal static class DealDamageHelper
     /// Applies attacker-side modifiers once.  Guardian mitigation uses the same
     /// adjusted amount before distributing it across the target and Cover actors.
     /// </summary>
+    internal static int MarkedPower(CombatActor target, int power) =>
+        (int)Math.Min(int.MaxValue, (long)power * (2 + Math.Clamp(target.GetStatus("marked"), 0, 99)) / 2);
+
     internal static int CalculateTotalAttack(CombatActor attacker, int baseAmount) =>
         AttackDamageMath.AdjustForAttacker(
             baseAmount,
@@ -58,7 +63,7 @@ internal static class DealDamageHelper
     internal static int UnblockedPower(CombatActor attacker, CombatActor? target, int baseAmount)
     {
         int attack = CalculateTotalAttack(attacker, baseAmount);
-        return target is null ? attack : AfterVulnerable(target, attack);
+        return target is null ? attack : AfterVulnerable(target, MarkedPower(target, attack));
     }
 
     internal static int AfterVulnerable(CombatActor target, int damage) =>

@@ -108,8 +108,12 @@ internal static class BattleStatusRules
     /// Consumes Revive after lethal damage and restores HP. Revive's X is the
     /// restored amount as requested, not a stack count.
     /// </summary>
+    public static CombatActor FinishMark(CombatActor actor) => actor.MarkTriggered
+        ? Clear(actor, "marked") with { MarkTriggered = false } : actor;
+
     public static bool TryRevive(CombatActor actor, out CombatActor revived)
     {
+        if (!actor.IsAlive) actor = Clear(actor, "marked") with { MarkTriggered = false };
         int amount = actor.GetStatus(BattleStatusIds.Revive);
         if (actor.CurrentHp > 0 || amount <= 0 || actor.MaxHp <= 0)
         {

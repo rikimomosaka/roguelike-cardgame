@@ -54,6 +54,7 @@ public sealed record CardEffect(
     private static readonly IReadOnlyList<StatusChange> EmptyStatusChanges = Array.Empty<StatusChange>();
 
     /// <summary>効果の条件（2026-12-08〜）。満たした時だけ実行する。null は条件なし。JSON の "condition"。</summary>
+    public string? Aim { get; init; }
     public EffectCondition? Condition { get; init; }
 
     // クラス特性だけに適用する対象制限。

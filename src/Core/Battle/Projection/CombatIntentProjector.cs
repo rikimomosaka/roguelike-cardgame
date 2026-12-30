@@ -12,8 +12,29 @@ namespace RoguelikeCardGame.Core.Battle.Projection;
 /// Pure projection of combat intent from an immutable battle snapshot.
 /// This is game logic and deliberately lives in Core rather than a transport layer.
 /// </summary>
+public sealed record StatusForecast(string TargetId, string Status, int Count, int AttackPercent, int Block);
+
 public static class CombatIntentProjector
 {
+    public static IReadOnlyList<StatusForecast> StatusForecasts(BattleState state, CombatActor actor)
+    {
+        var result = new List<StatusForecast>();
+        if (actor.Side != ActorSide.Enemy || actor.PlannedEffects.IsDefaultOrEmpty) return result;
+        foreach (var viewer in state.Allies.Where(a => a.IsAlive))
+        {
+            var target = IntentTarget.AtEnemyTurn(state, actor, viewer)!;
+            foreach (var plan in actor.PlannedEffects)
+            {
+                var after = IntentTarget.AfterEffect(state, actor, target, plan.Effect);
+                if (after.GetStatus("marked") > target.GetStatus("marked"))
+                    result.Add(new(viewer.InstanceId, "marked", after.GetStatus("marked"),
+                        100 + 50 * after.GetStatus("marked"), after.EffectiveBlock()));
+                target = after;
+            }
+        }
+        return result;
+    }
+
     public static CombatIntentProjection? Project(
         BattleState state,
         CombatActor actor,

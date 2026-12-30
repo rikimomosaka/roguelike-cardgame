@@ -147,6 +147,7 @@ internal static partial class EffectApplier
             "heal"   => ApplyHeal(state, caster, resolved, rng),
             "searchContingency" or "copyContingencies" => ApplyContingencies(
                 state, caster, resolved.Action == "copyContingencies", rng, catalog, source),
+            "gatherMarks" => GatherMarks(state, caster, rng, catalog, source),
             "dispelBuff" => DispelBuff(state, caster, resolved, rng, source),
             "stealBuff" => StealBuff(state, caster, rng, catalog, source),
             "drawWithWild" => ApplyDraw(state, caster, resolved with { Amount = 1 }, rng, catalog),
@@ -1197,6 +1198,8 @@ internal static partial class EffectApplier
             CombatActor? current = FindActor(s, tid);
             if (current is null) continue;
 
+            if (caster.Side == ActorSide.Enemy && current.GetStatus("marked") > 0
+                && changes.Any(c => c.Name == "marked")) continue;
             if (BlocksStatusGroup(current, effect.Action, changes)) continue;
 
             // A grouped debuff is one application. Resistance therefore blocks the
@@ -1329,6 +1332,7 @@ internal static partial class EffectApplier
     {
         bool afterglow = change.Name == BattleStatusIds.Afterglow && change.Amount > 0;
         int amount = afterglow ? 1 : (int)Math.Clamp((long)current + change.Amount, int.MinValue, int.MaxValue);
+        if (change.Name == "marked") amount = Math.Min(99, amount);
         return (amount, afterglow, SignedStatuses.Contains(change.Name));
     }
 
@@ -1345,6 +1349,32 @@ internal static partial class EffectApplier
             || action == "debuff" && SignedStatuses.Contains(change.Name) && change.Amount < 0;
     }
 
+    private static (BattleState, IReadOnlyList<BattleEvent>) GatherMarks(
+        BattleState state, CombatActor caster, IRng rng, DataCatalog catalog, CombatSource? source)
+    {
+        if (CardTargetRules.LivingEnemyIndex(state, state.TargetEnemyIndex) is not int i) return (state, []);
+        int count = state.Enemies.Where(a => a.IsAlive && a.InstanceId != state.Enemies[i].InstanceId)
+            .Sum(a => a.GetStatus("marked"));
+        if (count == 0) return (state, []);
+        var (next, events) = ApplyStatusChange(state, caster,
+            new("debuff", EffectScope.Single, EffectSide.Enemy, count, "marked"), rng, catalog, source);
+        if (next.Enemies[i].GetStatus("marked") <= state.Enemies[i].GetStatus("marked")) return (next, events);
+        return (next with { Enemies = next.Enemies.Select((a, j) => j == i
+            ? a : BattleStatusRules.Clear(a, "marked")).ToImmutableArray() }, events);
+    }
+
+    internal static CombatActor? AimedTarget(BattleState state, string? aim)
+    {
+        var alive = state.Allies.Where(a => a.IsAlive).OrderBy(a => a.SlotIndex);
+        return aim switch
+        {
+            "lowestHp" => alive.MinBy(a => a.CurrentHp),
+            "highestHp" => alive.MaxBy(a => a.CurrentHp),
+            "last" => alive.LastOrDefault(),
+            _ => alive.FirstOrDefault(),
+        };
+    }
+
     private static IReadOnlyList<CombatActor> ResolveTargets(
         BattleState state, CombatActor caster, CardEffect effect, IRng rng)
     {
@@ -1354,6 +1384,8 @@ internal static partial class EffectApplier
                 return new[] { caster };
 
             case EffectScope.Single:
+                if (caster.Side == ActorSide.Enemy && effect.Side == EffectSide.Enemy && effect.Aim != null)
+                    return AimedTarget(state, effect.Aim) is { } aimed ? [aimed] : [];
                 if (effect.Side is null)
                     throw new InvalidOperationException(
                         $"effect '{effect.Action}' Scope=Single requires non-null Side");

@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "tactician_theo"
   ],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -42,6 +42,60 @@
             "action": "gainComboGauge",
             "scope": "self",
             "amount": 1
+          }
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1,
+        "keywords": [
+          "wild"
+        ],
+        "upgradedKeywords": [
+          "superwild"
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2026-12-30T18:18:00Z",
+      "label": "標的導入",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
+          },
+          {
+            "action": "gainComboGauge",
+            "scope": "self",
+            "amount": 1
+          },
+          {
+            "action": "gatherMarks",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 0
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 2
+          },
+          {
+            "action": "gainComboGauge",
+            "scope": "self",
+            "amount": 1
+          },
+          {
+            "action": "gatherMarks",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 0
           }
         ],
         "usesPerTurn": 1,

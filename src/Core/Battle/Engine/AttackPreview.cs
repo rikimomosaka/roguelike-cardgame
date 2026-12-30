@@ -26,7 +26,7 @@ internal sealed class AttackPreview : IRng
         HasUncertain = true;
         int power = DealDamageHelper.CalculateTotalAttack(attacker, amount);
         foreach (var actor in state.Allies.Where(a => a.IsAlive))
-            RandomTotals[actor.InstanceId] = RandomTotals.GetValueOrDefault(actor.InstanceId) + power;
+            RandomTotals[actor.InstanceId] = RandomTotals.GetValueOrDefault(actor.InstanceId) + DealDamageHelper.MarkedPower(actor, power);
     }
 
     internal bool SkipEffect(BattleState state, CombatActor caster, CardEffect effect)

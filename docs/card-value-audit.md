@@ -225,12 +225,12 @@
 | ひと振り <br><small>tactician_basic_quick_shake</small> | 初期・コモン（tactician_arle専用） | アタック | 2 | 単体9、毒3 | 13.5 / 14 | -4% |  | ×1.22 |
 | 反復計画 <br><small>tactician_basic_recursive_plan</small> | 初期・コモン（tactician_yuno専用） | スキル | 3 | 自身に洞察1、自身に連環1、再演 | 10 / 21 | -52% ▲ |  | ×1.20 |
 | 泡の色 <br><small>tactician_arle_ext_bubble_hue</small> | 報酬・コモン | スキル | 0 | 毒2 | 3 / 4 | -25% △ | ゲージ+1 | ×1.50 |
-| 目印 <br><small>tactician_common_marker</small> | 報酬・コモン | スキル | 0 | 手薄1、自身に洞察1 | 4 / 4 | +0% |  | ×1.50 |
+| 目印 <br><small>tactician_common_marker</small> | 報酬・コモン | スキル | 0 | 標的1 | 4 / 4 | +0% |  | ×1.50 |
 | 抜け道 <br><small>tactician_common_shortcut</small> | 報酬・コモン | スキル | 0 | 1枚引く、伏策 | 3 / 4 | -25% △ |  | ×2.33 |
 | 指回し <br><small>tactician_theo_spinning_finger</small> | 報酬・コモン（tactician_theo専用） | スキル | 0 | ワイルド | 2 / 4 | -50% ▲ | ゲージ+1 | ×1.50※ |
 | 狙い処 <br><small>tactician_yuno_ext_aim_point</small> | 報酬・コモン | アタック | 0 | 単体2、手薄1 | 4 / 4 | +0% |  | ×1.50 |
 | 試し割り <br><small>tactician_arle_ext_test_break</small> | 報酬・コモン | アタック | 1 | 単体3、萎縮1 | 5 / 7 | -29% ▲ | brewItem | ×1.40 |
-| 鉱石粉砕 <br><small>tactician_arle_pulverize</small> | 報酬・コモン（tactician_arle専用） | アタック | 1 | 単体4、手薄1、毒1 | 7.5 / 7 | +7% |  | ×1.27 |
+| 鉱石粉砕 <br><small>tactician_arle_pulverize</small> | 報酬・コモン（tactician_arle専用） | アタック | 1 | 単体4、毒1、毒2 | 8.5 / 7 | +21% △ |  | ×1.24 |
 | 滴定 <br><small>tactician_arle_titration</small> | 報酬・コモン（tactician_arle専用） | スキル | 1 | 毒2 | 3 / 7 | -57% ▲ | brewItem | ×1.50 |
 | 先読み <br><small>tactician_common_foresight</small> | 報酬・コモン | スキル | 1 | エナジー+1 | 7 / 7 | +0% |  | ×2.00 |
 | 分岐 <br><small>tactician_common_fork</small> | 報酬・コモン | アタック | 1 | 単体4、自身に洞察1 | 6 / 7 | -14% △ |  | ×1.33 |
@@ -254,15 +254,15 @@
 | 地下水路 <br><small>tactician_rare_aqueduct</small> | 報酬・レア | スキル | 1 | 1枚引く、エナジー+1、伏策 | 10 / 8.8 | +14% △ | ゲージ+1 | ×1.00※ |
 | 夜明けの策 <br><small>tactician_rare_dawn_scheme</small> | 報酬・レア（tactician_yuno専用） | スキル | 1 | 2枚引く、自身に連環1、伏策 | 10 / 8.8 | +14% △ |  | ×1.50 |
 | 囮 <br><small>tactician_rare_decoy</small> | 報酬・レア | スキル | 1 | 敵全体に萎縮1、味方単体にブロック5、伏策 | 9.8 / 8.8 | +12% △ |  | ×1.24 |
-| 誘導 <br><small>tactician_rare_guide</small> | 報酬・レア | スキル | 1 | 手薄1、1枚引く | 5 / 8.8 | -43% ▲ | ゲージ+2 | ×1.00※ |
+| 誘導 <br><small>tactician_rare_guide</small> | 報酬・レア | スキル | 1 | 標的1、1枚引く | 7 / 8.8 | -20% △ | ゲージ+1 | ×1.00※ |
 | 組み替え <br><small>tactician_rare_rearrange</small> | 報酬・レア | スキル | 1 | 2枚引く、ブロック2 | 9.3 / 8.8 | +7% |  | ×1.25 |
 | 合図 <br><small>tactician_rare_signal</small> | 報酬・レア | アーツ | 1 | 自身に攻勢1 | 10 / 8.8 | （アーツ） |  | ×2.00 |
 | 足取り <br><small>tactician_rare_tracks</small> | 報酬・レア | スキル | 1 | ブロック6、ワイルド | 9 / 8.8 | +3% | ゲージ+1 | ×1.37 |
-| 急所 <br><small>tactician_rare_vital_point</small> | 報酬・レア | アタック | 1 | 単体6、手薄2 | 10 / 8.8 | +14% △ |  | ×1.20 |
+| 急所 <br><small>tactician_rare_vital_point</small> | 報酬・レア | アタック | 1 | 単体6、標的1 | 10 / 8.8 | +14% △ |  | ×1.20 |
 | 火花の輪 <br><small>tactician_theo_ext_spark_ring</small> | 報酬・レア | アタック | 1 | 単体3、ワイルド | 5 / 8.8 | -43% ▲ | brewItem | ×1.60 |
-| すり替え <br><small>tactician_theo_switcheroo</small> | 報酬・レア（tactician_theo専用） | スキル | 1 | 1枚引く、ワイルド | 5 / 8.8 | -43% ▲ | ゲージ+1 | ×2.00 |
+| すり替え <br><small>tactician_theo_switcheroo</small> | 報酬・レア（tactician_theo専用） | スキル | 1 | 1枚引く、ワイルド | 5 / 8.8 | -43% ▲ | ゲージ+1、標的を集める | ×2.00 |
 | 追い風の矢 <br><small>tactician_yuno_ext_arrow_wind</small> | 報酬・レア | スキル | 1 | 2枚引く、伏策 | 7 / 8.8 | -20% △ | ゲージ+1 | ×1.71 |
-| 夜の照準 <br><small>tactician_yuno_ext_night_sight</small> | 報酬・レア | アタック | 1 | 単体7、手薄2、伏策 | 11 / 8.8 | +26% ▲ |  | ×1.27 |
+| 夜の照準 <br><small>tactician_yuno_ext_night_sight</small> | 報酬・レア | アタック | 1 | 単体7、標的1、伏策 | 11 / 8.8 | +26% ▲ |  | ×1.27 |
 | 沸騰 <br><small>tactician_arle_boiling_point</small> | 報酬・レア（tactician_arle専用） | アタック | 2 | 単体6、毒3 | 10.5 / 17.5 | -40% ▲ | brewItem | ×1.29 |
 | 連環の計 <br><small>tactician_rare_chain_plan</small> | 報酬・レア | スキル | 2 | 味方全体にブロック12 | 14 / 17.5 | -20% △ |  | ×1.25 |
 | 夜襲の刻 <br><small>tactician_rare_night_raid</small> | 報酬・レア | アタック | 2 | 単体15、攪乱2、伏策 | 21 / 17.5 | +20% △ |  | ×1.19 |
@@ -294,7 +294,7 @@
 | 大爆発 <br><small>tactician_arle_great_blast</small> | 報酬・エピック（tactician_arle専用） | アタック | 3 | 全体12、敵全体に毒2 | 22 / 31.5 | -30% ▲ | brewItem | ×1.24 |
 | 計略回収 <br><small>tactician_epic_recover_scheme</small> | 報酬・エピック（tactician_yuno専用） | スキル | 3 | 除外から選んで1枚回収、ブロック5、喪失 | 11.8 / 31.5 | -62% ▲ |  | ×1.30 |
 | 雷の回路 <br><small>tactician_epic_storm_circuit</small> | 報酬・エピック | アタック | 3 | 全体16、1枚引く、ワイルド | 26.3 / 31.5 | -16% △ | ゲージ+3 | ×1.24 |
-| 万里の射線 <br><small>tactician_yuno_ext_long_sight</small> | 報酬・エピック | アタック | 3 | 単体21、手薄3、1枚引く | 30 / 31.5 | -5% |  | ×1.17 |
+| 万里の射線 <br><small>tactician_yuno_ext_long_sight</small> | 報酬・エピック | アタック | 3 | 単体23、標的1、1枚引く | 30 / 31.5 | -5% |  | ×1.17 |
 | 一斉射 <br><small>tactician_yuno_volley</small> | 報酬・エピック（tactician_yuno専用） | アタック | 3 | 全体10×2、敵全体に手薄1、伏策 | 33.6 / 31.5 | +7% |  | ×1.26 |
 | 神算鬼謀 <br><small>tactician_legend_stratagem</small> | 報酬・レジェンダリー | スキル | 0 | 3枚引く、エナジー+3、喪失、スーパーワイルド | 35 / 7 | +400% ▲ |  | ×1.03 |
 | 極彩の一滴 <br><small>tactician_arle_legend_prism_drop</small> | 報酬・レジェンダリー（tactician_arle専用） | スキル | 2 | 敵全体に毒3、敵全体に萎縮1、敵全体に手薄1、1枚引く | 20 / 24.5 | -18% △ | brewItem | ×1.30 |
@@ -477,7 +477,7 @@
 | 死出の構え | ストライカー | コモン | 1 | ブロック5、1枚引く | 8.8 / 7 | +26% |
 | 転息 | ストライカー | コモン | 1 | ブロック5、位相を反転、1枚引く | 8.8 / 7 | +26% |
 | 再生処置 | エンハンサー | レア | 1 | 味方単体に再生3、喪失 | 11 / 8.8 | +26% |
-| 夜の照準 | タクティシャン | レア | 1 | 単体7、手薄2、伏策 | 11 / 8.8 | +26% |
+| 夜の照準 | タクティシャン | レア | 1 | 単体7、標的1、伏策 | 11 / 8.8 | +26% |
 | 白花の灯籠 | エンハンサー | レア | 2 | 味方全体のHP4回復、味方全体に耐性1、喪失 | 13 / 17.5 | -26% |
 | 清めの泉 | エンハンサー | レア | 2 | 味方全体のHP4回復、味方全体に耐性1、喪失 | 13 / 17.5 | -26% |
 | 青天の翼 | ガーディアン | エピック | 2 | 味方全体にブロック8、味方全体に耐性1 | 15.3 / 21 | -27% |
@@ -516,7 +516,7 @@
 | 怨念の鎖 | ストライカー | レア | 1 | カース「断絶」2枚を手札へ、喪失 | 1 / 8.8 | -89% |
 | 流転の構え | ストライカー | コモン | 0 | 位相を反転 | 0 / 4 | -100% |
 
-### 要判断の効果あり（64 枚・参考）
+### 要判断の効果あり（63 枚・参考）
 
 点数に入っていない効果があるので、ずれは「数えられた分だけ」の値。マイナスは、要判断の効果がその分の値を持つ、という読み方をする。
 
@@ -554,9 +554,8 @@
 | 命の水 | エンハンサー | レア | 2 | HP7回復、味方単体に再生1、喪失 | brewItem | 10 / 17.5 | -43% |
 | 大喝 | ガーディアン | コモン | 1 | 萎縮1、ワイルド | ゲージ+1 | 4 / 7 | -43% |
 | 贄斬り | ストライカー | レア | 2 | 単体12、代償1 | 単体（exhaustPileCount 参照） | 10 / 17.5 | -43% |
-| 誘導 | タクティシャン | レア | 1 | 手薄1、1枚引く | ゲージ+2 | 5 / 8.8 | -43% |
 | 火花の輪 | タクティシャン | レア | 1 | 単体3、ワイルド | brewItem | 5 / 8.8 | -43% |
-| すり替え | タクティシャン | レア | 1 | 1枚引く、ワイルド | ゲージ+1 | 5 / 8.8 | -43% |
+| すり替え | タクティシャン | レア | 1 | 1枚引く、ワイルド | ゲージ+1、標的を集める | 5 / 8.8 | -43% |
 | 黄金の夜明け | ユニバーサル | レジェンダリー | 1 | 自身にバリア1、待機、喪失 | 手札を全て強化 | 7 / 12.3 | -43% |
 | 備え | ユニバーサル | レア | 1 | ブロック4 | brewItem | 4.7 / 8.8 | -47% |
 | 反応熱 | タクティシャン | レア | 1 | 単体3、毒1 | brewItem | 4.5 / 8.8 | -49% |

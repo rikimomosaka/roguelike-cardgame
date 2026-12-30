@@ -98,7 +98,7 @@ public static class CardEffectParser
             StatusChanges: statusChanges, MaxComboMin: maxComboMin,
             AmountScalePercent: amountScalePercent, CardTypeFilter: cardTypeFilter,
             AugmentEffect: augmentEffect);
-        return (raw with { Condition = ParseCondition(el, makeException) }).Normalize();
+        return (raw with { Aim = GetOptionalString(el, "aim"), Condition = ParseCondition(el, makeException) }).Normalize();
     }
 
     /// <summary>効果の条件（"condition": { "type": …, "value": 数, "name": 状態異常 }）。無ければ null。</summary>

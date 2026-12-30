@@ -8,7 +8,7 @@ public class StatusDefinitionTests
 {
     [Fact] public void All_contains_supported_statuses()
     {
-        Assert.Equal(47, StatusDefinition.All.Count);
+        Assert.Equal(48, StatusDefinition.All.Count);
         Assert.Contains(BattleStatusIds.Execution, StatusDefinition.All.Select(s => s.Id));
         Assert.Contains(BattleStatusIds.Sleep, StatusDefinition.All.Select(s => s.Id));
         var ids = StatusDefinition.All.Select(s => s.Id).ToHashSet();
@@ -16,6 +16,7 @@ public class StatusDefinitionTests
         Assert.Contains("dexterity",  ids);
         Assert.Contains("omnistrike", ids);
         Assert.Contains("vulnerable", ids);
+        Assert.Contains("marked", ids);
         Assert.Contains("weak",       ids);
         Assert.Contains("poison",     ids);
         Assert.Contains("barrier",    ids);

@@ -11,6 +11,23 @@ namespace RoguelikeCardGame.Core.Tests.Battle.Engine;
 public class DealDamageHelperTests
 {
     [Theory]
+    [InlineData(1, 4, 9)]
+    [InlineData(1, 10, 0)]
+    [InlineData(2, 10, 6)]
+    public void Mark_before_block_and_vulnerable(int marks, int block, int loss)
+    {
+        var actor = BattleFixtures.WithStatus(BattleFixtures.Hero(), "strength", 2);
+        var target = BattleFixtures.WithStatus(BattleFixtures.WithStatus(BattleFixtures.Goblin(),
+            "marked", marks), "vulnerable", 1) with { Block = BlockPool.Settled(block) };
+        var hit = DealDamageHelper.Apply(actor, target, 5, "single", 0).updatedTarget;
+        Assert.Equal(loss, target.CurrentHp - hit.CurrentHp);
+        Assert.Equal(marks, hit.GetStatus("marked"));
+        Assert.Equal(0, BattleStatusRules.FinishMark(hit).GetStatus("marked"));
+        var reflect = DealDamageHelper.ApplyReflection(actor, target, 3, HitContext.Attack(CombatSource.Unattributed, 0), 0);
+        Assert.Equal(marks, BattleStatusRules.FinishMark(reflect.updatedTarget).GetStatus("marked"));
+    }
+
+    [Theory]
     [InlineData(3, 0, 2)]
     [InlineData(2, 1, 2)]
     [InlineData(2, 0, 1)]
