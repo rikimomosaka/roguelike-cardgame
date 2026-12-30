@@ -423,7 +423,24 @@ public static class BattleCpuPlanningCoordinator
                 }
             }
 
-            if (stopByPlan)
+            // 味方化した敵は通常札の探索後に必ず技を使う。独立ユニットの技は従来の探索。
+            string? AutoSkill()
+            {
+                if (!catalog.TryGetEnemy(decidingNow.CharacterId, out _)
+                    || !catalog.TryGetUnit(decidingNow.CharacterId, out var unit)) return null;
+                var actor = current.Allies.First(a => a.InstanceId == decidingNow.ActorInstanceId);
+                if (SleepRules.CharacterSkillsRestricted(actor)) return null;
+                var view = BattleParticipantAccess.ProjectToRoot(current, participantId);
+                var usable = unit.EffectiveSkills.Where(s =>
+                    !view.UsedCharacterSkillIdsThisTurn.Contains(s.Id)
+                    && view.ComboGauge >= s.Cost.ComboGauge
+                    && BattleEngine.SkillEffectRestriction(view, actor, s, catalog) == null).ToArray();
+                var ultimate = usable.FirstOrDefault(s => s.Id == BattleEngine.UltimateSkillId);
+                return usable.FirstOrDefault(s => s.Id == BattleEngine.TacticalSkillId
+                    && view.ComboGauge >= s.Cost.ComboGauge + (ultimate?.Cost.ComboGauge ?? 0))?.Id ?? ultimate?.Id;
+            }
+            if (stopByPlan) skillId = AutoSkill();
+            if (stopByPlan && skillId == null)
             {
                 // 探索が「これ以上は使わない方が良い」と決めた（温存・位相の維持・カースを抱える等）。
                 // 使えるカード・戦技が 1 つも無い時は、今までどおり NoLegalAction。
@@ -450,10 +467,11 @@ public static class BattleCpuPlanningCoordinator
                 if (plan != null && planStep < plan.Steps.Length)
                     observe?.Invoke(new(participantId, current.Turn, "discard"));
                 plan = null;
-                skillId = CpuCardPlayPolicy.ChooseSkill(current, participantId, catalog);
+                skillId ??= CpuCardPlayPolicy.ChooseSkill(current, participantId, catalog);
                 decision = skillId is null
                     ? CpuCardPlayPolicy.ChooseNext(current, participantId, catalog)
                     : null;
+                if (decision == null) skillId ??= AutoSkill();
                 if (skillId is null && decision is null)
                 {
                     current = CommitStop(
@@ -490,6 +508,12 @@ public static class BattleCpuPlanningCoordinator
                     actingActorId,
                     StringComparison.Ordinal));
             int? targetEnemyIndex = step is not null ? step.TargetEnemyIndex : decision?.TargetEnemyIndex;
+            if (catalog.TryGetEnemy(actorBefore.DefinitionId, out _) && actorBefore.OwnerActorInstanceId is { } owner
+                && BattleParticipantAccess.TryGetByActor(current, owner, out var summoner))
+            {
+                targetEnemyIndex = CardTargetRules.LivingEnemyIndex(current, summoner.TargetEnemyIndex);
+                current = BattleParticipantAccess.Replace(current, decidingParticipant with { TargetEnemyIndex = targetEnemyIndex });
+            }
             int? targetAllyIndex = step is not null ? step.TargetAllyIndex : decision?.TargetAllyIndex;
             BattleCardInstance? cardSnapshot = null;
             CardDefinition? cardDefinition = null;

@@ -61,11 +61,27 @@ public static class SummonCards
     /// 呼んだユニットには、呼ばれたターンの回復が無い。回復した後の値（規定値。それより多ければそのまま）を持たせて、
     /// 呼ばれたターンから行動できるようにする。
     /// </summary>
+    private static CharacterSkillDefinition[] AllySkills(EnemyDefinition enemy)
+    {
+        var skills = new List<CharacterSkillDefinition>();
+        Add("tactical", enemy.AllyTacticalSkill ?? enemy.TacticalSkill);
+        Add("ultimate", enemy.AllyUltimateSkill ?? enemy.UltimateSkill);
+        return skills.ToArray();
+
+        void Add(string id, EnemySkillDefinition? skill)
+        {
+            if (skill != null)
+                skills.Add(new(id, skill.Name, new ResourceCost(0, skill.GaugeCost ?? 0), true, skill.Effects)
+                    { UseLimit = skill.Limit, UseCondition = skill.UseCondition });
+        }
+    }
+
     public static UnitDefinition UnitFromEnemy(EnemyDefinition enemy) =>
         new(enemy.Id, enemy.Name, enemy.ImageId, enemy.Hp, enemy.InitialMoveId, enemy.Moves,
             LifetimeTurns: null,
             HeightTier: enemy.HeightTier,
-            Deck: enemy.Deck,
+            Deck: enemy.AllyDeck ?? enemy.Deck,
+            Skills: AllySkills(enemy),
             InitialEnergy: Math.Max(enemy.InitialEnergy, enemy.EnergyPerTurn),
             EnergyPerTurn: enemy.EnergyPerTurn,
             DrawPerTurn: enemy.DrawPerTurn,

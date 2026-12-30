@@ -42,6 +42,10 @@ public sealed record EnemyDefinition(
     /// この敵のサモンカードが落ちる確率（%）。null は区分ごとの既定値（Data/Summons/summon-config.json）。
     /// JSON の "summonDropPercent"。
     /// </summary>
+    public IReadOnlyList<UnitDeckEntry>? AllyDeck { get; init; }
+    public EnemySkillDefinition? AllyTacticalSkill { get; init; }
+    public EnemySkillDefinition? AllyUltimateSkill { get; init; }
+    public string? AllyDifference { get; init; }
     public double? SummonDropPercent { get; init; }
 
     /// <summary>

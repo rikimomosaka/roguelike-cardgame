@@ -484,6 +484,7 @@ export type CombatActorDto = {
   gauge?: number | null
   gaugeMax?: number | null
   /** 敵の戦技・奥義（持たない敵は null/省略。読むのは v2/battle/foeSkills.ts）。 */
+  allyDifference?: string | null
   tacticalSkill?: EnemySkillDto | null
   ultimateSkill?: EnemySkillDto | null
 }
@@ -1054,6 +1055,7 @@ export type EnemyCatalogEntryDto = {
   /** 図鑑用のキャラクター説明。 */
   description?: string | null
   /** 敵の戦技・奥義（未設定は null）。 */
+  allyDifference?: string | null
   tacticalSkill?: EnemySkillDto | null
   ultimateSkill?: EnemySkillDto | null
 }

@@ -130,7 +130,7 @@ public static class CpuCardPlayPolicy
         CombatActor actor,
         DataCatalog catalog)
     {
-        if (SleepRules.CharacterSkillsRestricted(actor))
+        if (SleepRules.CharacterSkillsRestricted(actor) || catalog.TryGetEnemy(characterId, out _))
             return Array.Empty<CharacterSkillDefinition>();
         IReadOnlyList<CharacterSkillDefinition> skills =
             catalog.TryGetCharacter(characterId, out var character)

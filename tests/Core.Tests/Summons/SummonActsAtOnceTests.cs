@@ -63,7 +63,7 @@ public class SummonActsAtOnceTests
 
         Assert.True(Catalog.TryGetUnit(enemyId, out var unit));
 
-        Assert.Empty(unit.EffectiveSkills);
+        Assert.Equal(new[] { enemy.TacticalSkill, enemy.UltimateSkill }.Count(s => s != null), unit.EffectiveSkills.Count);
         Assert.Equal(Math.Max(enemy.InitialEnergy, enemy.EnergyPerTurn), unit.InitialEnergy);
         Assert.True(unit.InitialEnergy > 0);
     }
@@ -87,7 +87,7 @@ public class SummonActsAtOnceTests
     }
 
     [Fact]
-    public void EnemySkill_summoned_final_boss_never_uses_enemy_skills_even_on_turn_ten_with_full_gauge()
+    public void EnemySkill_summoned_final_boss_counts_from_arrival_and_auto_spends_gauge()
     {
         var (_, summoned) = Summon("summon.act3_boss.r1.c1.hf", from: Start() with { Turn = 10 });
         var rng = new SequentialRng(5UL);
@@ -97,8 +97,16 @@ public class SummonActsAtOnceTests
         var answer = BattleCpuPlanningCoordinator.PlanUntilReady(BattleParticipantAccess.Replace(after, part), rng, Catalog);
         var actions = answer.Actions.Where(a => a.ActorInstanceId == actor.InstanceId).ToArray();
         Assert.NotEmpty(actions);
-        Assert.All(actions, action => Assert.Null(action.SkillId));
-        Assert.Equal(10, PartOf(answer.State, actor).ComboGauge);
+        Assert.Contains(actions, action => action.SkillId == "tactical");
+        Assert.DoesNotContain(actions, action => action.SkillId == "ultimate");
+        Assert.Equal(7, PartOf(answer.State, actor).ComboGauge);
+        var later = PartOf(answer.State, actor) with
+        {
+            IsReady = false, UsedCharacterSkillIdsThisTurn = [], CharacterSkillUsesThisTurn = ImmutableDictionary<string, int>.Empty
+        };
+        var final = BattleCpuPlanningCoordinator.PlanUntilReady(
+            BattleParticipantAccess.Replace(answer.State with { Turn = 19 }, later), rng, Catalog);
+        Assert.Contains(final.Actions, action => action.SkillId == "ultimate");
         Assert.Empty(UnitOf(answer.State).PlannedEffects);
         Assert.DoesNotContain(answer.State.EnemyParticipants, p => p.ActorInstanceId == actor.InstanceId);
     }

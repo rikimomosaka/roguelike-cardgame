@@ -111,7 +111,12 @@ public static class EnemyJsonLoader
                     TacticalSkill: ParseSkill(root, "tacticalSkill", id, hasDeck),
                     UltimateSkill: ParseSkill(root, "ultimateSkill", id, hasDeck))
                 {
-                    SummonDropPercent = root.TryGetProperty("summonDropPercent", out var dropEl)
+                    AllyDifference = ParseOptionalDescription(root, id, "allyDifference"),
+                AllyDeck = root.TryGetProperty("allyDeck", out var allyDeck)
+                    ? UnitJsonLoader.ParseDeck(allyDeck, id) : null,
+                AllyTacticalSkill = ParseSkill(root, "allyTacticalSkill", id, hasDeck),
+                AllyUltimateSkill = ParseSkill(root, "allyUltimateSkill", id, hasDeck),
+                SummonDropPercent = root.TryGetProperty("summonDropPercent", out var dropEl)
                         && dropEl.ValueKind == JsonValueKind.Number
                             ? Math.Clamp(dropEl.GetDouble(), 0, 100)
                             : null,

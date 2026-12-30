@@ -441,11 +441,15 @@ internal static class BattleStateDtoMapper
         }
         EnemyDefinition? enemy = null;
         int? gauge = null;
-        if (actor.Side == ActorSide.Enemy && data.TryGetEnemy(actor.DefinitionId, out enemy)
-            && enemy.IsCardControlled)
+        if (data.TryGetEnemy(actor.DefinitionId, out enemy) && enemy.IsCardControlled)
         {
-            gauge = state.EnemyParticipants.IsDefaultOrEmpty ? 0
-                : state.EnemyParticipants.FirstOrDefault(p => p.ActorInstanceId == actor.InstanceId)?.ComboGauge ?? 0;
+            var group = actor.Side == ActorSide.Enemy ? state.EnemyParticipants : state.Participants;
+            gauge = group.IsDefaultOrEmpty ? 0 : group.FirstOrDefault(p => p.ActorInstanceId == actor.InstanceId)?.ComboGauge ?? 0;
+            if (actor.Side == ActorSide.Ally) enemy = enemy with
+            {
+                TacticalSkill = enemy.AllyTacticalSkill ?? enemy.TacticalSkill,
+                UltimateSkill = enemy.AllyUltimateSkill ?? enemy.UltimateSkill,
+            };
         }
         EnemySkillDto? Skill(EnemySkillDefinition? skill, string id) => skill is null ? null :
             EnemySkillDto.From(skill, CardActorContext.Empty with { Catalog = data },

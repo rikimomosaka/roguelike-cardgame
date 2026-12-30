@@ -17,6 +17,7 @@ public sealed record EnemySkillProjection(bool Planned, bool Ready, long? NextTu
         // 周期が来ても封印などで予約がなければ、その次の周期を案内する。
         var party = actor.Side == ActorSide.Enemy ? state.EnemyParticipants : state.Participants;
         var participant = party.IsDefaultOrEmpty ? null : party.FirstOrDefault(p => p.ActorInstanceId == actor.InstanceId);
+        if (actor.Side == ActorSide.Ally) planned = participant?.UsedCharacterSkillIdsThisTurn.Contains(id) == true;
         var projected = participant == null ? state : BattleParticipantAccess.ProjectDetachedToRoot(state, participant);
         var reason = SleepRules.CharacterSkillsRestricted(actor)
             ? actor.GetStatus("sleep") > 0 ? "休眠中" : "封印中"
