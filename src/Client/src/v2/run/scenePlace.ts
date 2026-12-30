@@ -1,6 +1,6 @@
 // src/Client/src/v2/run/scenePlace.ts
 // ランの今の場面が、世界のどこか（背景に出す場所と、その暗さ）を決める。純粋関数だけ。
-import type { EnemyTier, RunSnapshotDto, RunStateDto, TileKind } from '../../api/types'
+import type { EnemyTier, MapDto, RunSnapshotDto, RunStateDto, TileKind } from '../../api/types'
 import { actScenery, battleScenery, mapConcept } from '../../presentation/actScenery'
 import { battleTier, inKyoshoku } from '../../presentation/kyoshokuScene'
 import { actPlace, bossPlace, elitePlace, eventPlace, fieldPlace, relicPlace, type PlaceId } from '../world/places'
@@ -9,14 +9,14 @@ import { currentNode, shownKind, type LayerKind } from './runLogic'
 /** 絵の暗さ（窓や印を読ませるために、少しだけ落とす）。 */
 const DIM: Readonly<Partial<Record<LayerKind | 'map', number>>> = { map: 0.2, reward: 0.34, merchant: 0.24, relic: 0.24 }
 
-/** 虚飾の廃都の戦場（地図・宝物室・イベントの絵はまだ無いので、層の番号の物を使う）。 */
+/** 虚飾の廃都の戦場（宝物室・イベントの絵はまだ無いので、層の番号の物を使う）。 */
 const KYOSHOKU_FIELD = { Normal: 'neon_alley', Elite: 'billboard_crossing', Boss: 'control_plaza' } as const satisfies Record<EnemyTier, PlaceId>
 
-/** 戦う所。強敵とボスには、層ごとの、その戦いだけの戦場がある。 */
-export const fightPlace = (kind: TileKind, run: RunStateDto): PlaceId =>
-  inKyoshoku(run) ? KYOSHOKU_FIELD[battleTier(run, kind)] : battleScenery(run, kind) ?? (kind === 'Boss' ? bossPlace : kind === 'Elite' ? elitePlace : fieldPlace)(run.currentAct)
+/** 戦う所。強敵とボスには、層ごとの、その戦いだけの戦場がある。map = 今の層の地図（虚飾の廃都かどうかは、地図が知っている）。 */
+export const fightPlace = (kind: TileKind, run: RunStateDto, map?: MapDto): PlaceId =>
+  inKyoshoku(run, map) ? KYOSHOKU_FIELD[battleTier(run, kind)] : battleScenery(run, kind) ?? (kind === 'Boss' ? bossPlace : kind === 'Elite' ? elitePlace : fieldPlace)(run.currentAct)
 
-export const mapPlace = (run: RunStateDto): PlaceId => actScenery(run)?.map ?? actPlace(run.currentAct)
+export const mapPlace = (run: RunStateDto, map?: MapDto): PlaceId => inKyoshoku(run, map) ? 'neon_capital' : actScenery(run)?.map ?? actPlace(run.currentAct)
 
 export function runEventPlace(run: RunStateDto): PlaceId | null {
   if (!run.activeEvent) return null
@@ -31,22 +31,22 @@ export function fieldsAhead(snapshot: RunSnapshotDto): PlaceId[] {
   const kinds: TileKind[] = here
     ? [here, ...map.nodes.filter(node => here.outgoingNodeIds.includes(node.id))].map(node => shownKind(node, run))
     : ['Enemy']
-  const ahead = kinds.map(kind => kind === 'Treasure' ? mapConcept(run).treasure : fightPlace(kind, run))
+  const ahead = kinds.map(kind => kind === 'Treasure' ? mapConcept(run).treasure : fightPlace(kind, run, map))
   const event = runEventPlace(run)
   if (event) ahead.push(event)
   return [...new Set(ahead)]
 }
 
-export function scenePlace(run: RunStateDto, kind: TileKind, layer: LayerKind | null, inBattle: boolean): { place: PlaceId; dim: number } {
+export function scenePlace(run: RunStateDto, kind: TileKind, layer: LayerKind | null, inBattle: boolean, map?: MapDto): { place: PlaceId; dim: number } {
   const act = run.currentAct
-  const field = fightPlace(kind, run)
+  const field = fightPlace(kind, run, map)
   if (inBattle) return { place: field, dim: 0 }
   const dim = DIM[layer ?? 'map'] ?? 0
   const story = runEventPlace(run)
   switch (layer) {
-    case null: return { place: mapPlace(run), dim }
+    case null: return { place: mapPlace(run, map), dim }
     case 'relic': return { place: relicPlace(act), dim }
-    case 'event': return { place: story ?? mapPlace(run), dim }
+    case 'event': return { place: story ?? mapPlace(run, map), dim }
     case 'merchant': return { place: 'shop', dim }
     case 'rest': return { place: 'camp', dim }
     // 報酬は、それを手に入れた場所で受け取る。

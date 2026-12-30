@@ -228,14 +228,24 @@ describe('場面ごとの、世界の場所', () => {
     }
   })
 
-  it('虚飾の廃都は、戦いの区分ごとに背景が替わる。地図は、絵ができるまで層の景色のまま', () => {
+  it('虚飾の廃都は、戦いの区分ごとに背景が替わる。地図は街の全景で、勝った後の報酬も、その戦場で受け取る', () => {
     const enemies = [{ enemyDefinitionId: 'kyoshoku_c01', name: 'x', imageId: 'kyoshoku_c01', currentHp: 1, maxHp: 1, currentMoveId: '' }]
-    const { run } = snapshot({ currentAct: 2, activeBattle: { encounterId: 'enc_city_early_a', enemies, outcome: 'Pending' } })
-    for (const [kind, place] of [['Enemy', 'neon_alley'], ['Event', 'neon_alley'], ['Elite', 'billboard_crossing'], ['Boss', 'control_plaza']] as const) {
+    const snap = snapshot({ currentAct: 2, currentNodeId: 2, activeBattle: { encounterId: 'enc_city_early_a', enemies, outcome: 'Pending' } })
+    const map = { ...snap.map, patternId: 'kyoshoku' }
+    const { run } = snap
+    // 戦いが終わると、戦いの記録（activeBattle）は消える。地図のパターンで見分ける。
+    const after = { ...run, activeBattle: null }
+    for (const [kind, place, size] of [['Enemy', 'neon_alley', 'small'], ['Event', 'neon_alley', 'small'], ['Elite', 'billboard_crossing', 'large'], ['Boss', 'control_plaza', undefined]] as const) {
       expect(scenePlace(run, kind, null, true)).toEqual({ place, dim: 0 })
-      expect(scenePlace(run, kind, 'reward', false).place).toBe(place)
+      expect(scenePlace(run, kind, null, true, map)).toEqual({ place, dim: 0 })
+      expect(scenePlace(after, kind, 'reward', false, map).place).toBe(place)
+      expect(rougeAdOf(place, after, kind)?.size).toBe(size)
+      // 地図の「帳の塔」には、どのマスにいても（ボスと戦っている途中で開いても）、いつも広告が映っている。
+      expect(scenePlace(after, kind, null, false, map).place).toBe('neon_capital')
+      expect(rougeAdOf('neon_capital', run, kind)?.size).toBe('medium')
     }
-    expect(scenePlace(run, 'Enemy', null, false).place).toBe('act2')
+    expect(fieldsAhead({ run: after, map })).toEqual(['neon_alley', 'billboard_crossing'])
+    expect(scenePlace(after, 'Enemy', null, false, snap.map).place).toBe('act2')
     // 編成 ID が無く、敵も虚飾の廃都の物でなければ、虚飾の廃都の背景にはならない。
     expect(scenePlace(snapshot({ currentAct: 2 }).run, 'Enemy', null, true).place).toBe('field2')
   })

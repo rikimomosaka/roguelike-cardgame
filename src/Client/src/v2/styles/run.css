@@ -180,8 +180,9 @@
 /* ルージュの広告（虚飾の廃都。world/RougeAd.tsx）: 景色の中の画面に重ねる。景色が組み替わり終わる頃に、ふっと点く。 */
 .kv-rougead { position: absolute; inset: 0; pointer-events: none; filter: brightness(calc(1 - var(--kv-dim, 0))); animation: kv-fade 320ms steps(4) backwards 420ms; }
 .kv-rougead > img { position: absolute; display: block; object-fit: cover; object-position: 50% 0; image-rendering: pixelated; }
-/* 遠くの小さい画面は、空気に沈める。 */
-.kv-rougead[data-size='small'] > img { filter: brightness(0.82) saturate(0.85); }
+/* 遠い画面ほど小さいので、光っている事が分かるように、少しだけ明るくする。 */
+.kv-rougead[data-size='small'] > img { filter: brightness(1.2); }
+.kv-rougead[data-size='medium'] > img { filter: brightness(1.12); }
 .kv-map { position: absolute; inset: 0; transition: opacity 240ms steps(4) 380ms, visibility 0s 380ms; }
 .kv-map > * { position: absolute; }
 /* 場面（報酬・イベントなど）を開いている間は、その場所の景色だけを見せる。 */
@@ -259,6 +260,16 @@
   background: radial-gradient(closest-side, #fff2b6 0 34%, #ffa554c9 36% 64%, #c03620a6 66% 94%, transparent 98%);
 }
 .kv-map[data-map='shrine_approach'] .kv-map__legend { box-shadow: 0 0 0 2px #b35338, 0 0 0 4px #351b18; }
+/* 虚飾の廃都: ネオンの上でも印と道が読めるように、道の通る高さだけ景色を沈め（冠と水面は、そのまま光らせる）、印の下に丸い影を敷く。 */
+.kv-map[data-map='neon_capital']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 14%, rgba(6, 5, 24, 0.12) 26% 78%, transparent 92%);
+  pointer-events: none;
+}
+.kv-map[data-map='neon_capital'] .kv-node::before { inset: -13px; background: radial-gradient(closest-side, rgba(6, 5, 24, 0.82) 0 46%, rgba(6, 5, 24, 0.5) 48% 72%, rgba(6, 5, 24, 0.22) 74% 96%, transparent 98%); }
+.kv-map[data-map='neon_capital'] .kv-node[data-state='missed']::before { opacity: 0.6; }
 .kv-map[data-writing] .kv-node[data-state='next'] .kv-node__glow { opacity: 0.3; }
 /* 右の端の、マスの来ない所に縦に並べる。 */
 .kv-pen { right: 14px; top: 66px; z-index: 5; display: grid; gap: 4px; }

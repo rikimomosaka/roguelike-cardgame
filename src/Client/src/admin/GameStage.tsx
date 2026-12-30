@@ -11,6 +11,8 @@ import { BattleView } from '../v2/battle/BattleView'
 import { installPixelKit } from '../v2/ui/pixelKit'
 import { WorldCanvas } from '../v2/world/WorldCanvas'
 import { usePlace } from '../v2/world/world'
+import { RougeAd } from '../v2/world/RougeAd'
+import { rougeAdOf } from '../v2/world/rougeSpots'
 import { WorldMap } from '../v2/run/WorldMap'
 import { EventLayer } from '../v2/run/EventLayer'
 import { eventVotes, viewerOf } from '../v2/run/party'
@@ -33,10 +35,13 @@ export default function GameStage({state,next,pack}:{state:FrameState,next:()=>v
   const run=trial && projectSnapshotToMember(trial.snapshot,member).run
   const event=run?.activeEvent
   const place = !run ? state.inventory || (state.actor && state.book) ? 'codex' : state.actor ? 'select' : fieldPlace(1)
-    : trial?.battle ? fightPlace(trial.tileKind ?? 'Enemy', run)
-    : trial?.mapTarget != null ? mapPlace(run) : runEventPlace(run) ?? fightPlace('Enemy', run)
+    : trial?.battle ? fightPlace(trial.tileKind ?? 'Enemy', run, trial.snapshot.map)
+    : trial?.mapTarget != null ? mapPlace(run, trial.snapshot.map) : runEventPlace(run) ?? fightPlace('Enemy', run, trial?.snapshot.map)
   usePlace(place)
+  // 虚飾の廃都の塔の画面（ゲームの画面と同じ物を重ねる。無いと、消えた画面のまま見える）。
+  const ad = run && (trial?.battle || trial?.mapTarget != null) ? rougeAdOf(place, run, trial.tileKind ?? 'Enemy') : null
   return <div className="kv-stage"><WorldCanvas/><div className="kv-app" data-kv-screen="run"><div className="kv-app__screen">
+    {ad && <RougeAd place={place} spot={ad} dim={0}/>}
     {trial?.battle ? <BattleView accountId="trial" snapshot={trial.snapshot} kind={trial.tileKind??"Enemy"} onReady={noop} onHp={noop} onResolved={noop}/>
       :state.staged ? <InventoryStage key={member} state={state} run={run}/>
       :run && state.storeCard && run.activeReward?.cardStatus==='Pending' && !run.backpack.items.some(i=>i.origin==='RewardCard')
