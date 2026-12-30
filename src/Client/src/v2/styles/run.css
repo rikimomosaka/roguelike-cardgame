@@ -177,6 +177,11 @@
 /* ---------------------------------------------------------- 地図 */
 
 /* 場面を閉じた後は、景色が地図の物に入れ替わってから印を出す。 */
+/* ルージュの広告（虚飾の廃都。world/RougeAd.tsx）: 景色の中の画面に重ねる。景色が組み替わり終わる頃に、ふっと点く。 */
+.kv-rougead { position: absolute; inset: 0; pointer-events: none; filter: brightness(calc(1 - var(--kv-dim, 0))); animation: kv-fade 320ms steps(4) backwards 420ms; }
+.kv-rougead > img { position: absolute; display: block; object-fit: cover; object-position: 50% 0; image-rendering: pixelated; }
+/* 遠くの小さい画面は、空気に沈める。 */
+.kv-rougead[data-size='small'] > img { filter: brightness(0.82) saturate(0.85); }
 .kv-map { position: absolute; inset: 0; transition: opacity 240ms steps(4) 380ms, visibility 0s 380ms; }
 .kv-map > * { position: absolute; }
 /* 場面（報酬・イベントなど）を開いている間は、その場所の景色だけを見せる。 */
@@ -235,6 +240,11 @@
 .kv-node:is([data-state='next']:is(:hover, :focus-visible), [data-start]):not([aria-disabled])::after { opacity: 1; animation: kv-nod 350ms steps(2, jump-none) infinite alternate; }
 /* 練習では、注目の印（lesson/Spotlight.tsx）が指す。 */
 .kv-lesson .kv-node[data-start]::after { display: none; }
+/* 戦いの場（雷雨・サーチライト）が分かっているマス: 右上に、場の印を小さく重ねる。 */
+.kv-node__field { position: absolute; z-index: 1; right: -9px; top: -9px; display: grid; place-items: center; width: 22px; height: 22px; background: rgba(7, 10, 28, 0.88); box-shadow: 0 0 0 2px var(--kv-charge-dark); }
+.kv-node__field[data-field='searchlight'] { box-shadow: 0 0 0 2px #b59a4c; }
+.kv-node__field > img { width: 16px; height: 16px; image-rendering: pixelated; }
+.kv-node:is([data-state='next'], [data-boss]) > .kv-node__field { right: -4px; top: -4px; }
 .kv-node:focus-visible { outline: none; }
 
 .kv-walkers { left: 0; top: 0; z-index: 3; width: 0; height: 0; pointer-events: none; }

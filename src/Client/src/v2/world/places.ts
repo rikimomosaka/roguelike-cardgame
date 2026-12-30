@@ -214,6 +214,23 @@ const PLACES = {
     art: own('fields', 'molten_gate'), ...FIELD, vanish: [0.5, 0.42], air: 'ember', light: 1.06,
     mist: { top: 150, bottom: 260, color: RED_MIST, power: 0.45 },
   },
+  /**
+   * 虚飾の廃都（描くのは tools/art-pipeline/kyoshoku-fields.mjs）。雨と光の帯は、場がある戦いだけ、上に重ねる（battle/FieldWeather.tsx）。
+   * 通常: 看板だけが残る裏通り。強敵: 大きな交差点と、右端のビルの広告の画面。ボス: 管制塔の前の広場（広告の画面は無い）。
+   */
+  neon_alley: {
+    art: own('fields', 'neon_alley'), ...FIELD, vanish: [0.5, 0.45], air: 'none', noFire: true, glare: { power: 0.55, reach: 0.7 },
+    mist: { top: 150, bottom: 250, color: VIOLET_MIST, power: 0.35 },
+  },
+  billboard_crossing: {
+    // 縦に長い画面でも、右端の広告の画面が切れない所を残す。
+    art: own('fields', 'billboard_crossing'), ...FIELD, focus: [0.94, 0.6], vanish: [0.42, 0.45], air: 'none', noFire: true, glare: { power: 0.55, reach: 0.7 },
+    mist: { top: 150, bottom: 250, color: BLUE_MIST, power: 0.3 },
+  },
+  control_plaza: {
+    art: own('fields', 'control_plaza'), ...FIELD, vanish: [0.5, 0.42], air: 'dust', noFire: true, glare: { power: 0.6, reach: 0.75 },
+    mist: { top: 150, bottom: 260, color: GREEN_MIST, power: 0.35 },
+  },
 } as const satisfies Record<string, Place>
 
 type PlaceName = keyof typeof PLACES

@@ -1,5 +1,6 @@
 import type { BattleEventStepDto, BlockImpactDto } from '../../api/types'
 import { stageSize } from '../../stage'
+import { isLightning } from './chargeEvents'
 
 export type AttackAnimationTarget = {
   targetId: string
@@ -229,6 +230,10 @@ export function readAttackAnimationHit(
       || (event.kind === 'CharacterTraitTriggered' && (hitIndex === null || event.hitIndex !== hitIndex))
       || event.kind === 'CardAugmented'
       || event.kind === 'PhaseChanged'
+      // 落雷は、アタックが全て済んだ後の、場の出来事。蓄電・放電・刻印も、着弾に紐づく物でなければ自分の演出を持つ。
+      // ここで区切らないと、最後のアタックのヒットに吸収され、稲妻が出ないまま数だけが一度に減る。
+      || isLightning(event)
+      || ((event.kind === 'ChargeGained' || event.kind === 'ChargeSpent' || event.kind === 'ChargeEngraved') && (hitIndex === null || event.hitIndex !== hitIndex))
     )) break
 
     // ヒットの中のゲージの増減（ジャストガード・堅陣）は、このヒットと一緒に運ぶ。

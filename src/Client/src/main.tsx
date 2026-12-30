@@ -14,6 +14,8 @@ const BOOT: Readonly<Record<UiSkin, () => Promise<unknown>>> = {
 const skin = readUiSkin()
 document.documentElement.dataset.ui = skin
 if (import.meta.env.DEV && window.parent !== window && window.name === 'candidate-stage') void import('./admin/frame')
+// 開発サーバーだけ: 「虚飾の廃都」の見え方の確認ページ（?dev=ruins）。
+else if (import.meta.env.DEV && new URLSearchParams(window.location.search).get('dev') === 'ruins') void import('./v2/dev/ruinsPreview')
 else {
   if (import.meta.env.DEV) {
     void fetch('/api/v1/catalog/art').then(r=>r.ok?r.json():{}).then(art=>{window.developmentArt=art}).catch(()=>{})

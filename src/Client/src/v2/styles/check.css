@@ -1,6 +1,6 @@
 /* src/Client/src/v2/styles/check.css
    行動確認（ほかの人の画面を見る。battle/TakeoverBar.tsx）と、戦場のキャラの頭上の「行動確認」のボタン（battle/Actor.tsx）、
-   敵の画面を見ている間の、戦技と奥義の一覧（battle/FoeSkillBoard.tsx）。
+   見ている人の帯電・ゲージ・戦技・奥義・札の一覧（battle/FoeSkillBoard.tsx）。
    battle.css の後に読む。舞台の中なので、vw・vh と画面幅の @media は使わない。 */
 
 /* ---------------------------------------------------------- 戦場: 頭上の予告の上の「行動確認」 */
@@ -20,23 +20,44 @@ html[data-ui='v2'][data-compact] .kv-btn.kv-actor__check { min-width: 76px; min-
 /* 記録を見ている間・決着の後・だれかが札を使っている間は、出さない。 */
 .kv-battle:is([data-reading], [data-over]) .kv-actor__check { visibility: hidden; }
 
-/* ---------------------------------------------------------- 行動確認: 敵の戦技・奥義（右下。READY と AUTO の場所に、その敵の画面を見ている間だけ出す） */
+/* ---------------------------------------------------------- 行動確認: 見ている人の一覧（右下。READY と AUTO の場所に、見ている間だけ出す） */
 
-/* 置く所は、READY の窓（.kv-turnbox）と同じ。1 件 2 行: 印（戦技 = 水晶、奥義 = 金）・種類・名前と、いつ発動するか（ゲージか、あと何ターンか）。 */
-.kv-foeplan { position: absolute; z-index: 12; width: 0; height: 0; }
-.kv-foeplan > ul { position: absolute; left: 0; top: 0; display: grid; gap: 6px; width: 148px; margin: 0; padding: 0; list-style: none; }
-.kv-foeskill { display: grid; grid-template-columns: 14px minmax(0, 1fr); align-items: center; gap: 0 4px; padding: 2px 6px 4px 4px; background: rgba(7, 10, 28, 0.78); box-shadow: 0 0 0 2px var(--kv-night); font-size: 14px; line-height: 18px; white-space: nowrap; color: var(--kv-text); cursor: help; }
-.kv-foeskill > i { width: 14px; height: 14px; background: var(--kv-gem-crystal) center / 14px 14px no-repeat; image-rendering: pixelated; }
-.kv-foeskill[data-skill='ultimate'] > i { background-image: var(--kv-gem-gold); }
-.kv-foeskill__name { display: flex; align-items: baseline; gap: 4px; min-width: 0; }
-.kv-foeskill__name > small { flex: none; font-size: 14px; color: var(--kv-text-soft); }
-.kv-foeskill__when { grid-column: 2; color: var(--kv-text-soft); }
-.kv-foeskill[data-due] { box-shadow: 0 0 0 2px var(--kv-gold); }
-.kv-foeskill[data-due] > .kv-foeskill__when { color: var(--kv-gold-hi); }
-.kv-foeskill[data-planned] { background: rgba(96, 66, 6, 0.9); }
-.kv-foeskill[data-planned] > .kv-foeskill__when { font-weight: 700; }
-html[data-compact] .kv-battle .kv-foeplan { scale: var(--kv-ui); --kv-fs-xs: 14px; --kv-fs-sm: 15px; --kv-fs-md: 16px; }
-.kv-battle[data-over] .kv-foeplan { visibility: hidden; }
+/* だれを見ていても同じ形（敵・味方にした敵・呼んだ仲間・ほかの席の主人公。中身は battle/checkBoard.ts）。
+   右と下の端は、READY・AUTO の窓（.kv-turnbox）と同じ。行が増えたら、上へ伸びる（下の捨札・除外には掛けない）。1 件 2 行: 種類と名前／使用制限と、今の様子。 */
+.kv-checkboard { position: absolute; z-index: 12; width: 0; height: 0; }
+.kv-checkboard > div { position: absolute; right: -148px; bottom: -94px; display: grid; gap: 5px; width: 214px; }
+.kv-checkboard ul { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+/* 3 件以上は 2 列に並べる（1 列のまま上へ伸ばすと、敵の体力の棒に掛かる）。 */
+.kv-checkboard[data-wide] > div { width: 433px; }
+.kv-checkboard[data-wide] ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kv-checkboard__head { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 1px 10px; margin: 0; padding: 1px 6px 3px; background: rgba(7, 10, 28, 0.78); box-shadow: 0 0 0 2px var(--kv-night); font-size: 14px; line-height: 18px; white-space: nowrap; color: var(--kv-text-soft); }
+.kv-checkboard__head > span { display: flex; align-items: center; gap: 3px; }
+.kv-checkboard__head b { font-weight: 400; color: var(--kv-gold-hi); }
+.kv-checkboard__head > [data-kind='charge'] { margin-right: auto; color: var(--kv-charge); }
+.kv-checkboard__head > [data-kind='charge'] b { color: var(--kv-charge-hi); }
+.kv-checkboard__head > [data-kind='engraved'] { width: 100%; color: var(--kv-charge-hi); }
+.kv-checkboard[data-wide] .kv-checkboard__head > [data-kind='charge'] { order: -2; margin-right: 0; }
+.kv-checkboard[data-wide] .kv-checkboard__head > [data-kind='engraved'] { order: -1; width: auto; }
+.kv-checkboard[data-wide] .kv-checkboard__head > [data-kind='gauge'] { margin-left: auto; }
+.kv-checkrow { display: grid; grid-template-columns: 14px minmax(0, 1fr); align-items: center; gap: 0 4px; padding: 2px 6px 4px 4px; background: rgba(7, 10, 28, 0.78); box-shadow: 0 0 0 2px var(--kv-night); font-size: 14px; line-height: 18px; white-space: nowrap; color: var(--kv-text); cursor: help; }
+.kv-checkrow > i { width: 14px; height: 14px; background: var(--kv-gem-crystal) center / 14px 14px no-repeat; image-rendering: pixelated; }
+.kv-checkrow[data-skill='ultimate'] > i { background-image: var(--kv-gem-gold); }
+.kv-checkrow[data-skill='card'] > i { width: 9px; height: 13px; margin-left: 2px; background: #cfd8f2; box-shadow: inset 0 0 0 2px #6a78a8; }
+.kv-checkrow__name { display: flex; align-items: baseline; gap: 4px; min-width: 0; }
+.kv-checkrow__name > small { flex: none; font-size: 14px; color: var(--kv-text-soft); }
+.kv-checkrow__when { grid-column: 2; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; color: var(--kv-text-soft); }
+.kv-checkrow__when > small { flex: none; font-size: 13px; color: #8e9cc8; }
+.kv-checkrow__when > :last-child:not(small) { min-width: 0; margin-left: auto; }
+.kv-checkrow[data-tone='now'] { background: rgba(96, 66, 6, 0.9); box-shadow: 0 0 0 2px var(--kv-gold); }
+.kv-checkrow[data-tone='now'] > .kv-checkrow__when { color: var(--kv-gold-hi); }
+.kv-checkrow[data-tone='lit'] > .kv-checkrow__when { color: var(--kv-charge-hi); }
+.kv-checkrow:is([data-tone='unmet'], [data-tone='sealed']) > .kv-checkrow__when { color: #9aa3bd; }
+/* 小さい画面: 幅は READY と同じまで。使用制限の短い形は、長押しの説明で読む。 */
+html[data-compact] .kv-battle .kv-checkboard { scale: var(--kv-ui); --kv-fs-xs: 14px; --kv-fs-sm: 15px; --kv-fs-md: 16px; }
+html[data-compact] .kv-checkboard > div { bottom: -110px; width: 152px; }
+html[data-compact] .kv-checkboard[data-wide] > div { width: 309px; }
+html[data-compact] .kv-checkrow__when > small { display: none; }
+.kv-battle[data-over] .kv-checkboard { visibility: hidden; }
 
 /* ---------------------------------------------------------- 行動確認: ほかの人の画面を見ている間 */
 

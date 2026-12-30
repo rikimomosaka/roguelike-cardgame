@@ -30,11 +30,11 @@ export const background = (kind: BackgroundKind, id: string) => `${ROOT}/backgro
 /** 状態（バフ・デバフ）アイコン。16×16。ID は camelCase のままでよい。 */
 export const statusIcon = (statusId: string) => `${ROOT}/icons/status/${toAssetName(statusId)}.png`
 /** 敵の行動予測アイコン。16×16。 */
-export type IntentIconId = 'attack' | 'attack_all' | 'attack_random' | 'block' | 'buff' | 'debuff' | 'heal'
+export type IntentIconId = 'attack' | 'attack_all' | 'attack_random' | 'block' | 'buff' | 'debuff' | 'heal' | 'engrave_charge'
 export const intentIcon = (id: IntentIconId) => `${ROOT}/icons/intent/${id}.png`
 /** 設定・地図・山札などのシステムアイコン。16×16。 */
 export type SystemIconId =
-  | 'abandon' | 'bestiary' | 'close' | 'continue' | 'deck' | 'discard' | 'gold' | 'loading' | 'lock'
+  | 'abandon' | 'bestiary' | 'charge' | 'close' | 'continue' | 'deck' | 'discard' | 'gold' | 'loading' | 'lock'
   | 'map' | 'merchant' | 'rest' | 'reward' | 'reward_gold'
   | 'settings' | 'time' | 'unavailable' | 'upgrade'
 export const systemIcon = (id: SystemIconId) => `${ROOT}/icons/system/${id}.png`

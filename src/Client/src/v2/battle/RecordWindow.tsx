@@ -2,7 +2,7 @@
 // 前のターンに起きた事を、元からたどる窓。画面の下に開き、戦場と上のレリックは見えたままにする。
 // 項目を選ぶと、関わった相手・カード・レリックが戦場で光る。開いている間は、戦場を押しても、その人の分に切り替わるだけ（操作は届かない）。
 // 記録の作り方は chronicle.ts、文は recordText.ts、光らせ方は spotlight.ts。
-import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactElement } from 'react'
 import type { BattleStateDto } from '../../api/types'
 import { CardDesc, STATUS_DEFS } from '../../components/CardDesc'
 import { reagentPopup } from '../../components/ReagentWord'
@@ -16,6 +16,7 @@ import { toCharacterDemo } from '../../screens/battleScreen/dtoAdapter'
 import { Sheet } from '../ui/kv'
 import type { StageSize } from '../ui/useStageSize'
 import { ActorFace, type Face } from './ActorFace'
+import { fieldIcon, fieldView } from './battleField'
 import { heroOf } from './battleModel'
 import {
   about, allEffects, hpChanges, type Cause, type Effect, type Link, type NoRecord, type Phase, type Stray, type Topic, type TurnRecord, type What,
@@ -47,6 +48,8 @@ function CausePic({ cause }: { cause: Cause }) {
   if (cause.kind === 'relic') return <img className="kv-rec__icon" src={relicIcon(cause.id)} alt="" draggable={false} />
   if (cause.kind === 'potion') return <img className="kv-rec__icon" src={potionIcon(cause.id)} alt="" draggable={false} />
   if (cause.kind === 'status') return <img className="kv-rec__icon" src={statusIcon(cause.id)} alt="" draggable={false} />
+  const field = cause.kind === 'field' ? fieldIcon(fieldView(cause.id)?.known ?? null) : null
+  if (field) return <img className="kv-rec__icon" src={field} alt="" draggable={false} />
   const art = (cause.kind === 'card' || cause.kind === 'power') && (!face || face.heroId) ? cardArt(cause.id, face?.heroId) : null
   if (art) return <img className="kv-rec__art" src={art} alt="" draggable={false} />
   return face && <ActorFace face={face} />
@@ -55,7 +58,7 @@ function CausePic({ cause }: { cause: Cause }) {
 const signed = (value: number) => `${value > 0 ? '+' : '−'}${Math.abs(value)}`
 
 /** 増減を、短く。長い文は、選んだ時に右へ出る。 */
-function Marks({ what }: { what: What }): ReactNode {
+function Marks({ what }: { what: What }): ReactElement {
   switch (what.kind) {
     case 'hit': return (
       <>
@@ -70,6 +73,13 @@ function Marks({ what }: { what: What }): ReactNode {
     case 'heal': return <span className="kv-rec__mark" data-tone="heal">HP +{what.amount}</span>
     case 'gauge': return <span className="kv-rec__mark" data-tone="gauge">ゲージ {signed(what.amount)}</span>
     case 'status': return <span className="kv-rec__mark"><img src={statusIcon(what.id)} alt="" draggable={false} />{STATUS_DEFS[what.id]?.name ?? what.id} {signed(what.amount)}</span>
+    case 'charge': return <span className="kv-rec__mark" data-tone="charge"><i className="kv-bolt" aria-hidden="true" />{what.engraved ? '刻印 ' : ''}帯電 {signed(what.amount)}</span>
+    case 'discharge': return what.cleared
+      ? <span className="kv-rec__mark" data-tone="safe"><i className="kv-bolt" aria-hidden="true" />絶縁テープ 帯電 {signed(-what.amount)}</span>
+      : what.short > 0
+        ? <span className="kv-rec__mark" data-tone="safe"><i className="kv-bolt" aria-hidden="true" />放電 不発（あと{what.short}）</span>
+        : <span className="kv-rec__mark" data-tone="charge"><i className="kv-bolt" aria-hidden="true" />放電 帯電 {signed(-what.amount)}</span>
+    case 'engrave': return <span className="kv-rec__mark" data-tone="charge"><img src={intentIcon('engrave_charge')} alt="" draggable={false} />蓄電を刻印 ×{what.amount}</span>
   }
 }
 

@@ -262,6 +262,7 @@ describe('CardDesc', () => {
     expect(Object.keys(STATUS_DEFS)).toHaveLength(49)
     expect(STATUS_DEFS.marked.name).toBe('標的')
     expect(STATUS_DEFS.crack.name).toBe('亀裂')
+    // 帯電は、状態（バフ・デバフ）ではない。
     expect(STATUS_DEFS.charge).toBeUndefined()
     expect(STATUS_DEFS.buffLock.name).toBe('強化封じ')
     expect(STATUS_DEFS.debuffWard.name).toBe('弱体無効')
@@ -367,6 +368,17 @@ describe('CardDesc', () => {
     expect(available.container.querySelector('.card-desc-line')).not.toHaveClass(
       'card-desc-line--usage-limit-reached',
     )
+  })
+
+  it('待っている間の「nターンに1度」は、カードの上では「(あと」の前で 2 段に分け、どちらも赤。行が多い文・説明のポップでは分けない', () => {
+    const wait = '3ターンに1度だけ使用可能(あと2ターン)。'
+    const linesOf = (text: string, compress = true) => [...render(<CardDesc text={text} compress={compress} />).container
+      .querySelectorAll(compress ? '.card-desc-line' : '.card-desc-line-plain')].map(line => [line.textContent?.trim(), /usage-limit-reached/.test(line.className)])
+    expect(linesOf(`${wait}\n1枚引く。`)).toEqual([['3ターンに1度だけ使用可能', true], ['(あと2ターン)。', true], ['1枚引く。', false]])
+    expect(linesOf(`${wait}\n一。\n二。\n三。`)[0]).toEqual([wait, true])
+    expect(linesOf(`${wait}\n1枚引く。`, false)[0]).toEqual([wait, true])
+    // 使える間は、1 段のまま。
+    expect(linesOf('3ターンに1度だけ使用可能(0/1)。\n1枚引く。')[0]).toEqual(['3ターンに1度だけ使用可能(0/1)。', false])
   })
 
   it('handles literal \\n escape sequence', () => {

@@ -1,7 +1,9 @@
+import { chargeEventsBetween } from './chargeEvents'
 import type {
   BattleActionResponseDto,
   BattleEventKind,
   BattleParticipantDto,
+  BattleReplayEffectDto,
   BattleReplayEntryDto,
   BattleStateDto,
   CombatActorDto,
@@ -23,6 +25,15 @@ export function placeActorsBySlot<T extends { slotIndex: number }>(
 }
 
 /**
+ * 記録の中の落雷（場が落とすダメージ）。記録には種類の欄が無いので、由来の並びの最後の種類か、「場」が出したダメージであることで見分ける。
+ * 見分けないと、落雷が、直前の攻撃の続きとして 1 度に出てしまう（AUTO・ルームのターンの解決は、記録から流す）。
+ */
+const isStrike = (effect: BattleReplayEffectDto): boolean => effect.kind === 'DealDamage'
+  && (effect.damageType === 'Lightning' || effect.description === 'lightning'
+    || effect.source?.definitionId === 'lightning' || effect.source?.kind === 'Field'
+    || effect.causeChain?.some(frame => frame.cause === 'lightning' || frame.damageType === 'Lightning') === true)
+
+/**
  * Convert an immutable journal entry into the same presentation event stream
  * used by live battle actions. No game rule is executed here: every value and
  * both boundary states already came from the authoritative journal.
@@ -35,9 +46,12 @@ export function replayEntryToActionResponse(
   const defaultCasterId = entry.source?.actorInstanceId
     ?? entry.actorInstanceId
     ?? null
+  const chargeSteps = chargeEventsBetween(_stateBefore, stateAfter).map(event => ({
+    event, snapshotAfter: snapshotBattleState(stateAfter),
+  }))
   return {
     state: snapshotBattleState(stateAfter),
-    steps: entry.effects.map((effect, index) => ({
+    steps: [...entry.effects.map((effect, index) => ({
       event: {
         kind: effect.kind as BattleEventKind,
         order: index,
@@ -55,6 +69,7 @@ export function replayEntryToActionResponse(
         hitIndex: effect.hitIndex ?? null,
         actualHpLoss: effect.actualHpLoss ?? null,
         hitLanded: effect.hitLanded ?? null,
+        ...(isStrike(effect) ? { damageType: 'Lightning' } : {}),
         card: effect.card ?? null,
         source: effect.source ?? null,
         causeChain: effect.causeChain ?? [],
@@ -62,7 +77,7 @@ export function replayEntryToActionResponse(
       // Replay effects are presentation-only. The exact after-state is used
       // for side lookup and as the authoritative boundary after animation.
       snapshotAfter: snapshotBattleState(stateAfter),
-    })),
+    })), ...chargeSteps],
   }
 }
 

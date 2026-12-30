@@ -428,7 +428,7 @@ internal static class BattleStateDtoMapper
         BattleState state,
         DataCatalog data)
     {
-        var intent = ToIntentDto(CombatIntentProjector.Project(state, actor, data));
+        var intent = ToIntentDto(CombatIntentProjector.Project(state, actor, data), state, actor);
         Dictionary<string, IntentDto>? variants = null;
         if (actor.Side == ActorSide.Enemy && intent?.AttackHits > 0 && !state.Participants.IsDefaultOrEmpty && state.Participants.Length > 1)
         {
@@ -438,7 +438,7 @@ internal static class BattleStateDtoMapper
                 if (member == primary) continue;
                 var viewer = state.Allies.FirstOrDefault(a => a.InstanceId == member.ActorInstanceId);
                 if (viewer?.DefinitionId != "hero") continue;
-                var projected = ToIntentDto(CombatIntentProjector.Project(state, actor, data, viewer))!;
+                var projected = ToIntentDto(CombatIntentProjector.Project(state, actor, data, viewer), state, actor)!;
                 variants ??= new() { [primary.ParticipantId] = intent };
                 variants[member.ParticipantId] = projected;
             }
@@ -518,7 +518,8 @@ internal static class BattleStateDtoMapper
         return result;
     }
 
-    private static IntentDto? ToIntentDto(CombatIntentProjection? intent) =>
+    private static IntentDto? ToIntentDto(
+        CombatIntentProjection? intent, BattleState? state = null, CombatActor? actor = null) =>
         intent is null
             ? null
             : new IntentDto(
@@ -532,7 +533,14 @@ internal static class BattleStateDtoMapper
                 intent.Block,
                 intent.HasBuff,
                 intent.HasDebuff,
-                intent.HasHeal);
+                intent.HasHeal,
+                // 放電は予約時に支払い済みで予約効果からは消えているため、このターンの履歴から数える。
+                DischargeAmount: state is null || actor is null ? 0 : -state.ChargeEvents
+                    .Where(e => e.Turn == state.Turn && e.ActorId == actor.InstanceId && e.Kind == "discharge")
+                    .Sum(e => e.Amount),
+                EngravedCards: state is null || actor is null ? 0 : state.ChargeEvents
+                    .Where(e => e.Turn == state.Turn && e.ActorId == actor.InstanceId && e.Kind == "inscribe")
+                    .Sum(e => e.Amount));
 
     private static BattleCardInstanceDto ToCardDto(
         BattleCardInstance card,

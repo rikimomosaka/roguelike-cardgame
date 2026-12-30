@@ -4,6 +4,8 @@ import type { ReactNode } from 'react'
 import { statusIcon } from '../presentation/assets'
 import { readStatRef, useCardStats, type CardStatValues } from './CardStatRefs'
 import { REAGENT_TOKEN, REAGENT_WORD } from './reagents'
+import { useCardConditions } from './cardConditions'
+import { faceLines, lineLooks, shortText, type LineLook } from './cardLines'
 import './CardDesc.css'
 
 // Why: キーワード ID → 日本語表示名 + 説明文。Core 側 CardKeywords 辞書と同期。
@@ -21,9 +23,10 @@ export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
     desc: '位相が[P:calm]の時、手札にある限り、次のターンに持ち越される。\n位相が[P:motion]の時、発動時にエナジーを+[N:X]する。',
   },
   // 表示名は「刻印」（2026-11-28 に エンハンス から改名）。ID は enhance のまま。
-  storeCharge: { name: '蓄電', desc: 'このカードが手札に加わるたび、自身の帯電+1。' },
+  storeCharge: { name: '蓄電', desc: 'このカードが手札に加わるたび、自身の[K:electricity]+1。' },
   enhance: {
     name: '刻印',
+    // 2026-12-31: 「発動後に」から変更。蓄電は引いた時に働くので、引いただけでは消えない事が分かる文にした（動きは前から同じ）。
     desc: '【 】内の効果をカードに付与する。刻印した効果は、そのカードを使用すると消滅する。',
   },
   // 登場時行動として使ったカードの説明の一行目に付く（サーバーが付ける）。
@@ -90,7 +93,41 @@ export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
     name: '召喚',
     desc: '指定されたユニットを味方として呼び出す。',
   },
+  // 2026-12-31〜（虚飾の廃都）。
+  condition: {
+    name: '条件',
+    desc: '満たしていない時、このカードは使用できない。条件そのものは何も消費しない。',
+  },
+  discharge: {
+    name: '放電',
+    // X は放電の数（放電2 なら 2）。
+    desc: '自身の[K:electricity]が[N:X]以上なら、[N:X]減らして効果を実行する。足りない時は効果が起きず、[K:electricity]も減らない。',
+  },
+  // 帯電はバフでもデバフでもない数。状態（STATUS_DEFS）には入れない（状態の印の列・状態の一覧に出さない）。
+  electricity: {
+    name: '帯電',
+    desc: 'キャラクターに溜まる電気の数。バフでもデバフでもなく、それだけでは何も起きない。自然には減らず、ダウンすると0になる。',
+  },
+  purge: {
+    name: '全解除',
+    desc: 'バフ全解除はバフを、デバフ全解除はデバフを、1つではなく全て消滅させる。[K:electricity]・ブロック・位相には効かない。',
+  },
 }
+
+/** 場（戦闘の間ずっと続く、その場所の決まり）の名前と文。desc = 場の札に出す文、detail = 長押しなどで出す詳しい説明。 */
+// eslint-disable-next-line react-refresh/only-export-components
+export const FIELD_DEFS = {
+  thunderstorm: {
+    name: '雷雨',
+    desc: 'ターン開始時、全キャラに[K:electricity]+1。\nターン終了時、全キャラは自身の[K:electricity]の数だけ落雷ダメージを受ける。',
+    detail: '落雷を受けても[K:electricity]は減らない。[K:discharge]すると落雷が軽くなる。落雷はブロックで防げる。敵、味方の順に落ち、敵が全滅すると味方には落ちない。',
+  },
+  searchlight: {
+    name: 'サーチライト',
+    desc: '奇数ターンの開始時、現在HPが最も多い敵に[S:marked]+1。\n偶数ターンの開始時、現在HPが最も多い味方に[S:marked]+1。',
+    detail: '現在HPが同じなら、その全員に付く。召喚されたユニットも含む。',
+  },
+} as const satisfies Record<string, { name: string; desc: string; detail: string }>
 
 // Why: status ID → 日本語名 + 効果説明。tooltip 二段目で定義 popup 表示用。
 //   Core 側 (CardTextFormatter.JpStatusName / Server meta endpoint) と同期。
@@ -98,8 +135,8 @@ export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
 export const STATUS_DEFS: Record<string, { name: string; desc: string }> = {
   strength: { name: '攻勢', desc: 'アタックで与えるダメージが[N:X]増加する。' },
   dexterity: { name: '守勢', desc: '得るブロックが[N:X]増加する。' },
-  marked: { name: '標的', desc: '受けるアタックが1個ごとに50%増える。増えたターンの終了時に全て消える。' },
-  crack: { name: '亀裂', desc: '1個ごとに得るブロックが10%減る。付いた時のブロックも減る。上限5、ターン終了時に1減る。' },
+  marked: { name: '標的', desc: 'アタックで受けるダメージが、[S:marked]1つにつき50%増加する。増加したアタックを受けたターンの終了時に、[S:marked]が全て消滅する。' },
+  crack: { name: '亀裂', desc: '得るブロックが、[S:crack]1つにつき10%減少する。付与された時、今のブロックも同じ割合で減少する。最大5。ターン終了時に[S:crack]が1減少する。' },
   weak: { name: '萎縮', desc: 'アタックで与えるダメージが0.75倍になる。ターン終了時に[S:weak]が1減少する。' },
   vulnerable: { name: '手薄', desc: 'アタックで受けるダメージが1.5倍になる。ターン終了時に[S:vulnerable]が1減少する。' },
   poison: { name: '毒', desc: 'ターン開始時に[N:X]ダメージを受け、[S:poison]が1減少する。' },
@@ -233,7 +270,7 @@ function parseKeywordExtra(extra: string | undefined): { enhanced: boolean; coun
 
 /** キーワードの説明。X はその場の数（双究2 なら 2、数が無ければ 1）に置き換える。 */
 function keywordDesc(desc: string, count: number | null): string {
-  return desc.replace('[N:X]', `[N:${count ?? 1}]`)
+  return desc.replaceAll('[N:X]', `[N:${count ?? 1}]`)
 }
 
 // Pure parser used by Tooltip; it has no Fast Refresh state of its own.
@@ -367,6 +404,8 @@ export function CardDesc({
   const normalized = text.replace(/\\n/g, '\n')
   const lines = normalized.split('\n')
   const stats = useCardStats()
+  const conditions = useCardConditions()
+  const looks = lineLooks(lines, conditions)
   if (!compress) {
     // 圧縮ロジックを skip。CSS の white-space: pre-wrap で自然折返し。
     return (
@@ -374,25 +413,29 @@ export function CardDesc({
         {lines.map((line, lineIdx) => (
           <span
             key={lineIdx}
-            className={`card-desc-line-plain${isUsageLimitReachedLine(line) ? ' card-desc-line--usage-limit-reached' : ''}`}
+            className={`card-desc-line-plain${lineClass(looks[lineIdx])}`}
           >
+            {looks[lineIdx].tone === 'lit' || looks[lineIdx].tone === 'dim' ? <i className="card-desc-bolt" aria-hidden="true" /> : null}
             {renderLine(line, cardNames, unitNames, disabledKeywords, renderTerm, true, renderCardRef, stats, renderItemTerm)}
+            {looks[lineIdx].short > 0 ? <span className="card-desc-short">（{shortText(looks[lineIdx].short)}）</span> : null}
             {lineIdx < lines.length - 1 ? '\n' : null}
           </span>
         ))}
       </span>
     )
   }
+  const rows = faceLines(lines, looks)
   return (
     <span
       className="card-desc"
-      data-lines={Math.min(lines.length, 5)}
-      data-line-overflow={lines.length > 5 ? 'true' : undefined}
+      data-lines={Math.min(rows.length, 5)}
+      data-line-overflow={rows.length > 5 ? 'true' : undefined}
     >
-      {lines.map((line, lineIdx) => (
+      {rows.map(({ line, look }, lineIdx) => (
         <CardDescLine
           key={lineIdx}
           line={line}
+          tone={look.tone}
           cardNames={cardNames}
           unitNames={unitNames}
           disabledKeywords={disabledKeywords}
@@ -426,12 +469,14 @@ function contentKey(value: object): string {
  */
 function CardDescLine({
   line,
+  tone,
   cardNames,
   unitNames,
   disabledKeywords,
   renderTerm,
 }: {
   line: string
+  tone: LineLook['tone']
   cardNames: Record<string, string>
   unitNames: Record<string, string>
   disabledKeywords: readonly string[]
@@ -512,24 +557,24 @@ function CardDescLine({
     }
     return undefined
     // 表示文、catalog 解決名、無効化表示のいずれが変わっても再計算する。
-  }, [line, namesKey, unitsKey, disabledKey, statsKey])
+  }, [line, tone, namesKey, unitsKey, disabledKey, statsKey])
 
   return (
     <span
       ref={wrapperRef}
-      className={`card-desc-line${isUsageLimitReachedLine(line) ? ' card-desc-line--usage-limit-reached' : ''}`}
+      className={`card-desc-line${lineClass({ tone })}`}
     >
       <span ref={innerRef} className="card-desc-line-inner">
+        {tone === 'lit' || tone === 'dim' ? <i className="card-desc-bolt" aria-hidden="true" /> : null}
         {renderLine(line, cardNames, unitNames, disabledKeywords, renderTerm, false, undefined, stats)}
       </span>
     </span>
   )
 }
 
-function isUsageLimitReachedLine(line: string): boolean {
-  const match = line.match(/^ターン中\d+度だけ使用可能\((\d+)\/(\d+)\)。$/)
-  return match !== null && match[1] === match[2]
-}
+/** 行の見え方（使い切った制限・満たしていない条件・放電の足りる／足りない）のクラス名。 */
+const lineClass = ({ tone }: Pick<LineLook, 'tone'>): string =>
+  tone === null ? '' : ` card-desc-line--${tone === 'reached' ? 'usage-limit-reached' : tone}`
 
 function renderLine(
   line: string,
@@ -632,7 +677,8 @@ function renderMarker(
           ].filter(Boolean).join(' ')}
           data-keyword={value}
         >
-          <span className="card-desc-keyword__label">{jp}{count !== null ? <span className="card-desc-num">{value === 'storeCharge' ? '×' : ''}{count}</span> : null}</span>
+          {/* 刻印の蓄電は、足した数ではなく「蓄電」「蓄電×2」と書く（元の蓄電とは別に働く）。 */}
+          <span className="card-desc-keyword__label">{jp}{count === null || (value === 'storeCharge' && count <= 1) ? null : <span className="card-desc-num">{value === 'storeCharge' ? `×${count}` : count}</span>}</span>
           {disabled ? <span className="card-desc-keyword__disabled"> (無効)</span> : null}
         </span>
       )

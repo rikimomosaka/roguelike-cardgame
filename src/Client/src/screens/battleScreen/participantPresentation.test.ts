@@ -257,6 +257,24 @@ describe('participantPresentation', () => {
     expect(response.steps[0].event).toMatchObject({ source: null, causeChain: [] })
   })
 
+  it('記録の中の落雷は、落雷のまま流す（場が出したダメージ・由来の種類のどちらでも見分ける）。攻撃には種類を足さない', () => {
+    const owner = participant({ participantId: 'cpu-1', actorInstanceId: 'wisp-1' })
+    const replayState = replayBattleState(owner, replayActor(null, null))
+    const field = { kind: 'Field', ownerSlot: null, ownerInstanceId: null, actorInstanceId: null, definitionId: 'thunderstorm', instanceId: null, moveId: null, effectIndex: 0, scope: null }
+    const hit = { kind: 'DealDamage', sourceActorInstanceId: null, targetParticipantId: null, targetActorInstanceId: 'enemy-1', amount: 3, statusId: null, description: null }
+    const { steps } = replayEntryToActionResponse(replayEntry({
+      actorInstanceId: 'wisp-1',
+      effects: [
+        { ...hit, source: field },
+        { ...hit, causeChain: [{ depth: 0, damageType: 'Lightning', source: field, hitIndex: null, cause: 'lightning' }] },
+        { ...hit, damageType: 'Lightning' },
+        { ...hit, hitIndex: 0, causeChain: [{ depth: 0, damageType: 'Attack', source: { ...field, kind: 'CardEffect' }, hitIndex: 0, cause: 'attack' }] },
+        { ...hit, kind: 'ChargeGained', source: field },
+      ],
+    }), replayState, replayState)
+    expect(steps.map(({ event }) => event.damageType)).toEqual(['Lightning', 'Lightning', 'Lightning', undefined, undefined])
+  })
+
   it('keeps a reenacted card snapshot on its presentation-only event', () => {
     const owner = participant({ participantId: 'cpu-1', actorInstanceId: 'wisp-1' })
     const replayState = replayBattleState(owner, replayActor(null, null))

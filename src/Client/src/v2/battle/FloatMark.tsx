@@ -21,6 +21,7 @@ export function FloatMark({ item, hurt }: { item: LiveFloat; hurt: boolean }) {
       {look.kind === 'word' ? look.text : (
         <>
           {look.kind === 'block' && <i className="kv-float__shield" />}
+          {look.kind === 'charge' && <i className="kv-bolt" />}
           <PixelNumber value={look.value} dot={look.dot} tone={look.tone} />
         </>
       )}

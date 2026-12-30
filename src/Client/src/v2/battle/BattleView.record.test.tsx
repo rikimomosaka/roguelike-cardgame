@@ -114,6 +114,26 @@ describe('前のターンの記録を開く', () => {
     expect(lit()).toEqual([])
   })
 
+  it('蓄電・放電・刻印・落雷も、顔だけでなく、変わった数まで並ぶ。場が起こした事の元は、場の名前と印', async () => {
+    await open(battle())
+    const sky: CombatSourceDto = { kind: 'Field', definitionId: 'thunderstorm', actorInstanceId: null, ownerInstanceId: null, ownerSlot: null, instanceId: null, moveId: null, effectIndex: 0, scope: null }
+    const mine = { casterInstanceId: 'hero', targetInstanceId: 'hero', source: by('slash', 'hero', 'a') }
+    mocked.setBattleReady.mockResolvedValue(response(battle({ turn: 2 }), [
+      step('ResolutionStarted'),
+      step('ChargeGained', { ...mine, amount: 1, order: 1 }), step('ChargeGained', { ...mine, amount: 1, order: 2, note: 'engraved' }),
+      step('ChargeSpent', { ...mine, amount: 2 }), step('ChargeSpent', { ...mine, amount: 0, note: 'short:5' }), step('ChargeEngraved', { ...mine, amount: 3, note: 'drawPile' }),
+      step('DealDamage', { targetInstanceId: 'e1', amount: 4, actualHpLoss: 4, damageType: 'Lightning', source: sky }),
+      step('TurnStart'),
+    ]))
+    fireEvent.click(screen.getByRole('button', { name: 'READY' }))
+    await pass(20000)
+    readOf('前のターン')
+    expect(all('.kv-rec__plate').map(plate => plate.textContent)).toEqual(['帯電 +1', '刻印 帯電 +1', '放電 帯電 −2', '放電 不発（あと5）', '蓄電を刻印 ×3', 'HP −4'])
+    const storm = all('.kv-rec__chip').at(-1)!
+    expect(storm.textContent).toBe('雷雨')
+    expect(storm.querySelector('.kv-rec__icon')).not.toBeNull()
+  })
+
   it('まだ記録が無い最初のターンと、練習の戦闘では、入口を出さない', async () => {
     await open(battle())
     expect(all('.kv-actor__trace, .kv-gauge__trace')).toEqual([])

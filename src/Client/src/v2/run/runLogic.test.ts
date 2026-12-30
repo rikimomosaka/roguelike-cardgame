@@ -7,6 +7,7 @@ import {
 import { roadAt, roadStones } from './roads'
 import { fieldsAhead, scenePlace } from './scenePlace'
 import { placeOf } from '../world/places'
+import { rougeAdOf } from '../world/rougeSpots'
 import { actWipe, battleWipe, paintWipe } from './wipes'
 
 const map: MapDto = {
@@ -225,6 +226,36 @@ describe('場面ごとの、世界の場所', () => {
       expect(scenePlace(later, 'Enemy', null, false).place).toBe(`act${currentAct}`)
       expect(scenePlace(later, 'Elite', null, true).place).toBe(`elite${currentAct}`)
     }
+  })
+
+  it('虚飾の廃都は、戦いの区分ごとに背景が替わる。地図は、絵ができるまで層の景色のまま', () => {
+    const enemies = [{ enemyDefinitionId: 'kyoshoku_c01', name: 'x', imageId: 'kyoshoku_c01', currentHp: 1, maxHp: 1, currentMoveId: '' }]
+    const { run } = snapshot({ currentAct: 2, activeBattle: { encounterId: 'enc_city_early_a', enemies, outcome: 'Pending' } })
+    for (const [kind, place] of [['Enemy', 'neon_alley'], ['Event', 'neon_alley'], ['Elite', 'billboard_crossing'], ['Boss', 'control_plaza']] as const) {
+      expect(scenePlace(run, kind, null, true)).toEqual({ place, dim: 0 })
+      expect(scenePlace(run, kind, 'reward', false).place).toBe(place)
+    }
+    expect(scenePlace(run, 'Enemy', null, false).place).toBe('act2')
+    // 編成 ID が無く、敵も虚飾の廃都の物でなければ、虚飾の廃都の背景にはならない。
+    expect(scenePlace(snapshot({ currentAct: 2 }).run, 'Enemy', null, true).place).toBe('field2')
+  })
+
+  it('虚飾の廃都だと届かなくても、敵の ID から背景と区分が分かる。ルージュの広告は、通常は小さく、強敵は大きく、ボスでは出さない', () => {
+    const fight = (ids: string[], more: Partial<RunStateDto> = {}, encounterId = 'e') => {
+      const enemies = ids.map(id => ({ enemyDefinitionId: id, name: id, imageId: id, currentHp: 1, maxHp: 1, currentMoveId: '' }))
+      const { run } = snapshot({ ...more, activeBattle: { encounterId, enemies, outcome: 'Pending' } })
+      const { place } = scenePlace(run, 'Enemy', null, true)
+      return [place, rougeAdOf(place, run, 'Enemy')?.size ?? null]
+    }
+    expect(fight(['kyoshoku_c09', 'kyoshoku_c09', 'kyoshoku_c09'])).toEqual(['neon_alley', 'small'])
+    expect(fight(['kyoshoku_c17'])).toEqual(['billboard_crossing', 'large'])
+    expect(fight(['kyoshoku_c20'])).toEqual(['control_plaza', null])
+    expect(fight(['kyoshoku_c21'])).toEqual(['control_plaza', null])
+    // 編成 ID の区分が先。ルージュ本人がいる戦いには、区分が何でも広告を出さない。
+    expect(fight(['kyoshoku_c01'], {}, 'enc_city_elite_a')).toEqual(['billboard_crossing', 'large'])
+    expect(fight(['kyoshoku_c20'], {}, 'enc_city_elite_a')).toEqual(['billboard_crossing', null])
+    // ほかの層の戦いには、背景も広告も出ない。
+    expect(fight(['jaw_worm'])).toEqual(['field1', null])
   })
 
   it('戦闘は戦場、地図は層の景色、イベントはその絵', () => {

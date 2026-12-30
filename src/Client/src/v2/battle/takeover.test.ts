@@ -2,8 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import type { BattleStateDto, CombatActorDto, EnemySkillDto } from '../../api/types'
 import { BASE, FOE, themeOf } from '../ui/heroThemes'
-import { deskLookOf, usesGauge, watchedFoeSkills, watchedSkills } from './takeover'
-import { actor } from './testBattle'
+import { deskLookOf, usesGauge, watchedSkills } from './takeover'
 
 const UNITS = { wisp: { id: 'wisp' } }
 
@@ -31,27 +30,6 @@ describe('deskLookOf（見ている人の、手元の道具の姿）', () => {
   })
 })
 
-describe('watchedFoeSkills（敵の画面で、右下に並べる戦技・奥義）', () => {
-  const skill = (over: Partial<EnemySkillDto>): EnemySkillDto => ({
-    name: '粘液の壁', description: '', triggerKind: 'gauge', triggerText: '', gaugeCost: 5, periodTurns: null, firstTurn: null, effects: [], planned: false, ready: false,
-    nextTurn: null, turnsRemaining: null, ...over,
-  })
-  const foe = (over: Partial<CombatActorDto> = {}) => actor('e1', {
-    side: 'Enemy', gauge: 2, gaugeMax: 10, tacticalSkill: skill({}),
-    ultimateSkill: skill({ name: '大津波', triggerKind: 'turnCycle', gaugeCost: null, periodTurns: 3, firstTurn: 3, nextTurn: 3, turnsRemaining: 1 }), ...over,
-  })
-
-  it('敵の戦技・奥義を、戦技 → 奥義の順に返す（ゲージ型も周期型も）', () => {
-    expect(watchedFoeSkills(foe(), 2).map(one => [one.id, one.name])).toEqual([['tactical', '粘液の壁'], ['ultimate', '大津波']])
-  })
-
-  it('持たない敵・味方の側の人・見ている人がいない時は、空', () => {
-    expect(watchedFoeSkills(foe({ tacticalSkill: null, ultimateSkill: null }), 2)).toEqual([])
-    expect(watchedFoeSkills(foe({ side: 'Ally' }), 2)).toEqual([])
-    expect(watchedFoeSkills(undefined, 2)).toEqual([])
-  })
-})
-
 describe('見ている敵の戦技・奥義の札（左下）', () => {
   const skill = (over: Partial<EnemySkillDto>): EnemySkillDto => ({
     name: '技', description: '説明。', triggerKind: 'gauge', triggerText: '', gaugeCost: null, periodTurns: null, firstTurn: null, effects: [],
@@ -69,8 +47,16 @@ describe('見ている敵の戦技・奥義の札（左下）', () => {
       ['tactical', '粘液の壁', 5, 'ゲージ不足 2/5', undefined],
       ['ultimate', '大津波', 0, 'あと1ターン', 'あと1ターン'],
     ])
-    expect(views[1].description).toContain('次はターン3（あと1ターン）')
+    expect(views[1].description).toBe('3ターンに1度だけ使用可能(あと1ターン)。\n説明。\n次に使用できるのは、ターン3。')
     expect(usesGauge(views)).toBe(true)
+  })
+
+  it('封印・条件に足りない時は、その理由で使えない札にする', () => {
+    const views = watchedSkills(desk, foe({
+      tacticalSkill: skill({ gaugeCost: 2, unavailableReason: 'エナジーがあと1足りない' }),
+      ultimateSkill: skill({ name: '大津波', triggerKind: 'turnCycle', periodTurns: 3, nextTurn: 2, turnsRemaining: 0, unavailableReason: '封印中' }),
+    }), null)
+    expect(views.map(view => [view.reason, view.unmet ?? false, view.note])).toEqual([['エナジーがあと1足りない', true, undefined], ['封印中', false, '封印中']])
   })
 
   it('このターンに使う周期型は「このターン」。周期型だけの敵は、ゲージを出さない', () => {

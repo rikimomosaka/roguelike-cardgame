@@ -9,7 +9,7 @@ import { emptyPack } from '../../components/packLayout'
 import { findParticipantForActor, projectParticipantForDisplay } from '../../screens/battleScreen/participantPresentation'
 import { BASE, FOE, themeOf, type HeroTheme } from '../ui/heroThemes'
 import { skillViews, type SkillView } from './battleModel'
-import { foeSkillsOf, meterLine, turnsLeftText, type FoeSkill } from './foeSkills'
+import { foeSkillsOf, foeSkillState, foeSkillText } from './foeSkills'
 
 /** 見ている相手。fallback = 状態にその席が載っていない時（敵の、行動の前後でない状態）に使う席。 */
 export type Watched = { actorId: string; participantId: string; side: ActorSide; fallback: BattleParticipantDto }
@@ -63,7 +63,10 @@ export function deskOf(state: BattleStateDto, { participantId, fallback }: Pick<
       ? { ...enemy, intent: enemy.intentByMember[participantId] ?? (viewer ? enemy.intentByMember[viewer] : undefined) ?? enemy.intent, intentByMember: undefined }
       : enemy),
   }
-  return { ...projectParticipantForDisplay(seen, seat), controlledParticipantId: participantId }
+  const desk = projectParticipantForDisplay(seen, seat)
+  // 味方にした敵のゲージは、本人（actor）に書いてある（主人公・呼んだ仲間では省略）。敵と同じ物を出す。
+  const gauge = state.allies.find(actor => actor.instanceId === seat.actorInstanceId)?.gauge
+  return { ...desk, ...(typeof gauge === 'number' ? { comboGauge: gauge } : {}), controlledParticipantId: participantId }
 }
 
 export type WatchStep = BattleReplayEntryDto & { stateBefore: BattleStateDto; stateAfter: BattleStateDto }
@@ -121,18 +124,10 @@ export function deskLookOf(
 }
 
 /**
- * 見ている敵の戦技・奥義の全部（行動確認の間、右下の READY の場所に並べる。決まりは foeSkills.ts、出す所は FoeSkillBoard.tsx）。
- * 戦場の頭上には出さない（2026-12-29〜）ので、いつ発動するかは、ここで分かる。敵の側の人だけ（味方にした敵は、戦技・奥義を引き継がない）。
- */
-export function watchedFoeSkills(actor: CombatActorDto | undefined, turn: number): FoeSkill[] {
-  return actor?.side === 'Enemy' ? foeSkillsOf(actor, turn) : []
-}
-
-/**
  * 見ている人の戦技・奥義（左下のボタンに出す。押しても使えない）。
  * 主人公と、呼んだ仲間は、図鑑の定義と、その席のゲージ・使った回数。
  * 敵（と、戦技・奥義が届いている、味方にした敵）は、ゲージで使う物も、決まったターンごとに使う物も出す（2026-12-29 改訂。前は、ゲージで使う物だけ）。
- * 決まったターンごとに使う物は、ゲージを使わないので、要るゲージは 0。あと何ターンかは、種類の横の一言（note）と説明に出す（右下の一覧 = watchedFoeSkills と同じ数）。
+ * 決まったターンごとに使う物は、ゲージを使わないので、要るゲージは 0。あと何ターンかは、種類の横の一言（note）と説明に出す（右下の一覧 = checkBoard.ts と同じ数）。
  * 数が届いていない物（次に使うターンが分からない）は、出さない。
  */
 export function watchedSkills(
@@ -143,17 +138,13 @@ export function watchedSkills(
   return foeSkillsOf(actor, desk.turn).flatMap((skill): SkillView[] => {
     const { meter } = skill
     if (!meter) return []
-    const description = [skill.description, meterLine(skill)].filter(Boolean).join('\n')
-    if (meter.mode === 'cycle') {
-      const left = skill.planned ? 0 : meter.left
-      const when = turnsLeftText(left)
-      return [{ id: skill.id, kind: skill.kind, name: skill.name, description, gaugeCost: 0, energyCost: 0, filled: left <= 0 ? 1 : 0, reason: left <= 0 ? null : when, note: when }]
-    }
-    const due = skill.planned || skill.ready || meter.now >= meter.max
-    return [{
-      id: skill.id, kind: skill.kind, name: skill.name, description,
-      gaugeCost: meter.max, energyCost: 0, filled: meter.filled, reason: due ? null : `ゲージ不足 ${meter.now}/${meter.max}`,
-    }]
+    // 使えない理由は、右下の一覧と同じ物（封印中・あとNターン・条件に足りない理由）。
+    const now = foeSkillState(skill)
+    const due = now?.tone === 'now'
+    const base = { id: skill.id, kind: skill.kind, name: skill.name, description: foeSkillText(skill), energyCost: 0, ...(skill.unmet ? { unmet: true } : {}) }
+    if (meter.mode === 'cycle') return [{ ...base, gaugeCost: 0, filled: due ? 1 : 0, reason: due ? null : now?.text ?? null, note: now?.tone === 'unmet' ? undefined : now?.text }]
+    const short = now?.tone === 'wait'
+    return [{ ...base, gaugeCost: meter.max, filled: meter.filled, reason: due ? null : short ? `ゲージ不足 ${meter.now}/${meter.max}` : now?.text ?? null }]
   })
 }
 

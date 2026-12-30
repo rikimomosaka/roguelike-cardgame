@@ -2,6 +2,8 @@
 // 札の面に書いていないこと（使えない理由・コストが変わった訳・能力値の内訳・用語の説明・文に出てくるカード）。
 // 手札では、選んでいる札の横に出す。指で立てた札には、強化した時の姿と見比べるボタンも付ける。
 import { useMemo } from 'react'
+import { CardConditionProvider } from '../../components/cardConditions'
+import { lineLooks } from '../../components/cardLines'
 import { CardDesc, extractCardDescRefs } from '../../components/CardDesc'
 import { useCardCatalog } from '../../hooks/useCardCatalog'
 import { useUnitCatalog } from '../../hooks/useUnitCatalog'
@@ -24,33 +26,35 @@ export function CostChanges({ demo }: { demo: HandCardDemo }) {
   )
 }
 
-/** 札の面に書いていないこと。書くことが無ければ、窓ごと出さない。 */
-export function CardWords({ demo }: { demo: HandCardDemo }) {
+/** 札の面に書いていないこと。書くことが無ければ、窓ごと出さない。charge = 持ち主の今の帯電（足りない放電の行に、あといくつかを添える）。 */
+export function CardWords({ demo, charge = null }: { demo: HandCardDemo; charge?: number | null }) {
   const { names } = useCardCatalog()
   const { names: units } = useUnitCatalog()
   const text = (demo.upgraded && demo.upgradedDescription ? demo.upgradedDescription : demo.description) ?? demo.desc
   const refs = useMemo(() => extractCardDescRefs(text, names), [names, text])
   const reason = demo.playable === false ? demo.unavailableReason : undefined
-  const inner = describesStats(text)
+  const view = useMemo(() => ({ charge, unmet: !!demo.unmetReason }), [charge, demo.unmetReason])
+  // 足りない放電がある札は、全文を出して、その行に「帯電があとN足りない」を添える。
+  const inner = describesStats(text) || lineLooks(text.replace(/\\n/g, '\n').split('\n'), view).some(look => look.short > 0)
   if (!reason && !costMoved(demo) && !inner && refs.length === 0) return null
   return (
     <aside className="kv-note" role="note" aria-label={`${demo.name}の説明`}>
       {reason && <p className="kv-note__reason">{reason}</p>}
       <CostChanges demo={demo} />
-      {inner && <div className="kv-note__full"><CardDesc text={text} cardNames={names} unitNames={units} compress={false} /></div>}
+      {inner && <div className="kv-note__full"><CardConditionProvider view={view}><CardDesc text={text} cardNames={names} unitNames={units} compress={false} /></CardConditionProvider></div>}
       <CardTerms refs={refs} />
     </aside>
   )
 }
 
 /** pose は、立てた札の姿勢。compare = 強化した時の姿と見比べる（指で立てた時だけ）。 */
-export function HandNote({ demo, pose, stage, compare }: { demo: HandCardDemo; pose: Pose; stage: Size; compare: Compare | null }) {
+export function HandNote({ demo, charge, pose, stage, compare }: { demo: HandCardDemo; charge?: number | null; pose: Pose; stage: Size; compare: Compare | null }) {
   const { note } = metricsOf(stage)
   const { left, over } = noteSpot(pose, stage)
   return (
     <>
       <div className="kv-handnote" data-over={over ? 'true' : undefined} style={{ left, width: note, maxHeight: stage.height - 76 }}>
-        <CardWords demo={demo} />
+        <CardWords demo={demo} charge={charge} />
       </div>
       {/* 札のすぐ上。長い説明の高さを取らず、指で隠れもしない。 */}
       {compare && demo.upgradedDescription && (

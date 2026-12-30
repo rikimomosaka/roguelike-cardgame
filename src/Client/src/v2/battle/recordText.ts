@@ -1,7 +1,7 @@
 // src/Client/src/v2/battle/recordText.ts
 // 記録の窓（RecordWindow.tsx）の字。用語は正式な物（ブロック・HP・ゲージ）で書き、確かめられない理由は書かない。
 import type { CardCatalog, CharacterCatalog, PotionCatalog, RelicCatalog } from '../../api/catalog'
-import { STATUS_DEFS } from '../../components/CardDesc'
+import { FIELD_DEFS, STATUS_DEFS } from '../../components/CardDesc'
 import { cardDisplay } from '../../components/cardDisplay'
 import { skillText } from '../../components/skillUsage'
 import { statusFeedbackText } from '../../screens/battleScreen/statusFeedback'
@@ -11,7 +11,7 @@ export type RecordCatalogs = { cards: CardCatalog | null; relics: RelicCatalog |
 
 export const PHASE_NAME: Readonly<Record<Phase, string>> = { start: '戦いの始まり', plan: 'カードを使っている間', end: 'ターンの終わり', next: '次のターンの始まり' }
 
-const KIND_NAME: Readonly<Record<CauseKind, string>> = { card: 'カード', relic: 'レリック', power: 'アーツ', potion: 'ポーション', status: '状態', skill: '戦技', trait: '特性' }
+const KIND_NAME: Readonly<Record<CauseKind, string>> = { card: 'カード', relic: 'レリック', power: 'アーツ', potion: 'ポーション', status: '状態', skill: '戦技', trait: '特性', field: '場' }
 /** クラスの特性の ID の頭（data/Party/class-traits.json）。 */
 const CLASS_TRAIT = 'class_'
 
@@ -31,6 +31,10 @@ export function causeWords(cause: Cause, { cast, upgraded }: Pick<TurnRecord, 'c
     case 'relic': return { kind: KIND_NAME.relic, name: relics?.[id]?.name ?? id, text: relics?.[id]?.effectText || (relics?.[id]?.description ?? '') }
     case 'potion': return { kind: KIND_NAME.potion, name: potions?.[id]?.name ?? id, text: potions?.[id]?.description ?? '' }
     case 'status': return { kind: KIND_NAME.status, name: STATUS_DEFS[id]?.name ?? id, text: STATUS_DEFS[id]?.desc ?? '' }
+    case 'field': {
+      const field = Object.entries(FIELD_DEFS).find(([key]) => key === id)?.[1]
+      return { kind: KIND_NAME.field, name: field?.name ?? id, text: field?.desc ?? '' }
+    }
     case 'skill': {
       const skill = owner?.skills?.find(entry => entry.id === id)
       const word = id === 'ultimate' ? '奥義' : KIND_NAME.skill
@@ -43,7 +47,7 @@ export function causeWords(cause: Cause, { cast, upgraded }: Pick<TurnRecord, 'c
   }
 }
 
-const BY_WAY: Readonly<Record<Exclude<Extract<What, { kind: 'hit' }>['way'], 'attack'>, string>> = { reflect: '反射で', poison: '毒で', burn: '火傷で', self: '自分の効果で' }
+const BY_WAY: Readonly<Record<Exclude<Extract<What, { kind: 'hit' }>['way'], 'attack'>, string>> = { reflect: '反射で', poison: '毒で', burn: '火傷で', self: '自分の効果で', lightning: '落雷で' }
 
 /** 起きた事を文にする。数のつながりが合わない所は、数だけを書く（攻勢・位相・手薄などの内訳は届かない）。 */
 export function effectText(what: What): string {
@@ -68,6 +72,10 @@ export function effectText(what: What): string {
     case 'heal': return `HPが${what.amount}回復した。`
     case 'gauge': return `ゲージが${Math.abs(what.amount)}${what.amount > 0 ? '増え' : '減っ'}${what.left === null ? 'た' : `て、${what.left}になった`}。`
     case 'status': return `${statusFeedbackText(what.id, what.amount)}。`
+    case 'charge': return `${what.field ? '' : what.engraved ? '刻印の蓄電：' : '蓄電：'}帯電+${what.amount}。`
+    case 'discharge': return what.cleared ? `絶縁テープ：帯電が${what.amount}消えた。`
+      : what.short > 0 ? `放電：帯電があと${what.short}足りず、効果は起きなかった。` : `放電${what.amount}。帯電が${what.amount}減った。`
+    case 'engrave': return `カード${what.amount}枚に、蓄電を刻印した。`
   }
 }
 

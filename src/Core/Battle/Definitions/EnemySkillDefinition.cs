@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using RoguelikeCardGame.Core.Battle.Engine;
 using RoguelikeCardGame.Core.Cards;
 
@@ -16,8 +17,11 @@ public sealed record EnemySkillDefinition(
     public EffectCondition? UseCondition { get; init; }
     /// <summary>指定ターン以降に周期が来る最初のターン。戦闘の絶対ターンで数える。</summary>
     public UseLimit? Limit => UseLimit ?? (PeriodTurns is int n ? new UseLimit(n, FirstTurn ?? n) : null);
-    public string TriggerText => (GaugeCost is int cost ? $"ゲージ{cost}で使用" : "")
-        + Cards.UseLimit.Prefix(Limit, UseCondition).TrimEnd();
+    public string TriggerText => string.Join("\n", new[]
+        {
+            GaugeCost is int cost ? $"ゲージ{cost}で使用" : "",
+            Cards.UseLimit.Prefix(Limit, UseCondition).TrimEnd(),
+        }.Where(text => text.Length > 0));
 
     internal string? ValidationError()
     {

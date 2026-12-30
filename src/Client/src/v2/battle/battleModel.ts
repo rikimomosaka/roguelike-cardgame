@@ -30,6 +30,8 @@ export type SkillView = {
   filled: number
   /** 使えない理由。使える時は null。 */
   reason: string | null
+  /** 「条件：〇〇。」を満たしていない（説明の、その行だけを赤くする）。 */
+  unmet?: boolean
   /** 種類の横に添える短い一言（行動確認で見ている敵の、決まったターンごとに使う技の「あと2ターン」「このターン」）。 */
   note?: string
 }
@@ -81,8 +83,10 @@ export function skillViews(
               ? (hero?.statuses.sleep ?? 0) > 0 ? '休眠中のため使用できません' : '戦技・奥義が封印中'
               : null
   const phase = hero?.phase ?? 'none'
+  const wait = (id: SkillId) => Number(/^あと(\d+)ターン$/.exec(state.skillRestrictions?.[id] ?? '')?.[1] ?? 0)
   const reasonOf = (id: SkillId, skill: CharacterSkillCatalogEntryDto, gaugeCost: number): string | null => {
     if (shared) return shared
+    if (wait(id) > 0) return `あと${wait(id)}ターンで使用可能`
     const limit = perTurn(skill)
     if (limit > 0 && used(id) >= limit) return 'このターンの使用回数に到達'
     if (state.comboGauge < gaugeCost) return `ゲージ不足 ${state.comboGauge}/${gaugeCost}`
@@ -96,9 +100,9 @@ export function skillViews(
     if (!skill) return []
     const gaugeCost = skill.comboGaugeCost ?? fallback
     return [{
-      id, kind: KIND[id], name: skill.name, description: skillText(skill, used(id)), gaugeCost, energyCost: skill.energyCost ?? 0,
+      id, kind: KIND[id], name: skill.name, description: skillText(skill, used(id), wait(id)), gaugeCost, energyCost: skill.energyCost ?? 0,
       filled: gaugeCost > 0 ? Math.max(0, Math.min(1, state.comboGauge / gaugeCost)) : 1,
-      reason: reasonOf(id, skill, gaugeCost),
+      reason: reasonOf(id, skill, gaugeCost), ...(state.skillRestrictions?.[id] && wait(id) === 0 ? { unmet: true } : {}),
     }]
   })
 }
@@ -149,7 +153,7 @@ export function comboView(state: BattleStateDto, owner?: CombatActorDto): ComboV
 /** 今の手で、まだ使えるカードが残っているか（無ければ、ターンを終えるボタンを目立たせる）。 */
 export function hasPlayableCard(state: BattleStateDto): boolean {
   return state.hand.some(card => card.currentCost !== null && card.currentCost <= state.energy
-    && !card.cardUsageLimitReached && !card.cardPlayRestricted)
+    && !card.cardUsageLimitReached && !card.cardPlayRestricted && !((card.turnsRemaining ?? 0) > 0))
 }
 
 /** 戦いの始まりの一言。同じ相手が並ぶ時は数で、3 種類以上は「たち」でまとめる。 */

@@ -26,13 +26,15 @@
 
 /* ---------------------------------------------------------- 左の棚 */
 
-.kv-rack { position: absolute; left: 0; top: 0; bottom: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; width: 330px; padding: 10px 4px 10px 12px; }
+.kv-rack { position: absolute; left: 0; top: 0; bottom: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: 10px; width: 330px; padding: 10px 4px 10px 12px; }
 .kv-rack__inner { min-height: 0; overflow-x: clip; padding: 0 4px 0 0; }
 .kv-rack__none { margin: 26px 0; text-align: center; color: var(--kv-text-soft); }
 /* 棚の上で探す・絞る。 */
 .kv-finder { display: flex; flex-wrap: wrap; gap: 6px; padding-right: 10px; }
 .kv-finder > .kv-input { flex: 1; min-width: 120px; height: 34px; padding-inline: 8px; font-size: var(--kv-fs-sm); }
 .kv-finder .kv-toggle > button { min-height: 34px; padding: 0 9px 2px; font-size: var(--kv-fs-xs); }
+/* 層の札（エネミー）は 5 つ並ぶ。1 段に収まるように、左右の余白を詰める。 */
+.kv-finder__layers.kv-toggle > button { padding-inline: 4px; }
 .kv-rack__inner .kv-roster + .kv-roster { margin-top: 8px; }
 .kv-rack__inner .kv-roster__row { flex-wrap: wrap; }
 .kv-rack__inner .kv-roster:first-child .kv-tile { margin-top: 2px; }
@@ -122,6 +124,8 @@
 .kv-foe { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: 10px; }
 .kv-chip[data-tier='Elite'] { color: var(--kv-gold); box-shadow: 0 0 0 2px #a8621d; }
 .kv-chip[data-tier='Boss'] { color: var(--kv-ruby-hi); box-shadow: 0 0 0 2px #981a48; }
+/* 帯電を使う敵の印（稲妻）。 */
+.kv-foe__charge { gap: 5px; color: var(--kv-charge-hi); box-shadow: 0 0 0 2px var(--kv-charge-dark); }
 .kv-foe__acts { min-height: 0; margin-left: -8px; padding: 0 4px 4px 8px; }
 /* 行動デッキの上の 3 つの枠（登場時行動・戦技・奥義。2026-12-29〜）: どの相手でも、この順で必ず出る。設定が無い枠には「なし」と書く。
    枠の作りは、ユニットの頁の特性・戦技・奥義と同じ（.kv-ability）。登場時行動は横いっぱい、戦技と奥義は、その下に左右に並ぶ（高さは、高い方にそろう）。 */

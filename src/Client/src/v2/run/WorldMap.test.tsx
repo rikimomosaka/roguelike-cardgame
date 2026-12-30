@@ -54,6 +54,21 @@ describe('層の始まりの地図', () => {
     }
   })
 
+  it('戦いの場が入る前に分かるマスにだけ、場の印と名前が出る。届かなければ、今までの地図のまま', () => {
+    const { rerender } = render(map())
+    expect(document.querySelectorAll('.kv-node__field')).toHaveLength(0)
+    const plain = snapshot()
+    const known = (fieldId: string, over: Partial<RunStateDto> = {}) => ({ run: { ...plain.run, ...over }, map: { ...plain.map, nodes: plain.map.nodes.map(one => one.id === 2 ? { ...one, fieldId } : one) } }) as RunSnapshotDto
+    rerender(map({ snapshot: known('thunderstorm') }))
+    expect(document.querySelectorAll('.kv-node__field')).toHaveLength(1)
+    expect(screen.getByRole('button', { name: /雷雨/ })).toHaveAttribute('data-kind', 'Enemy')
+    // 知らない場・もう通ったマスには出さない。
+    rerender(map({ snapshot: known('fog') }))
+    expect(document.querySelectorAll('.kv-node__field')).toHaveLength(0)
+    rerender(map({ snapshot: known('searchlight', { currentNodeId: 3, visitedNodeIds: [1, 2] }) }))
+    expect(document.querySelectorAll('.kv-node__field')).toHaveLength(0)
+  })
+
   it('主人公は出発点の左で待ち、出発点だけが押せて、次に押す所の印と案内が出る', () => {
     render(map())
     expect(aside()).toBeGreaterThan(40)

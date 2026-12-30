@@ -24,6 +24,7 @@ import type {
 import type { CardRarity, CardType } from '../../components/Card'
 import { STATUS_DEFS } from '../../components/CardDesc'
 import { withConsumableKeyword } from '../../components/cardDisplay'
+import { withWait } from '../../components/cardLines'
 import { rarityCodeFromName, rarityCodeFromNumber } from '../../components/rarity'
 import type {
   BuffDemo,
@@ -147,6 +148,7 @@ export function toCharacterDemo(
   accountId: string,
   characterId?: string,
   resources?: ActorResources,
+  nameOf?: (instanceId: string) => string | undefined,
 ): CharacterDemo {
   const isHero = actor.definitionId === HERO_DEFINITION_ID
   const enemyDef = !isHero && actor.side === 'Enemy'
@@ -181,7 +183,7 @@ export function toCharacterDemo(
   // Why: 攻撃 (single/random/all) を 1 個の chip に統合、block / buff /
   // debuff / heal は別 chip として `&` 区切りで表示する仕様。
   // hero/enemy/summon すべて Server 計算済 IntentDto を使う統一経路。
-  const intents = actor.intent ? toIntentDemos(actor.intent) : undefined
+  const intents = actor.intent ? toIntentDemos(actor.intent, actor, nameOf) : undefined
 
   const visual = resolveActorVisual({
     isHero,
@@ -247,7 +249,11 @@ export function toCharacterDemo(
  *   フィールドで保持して色分け表示。
  * - block/buff/debuff/heal はそれぞれ独立 chip として後続。
  */
-export function toIntentDemos(intent: IntentDto): IntentDemo[] {
+export function toIntentDemos(
+  intent: IntentDto,
+  actor?: Pick<CombatActorDto, 'statusForecasts'> | null,
+  nameOf?: (instanceId: string) => string | undefined,
+): IntentDemo[] {
   const list: IntentDemo[] = []
 
   const hasAttack =
@@ -299,7 +305,7 @@ export function toIntentDemos(intent: IntentDto): IntentDemo[] {
       .reduce<number>((sum, amount) => sum + (amount ?? 0), 0)
     const desc = `ターン終了時に${scopes
       .map(scope => `${scope.label}：${scope.hits} HIT、合計${scope.amount}ダメージ`)
-      .join('／')}。`
+      .join('／')}。${(intent.dischargeAmount ?? 0) > 0 ? `\n帯電を${intent.dischargeAmount}放電する（ダメージは、放電の分を含む合計）。` : ''}`
     list.push({
       kind: 'attack',
       icon: attackIcon,
@@ -314,6 +320,8 @@ export function toIntentDemos(intent: IntentDto): IntentDemo[] {
         randomHits: intent.attackRandomHits ?? undefined,
         allHits: intent.attackAllHits ?? undefined,
         total,
+        // 放電の分は、合計のダメージに入っている（画面では足さない）。
+        ...((intent.dischargeAmount ?? 0) > 0 ? { discharge: intent.dischargeAmount! } : {}),
       },
     })
   }
@@ -336,6 +344,18 @@ export function toIntentDemos(intent: IntentDto): IntentDemo[] {
   if (intent.hasDebuff) {
     list.push({ kind: 'buff', icon: intentIcon('debuff'),
                 name: '弱体化', desc: '次のターンにこちらを弱体化する。' })
+  }
+  if ((intent.engravedCards ?? 0) > 0) {
+    list.push({ kind: 'buff', icon: intentIcon('engrave_charge'), num: intent.engravedCards!,
+                name: '蓄電刻印', desc: `自分のカード${intent.engravedCards}枚に、[K:storeCharge]を刻印した。` })
+  }
+  // 予約で付く標的・亀裂の予告（付与後の数と、攻撃倍率・ブロック）。攻撃量には標的の分が入っているので、画面では足さない。
+  for (const forecast of actor?.statusForecasts ?? []) {
+    const status = STATUS_DEFS[forecast.status]?.name ?? forecast.status
+    const target = nameOf?.(forecast.targetId)
+    list.push({ kind: 'buff', icon: statusIcon(forecast.status), num: forecast.count,
+                name: target ? `${status}→${target}` : status,
+                desc: `${target ? `${target}に` : '相手に'}[S:${forecast.status}]が付いて${forecast.count}個になる。受けるアタックは${forecast.attackPercent}％、ブロックは${forecast.block}。` })
   }
   if (intent.hasHeal) {
     list.push({ kind: 'heal', icon: intentIcon('heal'),
@@ -579,6 +599,12 @@ function statusMeta(id: string, amount: number): {
     case 'sleep':
       return { kind: 'debuff', icon: statusIcon('sleep'), name: '休眠',
                desc: STATUS_DEFS.sleep.desc }
+    case 'marked':
+      return { kind: 'debuff', icon: statusIcon('marked'), name: '標的',
+               desc: STATUS_DEFS.marked.desc }
+    case 'crack':
+      return { kind: 'debuff', icon: statusIcon('crack'), name: '亀裂',
+               desc: STATUS_DEFS.crack.desc }
     default:
       return { kind: 'buff', icon: statusIcon('status_unknown'), name: id, desc: '' }
   }
@@ -639,9 +665,11 @@ export function toHandCardDemo(
     && currentCost <= energy
     && !cardUsageLimitReached
     && !(card.cardPlayRestricted ?? false)
+    && !((card.turnsRemaining ?? 0) > 0)
   const unavailableReason = playable
     ? undefined
     : restrictionReasonText(card.cardPlayRestrictionReason)
+      ?? ((card.turnsRemaining ?? 0) > 0 ? `あと${card.turnsRemaining}ターンで使用可能` : null)
       ?? (cardUsageLimitReached
         ? 'このターンの使用回数に到達'
         : currentCost === null
@@ -653,8 +681,10 @@ export function toHandCardDemo(
   //   するようになった。null (戦闘外 catalog 等) のときは catalog の static description
   //   にフォールバックする。adjustedDescription/adjustedUpgradedDescription は marker
   //   `[N:N|up]` `[N:N|down]` を含み得るので、CardDesc で赤/青に色分けされる。
-  const normal = card.adjustedDescription ?? def?.description ?? ''
-  const upgraded = card.adjustedUpgradedDescription ?? def?.upgradedDescription ?? null
+  // 「3ターンに1度だけ使用可能(0/1)。」は、待っている間「(あとNターン)」に直す。
+  const normal = withWait(card.adjustedDescription ?? def?.description ?? '', card.turnsRemaining)
+  const raised = card.adjustedUpgradedDescription ?? def?.upgradedDescription ?? null
+  const upgraded = raised && withWait(raised, card.turnsRemaining)
   const description = card.consumable ? withConsumableKeyword(normal) : normal
   const upgradedDescription = card.consumable && upgraded ? withConsumableKeyword(upgraded) : upgraded
   return {
@@ -675,7 +705,7 @@ export function toHandCardDemo(
     comboRingHighlighted: card.comboRingHighlighted ?? card.comboContinues ?? false,
     wildDisabled: card.wildDisabled ?? false,
     cardUsageLimitReached,
-    costUnavailable: cardUsageLimitReached || (card.cardPlayRestricted ?? false),
+    costUnavailable: cardUsageLimitReached || (card.cardPlayRestricted ?? false) || (card.turnsRemaining ?? 0) > 0,
     // 変更理由に関係なく上段=現在値、下段=コンボ参照用の元コスト。
     costOrig: currentCost !== originalCost ? originalCost : null,
     type: cardTypeFromString(def?.cardType),
@@ -686,6 +716,9 @@ export function toHandCardDemo(
     poolClass: card.poolClass ?? def?.poolClass ?? 'Universal',
     playable,
     unavailableReason,
+    // 条件に足りない理由だけを分ける（「あとNターン」と状態の ID は、条件の赤字にしない）。
+    unmetReason: card.cardPlayRestrictionReason && !/^あと\d+ターン$/.test(card.cardPlayRestrictionReason)
+      && !STATUS_DEFS[card.cardPlayRestrictionReason] ? card.cardPlayRestrictionReason : null,
     desc: card.isUpgraded
       ? upgradedDescription ?? description
       : description,

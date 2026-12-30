@@ -10,6 +10,7 @@ import { ENERGY_CARRYOVER_DESCRIPTION, formatEnergyTooltipStatusLine } from '../
 import type { HeroTheme } from '../ui/heroThemes'
 import { usePressQuietTip } from '../ui/kvHooks'
 import { PixelNumber } from '../ui/PixelNumber'
+import type { CardConditionView } from '../../components/cardLines'
 import { gaugeSpend, gaugeTicks, heroOf, type SkillView } from './battleModel'
 import { fieldLayout, type PileId, type Size } from './layout'
 
@@ -24,19 +25,22 @@ const byKey = (element: Element) => {
 
 type SkillProps = {
   skill: SkillView
+  /** 使う人の、今の帯電（説明の「放電」の行の色）。 */
+  charge: number | null
   onUse: (id: SkillView['id']) => void
   /** カーソルを合わせた・フォーカスした・指で押さえている間、その技（離れたら null）。ゲージに、使うと減る分を出す。 */
   onAim: (id: SkillView['id'] | null) => void
   hotkey?: string
 }
 
-function SkillButton({ skill, onUse, onAim, hotkey }: SkillProps) {
+function SkillButton({ skill, charge, onUse, onAim, hotkey }: SkillProps) {
   const { reason } = skill
+  const conditions = useMemo<CardConditionView>(() => ({ charge, unmet: skill.unmet === true }), [charge, skill.unmet])
   const tip = usePressQuietTip(useMemo<TooltipContent>(() => ({
     name: `${skill.kind}「${skill.name}」`,
     statusLine: [`ゲージ ${skill.gaugeCost}`, skill.energyCost > 0 ? `エナジー ${skill.energyCost}` : '', reason ? `(${reason})` : ''].filter(Boolean).join(' '),
-    desc: skill.description,
-  }), [reason, skill.description, skill.energyCost, skill.gaugeCost, skill.kind, skill.name]))
+    desc: skill.description, conditions,
+  }), [conditions, reason, skill.description, skill.energyCost, skill.gaugeCost, skill.kind, skill.name]))
   // 説明のポップと同じ時に、ゲージの予告も出す。指では、押さえている間だけ。
   const aim = {
     onMouseEnter: (event: MouseEvent) => { tip.onMouseEnter(event); onAim(skill.id) },
@@ -122,7 +126,7 @@ export function PowerConsole({ state, skills, stage, theme, onSkill, onTrace, ow
       </div>
       {onLog !== undefined && <LogButton onLog={onLog} />}
       <div className="kv-skills" role="group" aria-label="戦技と奥義" data-kv-sound="off">
-        {skills.map(skill => <SkillButton key={skill.id} skill={skill} onUse={onSkill} onAim={setAimed} hotkey={owner ? undefined : skill.id === 'tactical' ? 'q' : 'w'} />)}
+        {skills.map(skill => <SkillButton key={skill.id} skill={skill} charge={(owner ?? heroOf(state))?.charge ?? null} onUse={onSkill} onAim={setAimed} hotkey={owner ? undefined : skill.id === 'tactical' ? 'q' : 'w'} />)}
       </div>
       {!noGauge && <div className="kv-gauge" {...gaugeTip} role="meter" aria-label="ゲージ" aria-valuemin={0} aria-valuemax={COMBO_GAUGE_MAX} aria-valuenow={comboGauge}
         data-spend={spend > 0 ? spend : undefined} aria-valuetext={spend > 0 ? `${comboGauge}（使うと${comboGauge - spend}）` : undefined}>
@@ -157,6 +161,8 @@ type ReadyProps = {
   autoRunning: boolean
   /** 残った主人公が全員 CPU: READY の代わりに、ターンを進める（押せない間は false）。 */
   advance: { now: boolean } | null
+  /** READY の上に出す警告（落雷でダウンする見込みの時だけ）。 */
+  warning?: string | null
   onReady: () => void
   onAuto?: () => void
   onSkip: () => void
@@ -164,7 +170,7 @@ type ReadyProps = {
 
 const ADVANCE_TIP: TooltipContent = { name: '進める', desc: '主人公は全員 CPU が操作している。このターンを進める。' }
 
-export function TurnControls({ stage, ready, playing, disabled, calling, autoReserved, autoRunning, advance, onReady, onAuto, onSkip }: ReadyProps) {
+export function TurnControls({ stage, ready, playing, disabled, calling, autoReserved, autoRunning, advance, warning = null, onReady, onAuto, onSkip }: ReadyProps) {
   const readyTip = usePressQuietTip(useMemo<TooltipContent>(() => ready
     ? { name: '解除', desc: 'READY を取り消して、カードを使える状態に戻す。' }
     : { name: 'READY', desc: 'このターンの行動を決めて、ターンを終える。予約した攻撃が順に始まる。' }, [ready]))
@@ -176,6 +182,7 @@ export function TurnControls({ stage, ready, playing, disabled, calling, autoRes
     <div className="kv-turnbox" style={at(fieldLayout(stage).right)} data-kv-sound="off">
       {playing && <button type="button" className="kv-btn kv-btn--small kv-turnbox__skip" onClick={onSkip}>演出を省略</button>}
       {calling && <i className="kv-spear kv-turnbox__call" aria-hidden="true" />}
+      {warning && !playing && <p className="kv-turnbox__warn kv-thin" role="alert"><i className="kv-bolt" aria-hidden="true" />{warning}</p>}
 
       {/* 上の段が AUTO、下の段が READY。AUTO を出さないアカウントでも、READY は下の段のまま（上の段を空ける。場所は battle.css）。 */}
       {onAuto && <button type="button" className="kv-auto" {...autoTip} onClick={onAuto} aria-keyshortcuts="a" aria-pressed={autoReserved || autoRunning}

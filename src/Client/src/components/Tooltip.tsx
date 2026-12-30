@@ -15,6 +15,8 @@ import { cardDisplay } from './cardDisplay'
 import type { CardCatalog } from '../api/catalog'
 import { CardDesc, extractCardDescRefs } from './CardDesc'
 import type { CardDescCardDetail, CardDescRef } from './CardDesc'
+import { CardConditionProvider } from './cardConditions'
+import type { CardConditionView } from './cardLines'
 import { useCardCatalog } from '../hooks/useCardCatalog'
 import { useUnitCatalog } from '../hooks/useUnitCatalog'
 import { ReagentList } from './ReagentList'
@@ -33,6 +35,8 @@ export type TooltipContent = {
   /** 収納に必要なマス。上の行から「/」で区切った形。 */
   shape?: string
   desc: ReactNode
+  /** 戦闘中の戦技・奥義など: 「条件」と「放電」の行の色を、持ち主の今に合わせる（cardLines.ts）。 */
+  conditions?: CardConditionView | null
   /** Keyword ids rendered with disabled styling in card descriptions. */
   disabledKeywords?: readonly string[]
   /** Status自身の説明など、同じ定義を二段目へ重複表示したくない場合に使う。 */
@@ -236,13 +240,15 @@ export function TooltipPanel({ content, pos, id }: { content: TooltipContent; po
             ) : null}
             <div className="tip__desc">
               {typeof content.desc === 'string' ? (
-                <CardDesc
-                  text={content.desc}
-                  cardNames={cardNames}
-                  unitNames={unitNames}
-                  disabledKeywords={content.disabledKeywords}
-                  compress={false}
-                />
+                <CardConditionProvider view={content.conditions ?? null}>
+                  <CardDesc
+                    text={content.desc}
+                    cardNames={cardNames}
+                    unitNames={unitNames}
+                    disabledKeywords={content.disabledKeywords}
+                    compress={false}
+                  />
+                </CardConditionProvider>
               ) : (
                 content.desc
               )}

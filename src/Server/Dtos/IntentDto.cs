@@ -19,6 +19,8 @@ namespace RoguelikeCardGame.Server.Dtos;
 /// <param name="HasBuff">buff 効果の有無。</param>
 /// <param name="HasDebuff">debuff 効果の有無。</param>
 /// <param name="HasHeal">heal 効果の有無。</param>
+/// <param name="DischargeAmount">このターンに放電で払った帯電の合計（敵は予約時に支払い済み。攻撃量は放電の分を含む）。</param>
+/// <param name="EngravedCards">このターンに自分の札へ蓄電を刻んだ枚数。</param>
 public sealed record IntentDto(
     int? AttackSingle,
     int? AttackRandom,
@@ -30,4 +32,6 @@ public sealed record IntentDto(
     int? Block,
     bool HasBuff,
     bool HasDebuff,
-    bool HasHeal);
+    bool HasHeal,
+    int DischargeAmount = 0,
+    int EngravedCards = 0);

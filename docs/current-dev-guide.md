@@ -89,6 +89,10 @@ Core は将来の Udon#（VRChat）移植の対象のまま。移植の試作は
   エフェクトのように出る文字（頭上に浮かぶ文字・印など）は、正式な用語にこだわらず省略した書き方でよい（金縁・星環の「単体予約 +6」「盾 -3」「HP -12」は正式。2026-12-13 決定）。
   文章・テキストで出る所（カードや能力の説明・説明のポップ・会話・知らせの文など）は、正式な用語で書く（「盾」のような省略を文章に持ち込まない）。
 
+## 「虚飾の廃都」の画面を見る（2026-12-31〜）
+
+開発サーバーで `?dev=ruins` を開く（場面の一覧が出る）。中身と決まりは[新しい画面の仕様](current-ui-v2-spec.md) §10。
+
 ## 第1層の比較（2026-12-30）
 
 戦闘比較は RCG_SIM_OVERRIDES=none、RCG_SIM_RUNS=8、RCG_SHRINE_ALL=1、RCG_SHRINE_OUT に出力先の絶対パスを指定して Release の Core.Tests で Shrine_battle_rows を実行する。RCG_SIM_CHARACTERS を空にすると初期は通常12人、育成はストライカー3人のボス戦だけ。各行の Capped は決着せず40ターンに達した場合。Finishers は終撃数、Ultimates は奥義回数、EchoCards は残光による再実行カード枚数。人数別は RCG_PARTY_OUT に別の出力先を指定し、Party_balance_rows を同じフィルターに加える。

@@ -9,6 +9,7 @@ import { fieldLayout } from '../battle/layout'
 import { isCompact } from '../ui/useStageSize'
 import { blur, findLamps, formOf, gainOf, glowOf, lumaOf, nightOf, type Pixels } from './lights'
 import { PLACE_NAMES, actPlace, bossPlace, choicesSide, cropOf, elitePlace, eventPlace, fieldPlace, lampsOf, placeOf, relicPlace, spotOn, type PlaceId } from './places'
+import { ROUGE_SPOTS, adRect } from './rougeSpots'
 import { LIGHTS, usePlace, world } from './world'
 
 /** 暗い夜の絵に、色の付いた丸い灯りを置く。 */
@@ -128,7 +129,7 @@ describe('場所', () => {
 
   const fields: readonly PlaceId[] = [
     ...[1, 2, 3].flatMap(act => [fieldPlace(act), elitePlace(act), bossPlace(act)]),
-    'shrine_path', 'shrine_cedar', 'shrine_court',
+    'shrine_path', 'shrine_cedar', 'shrine_court', 'neon_alley', 'billboard_crossing', 'control_plaza',
   ]
   it('戦場の床は、どの形の画面でも、戦う者の足元より奥から始まる（壁の前に浮いて見えない）', () => {
     for (const [width, height] of [[1280, 720], [2560, 1080], [1280, 1024], [932, 430], [844, 390], [800, 360], [667, 375]]) {
@@ -139,6 +140,26 @@ describe('場所', () => {
         const crop = cropOf(placeOf(id), { width: 640, height: 360 }, stage)
         expect(ground - (190 - crop.y) * crop.scale, `${id} ${width}×${height}`).toBeGreaterThan(12)
       }
+    }
+  })
+
+  it('ルージュの広告の枠は、背景を描く道具の空き枠と同じ場所・同じ大きさ。強敵の広告は、どの形の画面でも見える', () => {
+    const tool = readFileSync(join('..', '..', 'tools', 'art-pipeline', 'kyoshoku-fields.mjs'), 'utf8')
+    for (const [place, spot] of Object.entries(ROUGE_SPOTS)) {
+      const { art, box } = spot!
+      expect(tool, place).toContain(`${place}: [${box.join(', ')}]`)
+      const png = readFileSync(join('public', art))
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)], art).toEqual([box[2], box[3]])
+    }
+    for (const [width, height] of [[1280, 720], [2560, 1080], [1280, 1024], [932, 430], [844, 390], [667, 375]]) {
+      const stage = computeStageLayout(width, height)
+      const rect = adRect('billboard_crossing', ROUGE_SPOTS.billboard_crossing!.box, stage)
+      const seen = Math.min(stage.width, rect.left + rect.width) - Math.max(0, rect.left)
+      expect(seen / rect.width, `${width}×${height}`).toBeGreaterThan(0.95)
+      // 上の帯の下に隠れない。絵の上の半分（顔まで）は、いつも見える。
+      expect(rect.top, `${width}×${height}`).toBeGreaterThanOrEqual(58)
+      const whole = rect.width * 116 / 88
+      expect(rect.height / whole, `${width}×${height}`).toBeGreaterThan(0.5)
     }
   })
 

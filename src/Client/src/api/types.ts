@@ -293,8 +293,11 @@ export type RestHealPreviewDto = {
 export type RestSummonHealDto = { deckIndex: number; hpBefore: number; hpAfter: number; maxHp: number }
 
 export type MapNodeDto = {
+  /** そのマスの戦いの場（'thunderstorm' / 'searchlight'）。未確定の？マスでは隠れる。無ければ、地図に何も出さない。 */
   fieldId?: string | null
+  /** 虚飾の廃都のマスの場所の名前（無人改札・自販機通りなど）。 */
   placeName?: string | null
+  /** そのマスの背景 ID（'kyoshoku-street' / 'kyoshoku-boss'）。 */
   backgroundId?: string | null
   id: number
   row: number
@@ -426,6 +429,17 @@ export type BattleEventKind =
   | 'ComboReset'
   /** 代償で手札を 1 枚除外した（cardId = 除外したカード、note = curse ならカースから）。 */
   | 'SacrificePaid'
+  // 虚飾の廃都（2026-12-31〜）。サーバーは出来事では送らず、状態の chargeEvents で送る。
+  // 画面が差分から作る表示だけの出来事（screens/battleScreen/chargeEvents.ts）。
+  /**
+   * 帯電が増えた。targetInstanceId = 増えた本人、amount = 増えた数（蓄電 1 つにつき 1 件。まとめない）。
+   * source.kind = CardEffect（蓄電）／ Field（雷雨）／ RelicEffect（避雷針）。note = engraved なら刻印の蓄電。
+   */
+  | 'ChargeGained'
+  /** 放電で帯電を払った（targetInstanceId = 払った本人、amount = 払った数）。足りずに不発の時は amount = 0、note = short:<足りない数>（画面には出さず、記録にだけ残す）。 */
+  | 'ChargeSpent'
+  /** 自分の札に蓄電を刻んだ（casterInstanceId = 刻んだ本人、amount = 刻んだ枚数、note = drawPile / discardPile）。 */
+  | 'ChargeEngraved'
 
 export type IntentDto = {
   /** 通常攻撃 (single) の予定ダメージ。 */
@@ -447,6 +461,10 @@ export type IntentDto = {
   hasBuff: boolean
   hasDebuff: boolean
   hasHeal: boolean
+  /** このターンに放電で払った帯電の合計（敵は予約時に支払い済み。攻撃の予定ダメージは放電の分を含む）。 */
+  dischargeAmount?: number | null
+  /** このターンに自分の札へ蓄電を刻んだ枚数。 */
+  engravedCards?: number | null
 }
 
 export type CombatActorDto = {
@@ -474,6 +492,8 @@ export type CombatActorDto = {
   statuses: Record<string, number>
   /** Status ids in acquisition order; newly gained statuses are appended. */
   statusOrder?: string[] | null
+  /** 帯電（0〜99）。状態ではないので statuses には入れない。 */
+  charge?: number
   /** 位相（none = なし、calm = 静、motion = 動）。旧サーバーでは省略。 */
   phase?: 'none' | 'calm' | 'motion'
   /** 基礎攻撃力・基礎守備力（攻勢・守勢は含まない）。旧サーバーでは省略。 */
@@ -488,12 +508,15 @@ export type CombatActorDto = {
   /** 敵のゲージ（計画後の残量）と上限。味方・旧Move敵は null/省略。 */
   gauge?: number | null
   gaugeMax?: number | null
-  /** 敵の戦技・奥義（持たない敵は null/省略。読むのは v2/battle/foeSkills.ts）。 */
-  charge?: number
+  /** このターンに自身が蓄電を刻んだ枚数（予告の「蓄電刻印 N枚」）。 */
   inscribedThisTurn?: number
+  /** 予約で付く状態の予告（標的→相手・付与後の数・攻撃倍率%・付与後のブロック）。 */
   statusForecasts?: { targetId: string; status: string; count: number; attackPercent: number; block: number }[]
+  /** 帯電を使う敵か（図鑑・戦場の稲妻印）。 */
   usesCharge?: boolean
+  /** 味方にした時の差分（「味方の時」に続ける文。無ければ null）。 */
   allyDifference?: string | null
+  /** 敵（と味方化した敵）の戦技・奥義（持たない敵は null/省略。読むのは v2/battle/foeSkills.ts）。 */
   tacticalSkill?: EnemySkillDto | null
   ultimateSkill?: EnemySkillDto | null
 }
@@ -517,6 +540,7 @@ export type EnemySkillDto = {
   planned: boolean | null
   ready: boolean | null
   nextTurn: number | null
+  /** 使えない理由（封印・休眠・条件不足など。使える・予約済みの時は null）。 */
   unavailableReason?: string | null
   turnsRemaining: number | null
 }
@@ -590,6 +614,7 @@ export type BattleCardInstanceDto = {
   storesCharge?: boolean
   discharges?: {cost: number; missing: number}[] | null
   turnsRemaining?: number | null
+  /** 使用できない理由（「あと2ターン」「エナジーがあと1足りない」など。使える時は null）。 */
   cardPlayRestrictionReason?: string | null
   /** Ordered Core-authored explanation of every active cost influence. */
   costChanges?: CardCostChangeDto[] | null
@@ -708,12 +733,16 @@ export type PendingCardPlayDto = {
 }
 
 export type BattleStateDto = {
+  /** 戦いの場（'thunderstorm' = 雷雨 / 'searchlight' = サーチライト。場が無ければ null）。名前と文は fieldDescription と FIELD_DEFS。 */
   fieldId?: 'thunderstorm' | 'searchlight' | null
   fieldDescription?: string | null
+  /** 背景 ID（'kyoshoku-street' = 通常・強敵 / 'kyoshoku-boss' = ボス）。 */
   backgroundId?: string | null
+  /** サーチライト: 次のターンに照らす側と、今の生存者で現在HP最多の全員の instanceId（次の開始時に再判定）。 */
   nextLightSide?: 'enemy' | 'ally' | null
   nextLightTargets?: string[] | null
-  chargeEvents?: {sequence: number; turn: number; actorId: string; kind: string; amount: number; charge: number}[] | null
+  /** 帯電の履歴（戦闘中の累積。sequence は 0 始まりで単調増加。読むのは v2/battle/chargeEvents.ts）。 */
+  chargeEvents?: ChargeEventDto[] | null
   /**
    * 画面だけが付ける印（サーバーは送らない）: パーティの戦闘で、直下の手札などを誰の内容に写したか。
    * 付いていれば、その参加者を「操作中のキャラ」として扱う。
@@ -740,6 +769,7 @@ export type BattleStateDto = {
   comboGauge: number
   usedCharacterSkillIdsThisTurn: string[]
   characterSkillUsesThisTurn?: Record<string, number>
+  /** 戦技・奥義が使えない理由（'tactical' / 'ultimate' → 「あと2ターン」「エナジーがあと1足りない」など。使える物は入れない）。 */
   skillRestrictions?: Record<string, string> | null
   lastPlayedOrigCost: number | null
   nextCardComboFreePass: boolean
@@ -766,6 +796,13 @@ export type BattleStateDto = {
   /** 戦闘の判断支援（このターンに受けるアタック・倒せる敵の見立て）。古いサーバーでは無い（画面は、敵の頭上の予告の合計で代わりにする）。 */
   outlook?: BattleOutlookDto | null
 }
+
+/**
+ * 帯電の履歴 1 件。kind: rain（雷雨）/ relic（避雷針）/ store（元の蓄電）/ inscribedStore（刻印の蓄電）/
+ * discharge（放電、amount は負）/ clear（絶縁テープ、負）/ insufficient（放電不足、amount は不足数）/
+ * inscribe（刻んだ枚数）/ lightning（防御前の落雷値。帯電は減らない）。charge は処理後の所持数。
+ */
+export type ChargeEventDto = { sequence: number; turn: number; actorId: string; kind: string; amount: number; charge: number }
 
 /** 戦闘の判断支援の値（Core が、本番の解決と同じ計算で求める。画面では計算しない。読むのは v2/battle/outlook.ts）。 */
 export type BattleOutlookDto = {
@@ -865,6 +902,7 @@ export type BattleParticipantDto = {
   wildUsedInCurrentCombo: boolean
   usedCharacterSkillIdsThisTurn: string[]
   characterSkillUsesThisTurn: Record<string, number>
+  /** 戦技・奥義が使えない理由（'tactical' / 'ultimate' → 「あと2ターン」「エナジーがあと1足りない」など。使える物は入れない）。 */
   skillRestrictions?: Record<string, string> | null
   cardUsesThisTurn: Record<string, number>
   cardUseLockedThisTurn: boolean
@@ -992,6 +1030,8 @@ export type BattleReplayEffectDto = {
   blockedAmount?: number | null
   hitIndex?: number | null
   hitLanded?: boolean | null
+  /** ダメージの種類。届かない時は、由来（causeChain・source）から落雷だけを見分ける。 */
+  damageType?: string | null
   classTraitNotice?: string | null
   blockImpact?: BlockImpactDto | null
   cardDefinitionId?: string | null
@@ -1072,13 +1112,15 @@ export type EnemyCatalogEntryDto = {
   patterns?: string[]
   /** この敵が出る遭遇（編成）の ID。結果の画面で、倒れた遭遇から相手の名前を引く（2026-12-30〜）。 */
   encounters?: string[]
+  /** 帯電を使う敵（図鑑に稲妻の印を付ける）。 */
+  usesCharge?: boolean
   /** ポジション（通常の弱・通常の強・強敵・ボス）。 */
   tier?: EnemyTier
   /** 図鑑用のキャラクター説明。 */
   description?: string | null
-  /** 敵の戦技・奥義（未設定は null）。 */
-  usesCharge?: boolean
+  /** 味方にした時の差分（「味方の時」に続ける文。無ければ null）。 */
   allyDifference?: string | null
+  /** 敵の戦技・奥義（未設定は null）。 */
   tacticalSkill?: EnemySkillDto | null
   ultimateSkill?: EnemySkillDto | null
 }

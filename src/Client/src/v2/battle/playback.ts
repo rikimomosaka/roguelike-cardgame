@@ -10,6 +10,7 @@ import {
   type AnimatedBlockState, type GuardResult,
 } from '../../screens/battleScreen/attackAnimation'
 import { statusAudioCue } from '../../screens/battleScreen/battleAudioCues'
+import { chargeEventsBetween, isLightning } from '../../screens/battleScreen/chargeEvents'
 import { resolveFeedbackStatusId } from '../../screens/battleScreen/statusFeedback'
 import { parseAddCardNote, type CardSpawnPile } from '../../screens/battleScreen/cardSpawnPlan'
 import { STATUS_DEFS } from '../../components/CardDesc'
@@ -28,6 +29,8 @@ export type Change =
   | { kind: 'spendBlock'; actorId: string; amount: number }
   | { kind: 'status'; actorId: string; statusId: string; delta: number; removed: boolean }
   | { kind: 'phase'; actorId: string; phase: 'none' | 'calm' | 'motion' }
+  /** 帯電の増減（状態ではないので、statuses には入れない）。 */
+  | { kind: 'charge'; actorId: string; delta: number }
   /** 頭上の予告を、最終状態の物に替える（予約が増えた時）。 */
   | { kind: 'intent'; actorId: string }
   /** 頭上の予告を消す（その行動を始めた時）。 */
@@ -97,6 +100,8 @@ function changeActor(actor: CombatActorDto, change: Change, final: BattleStateDt
     }
     case 'phase':
       return refreshBlock({ ...actor, phase: change.phase }, blockStateOf(actor))
+    case 'charge':
+      return { ...actor, charge: Math.max(0, (actor.charge ?? 0) + change.delta) }
     case 'intent':
       return { ...actor, intent: findActor(final, actor.instanceId)?.intent ?? actor.intent }
     case 'clearIntent':
@@ -181,7 +186,7 @@ export function commandBaseline(shown: BattleStateDto, final: BattleStateDto): B
 // ---------------------------------------------------------------- 拍
 
 /** guard = アタックをブロックで全部防いだ（GUARD）、justGuard = ちょうど同じ量のブロックで防いだ（JUST GUARD と、増えたゲージ）。 */
-export type FloatTone = 'damage' | 'poison' | 'burn' | 'block' | 'guard' | 'justGuard' | 'heal' | 'buff' | 'debuff' | 'attack' | 'fail' | 'trait'
+export type FloatTone = 'damage' | 'poison' | 'burn' | 'block' | 'guard' | 'justGuard' | 'heal' | 'buff' | 'debuff' | 'attack' | 'fail' | 'trait' | 'charge'
 export type FloatSpec = { actorId: string; tone: FloatTone; text: string; statusId?: string }
 
 /**
@@ -237,6 +242,10 @@ export type Beat = {
   sprung?: string
   /** 使った人の頭の上に出す字（ルームのほかの人の、技の名前）。 */
   say?: string
+  /** 蓄電で、縁に稲妻が走る札（手札の個体の番号）。 */
+  sparks?: string
+  /** 落雷が落ちた側（敵への落雷と、味方への落雷は、別の拍にする）。 */
+  thunder?: 'Ally' | 'Enemy'
 }
 
 const MS = {
@@ -246,6 +255,8 @@ const MS = {
   relicFly: 190, relicStep: 280,
   /** 主人公ごとの反応がある特性と、吸い取った光が飛び始めるまで・着くまで。 */
   trait: 240, drainStart: 60, drainFly: 230, drain: 350,
+  /** 蓄電 1 つぶん。続くほど短くして、手札が全部蓄電でも、全部で 0.7 秒ほどに収める（数字は、重なって別々に出る）。 */
+  charge: 150, chargeLeast: 50, thunder: 460, thunderFall: 120,
 } as const
 
 /** 主人公ごとの反応（heroSigns.ts）がある特性の音。 */
@@ -340,6 +351,19 @@ function echoAims(steps: readonly BattleEventStepDto[], from: number, casterId: 
 
 export function buildBeats(steps: readonly BattleEventStepDto[], context: BeatContext): Beat[] {
   const { before, after, cardInfo } = context
+  // 帯電の増減は出来事では届かず、状態の chargeEvents に溜まる。前の状態との差分から表示だけの出来事を作って差し込む
+  // （chargeEvents.ts。既に出来事で入っている時は、二重にしない）。置く場所は近似: ターンの解決ではターン開始の直後、
+  // 自分の行動では札を使った直後、それ以外は最後。敵の放電・刻印は予約時に払い済みなので、ターン開始で見せるのが実態に合う。
+  if (!steps.some(step => step.event.kind.startsWith('Charge'))) {
+    const made = chargeEventsBetween(before, after)
+    if (made.length > 0) {
+      const at = steps.findIndex(step => step.event.kind === 'TurnStart' || step.event.kind === 'ResolutionStarted')
+      const played = steps.map(step => step.event.kind).lastIndexOf('PlayCard')
+      const cut = at >= 0 ? at + 1 : played >= 0 ? played + 1 : steps.length
+      steps = [...steps.slice(0, cut),
+        ...made.map(event => ({ event, snapshotAfter: after })), ...steps.slice(cut)]
+    }
+  }
   const beats: Beat[] = []
   const isEnemy = (id: string | null | undefined) => !!id
     && (before.enemies.some(actor => actor.instanceId === id) || after.enemies.some(actor => actor.instanceId === id))
@@ -350,6 +374,8 @@ export function buildBeats(steps: readonly BattleEventStepDto[], context: BeatCo
   let strike = 0
   /** 残光で動いている人（その人の、この後の攻撃は残光の攻撃）。 */
   let echoing = context.echoing
+  /** 続けて起きた蓄電の数（拍をだんだん短くする）。 */
+  let charged = 0
   /** 最後の一撃で HP が減った相手と、今、その分を吸い取って回復している相手。 */
   let wounded: string[] = []
   let drain: string[] | undefined
@@ -369,6 +395,13 @@ export function buildBeats(steps: readonly BattleEventStepDto[], context: BeatCo
     if (relic) beat.relics = [relic]
     if (drain) beat.drain = drain
     return beat
+  }
+  /** 落雷: 同じ側の全員へ、同時に落ちる。敵への分が見終わってから、味方へ落ちる。 */
+  const thunder = (targetId: string): Beat => {
+    const side = isEnemy(targetId) ? 'Enemy' : 'Ally'
+    const last = beats.at(-1)
+    if (last?.thunder === side && last.hits.every(hit => hit.actorId !== targetId)) return last
+    return push({ ...blank('effect', MS.thunder, MS.thunderFall), thunder: side, startCues: ['shatter'] })
   }
   const addCue = (beat: Beat, cue: KvCue | null) => { if (cue && !beat.cues.includes(cue)) beat.cues.push(cue) }
   const addRelic = (beat: Beat, relicId: string) => { beat.relics = [...beat.relics ?? [], relicId] }
@@ -398,6 +431,7 @@ export function buildBeats(steps: readonly BattleEventStepDto[], context: BeatCo
     const target = event.targetInstanceId ?? event.casterInstanceId ?? undefined
     const amount = event.amount ?? 0
     if (event.kind !== 'Heal') drain = undefined
+    if (event.kind !== 'ChargeGained' && event.kind !== 'Draw') charged = 0
 
     if (!enemyBannerShown && (event.kind === 'EnemyCardAction' || event.kind === 'AttackFire') && isEnemy(event.casterInstanceId)) {
       enemyBannerShown = true
@@ -581,7 +615,8 @@ export function buildBeats(steps: readonly BattleEventStepDto[], context: BeatCo
         const blocked = Math.max(0, event.blockImpact?.consumed ?? event.blockedAmount ?? 0)
         const poison = event.kind === 'PoisonTick' || event.damageType === 'Poison'
         const burn = event.note === 'burn'
-        const beat = effect(event, target, poison || burn ? MS.poison : MS.effect)
+        const bolt = isLightning(event)
+        const beat = bolt ? thunder(target) : effect(event, target, poison || burn ? MS.poison : MS.effect)
         beat.hits.push({ actorId: target, damage: loss, blocked })
         if (loss > 0) {
           beat.changes.push({ kind: 'hp', actorId: target, delta: -loss })
@@ -589,7 +624,7 @@ export function buildBeats(steps: readonly BattleEventStepDto[], context: BeatCo
           addCue(beat, poison ? 'poison' : 'hit')
         }
         if (blocked > 0) {
-          if (event.damageType === 'Attack' || event.damageType === 'Reflected') beat.changes.push({ kind: 'spendBlock', actorId: target, amount: blocked })
+          if (event.damageType === 'Attack' || event.damageType === 'Reflected' || bolt) beat.changes.push({ kind: 'spendBlock', actorId: target, amount: blocked })
           beat.floats.push({ actorId: target, tone: 'block', text: `盾 −${blocked}` })
           addCue(beat, 'blocked')
         }
@@ -635,6 +670,35 @@ export function buildBeats(steps: readonly BattleEventStepDto[], context: BeatCo
         if (id) beat.changes.push({ kind: 'status', actorId: target, statusId: id, delta: amount, removed })
         beat.floats.push(statusFloat(target, event.note, amount, removed))
         addCue(beat, statusCue(event.note, amount, removed))
+        break
+      }
+      case 'ChargeGained': {
+        if (!target || amount <= 0) break
+        // 場（雷雨）の分は、全員に同時に付く。札の蓄電は 1 つずつ（刻印の分も、元の分と別に「+1」と出す。まとめて「+2」にしない）。
+        const field = event.source?.kind === 'Field'
+        const first = charged === 0
+        const beat = field ? effect(event, target, MS.effect)
+          : push({ ...blank('effect', Math.max(MS.chargeLeast, MS.charge - 20 * charged++)), casterId: event.casterInstanceId ?? target, sparks: event.source?.instanceId ?? undefined })
+        beat.changes.push({ kind: 'charge', actorId: target, delta: amount })
+        beat.floats.push({ actorId: target, tone: 'charge', text: `+${amount}` })
+        // 続けて増える時は、最初の 1 つだけ鳴らす。
+        if (first) addCue(beat, 'energy')
+        break
+      }
+      case 'ChargeSpent': {
+        // 足りずに不発だった放電（amount = 0）は、戦場には何も出さない。記録にだけ残す（chronicle.ts）。
+        if (!target || amount <= 0) break
+        const beat = effect(event, target, MS.quick)
+        beat.changes.push({ kind: 'charge', actorId: target, delta: -amount })
+        beat.floats.push({ actorId: target, tone: 'charge', text: `−${amount}` })
+        break
+      }
+      case 'ChargeEngraved': {
+        const owner = event.casterInstanceId ?? target
+        if (!owner || amount <= 0) break
+        const beat = effect(event, owner)
+        beat.floats.push({ actorId: owner, tone: 'charge', text: `蓄電を刻印 ×${amount}` })
+        addCue(beat, 'seal')
         break
       }
       case 'PhaseChanged': {

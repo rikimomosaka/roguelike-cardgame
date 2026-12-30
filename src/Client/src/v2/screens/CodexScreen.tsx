@@ -11,6 +11,7 @@ import { useCardCatalog } from '../../hooks/useCardCatalog'
 import { useBackKey } from '../ui/useBackKey'
 import { usePlace } from '../world/world'
 import { CardsPage } from './codex/CardsPage'
+import { withKyoshokuIds, withKyoshokuMet } from '../../presentation/kyoshokuFoes'
 import { CODEX_TABS, codexCards, tallyOf, type CodexTab } from './codex/codexModel'
 import { FoePage } from './codex/FoePage'
 import { GoodsPage } from './codex/GoodsPage'
@@ -51,7 +52,11 @@ export function CodexScreen({ onBack }: { onBack: () => void }) {
   const cards = useMemo(
     () => (bestiary ? codexCards(bestiary.allKnownCardBaseIds, bestiary.discoveredCardBaseIds, catalog, names, bestiary.playerCharacters) : []),
     [bestiary, catalog, names])
-  const tally = useMemo(() => (bestiary ? tallyOf(bestiary, cards) : {}), [bestiary, cards])
+  const tally = useMemo(() => (bestiary ? tallyOf({
+    ...bestiary,
+    allKnownEnemyIds: [...withKyoshokuIds(bestiary.allKnownEnemyIds)],
+    encounteredEnemyIds: [...withKyoshokuMet(bestiary.encounteredEnemyIds, bestiary.allKnownEnemyIds)],
+  }, cards) : {}), [bestiary, cards])
   const whole = Object.values(tally).reduce((sum, entry) => ({ known: sum.known + entry.known, total: sum.total + entry.total }), { known: 0, total: 0 })
   const ratio = whole.total > 0 ? whole.known / whole.total : 0
 

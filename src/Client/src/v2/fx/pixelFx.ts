@@ -396,6 +396,48 @@ export class PixelFx {
     })
   }
 
+  /**
+   * 稲妻: 折れ曲がった細い線が、2 点の間を走る。形は 3 こまごとに打ち直し（ちらつく）、最後は途切れながら消える。
+   * 面を光らせないので、閃光を止めている時も出してよい。branches = 途中で分かれる枝の数。
+   */
+  bolt(from: Point, to: Point, { tone = 'teal' as Tone, thick = 2, sway = 14, branches = 1, life = 200, delay = 0 } = {}) {
+    const d = this.dot
+    const colors = TONE[tone]
+    const length = Math.hypot(to.x - from.x, to.y - from.y)
+    const joints = Math.max(3, Math.round(length / 22))
+    const [nx, ny] = length === 0 ? [0, 0] : [-(to.y - from.y) / length, (to.x - from.x) / length]
+    const jag = () => Array.from({ length: joints + 1 }, (_, i) => {
+      const off = i === 0 || i === joints ? 0 : random(-1, 1) * sway
+      return { x: (from.x + (to.x - from.x) * i / joints + nx * off) / d, y: (from.y + (to.y - from.y) * i / joints + ny * off) / d }
+    })
+    let path = jag()
+    let forks: { at: number; x: number; y: number }[] = []
+    let drawn = -1
+    const line = (field: Field, a: Point, b: Point, size: number, color: number) => {
+      const steps = Math.max(1, Math.ceil(Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y))))
+      for (let i = 0; i <= steps; i++) speck(field, a.x + (b.x - a.x) * i / steps, a.y + (b.y - a.y) * i / steps, size, color)
+    }
+    this.add({ life, delay }, (field, t, ms) => {
+      const shape = Math.floor(ms / (FRAME_MS * 3))
+      if (shape !== drawn) {
+        drawn = shape
+        path = jag()
+        forks = Array.from({ length: branches }, () => ({ at: Math.floor(random(1, joints)), x: random(-1, 1) * sway * 2 / d, y: random(0.4, 1.4) * sway * 1.6 / d }))
+      }
+      const reach = Math.min(1, t * 5)
+      const last = Math.max(1, Math.ceil(joints * reach))
+      for (let i = 0; i < last; i++) {
+        if (t > 0.62 && Math.random() < (t - 0.62) * 2.2) continue
+        line(field, path[i], path[i + 1], thick + 2, colors[2])
+      }
+      for (let i = 0; i < last; i++) if (t < 0.8) line(field, path[i], path[i + 1], thick, colors[0])
+      for (const fork of forks) {
+        const root = path[fork.at]
+        if (root && fork.at < last && t < 0.6) line(field, root, { x: root.x + fork.x, y: root.y + fork.y }, Math.max(1, thick - 1), colors[1])
+      }
+    })
+  }
+
   /** 印が列になって、弧を描いて走る。前の印から順に着いて、着いた所で消える（最後の 1 つが着くまでが life）。 */
   stream(from: Point, to: Point, { mark = 'mote' as Mark, tone = 'crystal' as Tone, count = 6, arc = -50, life = 340, delay = 0, scale = 2 } = {}) {
     const d = this.dot

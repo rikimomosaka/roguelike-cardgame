@@ -6,10 +6,11 @@
 import type { BattleCardInstanceDto, BattleEventDto, BattleReplayEntryDto, BattleStateDto, CombatActorDto, CombatSourceDto } from '../../api/types'
 import { replayEntryToActionResponse } from '../../screens/battleScreen/participantPresentation'
 import { resolveFeedbackStatusId } from '../../screens/battleScreen/statusFeedback'
+import { chargeEventsBetween, chargeSequenceOf, isLightning } from '../../screens/battleScreen/chargeEvents'
 
 // ---------------------------------------------------------------- 形
 
-export type CauseKind = 'card' | 'relic' | 'power' | 'potion' | 'status' | 'skill' | 'trait'
+export type CauseKind = 'card' | 'relic' | 'power' | 'potion' | 'status' | 'skill' | 'trait' | 'field'
 /** 出来事の元になった物。 */
 export type Cause = {
   kind: CauseKind
@@ -21,7 +22,7 @@ export type Cause = {
   actorId: string | null
 }
 
-export type Way = 'attack' | 'reflect' | 'poison' | 'burn' | 'self'
+export type Way = 'attack' | 'reflect' | 'poison' | 'burn' | 'self' | 'lightning'
 export type What =
   /** power = 攻撃した側の数、covered = 護衛が代わりに受けた数、guarded = 自分のブロックで防いだ数、dealt = その後に当たった数、lost = 実際に減った HP。 */
   | { kind: 'hit'; just?: boolean; preserved?:boolean; way: Way; power: number | null; covered: number; guarded: number; dealt: number; lost: number; down: boolean }
@@ -32,6 +33,12 @@ export type What =
   /** left = 変わった後の数。 */
   | { kind: 'gauge'; amount: number; left: number | null }
   | { kind: 'status'; id: string; amount: number }
+  /** 帯電が増えた。engraved = 刻印の蓄電（元の蓄電とは別の 1 行）、order = 何番目か（同じ行にまとめないための番号）。 */
+  | { kind: 'charge'; amount: number; engraved: boolean; field: boolean; order: number }
+  /** 放電で払った。short = 足りずに不発だった数（払っていない）。 */
+  | { kind: 'discharge'; amount: number; short: number; cleared?: boolean }
+  /** 自分の札に蓄電を刻んだ枚数。 */
+  | { kind: 'engrave'; amount: number }
 
 /** 戦いの始まり・カードを使っている間・ターンの終わり・次のターンの始まり。 */
 export type Phase = 'start' | 'plan' | 'end' | 'next'
@@ -62,7 +69,7 @@ export type TurnRecord = {
 // ---------------------------------------------------------------- 由来を読む
 
 const CAUSE: Readonly<Record<string, CauseKind>> = {
-  CardEffect: 'card', PowerEffect: 'power', RelicEffect: 'relic', PotionEffect: 'potion', Status: 'status', CharacterSkill: 'skill', CharacterTrait: 'trait',
+  CardEffect: 'card', PowerEffect: 'power', RelicEffect: 'relic', PotionEffect: 'potion', Status: 'status', CharacterSkill: 'skill', CharacterTrait: 'trait', Field: 'field',
 }
 /** 書き付けが、効き目の名前そのものになっている回復。 */
 const HEALERS = new Set(['regeneration', 'revive'])
@@ -105,7 +112,7 @@ function whatOf(event: BattleEventDto, power: number | null, covered: number): W
     case 'DealDamage':
     case 'PoisonTick':
       return {
-        kind: 'hit', way: event.kind === 'PoisonTick' ? 'poison' : WAYS[event.note ?? ''] ?? 'attack', power, covered,
+        kind: 'hit', way: event.kind === 'PoisonTick' ? 'poison' : isLightning(event) ? 'lightning' : WAYS[event.note ?? ''] ?? 'attack', power, covered,
         ...guard, guarded: impact?absorbed:event.blockedAmount ?? 0, dealt: amount, lost: event.actualHpLoss ?? amount, down: false,
       }
     case 'CoverBlockSpent': return absorbed > 0 ? { kind: 'cover', amount:absorbed,...guard } : null
@@ -120,6 +127,14 @@ function whatOf(event: BattleEventDto, power: number | null, covered: number): W
       const id = resolveFeedbackStatusId(event.note?.split(';', 1)[0])
       return id && amount !== 0 ? { kind: 'status', id, amount } : null
     }
+    case 'ChargeGained': return amount > 0 ? { kind: 'charge', amount, engraved: /(?:^|;)engraved(?:;|$)/.test(event.note ?? ''), field: event.source?.kind === 'Field', order: event.order } : null
+    case 'ChargeSpent': {
+      const short = Number(/(?:^|;)short:(\d+)/.exec(event.note ?? '')?.[1] ?? 0)
+      return amount > 0 || short > 0
+        ? { kind: 'discharge', amount, short: amount > 0 ? 0 : short, ...(event.note === 'clear' ? { cleared: true } : {}) }
+        : null
+    }
+    case 'ChargeEngraved': return amount > 0 ? { kind: 'engrave', amount } : null
     default: return null
   }
 }
@@ -245,6 +260,8 @@ export class Diary {
   private cast: Record<string, Cast> = {}
   private upgraded = new Set<string>()
   private gap: Gap | null = null
+  /** 記録済みの帯電履歴の通し番号（chargeEvents の差分を取るため）。 */
+  private chargeSequence = -1
 
   /** 新しいターン（か、戦いの始まり・途中からの続き）を書き始める。 */
   begin(state: BattleStateDto, gap: Gap | null = null, opening: readonly BattleEventDto[] = []) {
@@ -254,12 +271,22 @@ export class Diary {
     this.cast = {}
     this.upgraded = new Set()
     this.gap = gap
+    this.chargeSequence = chargeSequenceOf(state)
     this.meet(state)
   }
 
   write(events: readonly BattleEventDto[], ...states: readonly BattleStateDto[]) {
     this.events.push(...events)
-    states.forEach(state => this.meet(state))
+    // 帯電の増減は出来事で届かないので、状態の履歴の差分を表示だけの出来事にして足す（既に入っている時は二重にしない）。
+    const already = events.some(event => event.kind.startsWith('Charge'))
+    for (const state of states) {
+      if (!already) {
+        const before = { ...state, chargeEvents: (state.chargeEvents ?? []).filter(one => one.sequence <= this.chargeSequence) }
+        this.events.push(...chargeEventsBetween(before, state))
+      }
+      this.chargeSequence = Math.max(this.chargeSequence, chargeSequenceOf(state))
+      this.meet(state)
+    }
   }
 
   /** ターンが解決した。after は、次のターンの始まり。 */

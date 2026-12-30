@@ -142,6 +142,7 @@ html[data-ui='v2'][data-compact] .kv-cardsbook__search.kv-input { height: 52px; 
 html[data-ui='v2'][data-compact] .kv-cardsbook__riders > .kv-bandslot { --kv-face: 46px; width: 52px; height: 52px; }
 html[data-ui='v2'][data-compact] .kv-finder > .kv-input { height: 52px; }
 html[data-ui='v2'][data-compact] .kv-finder .kv-toggle > button { min-height: 52px; padding: 2px 8px 4px; }
+html[data-ui='v2'][data-compact] .kv-finder__layers.kv-toggle > button { padding-inline: 2px; }
 
 /* ---------------------------------------------------------- 上の帯 */
 

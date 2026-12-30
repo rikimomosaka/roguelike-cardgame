@@ -17,6 +17,7 @@ import { MagicCircle } from '../fx/MagicCircle'
 import { useCountUp, usePressQuietTip } from '../ui/kvHooks'
 import { PixelNumber } from '../ui/PixelNumber'
 import { statusRef } from './battleModel'
+import { chargeLabel, chargeTip, sameCharge, strikeSpan, type ChargeTag } from './charge'
 import { CANVAS, dashFrames, framesOf, useBodyMotion, type Side } from './bodyMotion'
 import { sameBadge, type CoverBadge } from './cover'
 import { CoverMark } from './CoverMarks'
@@ -26,7 +27,7 @@ import { rowsUsed } from './floats'
 import { anchorsOf, SPRITE, SPRITE_FOOT } from './heads'
 import { PhaseMark } from './PhaseMark'
 import { outlookLabel, outlookMarks, outlookTip, reservedLossLabel, reservedLossTip, sameFoeOutlook, sameOutlook, trendLine, type FoeOutlook, type Outlook } from './outlook'
-import { checkDrop, checkLine, HEAD_BAR, INTENT_LINE, lifeLook, LIFE_LINE, planFit, statusFit, type Place } from './places'
+import { chargeSpot, checkDrop, checkLine, HEAD_BAR, INTENT_LINE, lifeLook, LIFE_LINE, planFit, statusFit, type ChargeSpot, type Place } from './places'
 import { Ghost, Sprite, Swarmed } from './Sprite'
 
 type Props = {
@@ -65,6 +66,8 @@ type Props = {
   coverQuiet?: boolean
   /** このターンに受けるアタックの見立て（操作している主人公だけ。体力の棒の右上に出す。決まりは outlook.ts）。 */
   outlook?: Outlook | null
+  /** 帯電の札と、落雷の見込み（帯電が無く、雷雨でもない時は null。決まりは charge.ts）。状態の印とは別。 */
+  charge?: ChargeTag | null
   /** 敵の印（予約したアタックで倒せる・予告が補正で増えている／減っている。サーバーの見立てがある時だけ。決まりは outlook.ts）。 */
   foe?: FoeOutlook | null
   /** 押すと選べる時だけ渡す（毎回同じ関数にして、描き直しを減らす）。 */
@@ -107,17 +110,21 @@ function IntentTag({ intent, side, phase, trend = null }: { intent: IntentDemo; 
             <img className="kv-icon" src={intentIcon(SCOPE_ICON[segment.scope])} alt="" draggable={false} />
             <PixelNumber key={segment.total} value={segment.total} tone={PLAN_TONE[side][phase ?? 'none']} />
             {segment.hits > 1 && <small>{segment.hits}回</small>}
+            {index === 0 && (intent.attack?.discharge ?? 0) > 0 && <i className="kv-bolt kv-intent__bolt" aria-hidden="true" />}
             {index === 0 && trend?.trend && <i className="kv-intent__trend" data-trend={trend.trend} aria-hidden="true">{trend.trend === 'up' ? '▲' : '▼'}</i>}
           </span>
         ))}
       </span>
     )
   }
+  // 蓄電の刻印は、「札＋稲妻」の印に「×N」を添える（札の枚数）。
+  const cards = intent.icon === intentIcon('engrave_charge')
   return (
     <span className="kv-intent" data-kind={intent.kind} {...tip} role="img" aria-label={`${intent.name}${intent.num ? ` ${intent.num}` : ''}`}>
       <span className="kv-intent__line">
         <img className="kv-icon" src={intent.icon} alt="" draggable={false} />
-        {intent.num !== undefined && <PixelNumber value={intent.num} />}
+        {cards && <small>×</small>}
+        {intent.num !== undefined && <PixelNumber value={intent.num} tone={cards ? 'charge' : undefined} />}
       </span>
     </span>
   )
@@ -138,11 +145,11 @@ function StatusChip({ buff, order }: { buff: BuffDemo; order: number }) {
 /**
  * 状態は、いつも 1 段に並べる（2 段目は手札の下に隠れる）。多い時は重ねて詰め、左の物ほど手前にして、数を隠さない。least = 隣が近くても使う幅。
  * 詰めても、そのキャラの幅に入らない時は、入る数だけ出して、右の端を「etc…」にする（押すと、全部の一覧が開く。決まりは places.ts の statusFit）。
- * lead = 先頭に並べるブロックの盾（奥の列のサモンが棒の上へ上げた物）。印と一緒に詰めて、段を増やさない（奥の列の 2 段目は、上の札に隠れる）。
+ * lead = 先頭に並べるブロックの盾と、帯電の札（奥の列のサモンが棒の上へ上げた物。leads = その数）。印と一緒に詰めて、段を増やさない（奥の列の 2 段目は、上の札に隠れる）。
  */
-function StatusRow({ buffs, room, least = 118, lead = null, name, onMore }: { buffs: readonly BuffDemo[]; room: number; least?: number; lead?: ReactNode; name: string; onMore?: () => void }) {
+function StatusRow({ buffs, room, least = 118, lead = null, leads = lead ? 1 : 0, name, onMore }: { buffs: readonly BuffDemo[]; room: number; least?: number; lead?: ReactNode; leads?: number; name: string; onMore?: () => void }) {
   const width = Math.min(244, Math.max(least, room - 4))
-  const fit = statusFit(buffs.length, width, lead ? 1 : 0)
+  const fit = statusFit(buffs.length, width, leads)
   const shown = fit.more > 0 ? buffs.slice(0, fit.shown) : buffs
   return (
     <div className="kv-actor__buffs" style={{ '--kv-step': `${fit.step}px` } as CSSProperties}>
@@ -165,6 +172,21 @@ function BlockBadge({ value, base, phase, raised, order }: { value: number; base
     <span className="kv-block" data-raised={raised ? 'true' : undefined} data-phase={base !== value ? phase : undefined} {...tip} role="img" aria-label={`ブロック ${value}`}
       style={order === undefined ? undefined : { zIndex: order }}>
       <PixelNumber key={value} value={value} />
+    </span>
+  )
+}
+
+/**
+ * 帯電の札（稲妻と数。青緑）。体力の棒の右の端 = 左の端のブロックの盾と対。奥の列の人は、棒の上の段で、盾の隣（spot = null）。
+ * 状態の印ではないので、印の列・状態の一覧には入れない。雷雨の間は、0 でも薄く出し、上に「落雷N」を添える（N は今の帯電）。
+ */
+function ChargeBadge({ tag, spot, cut = false }: { tag: ChargeTag; spot: ChargeSpot | null; cut?: boolean }) {
+  const tip = useTooltipTarget(useMemo(() => ({ ...chargeTip(tag), selfReference: { kind: 'keyword' as const, id: 'electricity' } }), [tag]))
+  return (
+    <span className="kv-charge" data-empty={tag.value === 0 ? 'true' : undefined} data-inline={spot ? undefined : 'true'} data-cut={cut ? 'true' : undefined} data-raised={spot?.raised ? 'true' : undefined} data-lethal={tag.lethal ? 'true' : undefined}
+      {...tip} role="img" aria-label={chargeLabel(tag)} style={spot ? { right: spot.raised ? -4 : -spot.out } : undefined}>
+      {tag.storm && <small className="kv-charge__strike">落雷{tag.value}</small>}
+      <span className="kv-charge__box"><i className="kv-bolt" /><PixelNumber key={tag.value} value={tag.value} tone="charge" /></span>
     </span>
   )
 }
@@ -213,23 +235,29 @@ function ReservedLoss({ loss, lethal }: { loss: number; lethal: boolean }) {
 }
 
 /** 体力の棒。数はいつも棒の真ん中（full = 「/最大値」まで。ブロックがある間は青）。shield = 棒に添えるブロックの盾（奥の列の人が上げた盾は、上の段に並ぶので来ない）。incoming = 受けるアタックの予告の合計。 */
-function Life({ demo, side, full, shield, incoming, onTrace }: { demo: CharacterDemo; side: Side; full: boolean; shield: ReactNode; incoming?: ReactNode; onTrace: (() => void) | null }) {
+function Life({ demo, side, full, shield, charge = null, spot = null, incoming, onTrace }: { demo: CharacterDemo; side: Side; full: boolean; shield: ReactNode; charge?: ChargeTag | null; spot?: ChargeSpot | null; incoming?: ReactNode; onTrace: (() => void) | null }) {
   // incoming には、敵の「HP-N」（予約したアタックで減る HP）も来る（どちらも、棒の右の端の上）。
   const shown = useCountUp(demo.hpCur, 300)
   const ratio = Math.max(0, Math.min(1, demo.hpCur / Math.max(1, demo.hpMax)))
   const low = ratio <= 0.3
   // ブロックがある間は、今の HP を青で出す（残りわずかの赤より先に、守られている事を伝える）。
   const tone = demo.blockValue > 0 ? 'crystal' : low ? 'ruby' : 'white'
+  const strike = charge && strikeSpan(charge, demo.hpCur, demo.hpMax)
   return (
-    <div className="kv-actor__life">
+    // 帯電の札が棒の上まで届く時（「落雷N」・上げた札）は、右の端の上の見立て（⚔・HP-N）を、札の幅だけ左へよける。
+    <div className="kv-actor__life" style={charge && spot && (charge.storm || spot.raised) ? { '--kv-tag-room': `${Math.max(spot.width, charge.storm ? 48 : 0) - (spot.raised ? 0 : spot.out - 4)}px` } as CSSProperties : undefined}>
       <div className="kv-hp" role="meter" aria-label="HP" aria-valuemin={0} aria-valuemax={demo.hpMax} aria-valuenow={demo.hpCur}
-        data-low={low ? 'true' : undefined} data-foe={side === 'Enemy' ? 'true' : undefined} style={{ '--kv-hp-ratio': ratio } as CSSProperties} />
+        data-low={low ? 'true' : undefined} data-foe={side === 'Enemy' ? 'true' : undefined} style={{ '--kv-hp-ratio': ratio } as CSSProperties}>
+        {/* 落雷で減る見込みの所（青緑の縞）。 */}
+        {strike && <i className="kv-hp__strike" data-lethal={charge?.lethal ? 'true' : undefined} style={{ left: `${strike.from * 100}%`, width: `${strike.width * 100}%` }} />}
+      </div>
       <span className="kv-actor__hp" data-tone={tone} aria-hidden="true">
         <PixelNumber value={shown} tone={tone} />
         {full && <small>/{demo.hpMax}</small>}
       </span>
       {onTrace && <TraceButton name={demo.charName ?? demo.name} onPress={onTrace} />}
       {shield}
+      {charge && spot && <ChargeBadge tag={charge} spot={spot} />}
       {incoming}
     </div>
   )
@@ -245,7 +273,7 @@ const intentLines = (intents: readonly IntentDemo[]): number => intents.length >
 
 /** 予告の中身が変わったか（変わった時だけ、幅を測り直す）。 */
 const planSign = (intents: readonly IntentDemo[], trend: FoeOutlook | null | undefined): string => intents.map(intent => intent.attack
-  ? toAttackIntentSummarySegments(intent.attack).map(segment => `${segment.scope}${segment.total}x${segment.hits}`).join('+')
+  ? toAttackIntentSummarySegments(intent.attack).map(segment => `${segment.scope}${segment.total}x${segment.hits}`).join('+') + (intent.attack.discharge ? '!' : '')
   : `${intent.kind}${intent.num ?? ''}`).join('|') + (trend?.trend ?? '')
 
 /**
@@ -327,10 +355,10 @@ function Frame({ children, place, ...data }: { children: ReactNode; place: Place
 
 /** 字の並びは毎回作り直されるので、中身で比べる（ほかの人の字が出るたびに、全員を描き直さない）。 */
 const sameWords = (a: readonly LiveFloat[], b: readonly LiveFloat[]) => a.length === b.length && a.every((item, index) => item === b[index])
-const same = (before: Props, after: Props) => sameWords(before.words, after.words) && sameBadge(before.cover, after.cover) && sameOutlook(before.outlook, after.outlook) && sameFoeOutlook(before.foe, after.foe)
-  && (Object.keys(after) as (keyof Props)[]).every(key => key === 'words' || key === 'cover' || key === 'outlook' || key === 'foe' || Object.is(before[key], after[key]))
+const same = (before: Props, after: Props) => sameWords(before.words, after.words) && sameBadge(before.cover, after.cover) && sameOutlook(before.outlook, after.outlook) && sameFoeOutlook(before.foe, after.foe) && sameCharge(before.charge, after.charge)
+  && (Object.keys(after) as (keyof Props)[]).every(key => key === 'words' || key === 'cover' || key === 'outlook' || key === 'foe' || key === 'charge' || Object.is(before[key], after[key]))
 
-export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, skipped, targeted, circled, aim, act, hit, dashTo, resting, plate, tint, led, action, words, cover, coverQuiet, outlook, foe, onPick, onTrace, onCheck, ceiling, watched = false, onStatuses }: Props) {
+export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, skipped, targeted, circled, aim, act, hit, dashTo, resting, plate, tint, led, action, words, cover, coverQuiet, outlook, charge = null, foe, onPick, onTrace, onCheck, ceiling, watched = false, onStatuses }: Props) {
   const { catalog: cards } = useCardCatalog()
   const { effectiveMotionLevel: level } = usePresentationSettings()
   // 出てきた時から倒れている（途中から続けた）キャラと、演出を省略した間に倒れたキャラは、崩れる動きを見せない（後からも）。
@@ -374,7 +402,11 @@ export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, sk
   // 奥の列の人（体力を頭の上に出す）が上げた盾は、棒のすぐ上の段で、状態の印の先頭に並べる（印と一緒に詰めて 1 段に収める）。
   const lined = above !== undefined && look.raised
   const shield = demo.blockValue > 0 && <BlockBadge value={demo.blockValue} base={demo.blockBase ?? demo.blockValue} phase={demo.phase} raised={look.raised} order={lined ? demo.buffs.length + 1 : undefined} />
-  const life = <Life demo={demo} side={side} full={look.full} shield={lined ? null : shield} incoming={outlook ? <IncomingTag outlook={outlook} block={demo.blockValue} /> : foe && foe.loss > 0 ? <ReservedLoss loss={foe.loss} lethal={foe.lethal} /> : null} onTrace={onTrace && (() => onTrace(id))} />
+  // 帯電の札も同じ: 手前の人は棒の右の端、奥の列の人は棒の上の段で、盾の隣（状態の印との間は、縦の線で区切る）。
+  const spot = useMemo(() => charge && above === undefined ? chargeSpot(place, demo.hpMax, charge.value) : null, [above, charge, demo.hpMax, place])
+  const tagged = charge !== null && above !== undefined
+  const head = (lined || tagged) && <>{lined && shield}{tagged && <ChargeBadge tag={charge} spot={null} cut={demo.buffs.length > 0} />}</>
+  const life = <Life demo={demo} side={side} full={look.full} shield={lined ? null : shield} charge={charge} spot={spot} incoming={outlook ? <IncomingTag outlook={outlook} block={demo.blockValue} /> : foe && foe.loss > 0 ? <ReservedLoss loss={foe.loss} lethal={foe.lethal} /> : null} onTrace={onTrace && (() => onTrace(id))} />
   const gone = dead && !lies
   const phaseName = demo.phase === 'calm' ? '静' : demo.phase === 'motion' ? '動' : null
   const label = `${demo.charName ?? demo.name} HP ${demo.hpCur}/${demo.hpMax}${phaseName ? ` 位相: ${phaseName}` : ''}`
@@ -392,7 +424,7 @@ export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, sk
     </div>
   )
   // 「行動確認」が上の帯（や、右上のターンの帯・上に並ぶ隊の札）の下へ入る時は、頭上の物をまとめて、体の上へ下げる（押せる所に出す）。
-  const row = intents.length > 0 || demo.buffs.length > 0 || lined
+  const row = intents.length > 0 || demo.buffs.length > 0 || lined || tagged
   const drop = onCheck ? checkDrop(place, ceiling ?? (place.roof ?? HEAD_BAR), intentLines(demo.intents ?? []), row) : 0
   const lowered = drop > 0 ? { ...place, headY: place.headY + drop, above: above === undefined ? undefined : above - drop } : place
 
@@ -448,9 +480,9 @@ export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, sk
               {row && (
                 <div className="kv-actor__line">
                   {/* 盾がある時は、盾と印を先に置いて 1 段目に残す（入りきらない予告のほうを上の段へ）。 */}
-                  {lined && <StatusRow buffs={demo.buffs} room={place.room} least={64} lead={shield} name={actorName} onMore={moreStatuses} />}
+                  {head && <StatusRow buffs={demo.buffs} room={place.room} least={64} lead={head} leads={Number(lined) + Number(tagged)} name={actorName} onMore={moreStatuses} />}
                   {plans}
-                  {!lined && demo.buffs.length > 0 && <StatusRow buffs={demo.buffs} room={place.room} least={64} name={actorName} onMore={moreStatuses} />}
+                  {!head && demo.buffs.length > 0 && <StatusRow buffs={demo.buffs} room={place.room} least={64} name={actorName} onMore={moreStatuses} />}
                 </div>
               )}
               {life}

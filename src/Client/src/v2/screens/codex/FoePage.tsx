@@ -7,7 +7,8 @@ import { CardArtOwnerProvider } from '../../../components/CardArtOwner'
 import { useCardCatalog } from '../../../hooks/useCardCatalog'
 import { useEnemyCatalog } from '../../../hooks/useEnemyCatalog'
 import { actorMetrics, actorSheet } from '../../../presentation/assets'
-import { foeSkillsOf } from '../../battle/foeSkills'
+import { usesCharge, withKyoshokuFoes, withKyoshokuIds, withKyoshokuMet } from '../../../presentation/kyoshokuFoes'
+import { foeSkillPage, foeSkillsOf } from '../../battle/foeSkills'
 import { Ability } from '../../ui/Ability'
 import { CardFace } from '../../ui/CardFace'
 import { DeckShelf } from '../../ui/DeckShelf'
@@ -34,9 +35,11 @@ const SKILL_SLOTS = [{ id: 'tactical', kind: '戦技' }, { id: 'ultimate', kind:
 const tierName = (tier: EnemyTier | null) => (tier ? TIER_NAME[tier] : UNKNOWN_TIER)
 
 export function FoePage({ bestiary }: { bestiary: BestiaryDto }) {
-  const { catalog } = useEnemyCatalog()
+  const { catalog: listed } = useEnemyCatalog()
+  // 虚飾の廃都の 22 体は、サーバーのカタログに載るまで、仮の項目で並べる（開発サーバーだけ。presentation/kyoshokuFoes.ts）。
+  const catalog = useMemo(() => withKyoshokuFoes(listed), [listed])
   const { catalog: cards, names } = useCardCatalog()
-  const whole = useMemo(() => foeShelves(bestiary.allKnownEnemyIds, bestiary.encounteredEnemyIds, catalog), [bestiary, catalog])
+  const whole = useMemo(() => foeShelves(withKyoshokuIds(bestiary.allKnownEnemyIds), withKyoshokuMet(bestiary.encounteredEnemyIds, bestiary.allKnownEnemyIds), catalog), [bestiary, catalog])
   const [picked, setPicked] = useState<string | null>(null)
   const [find, setFind] = useState(NO_FIND)
   const [layer, setLayer] = useState<FoeLayer | null>(null)
@@ -63,7 +66,7 @@ export function FoePage({ bestiary }: { bestiary: BestiaryDto }) {
       <nav className="kv-win kv-rack" aria-label="エネミー">
         <Finder label="エネミー" find={find} onChange={setFind}>
           {layers.length > 0 && (
-            <div className="kv-toggle" role="group" aria-label="層で絞る">
+            <div className="kv-toggle kv-finder__layers" role="group" aria-label="層で絞る">
               {layers.map(({ id, label }) => (
                 <button key={id} type="button" aria-pressed={layer === id} onClick={() => setLayer(layer === id ? null : id)}>{label}</button>
               ))}
@@ -99,9 +102,11 @@ export function FoePage({ bestiary }: { bestiary: BestiaryDto }) {
               <h2 className="kv-select__name">{enemy.name}</h2>
               <span className="kv-select__class">{layerNames(selected?.layers ?? [])}</span>
               {enemy.tier && <span className="kv-chip" data-tier={enemy.tier}>{TIER_NAME[enemy.tier]}</span>}
+              {usesCharge(enemy) && <span className="kv-chip kv-foe__charge" role="img" aria-label="帯電を使う" title="帯電を使う"><i className="kv-bolt" aria-hidden="true" />帯電</span>}
             </header>
             <p className="kv-select__desc">{enemy.description?.trim() || '説明はまだありません。'}</p>
-            <StatLine hp={enemy.hp} attack={enemy.attack} defense={enemy.defense} energy={enemy.energyPerTurn} draw={enemy.drawPerTurn} />
+            {enemy.allyDifference && <p className="kv-select__desc kv-foe__ally">味方の時：{enemy.allyDifference}</p>}
+            <StatLine hp={enemy.hp > 0 ? enemy.hp : undefined} attack={enemy.attack} defense={enemy.defense} energy={enemy.energyPerTurn} draw={enemy.drawPerTurn} />
             <CardArtOwnerProvider owner={enemy.imageId ? { kind: 'enemies', imageId: enemy.imageId } : null}>
               <div className="kv-foe__acts kv-scroll" key={enemy.id}>
                 {/* 行動デッキの上の 3 つの枠。どの相手でも、この順で必ず出す（設定が無い枠は「なし」）。 */}
@@ -117,7 +122,7 @@ export function FoePage({ bestiary }: { bestiary: BestiaryDto }) {
                     const skill = skills.find(one => one.id === id)
                     return (
                       <section key={id} className="kv-foe__slot" aria-label={kind}>
-                        <Ability kind={kind} name={skill?.name ?? NONE} cost={skill?.triggerText || undefined} text={skill?.description ?? ''} cardNames={names} empty={!skill} />
+                        <Ability kind={kind} name={skill?.name ?? NONE} cost={skill && foeSkillPage(skill).cost} text={skill ? foeSkillPage(skill).text : ''} cardNames={names} empty={!skill} />
                       </section>
                     )
                   })}

@@ -726,10 +726,20 @@ test('two queued card attacks display and resolve as two real browser hits', asy
     })
   }
 
-  const hpBefore = beforeResolution.enemies.reduce((sum, enemy) => sum + enemy.currentHp, 0)
-  const hpAfter = resolved.state.enemies.reduce((sum, enemy) => sum + enemy.currentHp, 0)
-  const actualHpLoss = cardDamage.reduce((sum, event) => sum + (event.actualHpLoss ?? 0), 0)
-  expect(hpBefore - hpAfter).toBe(actualHpLoss)
+  // 敵の HP は、こちらのアタック以外でも動く（敵の回復・毒など。出る敵は毎回違う）。
+  // 出来事を順に当てて、最後の HP と合うかを見る（上限で止まる回復・倒れた後の分も数える）。
+  const hp = new Map(beforeResolution.enemies.map(enemy => [enemy.instanceId, enemy.currentHp]))
+  const maxHp = new Map(beforeResolution.enemies.map(enemy => [enemy.instanceId, enemy.maxHp]))
+  for (const { event } of resolved.steps) {
+    const id = event.targetInstanceId
+    if (!id || !hp.has(id)) continue
+    if (event.kind === 'DealDamage' || event.kind === 'PoisonTick')
+      hp.set(id, Math.max(0, hp.get(id)! - (event.actualHpLoss ?? 0)))
+    else if (event.kind === 'Heal' && hp.get(id)! > 0)
+      hp.set(id, Math.min(maxHp.get(id)!, hp.get(id)! + (event.amount ?? 0)))
+  }
+  for (const enemy of resolved.state.enemies)
+    if (hp.has(enemy.instanceId)) expect(Math.max(0, enemy.currentHp)).toBe(hp.get(enemy.instanceId))
 
   // 攻撃の合計値だけでなく、2 回の踏み込みと A → B の別々のコマ列を確認する。
   await expect.poll(async () => (await read()).slides, { timeout: 20_000 }).toBe(2)

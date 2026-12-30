@@ -325,7 +325,7 @@ describe('敵の戦技・奥義', () => {
   it('戦場の頭上には出さない（届いていても、このターンに使う予約があっても）。「行動確認」のボタンだけが出る', async () => {
     for (const current of [battle({}, undefined), battle({}, null), battle({}, SKILLS), battle({ turn: 3 }, PLANNED)]) {
       await open({ current })
-      expect(all('.kv-foeskill, .kv-foeplan')).toHaveLength(0)
+      expect(all('.kv-checkboard')).toHaveLength(0)
       expect(all('.kv-actor[data-actor-id="e1"] .kv-actor__top > *').map(node => node.className)).toEqual(['kv-btn kv-btn--small kv-actor__check'])
       expect(checks()).toEqual(['スライムの行動確認'])
       cleanup()
@@ -336,24 +336,25 @@ describe('敵の戦技・奥義', () => {
     await open({ current: battle({}, SKILLS) })
     press('スライムの行動確認')
     await pass(50)
-    const rows = all('.kv-foeplan .kv-foeskill')
-    expect(rows.map(row => [row.dataset.skill, row.getAttribute('aria-label'), row.dataset.due ?? 'no', row.textContent])).toEqual([
-      ['tactical', '戦技「粘液の壁」 2/5', 'no', '戦技粘液の壁ゲージ 2/5'], ['ultimate', '奥義「大津波」 あと1ターン', 'no', '奥義大津波あと1ターン'],
+    const rows = all('.kv-checkboard .kv-checkrow')
+    expect(all('.kv-checkboard__head')[0].textContent).toBe('ゲージ 2/10')
+    expect(rows.map(row => [row.dataset.skill, row.getAttribute('aria-label'), row.dataset.tone, row.textContent])).toEqual([
+      ['tactical', '戦技「粘液の壁」 ゲージ 2/5', 'wait', '戦技粘液の壁ゲージ 2/5'], ['ultimate', '奥義「大津波」 あと1ターン', 'wait', '奥義大津波3ターンに1度あと1ターン'],
     ])
-    expect(all('.kv-actor .kv-foeskill')).toHaveLength(0)
+    expect(all('.kv-actor .kv-checkrow')).toHaveLength(0)
     // READY と AUTO の場所に出す（見ている間は、どちらも出ない）。
     expect(all('.kv-turnbox, .kv-auto, .kv-ready')).toHaveLength(0)
     press('スライムの行動確認を解除')
-    expect(all('.kv-foeskill, .kv-foeplan')).toHaveLength(0)
+    expect(all('.kv-checkboard')).toHaveLength(0)
   })
 
   it('planned（このターン予約済み）は「このターン」と強調し、印を付ける', async () => {
     await open({ current: battle({ turn: 3 }, PLANNED) })
     press('スライムの行動確認')
     await pass(50)
-    expect(all('.kv-foeskill').map(row => [row.getAttribute('aria-label'), row.dataset.due, row.dataset.planned, row.textContent])).toEqual([
-      ['戦技「粘液の壁」 このターン', 'true', 'true', '戦技粘液の壁このターン'],
-      ['奥義「大津波」 このターン', 'true', 'true', '奥義大津波このターン'],
+    expect(all('.kv-checkrow').map(row => [row.getAttribute('aria-label'), row.dataset.tone, row.textContent])).toEqual([
+      ['戦技「粘液の壁」 このターン', 'now', '戦技粘液の壁ゲージ5このターン'],
+      ['奥義「大津波」 このターン', 'now', '奥義大津波3ターンに1度このターン'],
     ])
     expect(all('.kv-skill')[0].textContent).toContain('粘液の壁')
   })
@@ -389,7 +390,7 @@ describe('敵の戦技・奥義', () => {
     await open({ current: battle({ targetEnemyIndex: 1 }, SKILLS) })
     press('コウモリの行動確認')
     await pass(50)
-    expect(all('.kv-foeskill, .kv-foeplan, .kv-skill, .kv-gauge')).toHaveLength(0)
+    expect(all('.kv-checkboard, .kv-skill, .kv-gauge')).toHaveLength(0)
     expect(screen.getByLabelText('エナジー 1/0')).toBeTruthy()
   })
 })
@@ -519,10 +520,22 @@ describe('手元の道具は、見ている人の物', () => {
     expect([kit(), look(), all('.kv-battle')[0].dataset.take, all('.kv-take')[0].dataset.desk]).toEqual(['foe', 'foe', 'ally', 'foe'])
     expect(hand()).toEqual(['f1', 'f2'])
     expect(screen.getByLabelText('エナジー 2/3')).toBeTruthy()
-    expect(all('.kv-packrow, .kv-gauge, .kv-skill, .kv-foeplan')).toHaveLength(0)
+    expect(all('.kv-packrow, .kv-gauge, .kv-skill, .kv-checkboard')).toHaveLength(0)
     press('解除')
     expect(look()).toBeUndefined()
     expect(kit()).not.toBe('foe')
+  })
+
+  it('ほかの主人公: 右下の一覧は、敵と同じ形で、その人のゲージと戦技・奥義', async () => {
+    await open({ current: withAlly(false) })
+    fireEvent.click(all('[data-actor-id="friend"] .kv-actor__check')[0])
+    await pass(20)
+    expect(all('.kv-checkboard__head')[0].textContent).toBe('ゲージ 6/10')
+    expect(all('.kv-checkrow').map(row => [row.dataset.skill, row.dataset.tone, row.getAttribute('aria-label')])).toEqual([
+      ['tactical', 'now', '戦技「瞬歩」 ゲージ 3/3'], ['ultimate', 'now', '奥義「残光乱舞」 ゲージ 6/6'],
+    ])
+    press('解除')
+    expect(all('.kv-checkboard')).toHaveLength(0)
   })
 
   it('ほかの主人公: その人の姿・エナジー・ゲージ・持ち物。敵へ切り替えると敵向けに替わり、解除で自分の姿へ戻る', async () => {
@@ -535,7 +548,8 @@ describe('手元の道具は、見ている人の物', () => {
     expect(screen.getByLabelText('エナジー 2/3')).toBeTruthy()
     expect(screen.getByRole('meter', { name: 'ゲージ' }).getAttribute('aria-valuenow')).toBe('6')
     expect(all('.kv-packrow')).toHaveLength(1)
-    expect(all('.kv-foeplan')).toHaveLength(0)
+    // このキャラの戦技・奥義は、図鑑（差し替え）に無いので、一覧も無い。
+    expect(all('.kv-checkboard')).toHaveLength(0)
     press('解除')
     expect([kit(), look()]).toEqual([mine, undefined])
     press('スライムの行動確認')
