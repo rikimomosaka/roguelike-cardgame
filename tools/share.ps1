@@ -70,6 +70,21 @@ $changes = git -C $Root status --porcelain
 if ($LASTEXITCODE -ne 0) { throw '作業ツリーを確認できません。' }
 if ($changes) { Write-Warning '作業ツリーに未コミットの変更があります。' }
 
+# --- 手動調整の件数（止めない。見えるようにするだけ） ---
+# 共有用のサーバーは git 管理外の data-local\dev-overrides を読む。版の印の後ろに「+件数」を付けて、
+# 友達の報告と、その時の数値を結び付けられるようにする。
+$overrideCounts = Get-ShareOverrideCounts (Join-Path $Root 'data-local\dev-overrides')
+$overrides = 0
+foreach ($count in $overrideCounts.Values) { $overrides += $count }
+if ($overrides -gt 0) {
+  $detail = ($overrideCounts.Keys | Sort-Object | ForEach-Object { "$_ $($overrideCounts[$_])" }) -join '・'
+  Write-Warning "手動調整（data-local\dev-overrides）が $overrides 件入っています（$detail）。この数値のまま公開します。"
+  Write-Host '  組込データへ取り込んでから公開する時は、ここで Ctrl+C で止めて、AGENTS.md の「カードと管理画面」の手順へ。' -ForegroundColor Yellow
+  Write-Host "  このまま続ける時は何もしなくてよいです。版の印の後ろに +$overrides が付きます。" -ForegroundColor Yellow
+} else {
+  Write-Host '手動調整（data-local\dev-overrides）: 0 件'
+}
+
 function Write-ShareRecord([string]$Mode) {
   $line = [ordered]@{
     startedAt = [DateTimeOffset]::Now.ToString('o')
@@ -77,6 +92,7 @@ function Write-ShareRecord([string]$Mode) {
     commit = $build.commit
     stamp = $build.stamp
     dirty = $build.dirty
+    overrides = $overrides
     dataDirectory = $DataDirectory
     worktree = $Root
     backup = $backup
@@ -93,10 +109,17 @@ if ($NoBuild) {
   if (-not $build.commit -or -not $build.stamp) { throw '版の記録が不正です。-NoBuild を外して実行してください。' }
   Write-Host "前回のビルドを使います（$($build.stamp)）。"
   if ($build.dirty) { Write-Warning 'このビルドには未コミットの変更が含まれます。' }
+  # 版の印はビルドの時に画面へ埋め込んだ物。手動調整は起動のたびに読むので、数が変わっていたら知らせる。
+  if ([int]$build.overrides -ne $overrides) {
+    Write-Warning "手動調整の件数が、ビルドした時（$([int]$build.overrides) 件）と今（$overrides 件）で違います。版の印は前のままです。合わせる時は -NoBuild を外してください。"
+  }
 } else {
   # 途中で失敗したビルドを以前の版として再利用しない。
   [IO.File]::Delete($BuildFile)
-  $build = @{ commit = $commit; stamp = "$(Get-Date -Format 'MM-dd') $commit"; dirty = [bool]$changes }
+  $build = @{
+    commit = $commit; stamp = (Get-ShareStamp (Get-Date -Format 'MM-dd') $commit $overrides)
+    dirty = [bool]$changes; overrides = $overrides
+  }
   $previousStamp = $env:RCG_BUILD_STAMP
   try {
     $env:RCG_BUILD_STAMP = $build.stamp

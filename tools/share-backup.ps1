@@ -17,6 +17,27 @@ function Test-SharePathOverlap([string]$Left, [string]$Right) {
          ($Right + '\').StartsWith($Left + '\', [StringComparison]::OrdinalIgnoreCase)
 }
 
+# 手動調整（data-local/dev-overrides。git 管理外）のファイルの数を、直下のフォルダーごとに数える（2026-12-30〜）。
+# 共有用のサーバーはこのフォルダーを読むので、公開版の数値は「コミット + その時の手動調整」になる。
+function Get-ShareOverrideCounts([string]$Directory) {
+  $counts = @{}
+  if (-not [IO.Directory]::Exists($Directory)) { return $counts }
+  $root = [IO.Path]::GetFullPath($Directory).TrimEnd('\')
+  foreach ($file in [IO.Directory]::EnumerateFiles($root, '*', [IO.SearchOption]::AllDirectories)) {
+    $relative = $file.Substring($root.Length + 1)
+    $slash = $relative.IndexOf('\')
+    $group = if ($slash -lt 0) { '(直下)' } else { $relative.Substring(0, $slash) }
+    $counts[$group] = 1 + [int]$counts[$group]
+  }
+  return $counts
+}
+
+# 版の印（例 `12-30 a1b2c3d`）。手動調整が入っている時は、後ろに「+件数」を付ける（例 `12-30 a1b2c3d+3`）。
+function Get-ShareStamp([string]$Date, [string]$Commit, [int]$Overrides) {
+  if ($Overrides -gt 0) { return "$Date $Commit+$Overrides" }
+  return "$Date $Commit"
+}
+
 function Assert-ShareTreeSafe([IO.DirectoryInfo]$Source) {
   # Windows PowerShell の再帰削除が古い控えの中のリンクをたどらないようにする。
   foreach ($item in $Source.GetFileSystemInfos()) {
