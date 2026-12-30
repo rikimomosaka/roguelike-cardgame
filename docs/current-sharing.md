@@ -205,7 +205,8 @@ npx vite preview --host <この PC の Tailscale の番地> --port 4173 --strict
 
 - スマホでは `http://<番地>:4173/` を開く。`--host 0.0.0.0` にはしない（同じ LAN の全員から見える）。止めるのは、その窓で Ctrl+C。
 - API は開発サーバー（5114）へ中継する。セーブもそちらに残る。
-- vite preview はローカルを含めて管理・旧開発・デバッグ API を 404 にする（`/api/v1/admin/*`、`/api/dev/*`、`/api/v1/debug/*`）。Share と Production では Server 側でも閉鎖する。
+- 通常の vite preview はローカルを含めて管理・旧開発・デバッグ API を 404 にする（`/api/v1/admin/*`、`/api/dev/*`、`/api/v1/debug/*`）。Share と Production では Server 側でも閉鎖する。
+- 自分のスマホで[層をスキップ](current-dev-guide.md)する場合だけ、ビルドと preview 起動の両方に `VITE_RCG_TUTORIAL_VOICE=1` を指定する。専用 preview は `POST /api/v1/debug/skip-act` だけを例外として Development サーバーへ中継する（共有トンネルは除く）。この変更の初回反映は preview の再起動が必要。公開時にはフラグを付けない。
 - 版を入れ替える時は、配っている `src/Client/dist` へ直接ビルドしない。別のフォルダーへビルドして確かめてから、新しいファイル、最後に `index.html` の順で写す。
   前の版のファイルは消さない（開いたままの画面が、前の名前のファイルを取りに来る）。`vite preview` はファイルを毎回読むので、再起動は要らない。
   `previewCache.ts`・`vite.config.ts` を変えた時だけ、再起動が要る。

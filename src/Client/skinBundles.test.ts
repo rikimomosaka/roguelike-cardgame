@@ -35,6 +35,7 @@ describe('the production build', () => {
   beforeAll(async () => {
     // Vitest の NODE_ENV=test だと DEV ガードが残り、配布しない編集画面の CSS まで数えてしまう。
     vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('VITE_RCG_TUTORIAL_VOICE', undefined)
     // 版の印（buildStamp.ts）。公開用のビルドと同じく、環境変数で渡す。
     vi.stubEnv('RCG_BUILD_STAMP', STAMP)
     const result = await build({ root, configFile: path.join(root, 'vite.config.ts'), logLevel: 'silent', build: { write: false } })
@@ -59,6 +60,10 @@ describe('the production build', () => {
     return [...names]
   }
   const text = (name: string) => String(styles.find(style => style.fileName === name)?.source)
+
+  it('leaves the development act skip button and endpoint out of both public skins', () => {
+    for (const chunk of chunks) expect(chunk.code).not.toMatch(/層をスキップ|skip-act/)
+  })
 
   it('excludes admin code and endpoints from both production skins', () => {
     for (const chunk of chunks)

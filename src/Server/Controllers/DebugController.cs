@@ -5,10 +5,12 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Hosting;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.History;
+using RoguelikeCardGame.Core.Map;
 using RoguelikeCardGame.Core.Run;
 using RoguelikeCardGame.Server.Abstractions;
 using RoguelikeCardGame.Server.Dtos;
 using RoguelikeCardGame.Server.Services;
+using RoguelikeCardGame.Server.Services.Rooms;
 
 namespace RoguelikeCardGame.Server.Controllers;
 
@@ -28,6 +30,43 @@ public sealed class DebugController : ControllerBase
         IHostEnvironment env, IAccountRepository a, ISaveRepository s,
         IHistoryRepository h, RunStartService rs, DataCatalog d, IBestiaryRepository b)
     { _env = env; _accounts = a; _saves = s; _history = h; _runStart = rs; _data = d; _bestiary = b; }
+
+    /// <summary>開発用。ボス戦・報酬・クリア記録を作らず、地図から次の層の出発点へ進む。</summary>
+    [HttpPost("skip-act")]
+    public async Task<IActionResult> SkipAct(CancellationToken ct)
+    {
+        if (!_env.IsDevelopment()) return NotFound();
+        if (!TryAcc(out var accountId, out var err)) return err!;
+        if (!await RunAccess.OwnerExistsAsync(HttpContext, _accounts, accountId, ct))
+            return Problem(statusCode: StatusCodes.Status404NotFound, title: "アカウントなし");
+
+        var state = await _saves.TryLoadAsync(accountId, ct);
+        if (state is null || state.Progress != RunProgress.InProgress)
+            return Problem(statusCode: StatusCodes.Status409Conflict, title: "進行中のランなし");
+        if (state.CurrentAct >= RunConstants.MaxAct)
+            return Problem(statusCode: StatusCodes.Status409Conflict, title: "最終層はスキップできません。");
+        if (state.ActiveBattle is not null)
+            return Problem(statusCode: StatusCodes.Status409Conflict, title: "戦闘中は層をスキップできません。");
+
+        // 地図へ一時的に戻っていても、誰かの報酬や選択が残っていれば捨てない。
+        var pending = RunPartyAccess.CaptureRootIntoHost(state).PartyMembers.FirstOrDefault(m =>
+            m.ActiveReward is not null || m.ActiveMerchant is not null || m.ActiveEvent is not null
+            || m.ActiveRestPending || m.ActiveActStartRelicChoice is not null || m.Backpack.NeedsSorting);
+        if (pending is not null)
+            return Problem(statusCode: StatusCodes.Status409Conflict,
+                title: $"場面の途中または持ち物の整理中のため、層をスキップできません（{pending.MemberId}）。");
+
+        RunState advanced;
+        DungeonMap map;
+        try { (advanced, map) = _runStart.AdvanceAct(state, _data); }
+        catch (InvalidOperationException ex)
+        { return Problem(statusCode: StatusCodes.Status409Conflict, title: ex.Message); }
+
+        await _saves.SaveAsync(accountId, advanced, ct);
+        if (RunAccess.Of(HttpContext) is { } access)
+            HttpContext.RequestServices.GetRequiredService<RoomService>().ClearDestinationVotes(access.Room.Code);
+        return Ok(RunSnapshotDtoMapper.From(advanced, map, _data));
+    }
 
     [HttpPost("damage")]
     public async Task<IActionResult> Damage([FromBody] DebugDamageRequestDto body, CancellationToken ct)

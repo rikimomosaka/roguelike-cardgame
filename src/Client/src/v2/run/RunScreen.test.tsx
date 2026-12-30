@@ -11,11 +11,13 @@ import { RunScreen } from './RunScreen'
 
 const { server, stand } = vi.hoisted(() => ({
   server: {
+    skipActForDebug: vi.fn(),
     getCurrentRun: vi.fn(), moveToNode: vi.fn(), abandonRun: vi.fn(), heartbeat: vi.fn(async () => undefined),
     buyFromMerchant: vi.fn(), discardAtMerchant: vi.fn(), leaveMerchant: vi.fn(), chooseEvent: vi.fn(), chooseEventRelic: vi.fn(), selectEventCards: vi.fn(),
   },
   stand: { potionsLoading: false, sound: { se: vi.fn(), bgm: vi.fn(), stop: vi.fn(), duck: vi.fn(), combo: vi.fn() } },
 }))
+vi.mock('../../api/debug', () => ({ skipActForDebug: server.skipActForDebug }))
 vi.mock('../../api/runs', async original => ({
   ...await original<typeof import('../../api/runs')>(),
   getCurrentRun: server.getCurrentRun, moveToNode: server.moveToNode, abandonRun: server.abandonRun, heartbeat: server.heartbeat,
@@ -97,6 +99,34 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
+})
+
+describe('層をスキップ（開発用）', () => {
+  const skip = '層をスキップ（開発用）'
+  it('出発前でも押せる。確認でやめた時は送らず、進めた時は返事の地図を開く', async () => {
+    const start = (currentAct: number) => trip('Enemy', { currentAct, currentNodeId: 1, visitedNodeIds: [] })
+    open(start(1))
+    await press(button(skip))
+    await press(button('やめる'))
+    expect(server.skipActForDebug).not.toHaveBeenCalled()
+    server.skipActForDebug.mockResolvedValueOnce(start(2)).mockResolvedValueOnce(start(3))
+    await press(button(skip))
+    await press(button('次の層へ進む'))
+    expect(server.skipActForDebug).toHaveBeenCalledExactlyOnceWith('alice')
+    expect(document.querySelector('.kv-map')).toHaveAttribute('data-act', '2')
+    await press(button(skip))
+    await press(button('次の層へ進む'))
+    expect(document.querySelector('.kv-map')).toHaveAttribute('data-act', '3')
+    expect(screen.queryByText(skip)).toBeNull()
+    expect(server.getCurrentRun).not.toHaveBeenCalled()
+  })
+
+  it('商人を開いている間も、地図を覗いている間も出さない', async () => {
+    open(trip('Merchant', { activeMerchant: { cards: [], relics: [], potions: [], discardSlotUsed: false, discardPrice: 500 } }))
+    expect(screen.queryByText(skip)).toBeNull()
+    await press(button('地図（第1層）'))
+    expect(screen.queryByText(skip)).toBeNull()
+  })
 })
 
 describe('上の帯の、主人公の顔', () => {
@@ -335,6 +365,13 @@ describe('イベント', () => {
     activeEvent: event({ chosenIndex: 0 }), relics: ['lens', 'ember'], deck: [{ id: 'jab', upgraded: false }, { id: 'ache', upgraded: false }] as RunStateDto['deck'],
   })
 
+  it('地図に戻ってもイベントが残っている間は開発用の層スキップを出さない', async () => {
+    open(after())
+    await press(button('地図に戻る'))
+    expect(document.querySelector('.kv-run')).not.toHaveAttribute('data-layer')
+    expect(screen.queryByText('層をスキップ（開発用）')).toBeNull()
+  })
+
   it('条件を満たさない選択肢は、わけを添えて選べなくする', async () => {
     open(before())
     const closed = button(/ゴールドを捧げる/)
@@ -399,6 +436,7 @@ describe('戦い・場面の途中で、地図を見る', () => {
     await press(map())
     expect(map()).toHaveAttribute('aria-pressed', 'true')
     expect(screenOf()).toHaveAttribute('data-peek', 'true')
+    expect(screen.queryByText('層をスキップ（開発用）')).toBeNull()
     expect(document.querySelector('[aria-current="location"]')).toHaveAttribute('data-node-id', '2')
     // 眺めるだけ。先のマスを押しても進まない。
     const ahead = button('戦闘（3段目・進める）')

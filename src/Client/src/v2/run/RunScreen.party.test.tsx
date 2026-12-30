@@ -313,6 +313,18 @@ describe('ルームの旅', () => {
     hub.now = { room: { code: '123456', phase: 'InRun', hostAccountId: 'aki', myMemberId: 'player:0', seats: [] }, connectionState: 'connected', pins: {}, strokes: [], subscribe, back, sendPin }
   })
 
+  it('開発用の層スキップは全員の場面が終わった時のホストだけに出す', () => {
+    const label = '層をスキップ（開発用）'
+    open(together([member(0), member(1, spoils())]))
+    expect(screen.queryByText(label)).toBeNull()
+    cleanup()
+    open(together([member(0), member(1)], { me: 1 }))
+    expect(screen.queryByText(label)).toBeNull()
+    cleanup()
+    open(together([member(0), member(1)]))
+    expect(button(label)).toBeEnabled()
+  })
+
   it('マスを押すと票になり、全員がそろうまでは歩かない。そろった知らせで取り直して、歩き出す', async () => {
     open(together([member(0), member(1)]))
     server.moveToNode.mockResolvedValue(together([member(0), member(1)], { votes: { 'player:0': 4 } }))

@@ -219,6 +219,18 @@ public sealed class RunStartService
         cache[seed] = map;
     }
 
+    /// <summary>ボス報酬の後と開発用スキップで同じ地図・遭遇列を使う。開始レリックは入場時に選ぶ。</summary>
+    public (RunState State, DungeonMap Map) AdvanceAct(RunState state, DataCatalog catalog)
+    {
+        int nextAct = state.CurrentAct + 1;
+        var oldMap = RehydrateMap(state.RngSeed, state.CurrentAct);
+        var newMap = RehydrateMap(state.RngSeed, nextAct);
+        var resolutions = ResolveUnknownsForAct(newMap, state.RngSeed, nextAct);
+        var rng = new SystemRng(RunRngSeed.Derive(
+            state.RngSeed, nextAct, newMap.StartNodeId, RunRngPurpose.ActTransition));
+        return (ActTransition.AdvanceAct(state, oldMap, newMap, catalog, rng, resolutions), newMap);
+    }
+
     /// <summary>
     /// アクト遷移時に新マップの Unknown ノードを解決する。
     /// Phase 10.6.B T8: lazy resolve に切替、ここでは pre-resolve しない。

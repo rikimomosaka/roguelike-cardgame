@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { applyDebugDamage } from './debug'
+import { applyDebugDamage, skipActForDebug } from './debug'
 
 const fetchMock = vi.fn()
 beforeEach(() => {
@@ -8,6 +8,15 @@ beforeEach(() => {
 })
 
 describe('debug api', () => {
+  it('skipActForDebug posts once with the account and returns the new map', async () => {
+    const snapshot = { run: { currentAct: 2 }, map: { startNodeId: 1 } }
+    fetchMock.mockResolvedValue(new Response(JSON.stringify(snapshot)))
+    expect(await skipActForDebug('alice')).toEqual(snapshot)
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith('/api/v1/debug/skip-act', expect.objectContaining({
+      method: 'POST', headers: expect.objectContaining({ 'X-Account-Id': 'alice' }), body: undefined,
+    }))
+  })
+
   it('applyDebugDamage POSTs amount to /api/v1/debug/damage and returns snapshot when alive', async () => {
     const snapshot = { run: { progress: 'InProgress', currentHp: 50 }, map: {} }
     fetchMock.mockResolvedValue(new Response(JSON.stringify(snapshot), { status: 200 }))

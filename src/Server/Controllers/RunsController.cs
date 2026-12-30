@@ -427,15 +427,7 @@ public sealed class RunsController : ControllerBase
         }
         else if ((s.ActiveReward?.IsBossReward ?? PartyNodeFlow.IsParty(s)) && s.CurrentAct < RunConstants.MaxAct)
         {
-            // act 遷移: 新マップ生成 → Unknown 解決 → AdvanceAct
-            int nextAct = s.CurrentAct + 1;
-            var oldMap = _runStart.RehydrateMap(s.RngSeed, s.CurrentAct);
-            var newMap = _runStart.RehydrateMap(s.RngSeed, nextAct);
-            var newResolutions = _runStart.ResolveUnknownsForAct(newMap, s.RngSeed, nextAct);
-            var advanceRng = new SystemRng(RunRngSeed.Derive(
-                s.RngSeed, nextAct, newMap.StartNodeId, RunRngPurpose.ActTransition));
-            updated = ActTransition.AdvanceAct(s, oldMap, newMap, _data, advanceRng, newResolutions);
-            // 新アクトの層開始レリック選択はスタートマスに入った時点で ActStartController.Enter が生成する。
+            (updated, _) = _runStart.AdvanceAct(s, _data);
             updated = updated with
             {
                 PlaySeconds = updated.PlaySeconds + elapsed,

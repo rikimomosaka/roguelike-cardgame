@@ -56,6 +56,9 @@ export const fromThisPc = (host: string | undefined, remote: string | undefined)
 /** 配布版はローカルからも管理・デバッグ API を中継しない。 */
 export function guardPrivateApi(req: IncomingMessage, res: ServerResponse, next: () => void): void {
   if (!isPrivateApi(req.url)) return next()
+  // スマホ確認用に声を有効にして preview を起動した時は、地図の開発ボタンの POST だけを通す。
+  if (process.env.VITE_RCG_TUTORIAL_VOICE === '1' && !SHARED_HOST.test(req.headers.host ?? '')
+    && req.method === 'POST' && req.url === '/api/v1/debug/skip-act') return next()
   res.statusCode = 404
   res.end()
 }

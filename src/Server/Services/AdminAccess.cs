@@ -7,14 +7,21 @@ using RoguelikeCardGame.Server.Abstractions;
 
 namespace RoguelikeCardGame.Server.Services;
 
-// 移行中も旧実装は単体試験できるよう残す。実サーバーのルートには登録しない。
-public sealed class DisableLegacyAdmin : IApplicationModelConvention
+// 旧実装は単体試験用に残す。開発環境でも Debug は新しい層スキップだけを登録する。
+public sealed class DisableLegacyAdmin(bool development) : IApplicationModelConvention
 {
     public void Apply(ApplicationModel model)
     {
-        foreach (var c in model.Controllers.Where(c => c.ControllerName.StartsWith("Dev", StringComparison.Ordinal)
-                                                       || c.ControllerName == "Debug").ToArray())
-            model.Controllers.Remove(c);
+        foreach (var c in model.Controllers.ToArray())
+        {
+            if (development && c.ControllerType.AsType() == typeof(Controllers.DebugController))
+            {
+                foreach (var action in c.Actions.Where(a => a.ActionMethod.Name != nameof(Controllers.DebugController.SkipAct)).ToArray())
+                    c.Actions.Remove(action);
+            }
+            else if (c.ControllerName.StartsWith("Dev", StringComparison.Ordinal) || c.ControllerName == "Debug")
+                model.Controllers.Remove(c);
+        }
     }
 }
 
