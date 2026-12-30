@@ -188,7 +188,7 @@ internal static class BattleParticipantTurnLifecycle
                 DrawHelper.HandCap,
                 owner,
                 out int soloDrawn,
-                out int shuffledCardCount);
+                out int shuffledCardCount, catalog: catalog);
             if (shuffledCardCount > 0)
             {
                 events.Add(new BattleEvent(
@@ -241,7 +241,7 @@ internal static class BattleParticipantTurnLifecycle
                 handLimit,
                 actor,
                 out int drawnCount,
-                out int shuffledCardCount);
+                out int shuffledCardCount, catalog: catalog);
             if (shuffledCardCount > 0)
             {
                 events.Add(new BattleEvent(

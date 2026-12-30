@@ -62,7 +62,7 @@ internal static class DrawHelper
         CombatActor? explicitOwner,
         out int actuallyDrawn,
         out int shuffledCardCount,
-        bool engraveWild = false)
+        bool engraveWild = false, Data.DataCatalog? catalog = null)
     {
         actuallyDrawn = 0;
         shuffledCardCount = 0;
@@ -96,6 +96,7 @@ internal static class DrawHelper
             draw.RemoveAt(0);
             top = BattleStatusRules.ApplyConfusionOnHandEntry(
                 state, top, rng, explicitOwner);
+            state = ChargeRules.EnterHand(state, explicitOwner, top, catalog);
             hand.Add(top);
             actuallyDrawn++;
         }

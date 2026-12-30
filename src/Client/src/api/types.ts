@@ -484,6 +484,8 @@ export type CombatActorDto = {
   gauge?: number | null
   gaugeMax?: number | null
   /** 敵の戦技・奥義（持たない敵は null/省略。読むのは v2/battle/foeSkills.ts）。 */
+  charge?: number
+  inscribedThisTurn?: number
   statusForecasts?: { targetId: string; status: string; count: number; attackPercent: number; block: number }[]
   allyDifference?: string | null
   tacticalSkill?: EnemySkillDto | null
@@ -574,6 +576,9 @@ export type BattleCardInstanceDto = {
   cardUsageLimitReached?: boolean
   /** Core判定: 状態変化によって現在このカードを使用できない。 */
   cardPlayRestricted?: boolean
+  storeChargeInscriptions?: number
+  storesCharge?: boolean
+  discharges?: {cost: number; missing: number}[] | null
   turnsRemaining?: number | null
   cardPlayRestrictionReason?: string | null
   /** Ordered Core-authored explanation of every active cost influence. */
@@ -693,6 +698,7 @@ export type PendingCardPlayDto = {
 }
 
 export type BattleStateDto = {
+  chargeEvents?: {sequence: number; turn: number; actorId: string; kind: string; amount: number; charge: number}[] | null
   /**
    * 画面だけが付ける印（サーバーは送らない）: パーティの戦闘で、直下の手札などを誰の内容に写したか。
    * 付いていれば、その参加者を「操作中のキャラ」として扱う。

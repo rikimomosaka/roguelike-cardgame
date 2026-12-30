@@ -39,6 +39,8 @@ public sealed record CombatActorDto(
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyDictionary<string, IntentDto>? IntentByMember { get; init; }
     public IReadOnlyList<RoguelikeCardGame.Core.Battle.Projection.StatusForecast> StatusForecasts { get; init; } = [];
+    public int Charge { get; init; }
+    public int InscribedThisTurn { get; init; }
     public int? Gauge { get; init; }
     public int? GaugeMax { get; init; }
     public EnemySkillDto? TacticalSkill { get; init; }

@@ -102,6 +102,7 @@ internal static class BattleStateDtoMapper
                         Count: state.PendingCardPlay.Choice.Count,
                         CandidateInstanceIds: state.PendingCardPlay.Choice
                             .CandidateInstanceIds.ToArray())),
+            ChargeEvents: state.ChargeEvents,
             SkillRestrictions: SkillRestrictions(state, hero, data),
             CharacterSkillsRestricted: hero is not null && SleepRules.CharacterSkillsRestricted(hero),
             ActionRevision: state.ActionRevision,
@@ -488,6 +489,9 @@ internal static class BattleStateDtoMapper
             IntentByMember = variants,
             Gauge = gauge,
             GaugeMax = gauge.HasValue ? BattleEngine.MaxComboGauge : null,
+            Charge = actor.Charge,
+            InscribedThisTurn = state.ChargeEvents.Where(e => e.Turn == state.Turn
+                && e.ActorId == actor.InstanceId && e.Kind == "inscribe").Sum(e => e.Amount),
             StatusForecasts = CombatIntentProjector.StatusForecasts(state, actor),
             TacticalSkill = Skill(enemy?.TacticalSkill, BattleEngine.TacticalSkillId),
             UltimateSkill = Skill(enemy?.UltimateSkill, BattleEngine.UltimateSkillId),
@@ -636,6 +640,11 @@ internal static class BattleStateDtoMapper
             cardUsageLimitReached,
             CardPlayRestricted: cardPlayRestrictionReason is not null,
             CardPlayRestrictionReason: cardPlayRestrictionReason,
+            StoreChargeInscriptions: card.KeywordCount("storeCharge"),
+            StoresCharge: definition?.EffectiveKeywords(card.IsUpgraded)?.Contains("storeCharge") == true,
+            Discharges: definition == null ? null : ChargeRules.Preview(
+                card.IsUpgraded && definition.UpgradedEffects != null ? definition.UpgradedEffects : definition.Effects,
+                owner?.Charge ?? 0),
             TurnsRemaining: owner == null ? null : definition?.UseLimit?.Remaining(battleState, owner, "card:" + definition.Name),
             Consumable: card.Consumable,
             CostChanges: costChanges,

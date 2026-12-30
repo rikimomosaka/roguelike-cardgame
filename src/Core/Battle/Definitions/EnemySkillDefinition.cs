@@ -28,6 +28,7 @@ public sealed record EnemySkillDefinition(
             return $"gaugeCost must be between 1 and {BattleEngine.MaxComboGauge}.";
         if (PeriodTurns is < 1 || FirstTurn is < 1 || (FirstTurn.HasValue && !PeriodTurns.HasValue))
             return "periodTurns and firstTurn must be positive and firstTurn requires periodTurns.";
+        if (Effects.Count > 0 && Effects.All(e => e.Discharge > 0)) return "放電以外の効果が必要です。";
         if (Effects.Count == 0) return "effects must not be empty.";
         foreach (var effect in Effects)
         {

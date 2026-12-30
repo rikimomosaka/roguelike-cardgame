@@ -98,7 +98,13 @@ public static class CardEffectParser
             StatusChanges: statusChanges, MaxComboMin: maxComboMin,
             AmountScalePercent: amountScalePercent, CardTypeFilter: cardTypeFilter,
             AugmentEffect: augmentEffect);
-        return (raw with { Aim = GetOptionalString(el, "aim"), Condition = ParseCondition(el, makeException) }).Normalize();
+        int payment = GetOptionalInt(el, "discharge") ?? 0;
+        int repeat = GetOptionalInt(el, "repeat") ?? 1;
+        if (payment < 0 || repeat is < 1 or > 9 || repeat > 1 && action != "attack")
+            throw makeException("invalid discharge or attack repeat");
+        return (raw with { Discharge = payment, Repeat = repeat,
+            DrainAll = el.TryGetProperty("drainAll", out var drain) && drain.GetBoolean(),
+            Aim = GetOptionalString(el, "aim"), Condition = ParseCondition(el, makeException) }).Normalize();
     }
 
     /// <summary>効果の条件（"condition": { "type": …, "value": 数, "name": 状態異常 }）。無ければ null。</summary>

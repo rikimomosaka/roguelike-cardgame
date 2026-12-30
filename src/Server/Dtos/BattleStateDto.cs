@@ -40,7 +40,8 @@ public sealed record BattleStateDto(
     /// <summary>主参加者がこのターンに使用したカード（使用順）。プレイ履歴表示用。</summary>
     IReadOnlyList<FinisherRecordCardDto>? PlayHistoryThisTurn = null,
     IReadOnlyDictionary<string, string>? SkillRestrictions = null,
-    BattleOutlookDto? Outlook = null);
+    BattleOutlookDto? Outlook = null,
+    IReadOnlyList<RoguelikeCardGame.Core.Battle.Engine.ChargeEvent>? ChargeEvents = null);
 
 public sealed record BattleOutlookDto(
     IReadOnlyList<AllyOutlookDto> Allies, IReadOnlyList<EnemyOutlookDto> Enemies);

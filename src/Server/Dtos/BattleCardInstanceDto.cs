@@ -45,7 +45,10 @@ public sealed record BattleCardInstanceDto(
     /// ターンをまたいで手札に残った札と、捨札→山札→再ドローされた札を区別するために使う。
     /// </summary>
     bool RetainsAtTurnEnd = false,
-    bool Consumable = false, int? TurnsRemaining = null);
+    bool Consumable = false, int? TurnsRemaining = null,
+    int StoreChargeInscriptions = 0,
+    bool StoresCharge = false,
+    IReadOnlyList<RoguelikeCardGame.Core.Battle.Engine.DischargePreview>? Discharges = null);
 
 /// <summary>
 /// Ordered, authoritative step in the payable-cost calculation.

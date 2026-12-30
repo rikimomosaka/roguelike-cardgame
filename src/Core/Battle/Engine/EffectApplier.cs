@@ -49,6 +49,20 @@ internal static partial class EffectApplier
                 Amount = (int)Math.Clamp((long)attackHpLoss * effect.Amount / 100, 0, int.MaxValue),
             };
         }
+        if (!ChargeRules.Pay(ref state, ref caster, ref effect)) return (state, []);
+        if (effect.Repeat > 1)
+        {
+            var repeated = new List<BattleEvent>();
+            for (int hit = 0; hit < effect.Repeat; hit++)
+            {
+                var (afterHit, fired) = Apply(state, caster, effect with { Repeat = 1 }, rng, catalog, source,
+                    causeChain, playingCardInstanceId, sourcePoolClass, attackHpLoss);
+                state = afterHit;
+                foreach (var ev in fired) repeated.Add(ev with { Order = repeated.Count });
+                caster = FindActor(state, caster.InstanceId) ?? caster;
+            }
+            return (state, repeated);
+        }
         var (next, events) = ApplyCore(
             state, caster, effect, rng, catalog, source, causeChain, playingCardInstanceId, sourcePoolClass);
         // バフ「執行」: 付いた・除外が増えた直後から、攻勢の上げ幅を合わせる。
@@ -147,6 +161,7 @@ internal static partial class EffectApplier
             "heal"   => ApplyHeal(state, caster, resolved, rng),
             "searchContingency" or "copyContingencies" => ApplyContingencies(
                 state, caster, resolved.Action == "copyContingencies", rng, catalog, source),
+            "inscribeCharge" => (ChargeRules.Inscribe(state, caster, resolved, rng), []),
             "gatherMarks" => GatherMarks(state, caster, rng, catalog, source),
             "dispelBuff" or "dispelDebuff" => DispelBuff(state, caster, resolved, rng, source),
             "stealBuff" => StealBuff(state, caster, rng, catalog, source),
@@ -972,7 +987,7 @@ internal static partial class EffectApplier
         CombatActor owner, DataCatalog catalog) => pile switch
     {
         "hand" => state.Hand.Length < ResolveHandLimit(state, owner, catalog)
-            ? state with { Hand = state.Hand.Add(
+            ? ChargeRules.EnterHand(state, owner, instance, catalog) with { Hand = state.Hand.Add(
                 BattleStatusRules.ApplyConfusionOnHandEntry(
                     state, instance, rng, owner)) }
             : state with { DiscardPile = state.DiscardPile.Add(instance) },
@@ -1685,7 +1700,7 @@ internal static partial class EffectApplier
                         owner,
                         out actualDrawn,
                         out shuffledCardCount,
-                        engraveWild: effect.Action == "drawWithWild");
+                        engraveWild: effect.Action == "drawWithWild", catalog: catalog);
                     if (actualDrawn > 0 && effect.Action == "drawWithWild") engravedId = afterDraw.Hand[^1].InstanceId;
                     // 引いたカード自身の「引いた時」の効果。
                     return FireCardsDrawn(afterDraw, owner, actualDrawn, drawnTriggerEvents, rng, catalog);

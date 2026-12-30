@@ -62,6 +62,7 @@ public static class CardKeywords
 
     private static readonly Dictionary<string, KeywordMeta> _map = new()
     {
+        ["storeCharge"] = new("storeCharge", "蓄電", "このカードが手札に加わるたび、自身の帯電+1。"),
         [Brewed] = new(Brewed, "調合品",
             "戦闘終了時に消滅する。調合できるキャラは、専用薬を含む薬2つを材料にして新たな調合品を作れる。"),
         ["wild"] = new("wild", "ワイルド",

@@ -57,6 +57,8 @@ internal static class CpuStateFingerprint
         Add(ref hash, actor.InstanceId);
         Add(ref hash, actor.DefinitionId);
         if (actor.GuardTargetInstanceId is { } guarded) Add(ref hash, guarded);
+        Add(ref hash, actor.Charge);
+        if (actor.MarkTriggered) Add(ref hash, "markHit");
         Add(ref hash, actor.CurrentHp);
         Add(ref hash, actor.MaxHp);
         Add(ref hash, actor.Block.Sum);

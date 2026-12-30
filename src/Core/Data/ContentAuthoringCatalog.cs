@@ -219,7 +219,7 @@ public static class ContentAuthoringCatalog
     public static IReadOnlyList<string> EffectActions { get; } = Array.AsReadOnly(new[]
     {
         "attack", "block", "buff", "debuff", "heal", "draw", "discard",
-        "searchContingency", "copyContingencies", "drawWithWild", "stealBuff", "dispelBuff", "dispelDebuff", "gatherMarks", "healAttackDamagePercent",
+        "searchContingency", "copyContingencies", "drawWithWild", "stealBuff", "dispelBuff", "dispelDebuff", "gatherMarks", "inscribeCharge", "healAttackDamagePercent",
         "temporaryBlock", "nextAttackBlock", "blockReserve", "preserveBlock", "spendAllBlock", "clearBlock", "attackPerStrength",
         "expandBattleBackpackUp", "brewReagent", "fillReagents", "brewItem", "gainEnergy", "gainComboGauge", "gainMaxEnergy", "exhaustCard", "upgrade", "summon",
         "selfDamage", "addCard", "recoverFromDiscard", "recoverFromExhaust", "modifyCardCost", "setPhase", "invertPhase", "augmentCards", "saveComboAttacks", "resetCombo",

@@ -128,6 +128,11 @@ public static class CardTextFormatter
         foreach (var (id, count) in augmented)
         {
             if (count <= 0) continue;
+            if (id == "storeCharge")
+            {
+                result.Add(count == 1 ? "storeCharge|+" : $"storeCharge|+{count}");
+                continue;
+            }
             int index = result.IndexOf(id);
             int total = count + (index >= 0 ? 1 : 0);
             string token = total >= 2 ? $"{id}|+{total}" : $"{id}|+";
@@ -318,6 +323,9 @@ public static class CardTextFormatter
         // 効果の条件（「対象が手薄を持つなら、」など。2026-12-08〜）。
         var conditionPrefix = e.Condition is { } condition ? EffectConditions.Describe(condition) : "";
         var prefix = triggerPrefix + chancePrefix + momentumPrefix + conditionPrefix;
+        if (e.Discharge > 0) prefix += $"放電{e.Discharge}：";
+        if (e.DrainAll) return prefix + "自身の帯電を全て失い、敵全体に攻撃力×失った数（最大5）アタック。";
+        count *= e.Repeat;
         if (count <= 1 || combineVirulentPoison)
             return prefix + head + "。";
         // Phase 10.5.M6.4: 数字 marker 周辺のスペース全削除に伴い × も詰める。
@@ -501,6 +509,8 @@ public static class CardTextFormatter
         "drawWithWild" => "自分の山札の[N:1]番上のカードに[K:wild]を刻印する。[N:1]枚引く",
         "clearBlock" => "自身のブロックを[N:0]にする",
         "attackPerStrength" => $"{TargetPrefix(e.Scope, e.Side)}{AmountToken(e, context)}アタック×[V:X|自身の攻勢の数]",
+        "inscribeCharge" => $"自身の山札のランダムな{e.Amount}枚に刻印【蓄電】" +
+            (e.Pile == "drawThenDiscard" ? "（不足分は捨札）" : ""),
         "gatherMarks" => "敵全体の[S:marked]を選択中の敵へ集める",
         "dispelBuff" => (e.Scope == EffectScope.All ? "敵全体" : "敵単体") + "のバフを全て解除する",
         "dispelDebuff" => "味方単体のデバフを全て解除する",

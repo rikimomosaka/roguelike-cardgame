@@ -318,6 +318,8 @@ public static partial class BattleEngine
 
         if (planEnemyEffects)
         {
+            playedCard = playedCard.ClearAugments();
+            s = s with { Hand = s.Hand.SetItem(handIndex, playedCard) };
             var enemyCaster = FindParticipantCaster(s, actingActor.InstanceId)
                 ?? updatedActor;
             var (afterPlan, planEvents, _, _) = ApplyEffectsFrom(
@@ -713,11 +715,12 @@ public static partial class BattleEngine
             if (planEnemyEffects && EnemyCardPlanner.IsDeferredBattlefieldEffect(eff))
             {
                 // 敵の戦場効果は予測のみ。使用時に確定する値（AmountSource）だけ解決して予約する。
-                var plannedEffect = EffectApplier.ResolveAmountAtUse(eff, s, caster);
+                if (!ChargeRules.Pay(ref s, ref caster, ref eff)) continue;
+                var plannedEffect = EffectApplier.ResolveAmountAtUse(eff with { Repeat = 1 }, s, caster);
                 var planned = caster with
                 {
-                    PlannedEffects = caster.PlannedEffects.Add(
-                        new PlannedCardEffect(plannedEffect, source)),
+                    PlannedEffects = caster.PlannedEffects.AddRange(
+                        Enumerable.Repeat(new PlannedCardEffect(plannedEffect, source), eff.Repeat)),
                 };
                 s = ReplaceParticipantCaster(s, planned);
                 caster = planned;

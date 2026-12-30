@@ -71,6 +71,7 @@ public sealed record BattleState(
     public ImmutableDictionary<(string Actor, string Key), (int Turn, int Count)> UseHistory { get; init; } =
         ImmutableDictionary<(string, string), (int, int)>.Empty;
 
+    public ImmutableList<Engine.ChargeEvent> ChargeEvents { get; init; } = ImmutableList<Engine.ChargeEvent>.Empty;
     public long ActionRevision { get; init; }
 
     /// <summary>

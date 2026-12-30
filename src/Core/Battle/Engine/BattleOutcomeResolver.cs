@@ -63,8 +63,10 @@ internal static class BattleOutcomeResolver
             terminal, CardCostModifierDuration.UntilTurnEnd);
         terminal = terminal with
         {
+            Enemies = terminal.Enemies.Select(actor => actor with { Charge = 0 }).ToImmutableArray(),
             Allies = terminal.Allies.Select(actor => actor with
             {
+                Charge = 0,
                 Statuses = actor.Statuses
                     .Remove(BattleCardCostCalculator.HandCostReductionStatusId)
                     .Remove(BattleCardCostCalculator.HandCostIncreaseStatusId),

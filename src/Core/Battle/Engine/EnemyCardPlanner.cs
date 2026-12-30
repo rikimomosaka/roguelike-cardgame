@@ -251,7 +251,9 @@ internal static class EnemyCardPlanner
                 var effect = skill.Effects[i];
                 if (projected.ComboCount < effect.ComboMin || projected.MaxComboThisTurn < effect.MaxComboMin
                     || !EffectConditionEvaluator.IsMet(projected, actor, effect)) continue;
-                planned.Add(new PlannedCardEffect(EffectApplier.ResolveAmountAtUse(effect, projected, actor),
+                if (!ChargeRules.Pay(ref state, ref actor, ref effect)) continue;
+            for (int n = 0; n < effect.Repeat; n++)
+                planned.Add(new PlannedCardEffect(EffectApplier.ResolveAmountAtUse(effect with { Repeat = 1 }, projected, actor),
                     source with { EffectIndex = i, Scope = effect.Scope.ToString().ToLowerInvariant() }));
             }
             actor = actor with { PlannedEffects = planned.ToImmutable() };
@@ -308,7 +310,7 @@ internal static class EnemyCardPlanner
             Math.Max(1, def.HandLimit),
             actor,
             out _,
-            out int shuffled);
+            out int shuffled, catalog: catalog);
         if (shuffled > 0)
         {
             events.Add(new BattleEvent(

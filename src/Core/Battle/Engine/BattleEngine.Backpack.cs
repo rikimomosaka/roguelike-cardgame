@@ -88,6 +88,7 @@ public static partial class BattleEngine
             throw new InvalidOperationException(reason);
 
         // ドローでも使用でもない。手札に入る時の混乱だけを適用する。
+        state = ChargeRules.EnterHand(state, actor, card, catalog);
         card = BattleStatusRules.ApplyConfusionOnHandEntry(projected, card, rng, actor);
         return IncrementActionRevision(BattleParticipantAccess.Replace(state, owner with
         {

@@ -57,7 +57,7 @@ internal static class EnemyOpeningActions
                 var caster = result.Enemies.FirstOrDefault(e => e.InstanceId == enemyId);
                 if (caster is null || !caster.IsAlive) break;
                 string instanceId = $"opening:{enemyId}:{ordinal++}";
-                var planned = card.Effects.Select((effect, effectIndex) => new PlannedCardEffect(effect, new CombatSource(
+                var planned = card.Effects.Where(e => e.Action != "inscribeCharge").Select((effect, effectIndex) => new PlannedCardEffect(effect, new CombatSource(
                     CombatSourceKind.CardEffect,
                     OwnerSlot: caster.SlotIndex,
                     OwnerInstanceId: caster.InstanceId,
@@ -69,6 +69,16 @@ internal static class EnemyOpeningActions
                 events.Add(OpeningEvent(caster.InstanceId, card, instanceId, ref order));
                 int index = result.Enemies.IndexOf(caster);
                 result = result with { Enemies = result.Enemies.SetItem(index, caster with { PlannedEffects = planned }) };
+                foreach (var effect in card.Effects.Where(e => e.Action == "inscribeCharge"))
+                {
+                    var part = result.EnemyParticipants.First(p => p.ActorInstanceId == caster.InstanceId);
+                    var saved = BattleParticipantAccess.CaptureRootResources(result, BattleParticipantAccess.GetPrimary(result));
+                    var view = ChargeRules.Inscribe(BattleParticipantAccess.ProjectDetachedToRoot(result, part), caster, effect, rng);
+                    var updated = BattleParticipantAccess.CaptureRootResources(view, part);
+                    result = BattleParticipantAccess.RestoreRoot(view, saved);
+                    result = result with { EnemyParticipants = result.EnemyParticipants.Replace(part, updated) };
+                }
+                if (planned.IsEmpty) continue;
                 var (after, actionEvents) = EnemyAttackingResolver.ResolveRemaining(
                     result, new[] { enemyId }, rng, catalog,
                     // 1 ターン目の登場時行動の前に、ブロックを消す処理は要らない（まだ何も持っていない）。
@@ -166,6 +176,7 @@ internal static class EnemyOpeningActions
                         ActorInstanceId: caster.InstanceId,
                         DefinitionId: card.Id,
                         EffectIndex: effectIndex);
+                    if (card.Effects[effectIndex].Action == "inscribeCharge") continue; // 本人の初回ドロー前に刻む
                     var effect = EffectApplier.ResolveActorStatAtExecution(card.Effects[effectIndex], result, caster);
                     var (after, applied) = EffectApplier.Apply(result, caster, effect, rng, catalog, source);
                     result = after;

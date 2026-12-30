@@ -439,3 +439,5 @@ node tools/cpu-batch-summary.mjs tmp/batches/integrated.jsonl
   テストとシミュレーションでは握りつぶさずに失敗にする。全カード・全キャラ・全レリック・呼べる全ユニットを探索に通すテストが `CpuSearchContentSmokeTests`）。
   シミュレーションは `DOTNET_gcServer=1 RCG_SIM_OUT=<書き出し先> dotnet test tests/Core.Tests -c Release --filter StrikerBattleSimulation`（`RCG_SIM_CPU=greedy` で探索を使わない貪欲法と比べる。カード寄与の表は `RCG_SIM_CARDS_OUT`。前後の数字は仕様書の §12）、
   計算時間の実測は `RCG_CPU_BENCH_OUT=<書き出し先> dotnet test tests/Core.Tests -c Release --filter CpuSearchBenchmark`。
+
+標的は1個−4点、亀裂は−2点、帯電は専用の数として+0.5点（20個まで）。使用条件と回数は候補列挙・実行で判定する。

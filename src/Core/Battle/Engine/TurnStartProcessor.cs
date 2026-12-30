@@ -534,7 +534,8 @@ internal static class TurnStartProcessor
     {
         if (state.Participants.IsDefaultOrEmpty)
             return DrawHelper.Draw(
-                state, count, rng, out drawn, out shuffledCardCount);
+                state, count, rng, DrawHelper.HandCap, FindActor(state, actorInstanceId),
+                out drawn, out shuffledCardCount, catalog: catalog);
         if (!BattleParticipantAccess.TryGetByActor(
                 state, actorInstanceId, out var participant))
         {
@@ -551,7 +552,7 @@ internal static class TurnStartProcessor
             : DrawHelper.HandCap;
         projected = DrawHelper.Draw(
             projected, count, rng, handLimit, owner,
-            out drawn, out shuffledCardCount);
+            out drawn, out shuffledCardCount, catalog: catalog);
         // 引いたカード自身の「引いた時」の効果（出来事は記録しない。状態だけ反映する）。
         projected = EffectApplier.FireCardsDrawn(
             projected, owner, drawn, new List<BattleEvent>(), rng, catalog);

@@ -113,7 +113,7 @@ internal static class BattleStatusRules
 
     public static bool TryRevive(CombatActor actor, out CombatActor revived)
     {
-        if (!actor.IsAlive) actor = Clear(actor, "marked") with { MarkTriggered = false };
+        if (!actor.IsAlive) actor = Clear(actor, "marked") with { MarkTriggered = false, Charge = 0 };
         int amount = actor.GetStatus(BattleStatusIds.Revive);
         if (actor.CurrentHp > 0 || amount <= 0 || actor.MaxHp <= 0)
         {

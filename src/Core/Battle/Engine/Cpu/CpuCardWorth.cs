@@ -49,6 +49,8 @@ internal static class CpuStatusValues
     {
         [BattleStatusIds.BuffLock] = 5,
         [BattleStatusIds.Weak] = 2,
+        ["marked"] = 4,
+        ["crack"] = 2,
         [BattleStatusIds.Vulnerable] = 2,
         [BattleStatusIds.Poison] = 1.5,
         [BattleStatusIds.HandCostIncrease] = 5,
@@ -94,7 +96,7 @@ internal static class CpuStatusValues
     /// <summary>そのキャラが今持っている状態異常の合計の価値（本人から見た値）。</summary>
     public static double TotalForHolder(CombatActor actor)
     {
-        double total = 0;
+        double total = Math.Min(actor.Charge, MaxCountedStacks) * 0.5;
         foreach (var status in actor.Statuses)
         {
             if (status.Value <= 0) continue;

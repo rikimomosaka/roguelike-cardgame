@@ -1095,13 +1095,12 @@ public static class BattleCpuPlanningCoordinator
             // unit-specific hand limit must apply from the first frame.
             var projected = BattleParticipantAccess.ProjectToRoot(
                 current, participantId);
-            projected = DrawHelper.Draw(
-                projected,
-                drawCount,
-                rng,
-                unit.HandLimit,
-                actor,
-                out _);
+            foreach (var id in unit.EffectiveOpeningActions)
+                if (catalog.TryGetCard(id, out var opening))
+                    foreach (var effect in opening.Effects.Where(e => e.Action == "inscribeCharge"))
+                        projected = ChargeRules.Inscribe(projected, actor, effect, rng);
+            projected = DrawHelper.Draw(projected, drawCount, rng, unit.HandLimit, actor,
+                out _, out _, catalog: catalog);
             current = BattleParticipantAccess.CommitRootToParticipant(
                 projected, participantId);
             initialized.Add(participantId);

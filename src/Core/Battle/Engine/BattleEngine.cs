@@ -223,6 +223,11 @@ public static partial class BattleEngine
         {
             // 登場時行動: ターン開始の処理と戦闘開始時のレリックがすべて終わった後、プレイヤーの操作の直前に、
             // 敵 → 味方の順で使う（2026-11-28）。使ったカードはどの山にも入らない。
+            if (withPrimaryParticipant.Enemies.Any(a => catalog.TryGetEnemy(a.DefinitionId, out var def)
+                && def.EffectiveOpeningActions.Any(id => catalog.TryGetCard(id, out var card)
+                    && card.Effects.Any(e => e.Action == "inscribeCharge"))))
+                withPrimaryParticipant = EnemyCardPlanner.EnsureEnemyParticipants(
+                    withPrimaryParticipant, rng, catalog, options?.EnemyDrawOrder);
             var beforeOpening = withPrimaryParticipant;
             int eventsBeforeOpening = events.Count;
             withPrimaryParticipant = EnemyOpeningActions.Apply(

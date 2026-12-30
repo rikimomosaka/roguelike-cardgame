@@ -358,6 +358,7 @@ public static class DataCatalogIntegrityValidator
 
     internal static void ValidateEffects(DataCatalog catalog, string location, IReadOnlyList<CardEffect> effects)
     {
+        if (effects.Count(e => e.Discharge > 0) > 2) Fail(location, "放電は2つまでです。");
         for (var index = 0; index < effects.Count; index++)
         {
             var effect = effects[index];
