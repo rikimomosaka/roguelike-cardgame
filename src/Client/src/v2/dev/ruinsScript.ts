@@ -213,13 +213,34 @@ export function openingState(scene: Exclude<RuinsScene, 'map'>): BattleStateDto 
 
 // ------------------------------------------------------------ 旅（地図と、今のマス）
 
+/** 地図 1 枚（本物の層と同じ 15 段 + ボス。背景の上で、印・道・場の予報が読めるかを確かめる）。1 行 = 1 段、字の位置 = 列。 */
+const CITY_ROWS = ['e.e.e', '.eu.v', 'e.e.r', 'u.*.e', '.lm.e', 'eu.l.', '.r.eu', 't.t.t', 'e.ul.', '.e.ve', 'l.r.u', '.ue.l', 'e.m.e', '.le.u', 'r.r.r']
+const CITY_KIND: Readonly<Record<string, TileKind>> = { e: 'Enemy', l: 'Elite', r: 'Rest', m: 'Merchant', t: 'Treasure', v: 'Event', u: 'Unknown' }
+/** 今いるマス（* の所）と、そこまで真ん中の列を歩いて来た道。 */
+function cityMap(here: TileKind) {
+  const spots = [{ row: 0, column: 2, kind: 'Start' as TileKind }]
+  CITY_ROWS.forEach((line, index) => [...line].forEach((mark, column) => { if (mark !== '.') spots.push({ row: index + 1, column, kind: mark === '*' ? here : CITY_KIND[mark] }) }))
+  spots.push({ row: CITY_ROWS.length + 1, column: 2, kind: 'Boss' })
+  const ends = (row: number) => row === 0 || row > CITY_ROWS.length
+  const nodes = spots.map((spot, index): MapNodeDto => {
+    const id = index + 1
+    const fights = spot.kind === 'Enemy' || spot.kind === 'Elite'
+    const fieldId = spot.kind === 'Boss' || (fights && id % 4 === 0) ? 'thunderstorm' : fights && id % 4 === 2 ? 'searchlight' : null
+    return {
+      ...spot, id, ...fieldId && { fieldId },
+      outgoingNodeIds: spots.flatMap((next, at) => next.row === spot.row + 1 && (ends(spot.row) || ends(next.row) || Math.abs(next.column - spot.column) <= 1) ? [at + 1] : []),
+    }
+  })
+  const walked = nodes.filter(node => node.column === 2 && node.row <= CITY_ROWS.findIndex(line => line.includes('*')) + 1).map(node => node.id)
+  return { nodes, walked, bossNodeId: nodes.length }
+}
+
 export function ruinsSnapshot(scene: RuinsScene): RunSnapshotDto {
   const setup = scene === 'map' ? null : SETUPS[scene]()
-  const node = (id: number, kind: TileKind, row: number, column: number, outgoingNodeIds: number[], fieldId?: string): MapNodeDto => ({ id, kind, row, column, outgoingNodeIds, ...fieldId && { fieldId } })
-  const here = setup?.kind ?? 'Rest'
+  const { nodes, walked, bossNodeId } = cityMap(setup?.kind ?? 'Rest')
   return {
     run: {
-      schemaVersion: 10, currentAct: 1, firstAct: { id: KYOSHOKU_PATTERN, name: '虚飾の廃都' }, currentNodeId: 2, visitedNodeIds: [1, 2], unknownResolutions: {},
+      schemaVersion: 10, currentAct: 2, firstAct: { id: 'legacy', name: '森' }, currentNodeId: walked.at(-1), visitedNodeIds: walked, unknownResolutions: {},
       characterId: HERO, currentHp: 58, maxHp: 80, gold: 240, deck: [...hand(), ...pile()].map(card => ({ id: card.cardDefinitionId, upgraded: false })), backpack: { width: 3, height: 3, items: [] },
       activeBattle: setup && {
         encounterId: `enc_city_${scene}`, outcome: 'Pending',
@@ -228,13 +249,7 @@ export function ruinsSnapshot(scene: RuinsScene): RunSnapshotDto {
       activeReward: null, activeMerchant: null, activeEvent: null, activeRestPending: false, activeRestCompleted: true, relics: [], playSeconds: 0, progress: 'InProgress',
       savedAtUtc: '2026-12-31T00:00:00Z', activeActStartRelicChoice: null,
     },
-    map: {
-      patternId: KYOSHOKU_PATTERN, layerName: '虚飾の廃都', startNodeId: 1, bossNodeId: 9,
-      nodes: [
-        node(1, 'Start', 0, 2, [2]), node(2, here, 1, 2, [3, 4, 5]), node(3, 'Enemy', 2, 1, [6], 'thunderstorm'), node(4, 'Enemy', 2, 2, [6, 7]), node(5, 'Elite', 2, 3, [7], 'searchlight'),
-        node(6, 'Enemy', 3, 1, [8], 'searchlight'), node(7, 'Rest', 3, 3, [8]), node(8, 'Merchant', 4, 2, [9]), node(9, 'Boss', 5, 2, [], 'thunderstorm'),
-      ],
-    },
+    map: { patternId: KYOSHOKU_PATTERN, layerName: '虚飾の廃都', startNodeId: 1, bossNodeId, nodes },
   } as unknown as RunSnapshotDto
 }
 
