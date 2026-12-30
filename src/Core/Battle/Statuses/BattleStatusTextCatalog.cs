@@ -31,6 +31,8 @@ public static class BattleStatusTextCatalog
             [BattleStatusIds.Pursuit] = new("追撃", "攻撃直前に、「敵全体に[N:X]アタック。」を得て、[S:pursuit]が1減少する。"),
             [BattleStatusIds.Regeneration] = new("再生", "ターン開始時にHPを[N:X]回復し、[S:regeneration]が1減少する。"),
             [BattleStatusIds.Fortify] = new("堅牢", "ブロックを最大[N:X]まで次のターンに持ち越す。"),
+            [BattleStatusIds.BuffLock] = new("強化封じ", "新たに受けるバフをすべて無効化する。自陣のターン終了時に1減る。"),
+            [BattleStatusIds.DebuffWard] = new("弱体無効", "新たに受けるデバフを耐性より先にすべて無効化する。自陣のターン終了時に1減る。"),
             [BattleStatusIds.Resistance] = new("耐性", "デバフを無効化し、[S:resistance]が1減少する。"),
             [BattleStatusIds.Revive] = new("復活", "死亡時に1度だけHPを[N:X]回復し、[S:revive]が消滅する。"),
             [BattleStatusIds.Growth] = new("成長", "ターン開始時に[S:strength][N:X]を得る。"),

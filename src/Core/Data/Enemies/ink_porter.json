@@ -15,9 +15,16 @@
   "aiProfileId": "low_cost_combo",
   "tacticalSkill": {
     "name": "墨染め",
-    "periodTurns": 4,
+    "gaugeCost": 3,
     "effects": [
-      { "action": "block", "scope": "self", "amount": 5 }
+      { "action": "debuff", "scope": "all", "side": "enemy", "name": "weak", "amount": 1 }
+    ]
+  },
+  "ultimateSkill": {
+    "name": "千巻の重み",
+    "periodTurns": 6,
+    "effects": [
+      { "action": "buff", "scope": "self", "name": "strength", "amount": 3 }
     ]
   },
   "deck": [

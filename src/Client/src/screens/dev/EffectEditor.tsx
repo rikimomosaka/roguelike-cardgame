@@ -101,7 +101,11 @@ export function EffectEditor({ effect, meta, allCardIds, onChange, onRemove, exc
               // engine 側で Self を要求するため (例: gainEnergy / draw / summon 等)、
               // scope='self' を強制セットして 400 エラーを防ぐ。
               const newFields = EFFECT_ACTION_FIELDS[newAction] ?? []
-              if (newAction === 'stealBuff') {
+              if (newAction === 'dispelBuff') {
+                patch.scope = 'all'
+                patch.side = 'enemy'
+                patch.amount = 1
+              } else if (newAction === 'stealBuff') {
                 patch.scope = 'single'
                 patch.side = 'enemy'
                 patch.amount = 1
@@ -609,6 +613,7 @@ function actionJp(a: string): string {
     case 'searchContingency': return '山札から伏策を手札に加える'
     case 'copyContingencies': return '発動待ちの伏策をコピー'
     case 'drawWithWild': return '山札の先頭にワイルドを刻印して引く'
+    case 'dispelBuff': return '敵全体のバフを1種解除'
     case 'stealBuff': return '敵のバフを奪う'
     case 'healAttackDamagePercent': return `アタックで減らしたHPの${a}%を回復`
     case 'clearBlock': return '自身のブロックを0にする'

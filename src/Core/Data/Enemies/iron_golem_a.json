@@ -13,6 +13,20 @@
   "drawPerTurn": 1,
   "handLimit": 5,
   "aiProfileId": "low_cost_combo",
+  "tacticalSkill": {
+    "name": "鉄拳の予備動作",
+    "gaugeCost": 3,
+    "effects": [
+      { "action": "buff", "scope": "self", "name": "pursuit", "amount": 2 }
+    ]
+  },
+  "ultimateSkill": {
+    "name": "鉄拳落とし",
+    "periodTurns": 5,
+    "effects": [
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 8 }
+    ]
+  },
   "deck": [
     {
       "cardId": "enemy_iron_golem_a_iron_fist",

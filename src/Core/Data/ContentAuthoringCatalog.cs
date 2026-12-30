@@ -74,6 +74,7 @@ public static class ContentAuthoringCatalog
             ["actions:searchContingency"] = "山札から伏策を手札に加える",
             ["actions:copyContingencies"] = "発動待ちの伏策をコピー",
             ["actions:drawWithWild"] = "山札の先頭にワイルドを刻印して引く",
+            ["actions:dispelBuff"] = "敵全体のバフを1種解除",
             ["actions:stealBuff"] = "敵のバフを奪う",
             ["actions:healAttackDamagePercent"] = "アタックによるHP減少量の割合で回復",
             ["actions:clearBlock"] = "自身のブロックを0にする",
@@ -200,6 +201,7 @@ public static class ContentAuthoringCatalog
             ["statuses:barrier"] = "バリア", ["statuses:lifesteal"] = "吸血", ["statuses:reflect"] = "反射",
             ["statuses:handCostReduction"] = "節制", ["statuses:handCostIncrease"] = "浪費",
             ["statuses:vigor"] = "元気", ["statuses:execution"] = "執行", ["statuses:pursuit"] = "追撃", ["statuses:regeneration"] = "再生",
+            ["statuses:buffLock"] = "強化封じ", ["statuses:debuffWard"] = "弱体無効",
             ["statuses:fortify"] = "堅牢", ["statuses:resistance"] = "耐性", ["statuses:revive"] = "復活",
             ["statuses:growth"] = "成長", ["statuses:insight"] = "洞察", ["statuses:haste"] = "加速",
             ["statuses:continuity"] = "継続", ["statuses:mastery"] = "熟練",
@@ -217,7 +219,7 @@ public static class ContentAuthoringCatalog
     public static IReadOnlyList<string> EffectActions { get; } = Array.AsReadOnly(new[]
     {
         "attack", "block", "buff", "debuff", "heal", "draw", "discard",
-        "searchContingency", "copyContingencies", "drawWithWild", "stealBuff", "healAttackDamagePercent",
+        "searchContingency", "copyContingencies", "drawWithWild", "stealBuff", "dispelBuff", "healAttackDamagePercent",
         "temporaryBlock", "nextAttackBlock", "blockReserve", "preserveBlock", "spendAllBlock", "clearBlock", "attackPerStrength",
         "expandBattleBackpackUp", "brewReagent", "fillReagents", "brewItem", "gainEnergy", "gainComboGauge", "gainMaxEnergy", "exhaustCard", "upgrade", "summon",
         "selfDamage", "addCard", "recoverFromDiscard", "recoverFromExhaust", "modifyCardCost", "setPhase", "invertPhase", "augmentCards", "saveComboAttacks", "resetCombo",

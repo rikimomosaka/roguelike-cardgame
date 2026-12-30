@@ -42,6 +42,8 @@ public sealed record StatusDefinition(
         new StatusDefinition("pursuit",      StatusKind.Buff,   IsPermanent: false, StatusTickDirection.None),
         new StatusDefinition("regeneration", StatusKind.Buff,   IsPermanent: false, StatusTickDirection.None),
         new StatusDefinition("fortify",      StatusKind.Buff,   IsPermanent: true,  StatusTickDirection.None),
+        new StatusDefinition(BattleStatusIds.BuffLock, StatusKind.Debuff, false, StatusTickDirection.Decrement),
+        new StatusDefinition(BattleStatusIds.DebuffWard, StatusKind.Buff, false, StatusTickDirection.Decrement),
         new StatusDefinition("resistance",   StatusKind.Buff,   IsPermanent: false, StatusTickDirection.None),
         new StatusDefinition("revive",       StatusKind.Buff,   IsPermanent: false, StatusTickDirection.None),
         new StatusDefinition("growth",       StatusKind.Buff,   IsPermanent: true,  StatusTickDirection.None),

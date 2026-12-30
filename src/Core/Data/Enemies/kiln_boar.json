@@ -15,9 +15,9 @@
   "aiProfileId": "low_cost_combo",
   "tacticalSkill": {
     "name": "窯火の突進",
-    "periodTurns": 4,
+    "periodTurns": 2,
     "effects": [
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 8 }
+      { "action": "debuff", "scope": "all", "side": "enemy", "name": "burn", "amount": 3 }
     ]
   },
   "deck": [

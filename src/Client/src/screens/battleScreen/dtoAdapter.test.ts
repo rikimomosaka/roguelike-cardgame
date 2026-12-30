@@ -264,6 +264,8 @@ describe('toBuffs', () => {
       pursuit: 'pursuit',
       regeneration: 'regeneration',
       fortify: 'fortify',
+      buffLock: 'buff_lock',
+      debuffWard: 'debuff_ward',
       resistance: 'resistance',
       revive: 'revive',
       growth: 'growth',
@@ -293,7 +295,7 @@ describe('toBuffs', () => {
     expect(buffs.map(buff => buff.icon)).toEqual(
       Object.values(statusIcons).map(file => `/assets/icons/status/${file}.png`),
     )
-    expect(new Set(buffs.map(buff => buff.icon)).size).toBe(33)
+    expect(new Set(buffs.map(buff => buff.icon)).size).toBe(35)
 
     const [unknown] = toBuffs({ ...heroActor(), statuses: { futureStatus: 1 } })
     expect(unknown.icon).toBe('/assets/icons/status/status_unknown.png')

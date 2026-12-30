@@ -27,6 +27,8 @@ public static class BattleStatusIds
     public const string Pursuit = "pursuit";
     public const string Regeneration = "regeneration";
     public const string Fortify = "fortify";
+    public const string BuffLock = "buffLock";
+    public const string DebuffWard = "debuffWard";
     public const string Resistance = "resistance";
     public const string Revive = "revive";
     public const string Growth = "growth";

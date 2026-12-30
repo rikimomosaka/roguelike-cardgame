@@ -251,7 +251,9 @@ describe('CardDesc', () => {
   })
 
   it('defines every expanded status with the canonical Japanese wording', () => {
-    expect(Object.keys(STATUS_DEFS)).toHaveLength(45)
+    expect(Object.keys(STATUS_DEFS)).toHaveLength(47)
+    expect(STATUS_DEFS.buffLock.name).toBe('強化封じ')
+    expect(STATUS_DEFS.debuffWard.name).toBe('弱体無効')
     expect(STATUS_DEFS.sparkRecoil.name).toBe('攻勢減少')
     expect(STATUS_DEFS.frostRecoil.name).toBe('守勢減少')
     expect(KEYWORD_DEFS.brewed.name).toBe('調合品')

@@ -47,6 +47,7 @@ const DEBUFF_STATUS_IDS = new Set([
   'weak',
   'poison',
   'handCostIncrease',
+  'buffLock',
   'stagnation',
   'burn',
   'scorch',

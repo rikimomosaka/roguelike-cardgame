@@ -15,9 +15,16 @@
   "aiProfileId": "low_cost_combo",
   "tacticalSkill": {
     "name": "月下の一牙",
-    "gaugeCost": 4,
+    "gaugeCost": 3,
     "effects": [
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 5 }
+      { "action": "debuff", "scope": "all", "side": "enemy", "name": "vulnerable", "amount": 1 }
+    ]
+  },
+  "ultimateSkill": {
+    "name": "月食",
+    "periodTurns": 5,
+    "effects": [
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 10 }
     ]
   },
   "deck": [

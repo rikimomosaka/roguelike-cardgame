@@ -147,6 +147,7 @@ internal static partial class EffectApplier
             "heal"   => ApplyHeal(state, caster, resolved, rng),
             "searchContingency" or "copyContingencies" => ApplyContingencies(
                 state, caster, resolved.Action == "copyContingencies", rng, catalog, source),
+            "dispelBuff" => DispelBuff(state, caster, resolved, rng, source),
             "stealBuff" => StealBuff(state, caster, rng, catalog, source),
             "drawWithWild" => ApplyDraw(state, caster, resolved with { Amount = 1 }, rng, catalog),
             "draw"   => ApplyDraw(state, caster, resolved, rng, catalog),
@@ -1196,6 +1197,8 @@ internal static partial class EffectApplier
             CombatActor? current = FindActor(s, tid);
             if (current is null) continue;
 
+            if (BlocksStatusGroup(current, effect.Action, changes)) continue;
+
             // A grouped debuff is one application. Resistance therefore blocks the
             // complete group and spends one stack instead of applying only part of it.
             bool isDebuff = changes.Any(change => IsHarmfulStatusChange(effect.Action, change));
@@ -1328,6 +1331,12 @@ internal static partial class EffectApplier
         int amount = afterglow ? 1 : (int)Math.Clamp((long)current + change.Amount, int.MinValue, int.MaxValue);
         return (amount, afterglow, SignedStatuses.Contains(change.Name));
     }
+
+    // 付与のまとまりごとに判定。既存値の消費・解除では無効化を判定しない。
+    internal static bool BlocksStatusGroup(CombatActor actor, string action, IReadOnlyList<StatusChange> changes) =>
+        actor.GetStatus(BattleStatusIds.DebuffWard) > 0 && changes.Any(c => IsHarmfulStatusChange(action, c))
+        || actor.GetStatus(BattleStatusIds.BuffLock) > 0
+            && changes.Any(c => c.Amount > 0 && StatusDefinition.Get(c.Name).Kind == StatusKind.Buff);
 
     internal static bool IsHarmfulStatusChange(string action, StatusChange change)
     {

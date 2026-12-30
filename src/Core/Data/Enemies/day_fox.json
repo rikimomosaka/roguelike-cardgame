@@ -15,9 +15,16 @@
   "aiProfileId": "low_cost_combo",
   "tacticalSkill": {
     "name": "日輪の守り",
-    "periodTurns": 4,
+    "gaugeCost": 3,
     "effects": [
-      { "action": "block", "scope": "self", "amount": 6 }
+      { "action": "buff", "scope": "self", "name": "debuffWard", "amount": 2 }
+    ]
+  },
+  "ultimateSkill": {
+    "name": "落日の輪",
+    "periodTurns": 6,
+    "effects": [
+      { "action": "buff", "scope": "self", "name": "strength", "amount": 2 }
     ]
   },
   "deck": [

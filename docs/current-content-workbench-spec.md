@@ -271,7 +271,9 @@ URL の `?dev=` と同じく開発用のビルドの時だけ効く（本番の�
 
 変更時は `ClassTraitDefinition` の契機と効果の対応、`CharacterAbilityTextFormatter` と `CardTextFormatter` の翻訳、`ClassTraitTests` の期待値を照合する。管理画面ではキャラのクラスに対応する説明をプレビューする。個人特性の編集候補やキャラごとの保存データには加えない。
 
-### 敵の戦技・奥義（2026-12-29）
+### 敵の戦技・奥義（2026-12-30）
+
+強化封じはデバフ、弱体無効はバフから選ぶ。バフ解除は `dispelBuff` で `scope: all`、`side: enemy`、`amount: 1`（1人につき表示順に1種類）。
 
 カード制御の敵は [敵定義の戦技・奥義](current-enemy-card-ai-spec.md#1-定義) を JSON で指定できる。敵の編集時は `tacticalSkill`・`ultimateSkill` をそのまま保存する。技の説明は `effects` から自動生成し、編集用の説明文は持たない。
 

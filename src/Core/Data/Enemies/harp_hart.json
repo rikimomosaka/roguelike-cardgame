@@ -15,17 +15,17 @@
   "aiProfileId": "low_cost_combo",
   "tacticalSkill": {
     "name": "弦の構え",
-    "periodTurns": 4,
+    "gaugeCost": 3,
     "effects": [
-      { "action": "block", "scope": "self", "amount": 4 }
+      { "action": "buff", "scope": "self", "name": "pursuit", "amount": 2 }
     ]
   },
   "ultimateSkill": {
     "name": "響き矢",
-    "gaugeCost": 6,
+    "periodTurns": 5,
     "effects": [
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 5 },
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 5 }
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 6 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 6 }
     ]
   },
   "deck": [

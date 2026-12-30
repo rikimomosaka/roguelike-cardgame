@@ -15,14 +15,14 @@
   "aiProfileId": "low_cost_combo",
   "tacticalSkill": {
     "name": "護りの輪",
-    "periodTurns": 4,
+    "periodTurns": 3,
     "effects": [
-      { "action": "buff", "scope": "self", "name": "reflect", "amount": 1 }
+      { "action": "buff", "scope": "self", "name": "debuffWard", "amount": 2 }
     ]
   },
   "ultimateSkill": {
     "name": "三重の誓約",
-    "gaugeCost": 8,
+    "gaugeCost": 7,
     "effects": [
       { "action": "attack", "scope": "all", "side": "enemy", "amount": 5 },
       { "action": "attack", "scope": "all", "side": "enemy", "amount": 5 },

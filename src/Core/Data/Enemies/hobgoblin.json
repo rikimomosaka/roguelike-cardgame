@@ -13,6 +13,20 @@
   "drawPerTurn": 2,
   "handLimit": 5,
   "aiProfileId": "low_cost_combo",
+  "tacticalSkill": {
+    "name": "威嚇",
+    "gaugeCost": 3,
+    "effects": [
+      { "action": "debuff", "scope": "all", "side": "enemy", "name": "weak", "amount": 1 }
+    ]
+  },
+  "ultimateSkill": {
+    "name": "大振り",
+    "periodTurns": 6,
+    "effects": [
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 12 }
+    ]
+  },
   "deck": [
     {
       "cardId": "enemy_hobgoblin_bellow",

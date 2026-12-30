@@ -23,13 +23,17 @@ internal static class IntentTarget
             viewer = state.Allies.FirstOrDefault(a => a.InstanceId == primary.ActorInstanceId);
         }
         if (viewer is null) return null;
-        if (state.Phase is BattlePhase.PlayerInput or BattlePhase.PlayerAttacking &&
-            viewer.GetStatus(BattleStatusIds.Vulnerable) > 0)
+        if (state.Phase is BattlePhase.PlayerInput or BattlePhase.PlayerAttacking)
         {
-            const string id = BattleStatusIds.Vulnerable;
-            int remaining = SideStatusCountdown.Remaining(viewer, StatusDefinition.Get(id));
-            viewer = viewer with { Statuses = remaining > 0
-                ? viewer.Statuses.SetItem(id, remaining) : viewer.Statuses.Remove(id) };
+            // 解除される先頭のバフも、敵行動の直前に残っているものから選ぶ。
+            foreach (var id in viewer.Statuses.Keys)
+            {
+                var def = StatusDefinition.Get(id);
+                if (def.TickDirection != StatusTickDirection.Decrement) continue;
+                int remaining = SideStatusCountdown.Remaining(viewer, def);
+                viewer = viewer with { Statuses = remaining > 0
+                    ? viewer.Statuses.SetItem(id, remaining) : viewer.Statuses.Remove(id) };
+            }
         }
 
         // 胞子雲など先行する敵の弱体も有効。先行者の単体効果は本来の対象だけに届く。
@@ -39,7 +43,7 @@ internal static class IntentTarget
             foreach (var planned in previous.PlannedEffects)
             {
                 var effect = planned.Effect;
-                if (effect.Action is not ("buff" or "debuff")) continue;
+                if (effect.Action is not ("buff" or "debuff" or "dispelBuff")) continue;
                 viewer = AfterEffect(state, previous, viewer, effect);
             }
         }
@@ -50,7 +54,7 @@ internal static class IntentTarget
     [return: System.Diagnostics.CodeAnalysis.NotNullIfNotNull(nameof(target))]
     public static CombatActor? AfterEffect(BattleState state, CombatActor caster, CombatActor? target, CardEffect effect)
     {
-        if (target is null || effect.Side != EffectSide.Enemy || effect.Action is not ("buff" or "debuff"))
+        if (target is null || effect.Side != EffectSide.Enemy || effect.Action is not ("buff" or "debuff" or "dispelBuff"))
             return target;
         var opponents = caster.Side == ActorSide.Enemy ? state.Allies : state.Enemies;
         bool applies = effect.Scope switch
@@ -61,12 +65,16 @@ internal static class IntentTarget
             EffectScope.Random => opponents.Count(a => a.IsAlive) == 1 && target.IsAlive,
             _ => false,
         };
-        return applies ? WithStatuses(target, effect) : target;
+        if (!applies) return target;
+        if (effect.Action == "dispelBuff")
+            return EffectApplier.FirstDispellableBuff(target) is { } id ? EffectApplier.Dispel(target, id) : target;
+        return WithStatuses(target, effect);
     }
 
     public static CombatActor WithStatuses(CombatActor actor, CardEffect effect)
     {
         var changes = effect.EffectiveStatusChanges();
+        if (EffectApplier.BlocksStatusGroup(actor, effect.Action, changes)) return actor;
         if (actor.GetStatus(BattleStatusIds.Resistance) > 0 &&
             changes.Any(change => EffectApplier.IsHarmfulStatusChange(effect.Action, change)))
             return BattleStatusRules.Decrement(actor, BattleStatusIds.Resistance);

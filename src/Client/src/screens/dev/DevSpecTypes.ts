@@ -454,6 +454,7 @@ export const EFFECT_ACTION_FIELDS: Record<string, (keyof CardEffect)[]> = {
   searchContingency: [...CARD_EFFECT_CONDITIONS],
   copyContingencies: [...CARD_EFFECT_CONDITIONS],
   drawWithWild: [...CARD_EFFECT_CONDITIONS],
+  dispelBuff: [...CARD_EFFECT_CONDITIONS],
   stealBuff: ['scope', 'side', ...CARD_EFFECT_CONDITIONS],
   healAttackDamagePercent: ['scope', 'side', 'amount', ...CARD_EFFECT_CONDITIONS],
   clearBlock: [...CARD_EFFECT_CONDITIONS],

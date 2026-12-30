@@ -134,7 +134,7 @@ const STATUS_NAME: Record<string, string> = {
   strength: '攻勢', dexterity: '守勢', vigor: '元気', afterimage: '残光', vulnerable: '手薄', weak: '萎縮',
   poison: '毒', virulentPoison: '猛毒', barrier: 'バリア', regeneration: '再生', thorns: '棘', fortify: '堅牢',
   cover: '護衛', steadfast: '堅持', defensiveStance: '堅陣', omnistrike: '拡散', lifesteal: '吸血', reflect: '反射',
-  afterglow: '余韻', resonance: '共鳴', insight: '洞察', resistance: '耐性', comboCarryover: '連環',
+  afterglow: '余韻', resonance: '共鳴', insight: '洞察', resistance: '耐性', buffLock: '強化封じ', debuffWard: '弱体無効', comboCarryover: '連環',
   disruption: '攪乱', revive: '復活', execution: '執行', handCostReduction: '節制', continuity: '継続',
 }
 const KEYWORD_NAME: Record<string, string> = {

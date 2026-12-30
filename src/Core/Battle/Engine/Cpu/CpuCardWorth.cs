@@ -28,6 +28,7 @@ internal static class CpuStatusValues
         [BattleStatusIds.Pursuit] = 3,
         [BattleStatusIds.Regeneration] = 4,
         [BattleStatusIds.Fortify] = 7.0 / 6.0,
+        [BattleStatusIds.DebuffWard] = 4,
         [BattleStatusIds.Resistance] = 3,
         [BattleStatusIds.Revive] = 30,
         [BattleStatusIds.Growth] = 6,
@@ -46,6 +47,7 @@ internal static class CpuStatusValues
 
     private static readonly Dictionary<string, double> DebuffValues = new(StringComparer.Ordinal)
     {
+        [BattleStatusIds.BuffLock] = 5,
         [BattleStatusIds.Weak] = 2,
         [BattleStatusIds.Vulnerable] = 2,
         [BattleStatusIds.Poison] = 1.5,

@@ -15,9 +15,9 @@
   "aiProfileId": "low_cost_combo",
   "tacticalSkill": {
     "name": "弾む体",
-    "periodTurns": 3,
+    "periodTurns": 2,
     "effects": [
-      { "action": "block", "scope": "self", "amount": 5 }
+      { "action": "buff", "scope": "self", "name": "regeneration", "amount": 2 }
     ]
   },
   "deck": [

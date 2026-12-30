@@ -46,7 +46,7 @@ public class EnemySkillTests
     }
 
     [Fact]
-    public void Embedded_bosses_mix_triggers_and_only_the_final_boss_has_a_deadline()
+    public void Every_elite_and_boss_has_a_slower_finisher_and_only_the_final_boss_has_999()
     {
         var data = EmbeddedDataLoader.LoadCatalog();
         DataCatalogIntegrityValidator.Validate(data);
@@ -56,10 +56,21 @@ public class EnemySkillTests
         foreach (var enemy in enemies)
         {
             var skills = new[] { enemy.TacticalSkill, enemy.UltimateSkill }.OfType<EnemySkillDefinition>().ToArray();
-            if (enemy.Pool.Tier == EnemyTier.Boss)
+            if (enemy.Pool.Tier is EnemyTier.Boss or EnemyTier.Elite)
             {
                 Assert.Single(skills, s => s.GaugeCost.HasValue);
                 Assert.Single(skills, s => s.PeriodTurns.HasValue);
+                var tactical = enemy.TacticalSkill!;
+                var ultimate = enemy.UltimateSkill!;
+                Assert.InRange((tactical.PeriodTurns ?? tactical.GaugeCost)!.Value, 2, 3);
+                Assert.InRange((ultimate.PeriodTurns ?? ultimate.GaugeCost)!.Value, 4, enemy.Id == "act3_boss" ? 10 : 7);
+                Assert.Contains(ultimate.Effects, e => e.Action == "attack" || e.Name == "strength");
+                if (enemy.Id == "act3_boss")
+                {
+                    Assert.Equal(10, ultimate.PeriodTurns);
+                    Assert.Equal(9, ultimate.Effects.Count);
+                    Assert.All(ultimate.Effects, e => Assert.Equal(999, e.Amount));
+                }
             }
             if (enemy.Pool.Tier == EnemyTier.Normal) Assert.True(skills.Length <= 1);
             Assert.DoesNotContain(skills, s => s.PeriodTurns == 1);

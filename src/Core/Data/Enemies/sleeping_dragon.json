@@ -15,17 +15,17 @@
   "aiProfileId": "low_cost_combo",
   "tacticalSkill": {
     "name": "逆鱗",
-    "gaugeCost": 4,
+    "gaugeCost": 3,
     "effects": [
-      { "action": "buff", "scope": "self", "name": "reflect", "amount": 2 },
-      { "action": "block", "scope": "self", "amount": 5 }
+      { "action": "buff", "scope": "self", "name": "reflect", "amount": 1 }
     ]
   },
   "ultimateSkill": {
     "name": "灼熱の吐息",
-    "periodTurns": 7,
+    "periodTurns": 6,
     "effects": [
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 14 }
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 18 },
+      { "action": "debuff", "scope": "all", "side": "enemy", "name": "burn", "amount": 3 }
     ]
   },
   "deck": [

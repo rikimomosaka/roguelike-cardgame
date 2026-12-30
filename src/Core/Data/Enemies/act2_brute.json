@@ -15,9 +15,9 @@
   "aiProfileId": "low_cost_combo",
   "tacticalSkill": {
     "name": "踏み込み",
-    "periodTurns": 4,
+    "periodTurns": 2,
     "effects": [
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 12 }
+      { "action": "debuff", "scope": "all", "side": "enemy", "name": "vulnerable", "amount": 1 }
     ]
   },
   "deck": [

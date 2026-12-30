@@ -13,6 +13,20 @@
   "drawPerTurn": 1,
   "handLimit": 5,
   "aiProfileId": "low_cost_combo",
+  "tacticalSkill": {
+    "name": "鋼の皮膜",
+    "gaugeCost": 3,
+    "effects": [
+      { "action": "buff", "scope": "self", "name": "debuffWard", "amount": 2 }
+    ]
+  },
+  "ultimateSkill": {
+    "name": "鉄芯加熱",
+    "periodTurns": 6,
+    "effects": [
+      { "action": "buff", "scope": "self", "name": "strength", "amount": 2 }
+    ]
+  },
   "deck": [
     {
       "cardId": "enemy_iron_golem_b_hammer_swing",

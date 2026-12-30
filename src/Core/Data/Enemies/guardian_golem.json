@@ -15,17 +15,17 @@
   "aiProfileId": "low_cost_combo",
   "tacticalSkill": {
     "name": "石扉の構え",
-    "periodTurns": 4,
+    "periodTurns": 3,
     "effects": [
-      { "action": "block", "scope": "self", "amount": 15 }
+      { "action": "dispelBuff", "scope": "all", "side": "enemy", "amount": 1 }
     ]
   },
   "ultimateSkill": {
     "name": "崩山双拳",
-    "gaugeCost": 7,
+    "gaugeCost": 6,
     "effects": [
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 12 },
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 12 }
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 13 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 13 }
     ]
   },
   "deck": [

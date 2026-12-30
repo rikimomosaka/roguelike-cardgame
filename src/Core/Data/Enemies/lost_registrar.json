@@ -15,17 +15,17 @@
   "aiProfileId": "low_cost_combo",
   "tacticalSkill": {
     "name": "帳の綴じ直し",
-    "periodTurns": 4,
+    "periodTurns": 3,
     "effects": [
-      { "action": "block", "scope": "self", "amount": 4 }
+      { "action": "dispelBuff", "scope": "all", "side": "enemy", "amount": 1 }
     ]
   },
   "ultimateSkill": {
     "name": "名簿抹消",
-    "gaugeCost": 8,
+    "gaugeCost": 7,
     "effects": [
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 12 },
-      { "action": "debuff", "scope": "single", "side": "enemy", "name": "weak", "amount": 1 }
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 13 },
+      { "action": "debuff", "scope": "all", "side": "enemy", "name": "weak", "amount": 1 }
     ]
   },
   "deck": [

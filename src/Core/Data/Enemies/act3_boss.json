@@ -15,9 +15,10 @@
   "aiProfileId": "low_cost_combo",
   "tacticalSkill": {
     "name": "黒曜の盾",
-    "gaugeCost": 4,
+    "gaugeCost": 3,
     "effects": [
-      { "action": "block", "scope": "self", "amount": 18 }
+      { "action": "buff", "scope": "self", "name": "debuffWard", "amount": 2 },
+      { "action": "buff", "scope": "self", "name": "fortify", "amount": 4 }
     ]
   },
   "ultimateSkill": {
