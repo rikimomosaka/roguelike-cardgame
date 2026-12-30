@@ -51,6 +51,7 @@ import { MemberSheet } from './MemberSheet'
 import { MerchantLayer } from './MerchantLayer'
 import { eventVotes, hasVoted, holdingUp, isOlder, nextInLine, nodeVoters, roadHint, roadSeats, roomWaiting, viewerOf, walkers, type DismissedBy, type HeroNames } from './party'
 import { PauseMenu } from './PauseMenu'
+import { setCrashScreen } from '../../crashReport'
 import { sharedPen, sheetKey, soloPen } from './penLines'
 import { RestLayer } from './RestLayer'
 import { RewardLayer } from './RewardLayer'
@@ -179,6 +180,9 @@ export function RunScreen({ snapshot: initial, ended, onExitToHub, onFinished, o
   if (passed && next !== null) setPicked(next)
   /** 開いている場面。次の人へ替わる間は、その人の場面のつもりで、地図へ戻さない。 */
   const scene = layer ?? (next === null ? null : activeLayer(projectSnapshotToMember(raw, next).run, dismissals[next] ?? NONE_DISMISSED))
+  // 落ちた知らせに添える「今の画面」（crashReport.ts。旅の途中のメニューの感想と同じ呼び名）。
+  const where = battleOn ? 'battle' : scene ?? 'map'
+  useEffect(() => setCrashScreen(where), [where])
   const seat = useRef(viewed)
   useEffect(() => {
     if (seat.current === viewed) return
@@ -642,7 +646,7 @@ export function RunScreen({ snapshot: initial, ended, onExitToHub, onFinished, o
             locked={raw.run.room?.destinationVotes[viewed] === undefined ? undefined : '行き先の票を取り消すと整理できます'} />
         )}
         {panel === 'menu' && (
-          <PauseMenu inBattle={battleOn} room={role} busy={busy} where={battleOn ? 'battle' : scene ?? 'map'} onClose={() => setPanel(null)} onExit={onExitToHub}
+          <PauseMenu inBattle={battleOn} room={role} busy={busy} where={where} onClose={() => setPanel(null)} onExit={onExitToHub}
             onAbandon={() => void perform('ランを終えられませんでした。もう一度お試しください。', () => abandonRun(accountId, clock.take()))} />
         )}
         {inspected && <MemberSheet run={raw.run} memberId={inspected.id} heroes={heroes} hp={battleOn ? inspected.hp : undefined} onClose={() => setInspected(null)} />}

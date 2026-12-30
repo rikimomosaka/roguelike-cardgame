@@ -158,6 +158,10 @@ public class CatalogControllerTests : IClassFixture<TempDataFactory>
         var grunt = body.GetProperty("act2_grunt");
         Assert.Equal(2, grunt.GetProperty("act").GetInt32());
         AssertAppearances(grunt, [2, 3], []);
+        // 出る遭遇の ID（重複は 1 つ）。結果の画面が、倒れた遭遇から相手の名前を引く。
+        Assert.Equal(["enc_w_act2_pair", "enc_w_act3_pair"],
+            grunt.GetProperty("encounters").EnumerateArray().Select(x => x.GetString()));
+        Assert.Empty(body.GetProperty("jaw_worm").GetProperty("encounters").EnumerateArray());
         AssertAppearances(body.GetProperty("briar_dancer"), [1],
             [FirstActPattern.Legacy.Id, FirstActPattern.ForestShrine.Id]);
 

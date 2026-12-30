@@ -1,12 +1,14 @@
 // src/Client/src/CrashBoundary.tsx
 // 画面が落ちた時の受け皿（2026-12-28〜）。画面全体を包み、描いている途中で例外が出たら、真っ白にする代わりに
 // 「もう一度読み込む」と版の印を出す。新しい画面（v2/boot.tsx）と従来の画面（bootV1.tsx）の両方が、いちばん外側に 1 つ置く。
+// 受け止めた例外は、サーバーへも 1 行だけ知らせる（crashReport.ts。2026-12-30〜）。
 //
 // 見た目は、この中に直接書く（CSS のファイルを読み込まない）。理由は 2 つ:
 // - 2 つの画面の CSS の束を分けたままにする（skinBundles.ts。ここが CSS を持つと、両方の束に同じ規則が入る）。
 // - 舞台（拡大縮小する枠）ごと消えた後に出るので、舞台の中の決まり（--stage-vw など）に頼れない。
 import { Component, type CSSProperties, type ErrorInfo, type ReactNode } from 'react'
 import { BUILD_STAMP, BUILD_STAMP_LABEL } from './buildStamp'
+import { reportCrash } from './crashReport'
 
 type Props = { children: ReactNode }
 type State = { crashed: boolean; detail: string }
@@ -39,9 +41,11 @@ export class CrashBoundary extends Component<Props, State> {
     return { crashed: true, detail: describeCrash(error) }
   }
 
-  componentDidCatch(_error: unknown, info: ErrorInfo) {
+  componentDidCatch(error: unknown, info: ErrorInfo) {
     // 例外そのものは React がコンソールへ出す。ここでは、どの版で・どの部品で落ちたかを足す。
     console.error(`[rcg] 画面が落ちました（版 ${BUILD_STAMP}）`, info.componentStack)
+    // サーバーへも 1 行だけ知らせる（起動のプログラムが入れた時だけ。crashReport.ts）。
+    reportCrash(error)
   }
 
   render() {

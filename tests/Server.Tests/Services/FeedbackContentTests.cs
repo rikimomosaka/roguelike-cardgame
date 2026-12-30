@@ -50,6 +50,36 @@ public sealed class FeedbackContentTests
                 null, "map", false), out _));
     }
 
+    [Theory]
+    [InlineData(null, "map", false, null)]
+    [InlineData("note", "result", false, null)]
+    [InlineData("note", "menu", false, null)]
+    [InlineData("note", "title", false, "screen")]
+    [InlineData("note", "map", null, "room")]
+    [InlineData("crash", "title", null, null)]
+    [InlineData("crash", "boot-error", true, null)]
+    [InlineData("crash", "Title", false, "screen")]
+    [InlineData("crash", "<b>", false, "screen")]
+    [InlineData("crash", "abcdefghijklmnopqrstuvwxy", false, "screen")]
+    [InlineData("crash", null, false, "screen")]
+    [InlineData("Crash", "map", false, "kind")]
+    [InlineData("other", "map", false, "kind")]
+    public void Kind_selects_the_screen_rule_and_defaults_to_note(string? kind, string? screen, bool? room, string? expected)
+    {
+        Assert.Equal(expected, FeedbackContent.Check(new("Error: x", null, screen, room, kind), out var entry));
+        if (expected != null) return;
+        Assert.Equal(kind ?? "note", entry!.Kind);
+        Assert.Equal(room ?? false, entry.Room);
+    }
+
+    [Fact]
+    public void Kind_of_unreadable_or_unknown_input_counts_as_a_note()
+    {
+        Assert.Equal("note", FeedbackContent.KindOf(null));
+        Assert.Equal("note", FeedbackContent.KindOf(new("x", null, "map", false, "spam")));
+        Assert.Equal("crash", FeedbackContent.KindOf(new("x", null, "map", false, "crash")));
+    }
+
     [Fact]
     public void Only_storage_whitespace_is_normalized()
     {

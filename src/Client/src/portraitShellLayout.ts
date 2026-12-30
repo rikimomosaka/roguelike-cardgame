@@ -45,6 +45,22 @@ export type ShellFrame = {
   transform: string
 }
 
+/** 画面の端の、押す物を置けない幅（切り欠き・ホームの線。CSS の env(safe-area-inset-*) の値、画面の px）。 */
+export type ShellInsets = { top: number; right: number; bottom: number; left: number }
+
+/**
+ * 外枠の中で、ゲームを置いてよい箱（2026-12-30〜）。index.html の viewport-fit=cover で、ページは切り欠きの外まで広がるので、
+ * ゲームの枠（iframe）は、端の置けない幅を除いた内側に置く（外側は外枠の黒が見える）。left・top = 箱の左上。
+ */
+export function shellInnerBox(viewportWidth: number, viewportHeight: number, insets: ShellInsets) {
+  return {
+    left: insets.left,
+    top: insets.top,
+    width: Math.max(0, viewportWidth - insets.left - insets.right),
+    height: Math.max(0, viewportHeight - insets.top - insets.bottom),
+  }
+}
+
 /** ウインドウの大きさから、枠の大きさと回し方を決める。 */
 export function computeShellFrame(
   viewportWidth: number,

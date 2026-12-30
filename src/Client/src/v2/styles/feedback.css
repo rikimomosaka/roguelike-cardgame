@@ -1,0 +1,12 @@
+/* 感想を送る窓（ui/FeedbackSheet.tsx）。旅の途中・旅の結果・メインメニューで同じ物を出すので、旅の画面の CSS（run.css）に頼らない。
+   文の欄は、窓の幅いっぱい。.kv-confirm（run.css）より後に読まれても先に読まれても同じになるよう、幅は 2 つの名前で決める。 */
+.kv-sheet.kv-feedback { width: 640px; }
+.kv-feedback p { margin: 0 0 20px; line-height: 1.8; }
+.kv-feedback__text { display: block; width: 100%; height: 190px; margin: 0 0 8px; padding: 6px 12px 8px; border: 4px solid transparent; border-image: var(--kv-field) 6 fill / 12px stretch; border-radius: 0; background: none; image-rendering: pixelated; font-family: var(--kv-font); font-size: var(--kv-fs-md); line-height: 1.6; color: var(--kv-text); caret-color: var(--kv-crystal); outline: none; resize: none; }
+.kv-feedback__text:focus { border-image-source: var(--kv-slot-on); }
+.kv-feedback__text:disabled { opacity: 0.6; }
+.kv-feedback__text::placeholder { color: var(--kv-text-faint); }
+.kv-feedback p.kv-feedback__with { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 12px; font-size: var(--kv-fs-xs); line-height: 1.5; color: var(--kv-text-faint); }
+.kv-feedback__with > :last-child { flex: none; white-space: nowrap; }
+.kv-feedback p.kv-feedback__hold { margin: 0 0 12px; font-size: var(--kv-fs-sm); line-height: 1.5; color: var(--kv-gold-hi); }
+.kv-feedback p.kv-alert { margin: 0 0 12px; line-height: 1.5; }

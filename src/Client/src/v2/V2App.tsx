@@ -9,6 +9,7 @@ import { getCurrentRun } from '../api/runs'
 import type { RoomDto, RunResultDto, RunSnapshotDto } from '../api/types'
 import { CardArtHeroProvider } from '../components/CardArtOwner'
 import { useAccount } from '../context/AccountContext'
+import { setCrashScreen } from '../crashReport'
 import { usePresentationSettings } from '../presentation'
 import { RoomProvider } from '../room/RoomContext'
 import { useKvSound } from './ui/kvHooks'
@@ -60,6 +61,8 @@ export function V2App() {
   }, [])
   const screenRef = useRef(screen)
   useEffect(() => { screenRef.current = screen }, [screen])
+  // 落ちた知らせに添える「今の画面」（crashReport.ts）。旅の中は、RunScreen が地図・戦闘などを教える。
+  useEffect(() => { if (screen.kind !== 'run') setCrashScreen(screen.kind === 'hub' ? 'menu' : screen.kind) }, [screen.kind])
 
   // 起動: v1 と同じく、トークンの無い古いログインはログインし直してもらう。
   useEffect(() => {

@@ -145,7 +145,8 @@ html[data-ui='v2'] { touch-action: manipulation; overscroll-behavior: none; }
   place-content: center;
   justify-items: center;
   gap: 18px;
-  padding: 24px;
+  /* 切り欠き・ホームの線（index.html の viewport-fit=cover）に字が掛からないように、その分も空ける。 */
+  padding: max(24px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
   background: var(--kv-night);
   color: var(--kv-text);
   font-family: var(--kv-font);

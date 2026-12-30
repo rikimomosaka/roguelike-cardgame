@@ -1,9 +1,25 @@
 // src/Client/src/v2/screens/recap.ts
 // 旅の振り返り（結果の画面）と、キャラクターごとの通算（図鑑の「旅の記録」の上）。
 // どちらも、今ある旅の記録（RunResultDto）に載っている物を数えるだけ。点数（スコア）は作らない。
-// 倒れた相手・いちばん働いたカード・最大コンボ・ジャストガードの回数は、記録に項目が無いので出さない（記録が増えたら、ここに足す）。
+// いちばん働いたカード・最大コンボ・ジャストガードの回数は、記録に項目が無いので出さない（記録が増えたら、ここに足す）。
+// 倒れた相手は、記録の defeatedEncounterId（遭遇の ID）と、敵の一覧の encounters から名前を引く（defeatedFoeName）。
+import type { EnemyCatalog } from '../../api/catalog'
 import type { RunResultDto } from '../../api/types'
 import { NODE_NAME } from '../ui/labels'
+
+/** 倒れた相手の名前を、いくつまで並べるか（多い時は「ほか」）。 */
+const FOES_SHOWN = 2
+
+/**
+ * 倒れた遭遇の相手の名前（同じ名前は 1 つ。「スライム・ゴブリン」「A・Bほか」）。
+ * 遭遇の ID が無い（古い記録・倒れていない旅）、敵の一覧が無い、一覧にその遭遇の敵がいない時は null（今までどおりの出し方にする）。
+ */
+export function defeatedFoeName(encounterId: string | null | undefined, enemies: EnemyCatalog | null): string | null {
+  if (!encounterId || !enemies) return null
+  const names = [...new Set(Object.values(enemies).filter(enemy => enemy.encounters?.includes(encounterId)).map(enemy => enemy.name).filter(Boolean))]
+  if (names.length === 0) return null
+  return names.length > FOES_SHOWN ? `${names.slice(0, FOES_SHOWN).join('・')}ほか` : names.join('・')
+}
 
 /** 振り返りに出すマスの種類と、その並び（出発点は数えない）。 */
 const TILE_ORDER = ['Enemy', 'Elite', 'Boss', 'Event', 'Rest', 'Merchant', 'Treasure', 'Unknown'] as const

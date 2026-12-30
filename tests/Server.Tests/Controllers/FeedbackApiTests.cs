@@ -57,7 +57,8 @@ public sealed class FeedbackApiTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.True((await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("ok").GetBoolean());
         var line = JsonSerializer.Deserialize<JsonElement>(Assert.Single(File.ReadAllLines(LogPath(app.Services))));
-        Assert.Equal(7, line.EnumerateObject().Count());
+        Assert.Equal(8, line.EnumerateObject().Count());
+        Assert.Equal("note", line.GetProperty("kind").GetString());
         Assert.Equal(DateTimeKind.Utc, line.GetProperty("at").GetDateTime().Kind);
         Assert.Equal("Solo", line.GetProperty("accountId").GetString());
         Assert.Equal("よい\n\"一撃\"", line.GetProperty("text").GetString());
@@ -106,12 +107,117 @@ public sealed class FeedbackApiTests
         await BattleTestHelpers.EnsureAccountAsync(client, "normal");
         BattleTestHelpers.WithAccount(client, "normal");
         var normal = string.Concat(Enumerable.Range(0, 200).Select(i => $"第{i:000}戦"));
-        foreach (var screen in new[] { "map", "battle", "event", "reward", "merchant", "rest", "relic" })
+        foreach (var screen in new[] { "map", "battle", "event", "reward", "merchant", "rest", "relic", "result", "menu" })
             await CheckSuccess(await client.PostAsJsonAsync(Url, new
             {
                 text = " " + normal, build = string.Concat(Enumerable.Repeat("ab12", 16)), screen, room = false
             }));
-        Assert.Equal(7, File.ReadAllLines(LogPath(app.Services)).Length);
+        Assert.Equal(9, File.ReadAllLines(LogPath(app.Services)).Length);
+    }
+
+    private static Task<HttpResponseMessage> SendCrash(HttpClient client, string text = "TypeError: cards is undefined (at Hand)",
+        string screen = "battle") =>
+        client.PostAsJsonAsync(Url + "?kind=crash", new { text, build = "12-28 abcdef0", screen, kind = "crash" });
+
+    [Fact]
+    public async Task Kind_in_the_url_picks_the_window_and_a_body_that_disagrees_is_refused()
+    {
+        using var app = new TempDataFactory();
+        using var client = app.CreateClient();
+        await BattleTestHelpers.EnsureAccountAsync(client, "mixed");
+        BattleTestHelpers.WithAccount(client, "mixed");
+        // 本文だけ crash（URL は感想）・URL だけ crash（本文は感想）は、どちらも数えた枠のまま断る。本文は残さない。
+        await CheckSuccess(await client.PostAsJsonAsync(Url, new { text = "MixCanary", screen = "battle", kind = "crash" }));
+        await CheckSuccess(await client.PostAsJsonAsync(Url + "?kind=crash", new { text = "MixCanary", screen = "map", room = false }));
+        var rejected = Read(Rejections(app.Services));
+        Assert.Equal(["kind", "kind"], rejected.Select(r => r.GetProperty("reason").GetString()));
+        Assert.Equal(["note", "crash"], rejected.Select(r => r.GetProperty("kind").GetString()));
+        Assert.DoesNotContain("MixCanary", File.ReadAllText(Rejections(app.Services)));
+        Assert.False(File.Exists(LogPath(app.Services)));
+    }
+
+    [Fact]
+    public async Task Kind_defaults_to_note_and_crash_lines_are_marked_and_checked_like_notes()
+    {
+        using var app = new TempDataFactory();
+        using var client = app.CreateClient();
+        await BattleTestHelpers.EnsureAccountAsync(client, "kinds");
+        BattleTestHelpers.WithAccount(client, "kinds");
+        await CheckSuccess(await client.PostAsJsonAsync(Url, new { text = "文", screen = "map", room = false, kind = "note" }));
+        await CheckSuccess(await SendCrash(client));
+        // 落ちた知らせは room を省いてよく、画面名は短い英小文字の語なら何でもよい（画面が持つ呼び名）。
+        await CheckSuccess(await SendCrash(client, screen: "unknown"));
+        var lines = Read(LogPath(app.Services));
+        Assert.Equal(["note", "crash", "crash"], lines.Select(l => l.GetProperty("kind").GetString()));
+        Assert.Equal("TypeError: cards is undefined (at Hand)", lines[1].GetProperty("text").GetString());
+        Assert.False(lines[1].GetProperty("room").GetBoolean());
+        Assert.Equal("unknown", lines[2].GetProperty("screen").GetString());
+
+        // 知らない種類・崩れた画面名・中身の検出に掛かった知らせは、本文を残さず、種類と訳だけを残す。
+        await CheckSuccess(await client.PostAsJsonAsync(Url, new { text = "文", screen = "map", room = false, kind = "spam" }));
+        await CheckSuccess(await SendCrash(client, screen: "Battle"));
+        await CheckSuccess(await SendCrash(client, screen: "map\n"));
+        await CheckSuccess(await SendCrash(client, "CrashCanary https://example.com/x?token=1"));
+        await CheckSuccess(await SendCrash(client, "CrashCanary eval(1)"));
+        await CheckSuccess(await client.PostAsJsonAsync(Url, new { text = "文", screen = "map", room = false, kind = 1 }));
+        var rejected = Read(Rejections(app.Services));
+        Assert.Equal(["kind", "screen", "screen", "url", "script", "json"], rejected.Select(r => r.GetProperty("reason").GetString()));
+        Assert.Equal(["note", "crash", "crash", "crash", "crash", "note"], rejected.Select(r => r.GetProperty("kind").GetString()));
+        Assert.DoesNotContain("CrashCanary", File.ReadAllText(Rejections(app.Services)));
+        Assert.Equal(3, Read(LogPath(app.Services)).Length);
+    }
+
+    [Fact]
+    public async Task Crash_reports_have_their_own_windows_so_a_burst_never_blocks_human_feedback()
+    {
+        using var app = new AdminHost();
+        using var client = app.CreateClient();
+        await BattleTestHelpers.EnsureAccountAsync(client, "burst");
+        BattleTestHelpers.WithAccount(client, "burst");
+        // 同じ人・同じ回線から、落ちた知らせが 31 件続く（アカウント・IP・全体の急増の、どの枠も超える）。
+        for (int i = 0; i < 31; i++)
+            await CheckSuccess(await SendCrash(client, $"Error: 落ちた {i}"));
+        var crashes = Read(Rejections(app.Services));
+        Assert.Equal("account_rate", crashes[0].GetProperty("reason").GetString());
+        Assert.Equal("shutdown", crashes[^1].GetProperty("reason").GetString());
+        Assert.All(crashes, r => Assert.Equal("crash", r.GetProperty("kind").GetString()));
+        Assert.Equal(10, Read(LogPath(app.Services)).Length);
+
+        // 人が書いた感想は、別の枠なので、そのまま受け取る。
+        await CheckSuccess(await Send(client, "読みやすい"));
+        var last = Read(LogPath(app.Services))[^1];
+        Assert.Equal("note", last.GetProperty("kind").GetString());
+        Assert.Equal("読みやすい", last.GetProperty("text").GetString());
+
+        // 逆も同じ: 感想の枠を使い切っても、落ちた知らせの枠は減らない（急増の停止が明けた後）。
+        app.Clock.Now = app.Clock.Now.AddHours(1);
+        for (int i = 0; i < 10; i++) await CheckSuccess(await Send(client, $"感想{i}"));
+        await CheckSuccess(await Send(client, "11 通目"));
+        Assert.Equal("account_rate", Read(Rejections(app.Services))[^1].GetProperty("reason").GetString());
+        await CheckSuccess(await SendCrash(client, "Error: 別の枠"));
+        Assert.Equal("crash", Read(LogPath(app.Services))[^1].GetProperty("kind").GetString());
+    }
+
+    [Fact]
+    public async Task Result_screen_is_recorded_with_the_run_that_just_ended_and_menu_with_the_run_in_progress()
+    {
+        using var app = new TempDataFactory();
+        using var client = app.CreateClient();
+        await BattleTestHelpers.EnsureAccountAsync(client, "after");
+        BattleTestHelpers.WithAccount(client, "after");
+        // 旅の記録が 1 つも無い時の結果の画面は、旅の番号を付けない。
+        await CheckSuccess(await client.PostAsJsonAsync(Url, new { text = "記録なし", screen = "result", room = false }));
+        (await client.PostAsJsonAsync("/api/v1/runs/new", new { })).EnsureSuccessStatusCode();
+        var run = await app.Services.GetRequiredService<ISaveRepository>().TryLoadAsync("after", default);
+        await CheckSuccess(await client.PostAsJsonAsync(Url, new { text = "旅の途中のメニュー", screen = "menu", room = false }));
+        (await client.PostAsJsonAsync("/api/v1/runs/current/abandon", new { elapsedSeconds = 5 })).EnsureSuccessStatusCode();
+        await CheckSuccess(await client.PostAsJsonAsync(Url, new { text = "終わった後", screen = "result", room = false }));
+        await CheckSuccess(await client.PostAsJsonAsync(Url, new { text = "旅の無いメニュー", screen = "menu", room = false }));
+        var lines = Read(LogPath(app.Services));
+        Assert.Equal(JsonValueKind.Null, lines[0].GetProperty("runId").ValueKind);
+        Assert.Equal(run!.RunId, lines[1].GetProperty("runId").GetString());
+        Assert.Equal(run.RunId, lines[2].GetProperty("runId").GetString());
+        Assert.Equal(JsonValueKind.Null, lines[3].GetProperty("runId").ValueKind);
     }
 
     [Fact]
@@ -178,7 +284,8 @@ public sealed class FeedbackApiTests
             rejected.Select(r => r.GetProperty("reason").GetString()));
         Assert.All(rejected, r =>
         {
-            Assert.Equal(6, r.EnumerateObject().Count());
+            Assert.Equal(7, r.EnumerateObject().Count());
+            Assert.Equal("note", r.GetProperty("kind").GetString());
             Assert.Equal(DateTimeKind.Utc, r.GetProperty("at").GetDateTime().Kind);
             Assert.Equal("private", r.GetProperty("accountId").GetString());
             Assert.Equal(64, r.GetProperty("ipHash").GetString()!.Length);

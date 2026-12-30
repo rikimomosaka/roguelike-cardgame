@@ -38,6 +38,24 @@ try {
   try { New-ShareBackup $other $hidden | Out-Null } catch { $failed = $true }
   if (-not $failed -or [IO.File]::ReadAllText($hidden) -ne 'first') { throw '控え先のファイルを保護できません。' }
   Write-Host '共有の控えと世代整理 OK'
+
+  # 手動調整の件数と、版の印の「+件数」（2026-12-30〜）。
+  $adjust = Join-Path $testRoot 'dev-overrides'
+  if ((Get-ShareOverrideCounts $adjust).Count -ne 0) { throw '無いフォルダーの手動調整を数えました。' }
+  [void][IO.Directory]::CreateDirectory("$adjust\cards\deep")
+  [void][IO.Directory]::CreateDirectory("$adjust\characters")
+  [void][IO.Directory]::CreateDirectory("$adjust\empty")
+  foreach ($name in @('cards\a.json', 'cards\deep\b.json', 'characters\c.json', 'loose.json')) {
+    [IO.File]::WriteAllText("$adjust\$name", '{}')
+  }
+  $counts = Get-ShareOverrideCounts "$adjust\"
+  if ($counts.Count -ne 3 -or $counts['cards'] -ne 2 -or $counts['characters'] -ne 1 -or $counts['(直下)'] -ne 1) {
+    throw '手動調整の件数が合いません。'
+  }
+  if ((Get-ShareStamp '12-30' 'a1b2c3d' 0) -ne '12-30 a1b2c3d' -or (Get-ShareStamp '12-30' 'a1b2c3d' 4) -ne '12-30 a1b2c3d+4') {
+    throw '版の印の付け方が合いません。'
+  }
+  Write-Host '手動調整の件数と版の印 OK'
 } finally {
   if ([IO.Directory]::Exists($testRoot) -and [IO.Path]::GetDirectoryName((Get-ShareDirectory $testRoot)) -eq $temp) {
     Assert-ShareTreeSafe ([IO.DirectoryInfo]::new($testRoot))

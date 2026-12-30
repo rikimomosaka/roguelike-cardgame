@@ -4,11 +4,13 @@
 import { useMemo } from 'react'
 import type { RunResultDto } from '../../api/types'
 import { useCharacterCatalog } from '../../hooks/useCharacterCatalog'
+import { useEnemyCatalog } from '../../hooks/useEnemyCatalog'
 import { useSummonCardCatalog } from '../../hooks/useSummonCardCatalog'
 import { companionsOf, fallenLine, homeLine } from '../run/company'
 import { LineUp } from '../run/LineUp'
 import { CardFace } from '../ui/CardFace'
 import { DeckShelf } from '../ui/DeckShelf'
+import { FeedbackButton } from '../ui/FeedbackSheet'
 import { PotionBadge, RelicBadge } from '../ui/items'
 import { useSongAudible } from '../ui/kvHooks'
 import { VERDICT, formatPlayTime } from '../ui/labels'
@@ -20,7 +22,7 @@ import { Ground } from '../world/Ground'
 import type { PlaceId } from '../world/places'
 import { usePlace } from '../world/world'
 import { Journey } from './Journey'
-import { recapOf, type Recap as RecapFacts } from './recap'
+import { defeatedFoeName, recapOf, type Recap as RecapFacts } from './recap'
 import { useRoadSong } from './useRoadSong'
 
 type Ending = { place: PlaceId; light: string }
@@ -40,11 +42,15 @@ const LAST_LABEL: Readonly<Record<string, string>> = { GameOver: '倒れた所',
  * 旅の振り返り（screens/recap.ts）。踏んだマスの内訳と、出会った敵・手に入れたレリック・強化したカードの数。
  * 途中で終わった旅は、最後にいたマスも。記録に載っている物を数えるだけで、点数は出さない。
  */
-function Recap({ recap, outcome }: { recap: RecapFacts; outcome: string }) {
+function Recap({ recap, outcome, foe }: { recap: RecapFacts; outcome: string; foe: string | null }) {
   if (recap.tiles.length === 0 && recap.foes === 0) return null
   return (
     <section className="kv-recap" aria-label="旅の振り返り">
-      {recap.last && <p className="kv-recap__last"><span>{LAST_LABEL[outcome] ?? '最後のマス'}</span>第{recap.last.act}層・{recap.last.name}</p>}
+      {recap.last && (
+        <p className="kv-recap__last">
+          <span>{LAST_LABEL[outcome] ?? '最後のマス'}</span>第{recap.last.act}層・{recap.last.name}{foe && `（${foe}）`}
+        </p>
+      )}
       {recap.tiles.length > 0 && (
         <p className="kv-recap__tiles">
           {recap.tiles.map(tile => <span key={tile.kind} className="kv-recap__fact">{tile.name}<b>{tile.count}</b></span>)}
@@ -82,6 +88,9 @@ export function ResultScreen({ result, heroes, past = false, onBack }: Props) {
   const walked = song.times.length > 0
   // 持ち帰れるのは、越えた旅と、途中で帰った旅だけ。
   const recap = useMemo(() => recapOf(result), [result])
+  // 倒れた旅の相手（倒れた遭遇の敵の名前）。引けない古い記録・データでは出さない。
+  const { catalog: enemies } = useEnemyCatalog()
+  const foe = useMemo(() => recap.last && result.outcome === 'GameOver' ? defeatedFoeName(result.defeatedEncounterId, enemies) : null, [enemies, recap, result])
   const brought = useMemo(() => verdict.dark ? [] : result.broughtBackSummonCardIds ?? [], [result, verdict])
   const band = useMemo(() => heroes ?? [result.characterId], [heroes, result])
   const line = useMemo(
@@ -111,7 +120,7 @@ export function ResultScreen({ result, heroes, past = false, onBack }: Props) {
         </dl>
         {walked && <Journey log={result.journeyLog} fallen={verdict.dark} song={song} whole={past} onEnd={song.stop} />}
         <div className="kv-result__deck kv-scroll">
-          <Recap recap={recap} outcome={result.outcome} />
+          <Recap recap={recap} outcome={result.outcome} foe={foe} />
           <div className="kv-result__items">
             {result.finalRelics.length > 0 && (
               <>
@@ -151,6 +160,8 @@ export function ResultScreen({ result, heroes, past = false, onBack }: Props) {
               {song.phase === 'playing' ? '止める' : `${song.take > 0 ? 'もう一度' : '歩いた道を'}${audible ? '聴く' : 'たどる'}`}
             </button>
           )}
+          {/* 旅を終えたばかりの時だけ（図鑑で開いた昔の旅には出さない）。旅の番号は、サーバーが今終わった旅の物を記録する。 */}
+          {!past && <FeedbackButton where="result" />}
           <button type="button" className="kv-btn kv-btn--key kv-btn--large" onClick={onBack}>{past ? '図鑑に戻る' : 'メニューへ戻る'}</button>
         </div>
       </section>

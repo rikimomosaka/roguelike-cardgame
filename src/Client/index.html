@@ -3,7 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/assets/icons/status/on_hit.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- viewport-fit=cover: 切り欠き・ホームの線の外まで、ページの背景を描く。押す物は env(safe-area-inset-*) の内側に置く
+         （新しい画面は v2/styles/pixel.css の #root、従来の画面のスマホの外枠は PortraitShell.tsx）。 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#070a1c" />
+    <!-- ホーム画面に追加して開いた時は、ブラウザーの帯を出さない（Android = manifest の fullscreen と横向き、iPhone = apple-mobile-web-app-capable）。 -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="The Karmic Summoner" />
     <title>The Karmic Summoner</title>
     <script>
       // 読み込みの間の白い画面を見せない（夜の色 = v2 の --kv-night を先に塗る）。

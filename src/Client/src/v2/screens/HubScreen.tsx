@@ -13,6 +13,7 @@ import { DEFAULT_HERO_ID, relicIcon, systemIcon } from '../../presentation/asset
 import { LessonOffer } from '../lesson/LessonOffer'
 import { campBand } from '../run/company'
 import { forgetPen } from '../run/penLines'
+import { FeedbackButton } from '../ui/FeedbackSheet'
 import { HpBar, Portrait, Sheet } from '../ui/kv'
 import { PixelLogo } from '../ui/PixelLogo'
 import { SeatFace } from '../ui/SeatFace'
@@ -204,6 +205,7 @@ export function HubScreen({ notice, onContinue, onNewRun, onRoom, onLesson, onSe
 
       <div className="kv-hub__foot">
         <SoundSwitch className="kv-hub__sound" />
+        <FeedbackButton where="menu" />
         {playtest !== 'none' && (
           <button type="button" className="kv-btn kv-btn--small" disabled={playtest === 'busy' || lookup.state === 'loading'} onClick={() => inProgress ? setAsk('playtest') : void startPlaytest()}>
             {playtest === 'failed' ? 'テストプレイ（失敗しました）' : 'テストプレイ'}

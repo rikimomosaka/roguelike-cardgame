@@ -103,6 +103,8 @@ public sealed class CatalogController : ControllerBase
         // Act は敵定義の生息地。絞り込みには実際に編成に含まれる層と第1層のパターンを使う。
         public IReadOnlyList<int> Layers { get; init; } = [];
         public IReadOnlyList<string> Patterns { get; init; } = [];
+        // この敵が出る遭遇（編成）の ID。結果の画面で、倒れた遭遇から相手の名前を引くのに使う（2026-12-30〜）。
+        public IReadOnlyList<string> Encounters { get; init; } = [];
         public EnemySkillDto? TacticalSkill { get; init; }
         public EnemySkillDto? UltimateSkill { get; init; }
     }
@@ -302,6 +304,7 @@ public sealed class CatalogController : ControllerBase
                 Description: def.Description)
             {
                 Layers = encounters.Select(e => e.Pool.Act).Distinct().Order().ToArray(),
+                Encounters = encounters.Select(e => e.Id).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray(),
                 TacticalSkill = EnemySkillDto.From(def.TacticalSkill, _textContext),
                 UltimateSkill = EnemySkillDto.From(def.UltimateSkill, _textContext),
                 // 第2層以降の FirstActPool は読み込み時の既定値なので集計しない。

@@ -17,6 +17,8 @@ cd src/Client && npm run dev
 dotnet test
 ```
 
+Core は将来の Udon#（VRChat）移植の対象のまま。移植の試作は、友達への公開が落ち着くまで始めない（2026-12-30 決定）。
+
 ゲームのタイトルは「The Karmic Summoner（ザ・カルミック・サモナー）」（2026-12-10 に The Karmic Spiral から変更。ロゴの元絵は `art/source/ui/title/the-karmic-summoner-concept.png`、緑を抜くのは `tools/art-pipeline/key-logo.mjs`、表示用の WebP にするのは `tools/art-pipeline/to-webp.mjs`）。
 
 友達に URL で遊んでもらう: `tools/share.cmd`（[docs/current-sharing.md](current-sharing.md)）。
@@ -47,6 +49,9 @@ dotnet test
   テストを動かす側の Node にだけ `--no-experimental-webstorage` を渡している（2026-12-12〜。`NODE_OPTIONS` を自分で付ける必要は無い。Node 20 の CI では何も渡さない）。
 - push・pull request のたびに GitHub Actions（`.github/workflows/ci.yml`）が、dotnet の全テストとクライアントの型チェック・lint・vitest・本番ビルドを流す（2026-12-05〜）。
   lint はエラー 0 を保つ。画面を変えたら関係する E2E を手元でも流す。
+  CI の E2E は 2 つのジョブに分けてある（2026-12-30〜）: `e2e-core`（必須の 8 件。上限 15 分）と `e2e-trial`（残り。落ちても・時間切れでも全体は失敗にしない。上限 45 分・再試行 0）。
+  `docs/agent-log/**` だけのコミットでは CI を流さない（`paths-ignore`）。
+  `src/Client/test-results/`（Playwright の結果置き場）に残ったテストは、vitest が拾わない（`vitest.config.ts` の `exclude`。2026-12-30〜）。
   統合のたびにリポジトリ直下で `.\tools\e2e-core.cmd` を 1 回流す（`tools/e2e-core.txt` の 8 件は CI でも必須、残りは試験運用）。
   結果は `docs/agent-log/<日付>-e2e-core-result.md`（同日は最新の 1 回）、全文ログと画像は `.artifacts/e2e-core/` に残る。
   必須の 8 件のうち、図鑑とキャラクター選択の並びは、新しい画面の `ui-v2-roster.e2e.ts` で確かめる（2026-12-28〜。全員が決まった順に巻かなくても見える・誰を選んでも右の頁が同じ枠に収まる）。
@@ -61,6 +66,7 @@ dotnet test
   キャラクターと初期デッキでランを最初から始める（今は歌言つかさ + つかさの初期デッキ + レジェンダリー全部 + サモンカード 3 枚。進行中のランは上書き）。
   `Deck` にはカード ID のほか `@character`（そのキャラの初期デッキ）・`@legendary`（レジェンダリー全部）を書ける。試したいカードが変わったらここを書き換える。共有用のサーバーには出ない。
   テストプレイのランだけ、サモンカードが落ちる確率を `Playtest:SummonDropPercent` で置き換えられる（今は 100 = 必ず落ちる。確認用の一時的な設定。2026-12-10〜）。
+- 場面へ飛ぶ（2026-12-30〜）: 管理画面のプレビューの「場面へ飛ぶ（開発用・保存しない）」で、編成・主人公・ターン・HP・敵のゲージを選び、試し戦闘をそのターンから始める（終焉の王の 9 ターン目など）。決まりは[データ管理画面](current-content-workbench-spec.md)の「場面へ飛ぶ」。
 - 遊べるクラスは設定 `Characters:PlayableClasses`（`src/Server/appsettings.json` のストライカー）。[共有版](current-sharing.md)はセラ・シオン・カインの3人。試遊の個別許可 `Characters:PlayableIds` は `appsettings.Development.json` にだけ書く（鉄衛騎士ミレイユ・軽業傭兵シルヴィ・不屈闘体バルド・作戦参謀ユノ・連環道化テオ・錬成術師アルル・調律師リラ・癒光聖女セレス・吸魂妖魔リリス）。開発版は通常12人を選べる。共有版の試遊9人は「準備中」で、
   キャラ選択と図鑑に姿と説明は出るが、選べず、初期デッキは非公開（サーバーが渡さない）。試遊は個別IDで開け、クラス全体を開ける時だけクラスを足す。E2E 用のサーバーは全クラスを開けてある。
 - vite の開発サーバーで画面が真っ白になり、コンソールに「does not provide an export named …」と出る時は、ファイルを書き換えている途中を読んだ古い変換結果が残っている。vite を再起動すれば直る（コードの問題ではない）。

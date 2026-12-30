@@ -6,7 +6,8 @@ using Microsoft.Extensions.Options;
 
 namespace RoguelikeCardGame.Server.Services.FileBacked;
 
-internal readonly record struct FeedbackAttempt(DateTime At, string AccountId, string IpHash, string? Reason);
+internal readonly record struct FeedbackAttempt(
+    DateTime At, string AccountId, string IpHash, string? Reason, string Kind = FeedbackContent.Note);
 
 /// <summary>1データルート1サーバー。試行の計数と書き込みは分離し、本文を待つ間に他の人を止めない。</summary>
 public sealed class FeedbackLog(IOptions<DataStorageOptions> options, TimeProvider clock)
@@ -17,16 +18,23 @@ public sealed class FeedbackLog(IOptions<DataStorageOptions> options, TimeProvid
     internal const int RejectedBytes = 1024 * 1024;
     private readonly string _root = options.Value.RootDirectory;
     private readonly SemaphoreSlim _writer = new(1, 1);
-    private readonly FeedbackThrottle _throttle = new();
+    // 種類ごとに別の枠で数える。落ちた知らせが続いても、人が書いた感想は断られない（逆も同じ）。
+    private readonly Dictionary<string, FeedbackThrottle> _throttles = new()
+    {
+        [FeedbackContent.Note] = new(), [FeedbackContent.Crash] = new(),
+    };
+    private readonly object _gate = new();
     private readonly byte[] _ipKey = RandomNumberGenerator.GetBytes(32);
     private bool _loaded;
     private long _sampleMinute;
     private int _samples;
 
-    internal FeedbackAttempt Begin(string accountId, IPAddress? ip)
+    /// <summary>試行を kind の枠へ数える（本文を読む前。kind は URL の ?kind= から。知らない種類は感想の枠）。</summary>
+    internal FeedbackAttempt Begin(string accountId, IPAddress? ip, string kind = FeedbackContent.Note)
     {
         var ipHash = Convert.ToHexString(HMACSHA256.HashData(_ipKey, ip?.GetAddressBytes() ?? []));
-        lock (_throttle)
+        if (!_throttles.ContainsKey(kind)) kind = FeedbackContent.Note;
+        lock (_gate)
         {
             var at = clock.GetUtcNow().UtcDateTime;
             if (!_loaded)
@@ -35,13 +43,13 @@ public sealed class FeedbackLog(IOptions<DataStorageOptions> options, TimeProvid
                 RestoreAccounts(at);
                 _loaded = true;
             }
-            return new(at, accountId, ipHash, _throttle.Count(accountId, ipHash, at));
+            return new(at, accountId, ipHash, _throttles[kind].Count(accountId, ipHash, at), kind);
         }
     }
 
     internal Task RejectAsync(FeedbackAttempt attempt, string reason, long? requestBytes, int? length)
     {
-        lock (_throttle)
+        lock (_gate)
         {
             long minute = clock.GetUtcNow().Ticks / TimeSpan.TicksPerMinute;
             if (minute != _sampleMinute)
@@ -56,7 +64,8 @@ public sealed class FeedbackLog(IOptions<DataStorageOptions> options, TimeProvid
         // 入力・リクエスト・例外は受け取らず、固定の理由コードとメタデータだけを出す。
         return AppendAsync(Rejected, RejectedBytes, new
         {
-            at = attempt.At, accountId = attempt.AccountId, ipHash = attempt.IpHash, requestBytes, length, reason
+            at = attempt.At, accountId = attempt.AccountId, ipHash = attempt.IpHash, requestBytes, length, reason,
+            kind = attempt.Kind
         });
     }
 
@@ -64,7 +73,7 @@ public sealed class FeedbackLog(IOptions<DataStorageOptions> options, TimeProvid
         AppendAsync(Accepted, AcceptedBytes, new
         {
             at = attempt.At, accountId = attempt.AccountId, text = entry.Text, build = entry.Build,
-            screen = entry.Screen, room = entry.Room, runId
+            screen = entry.Screen, room = entry.Room, runId, kind = attempt.Kind
         });
 
     private async Task AppendAsync(string name, int limit, object record)
@@ -82,7 +91,7 @@ public sealed class FeedbackLog(IOptions<DataStorageOptions> options, TimeProvid
         finally { _writer.Release(); }
     }
 
-    private sealed record Stamp(DateTime At, string AccountId);
+    private sealed record Stamp(DateTime At, string AccountId, string? Kind);
 
     private void RestoreAccounts(DateTime now)
     {
@@ -103,7 +112,9 @@ public sealed class FeedbackLog(IOptions<DataStorageOptions> options, TimeProvid
                 catch (JsonException) { /* 過去の壊れた行は数えない。 */ }
             }
         }
+        // 種類の無い古い行は、感想の枠へ戻す。
         foreach (var stamp in stamps.OrderBy(s => s.At))
-            _throttle.RestoreAccount(stamp.AccountId, stamp.At);
+            _throttles[stamp.Kind == FeedbackContent.Crash ? FeedbackContent.Crash : FeedbackContent.Note]
+                .RestoreAccount(stamp.AccountId, stamp.At);
     }
 }

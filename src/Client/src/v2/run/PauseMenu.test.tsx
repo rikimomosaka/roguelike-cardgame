@@ -44,6 +44,8 @@ describe('旅の途中のメニューの「感想を送る」', () => {
     await press(/感想を送る/)
     expect(button('送る')).toBeDisabled()
     expect(screen.getByRole('dialog').textContent).toContain('今の画面（戦闘）')
+    // 送る物の説明に、記録される物（アカウントと旅の番号）も書く。
+    expect(screen.getByRole('dialog').textContent).toContain('アカウントと旅の番号も一緒に記録します')
     await write('  盾の数字が見やすい。  ')
     await press('送る')
     expect(api.sendFeedback).toHaveBeenCalledExactlyOnceWith('aki', { text: '盾の数字が見やすい。', screen: 'battle', room: false })

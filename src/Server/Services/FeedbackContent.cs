@@ -4,11 +4,24 @@ using System.Text.RegularExpressions;
 
 namespace RoguelikeCardGame.Server.Services;
 
-internal sealed record FeedbackSubmission(string? Text, string? Build, string? Screen, bool? Room);
+/// <summary>
+/// Kind は送り方の種類。省略・null は人が書いた感想（note）、crash は画面が落ちた時に自動で送る 1 行。
+/// 古い画面は Kind を送らないので、感想として扱う。
+/// </summary>
+internal sealed record FeedbackSubmission(string? Text, string? Build, string? Screen, bool? Room, string? Kind = null);
 
 /// <summary>保存文面と検出用の正規化を分ける。検出用の文字列や一致箇所は外へ返さない。</summary>
 internal static class FeedbackContent
 {
+    internal const string Note = "note";
+    internal const string Crash = "crash";
+
+    /// <summary>本文が言う種類（crash 以外は感想）。回数の枠は URL の ?kind= で先に選び、本文と食い違えば断る。</summary>
+    internal static string KindOf(FeedbackSubmission? input) => input?.Kind == Crash ? Crash : Note;
+
+    /// <summary>落ちた知らせの画面名（画面が持つ呼び名。英小文字・数字・ハイフンだけの短い語）。</summary>
+    private static readonly Regex CrashScreen = new(@"\A[a-z][a-z0-9-]{0,23}\z", RegexOptions.CultureInvariant);
+
     private static readonly Regex Link = Pattern(
         @"hxxp|https?(?:[:/]|\\|\[:\])|(?:ftps?|file|data|javascript|vbscript|mailto|blob):|www(?:[.。]|\[\.\])|" +
         @"\]\([^)]+\)|\]\[[^\]]*\]|\[[^\]]+\]:|//[a-z0-9-]+[.]|" +
@@ -37,9 +50,14 @@ internal static class FeedbackContent
     internal static string? Check(FeedbackSubmission input, out FeedbackSubmission? accepted)
     {
         accepted = null;
-        if (input.Screen is not ("map" or "battle" or "event" or "reward" or "merchant" or "rest" or "relic"))
+        if (input.Kind is not (null or Note or Crash)) return "kind";
+        bool crash = input.Kind == Crash;
+        if (crash ? input.Screen is null || !CrashScreen.IsMatch(input.Screen)
+            : input.Screen is not ("map" or "battle" or "event" or "reward" or "merchant" or "rest" or "relic"
+                or "result" or "menu"))
             return "screen";
-        if (input.Room is null) return "room";
+        // 落ちた知らせは、ルームの旅かを知らない画面からも来る（省略はルームでない旅）。
+        if (input.Room is null && !crash) return "room";
         if (input.Build is { } build && (build.Length > 64 ||
             (build != "不明" && build.Any(c => !char.IsAsciiLetterOrDigit(c) && c is not (' ' or '-' or '_' or '.' or '+')))))
             return "build";
@@ -63,7 +81,7 @@ internal static class FeedbackContent
         if (RepeatsPhrase(text)) return "repeat";
         var reason = Detect(text);
         if (reason != null) return reason;
-        accepted = input with { Text = text };
+        accepted = input with { Text = text, Room = input.Room ?? false, Kind = crash ? Crash : Note };
         return null;
     }
 

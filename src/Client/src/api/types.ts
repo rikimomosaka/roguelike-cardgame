@@ -190,6 +190,8 @@ export type RunResultDto = {
   journeyLog: RunResultJourneyEntryDto[]
   /** このランから持ち帰ったサモンカード（クリア・途中帰還の時だけ）。古い記録には無い。 */
   broughtBackSummonCardIds?: string[]
+  /** 倒れた旅の、最後に負けた遭遇（編成）の ID。倒れていない旅・古い記録は null か、無い。 */
+  defeatedEncounterId?: string | null
 }
 
 export type RunHistoryDto = RunResultDto[]
@@ -1043,6 +1045,8 @@ export type EnemyCatalogEntryDto = {
   layers?: number[]
   /** 第1層の出現パターン。第2層以降だけに登場する場合も空。 */
   patterns?: string[]
+  /** この敵が出る遭遇（編成）の ID。結果の画面で、倒れた遭遇から相手の名前を引く（2026-12-30〜）。 */
+  encounters?: string[]
   /** ポジション（通常の弱・通常の強・強敵・ボス）。 */
   tier?: EnemyTier
   /** 図鑑用のキャラクター説明。 */

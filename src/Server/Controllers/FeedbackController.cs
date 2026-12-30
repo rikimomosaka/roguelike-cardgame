@@ -13,7 +13,7 @@ namespace RoguelikeCardGame.Server.Controllers;
 [ApiController]
 [Route("api/v1/feedback")]
 public sealed class FeedbackController(FeedbackLog log, ISaveRepository saves, RoomService rooms,
-    IWebHostEnvironment environment) : ControllerBase
+    IHistoryRepository history, IWebHostEnvironment environment) : ControllerBase
 {
     internal const int MaxBytes = 8192;
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
@@ -37,11 +37,23 @@ public sealed class FeedbackController(FeedbackLog log, ISaveRepository saves, R
         // HTTP/1.x は成否・サイズによらず次の送信を新しい接続にする。
         if (HttpProtocol.IsHttp11(Request.Protocol) || HttpProtocol.IsHttp10(Request.Protocol))
             Response.Headers.Connection = "close";
-        var attempt = log.Begin(accountId, ClientAddress());
+        // 回数は、今までどおり本文を読む前に数える（断る送信の本文は読まない）。
+        // どの枠で数えるか（感想・落ちた知らせ）は、本文を読まなくても分かるよう URL の ?kind=crash で受ける。
+        // 本文の kind が URL と食い違う送信は、数えた枠のまま "kind" で断る（別の枠を借りて送れない）。
+        var declared = Request.Query["kind"].ToString() == FeedbackContent.Crash ? FeedbackContent.Crash : FeedbackContent.Note;
+        var attempt = log.Begin(accountId, ClientAddress(), declared);
         if (attempt.Reason != null)
+        {
             await log.RejectAsync(attempt, attempt.Reason, Request.ContentLength, null);
+            return Ok(new { ok = true });
+        }
+        var (input, failure, bytes) = await ReadAsync(HttpContext.RequestAborted);
+        if (failure != null || input == null)
+            await log.RejectAsync(attempt, failure ?? "json", bytes, null);
+        else if (FeedbackContent.KindOf(input) != declared)
+            await log.RejectAsync(attempt, "kind", bytes, input.Text?.Length);
         else
-            await ReadAsync(attempt, HttpContext.RequestAborted);
+            await CheckAsync(attempt, input, bytes, HttpContext.RequestAborted);
         return Ok(new { ok = true });
     }
 
@@ -57,56 +69,59 @@ public sealed class FeedbackController(FeedbackLog log, ISaveRepository saves, R
         return peer;
     }
 
-    private async Task ReadAsync(FeedbackAttempt attempt, CancellationToken ct)
+    /// <summary>本文を読む。読めない時は理由（size・json）を返し、解析例外も入力の一部も外へ出さない。</summary>
+    private async Task<(FeedbackSubmission? Input, string? Failure, long? Bytes)> ReadAsync(CancellationToken ct)
     {
         // MVC の自動バインドより先に上限を判定。長さ不明でも上限+1バイトまでしか読まない。
         long? bytes = Request.ContentLength;
-        if (bytes > MaxBytes)
-        {
-            await log.RejectAsync(attempt, "size", bytes, null);
-            return;
-        }
-        if (!Request.HasJsonContentType())
-        {
-            await log.RejectAsync(attempt, "json", bytes, null);
-            return;
-        }
-        FeedbackSubmission? input;
+        if (bytes > MaxBytes) return (null, "size", bytes);
+        if (!Request.HasJsonContentType()) return (null, "json", bytes);
         try
         {
             var buffer = new byte[MaxBytes + 1];
             int read = await Request.Body.ReadAtLeastAsync(buffer, buffer.Length, throwOnEndOfStream: false, ct);
             bytes = read;
-            if (read > MaxBytes)
-            {
-                await log.RejectAsync(attempt, "size", bytes, null);
-                return;
-            }
-            input = JsonSerializer.Deserialize<FeedbackSubmission>(buffer.AsSpan(0, read), Json);
+            if (read > MaxBytes) return (null, "size", bytes);
+            var input = JsonSerializer.Deserialize<FeedbackSubmission>(buffer.AsSpan(0, read), Json);
+            return input == null ? (null, "json", bytes) : (input, null, bytes);
         }
         catch (JsonException)
         {
             // 解析例外に含まれうる入力の一部もログへ渡さない。
-            input = null;
+            return (null, "json", bytes);
         }
         catch (BadHttpRequestException ex)
         {
-            await log.RejectAsync(attempt, ex.StatusCode == 413 ? "size" : "json", bytes, null);
-            return;
+            return (null, ex.StatusCode == 413 ? "size" : "json", bytes);
         }
-        if (input == null)
-        {
-            await log.RejectAsync(attempt, "json", bytes, null);
-            return;
-        }
+    }
+
+    private async Task CheckAsync(FeedbackAttempt attempt, FeedbackSubmission input, long? bytes, CancellationToken ct)
+    {
         var reason = FeedbackContent.Check(input, out var accepted);
         if (reason != null)
         {
             await log.RejectAsync(attempt, reason, bytes, input.Text?.Length);
             return;
         }
-        var runId = await CurrentRunIdAsync(attempt.AccountId, accepted!.Room == true, ct);
+        // 結果の画面は、旅が終わった直後。その旅の番号は、いちばん新しい旅の記録にある。
+        var runId = accepted!.Screen == "result"
+            ? await LastRunIdAsync(attempt.AccountId, ct)
+            : await CurrentRunIdAsync(attempt.AccountId, accepted.Room == true, ct);
         await log.AcceptAsync(attempt, accepted, runId);
+    }
+
+    private async Task<string?> LastRunIdAsync(string accountId, CancellationToken ct)
+    {
+        try
+        {
+            var list = await history.ListAsync(accountId, ct);
+            return list.Count > 0 ? list[0].RunId : null;
+        }
+        catch (IOException)
+        {
+            return null;
+        }
     }
 
     private async Task<string?> CurrentRunIdAsync(string accountId, bool room, CancellationToken ct)

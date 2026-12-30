@@ -67,6 +67,11 @@
 @keyframes kv-keep-open { 0% { visibility: hidden; } 16%, 100% { visibility: visible; } }
 /* 位相の気配。後ろの 1 枚は体の奥、手前の 1 枚は体の前。 */
 .kv-aura { position: absolute; image-rendering: pixelated; pointer-events: none; animation: kv-fade 260ms steps(5) both; }
+/* 位相の形の印（battle/PhaseMark.tsx）: 足元の、影の端（体の後ろ側）。静 = 丸い波、動 = とがった炎。色に頼らず、形で見分けられる。
+   left は Actor.tsx が入れる。押す邪魔をしない。足元の体力の棒（top: 10px から下）には掛からない高さ。 */
+.kv-phasemark { position: absolute; z-index: 3; top: -2px; width: 20px; height: 20px; translate: -50% -50%; pointer-events: none; animation: kv-fade 200ms steps(4) both; }
+.kv-phasemark > svg { display: block; width: 100%; height: 100%; shape-rendering: crispEdges; }
+.kv-actor[data-arriving] .kv-phasemark { visibility: hidden; }
 
 .kv-actor__hit { position: absolute; padding: 0; border: 0; background: none; }
 .kv-actor__hit:focus-visible { outline: 2px dashed var(--kv-crystal); outline-offset: 2px; }
@@ -730,6 +735,8 @@ html[data-compact] .kv-battle :is(.kv-power, .kv-turnbox, .kv-pile, .kv-packrow 
 html[data-compact] .kv-battle .kv-packrow > .kv-packcell[data-hot='mix'] { scale: calc(var(--kv-ui) * 1.25); }
 html[data-compact] :is(.kv-actor__over, .kv-actor__under, .kv-floats__at, .kv-combo, .kv-combolight) { scale: var(--kv-tag); }
 html[data-compact] .kv-keeps { scale: var(--kv-tag); transform-origin: 100% 100%; }
+/* 位相の印は、下の端（足元の体力の棒の上）を動かさずに、上へ大きくする。 */
+html[data-compact] .kv-phasemark { scale: var(--kv-tag); transform-origin: 50% 100%; }
 html[data-compact] .kv-actor__over { transform-origin: 0 100%; }
 html[data-compact] .kv-actor__under { transform-origin: 50% 0; }
 html[data-compact] .kv-actor__under[data-above] { transform-origin: 50% 100%; }

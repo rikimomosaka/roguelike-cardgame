@@ -339,7 +339,7 @@ function Editor({session,close,loaded}:{loaded:Loaded}&Props) {
         {/* 枠に出すのは、サーバーの候補に入っている文書だけ（model.ts の previewable）。出せない間は、枠の代わりに理由を伝える。 */}
         {item && preview && previewable(item,preview)
           ? <Trial key={selected} item={item} items={items} refs={refs} preview={preview} session={session} labels={loaded.meta.enums.optionLabels}
-              blocked={check.state==='invalid'} pending={!fresh} shared={shared} share={share} screen={screen} show={show}/>
+              blocked={check.state==='invalid'} pending={!fresh} shared={shared} share={share} screen={screen} show={show} docs={docs}/>
           : <><h2>プレビュー</h2><p className="empty">{!item ? '文書を選ぶと、実際のゲーム画面で表示します。'
               : item.kind==='assets' ? '素材は、編集欄の画像で確認します。'
               : preview && inventoryDocument(item.kind) && !preview.inventory ? '所持品を表示・試遊するには、開発サーバー（5114）を最新版で起動してください。'

@@ -20,10 +20,15 @@ import { computeStageLayout, setStageLayout, STAGE_BASE_HEIGHT, STAGE_BASE_WIDTH
 import { PortraitShell } from './PortraitShell'
 import { shouldUsePortraitShell } from './portraitShellLayout'
 import { CrashBoundary } from './CrashBoundary'
+import { installCrashReporter, setCrashScreen } from './crashReport'
 
 document.addEventListener('contextmenu', (e) => {
   e.preventDefault()
 })
+
+// 画面が落ちた時に、1 行だけサーバーへ知らせる（crashReport.ts）。従来の画面は、細かい画面の名前を教えず「v1」とだけ書く。
+installCrashReporter()
+setCrashScreen('v1')
 
 // Entry-point-only component; this module is intentionally not a refresh boundary.
 // eslint-disable-next-line react-refresh/only-export-components
