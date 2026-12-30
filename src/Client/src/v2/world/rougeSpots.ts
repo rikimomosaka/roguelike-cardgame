@@ -1,21 +1,27 @@
 // src/Client/src/v2/world/rougeSpots.ts
 // 広告塔の女王ルージュの広告を、どの景色の、どの画面に映すか（虚飾の廃都）。背景の絵には描き込まず、上に重ねる（RougeAd.tsx）。
-//   通常の戦い … 裏通りの奥の塔の、小さい画面（遠くに見える）
-//   強敵の戦い … 交差点の右端のビルの、大きい画面（いつも映っている）
+// 画面は、どれも街の象徴「帳の塔」の、同じ画面（見る距離だけが違う）。
+//   地図 … 街の全景の中の、塔の全身。いつも映っている
+//   通常の戦い … 通りの突き当たりの塔の、小さい画面（遠くに見える）
+//   強敵の戦い … 右端の、すぐ近くの塔の、大きい画面（いつも映っている）
 //   ボスの戦い … 出さない（ルージュ本人が敵にいる戦いも、出さない）
-// 枠の場所（box = 絵のドットで、左・上・幅・高さ）は、背景を描く tools/art-pipeline/kyoshoku-fields.mjs の SCREENS と同じ値にする（テストで確かめる）。
+// 枠の場所（box = 絵のドットで、左・上・幅・高さ）は、背景を描く tools/art-pipeline/lib/neon-city.mjs の SCREENS と同じ値にする（テストで確かめる）。
 import type { RunStateDto, TileKind } from '../../api/types'
 import { battleTier, rougeIsHere } from '../../presentation/kyoshokuScene'
 import { cropOf, placeOf, type PlaceId } from './places'
 
-export type RougeAdSpot = { art: string; size: 'small' | 'large'; box: readonly [left: number, top: number, width: number, height: number] }
+export type RougeAdSpot = { art: string; size: 'small' | 'medium' | 'large'; box: readonly [left: number, top: number, width: number, height: number] }
+
+/** 地図の広告（戦いの種類では変わらない）。 */
+const MAP: PlaceId = 'neon_capital'
 
 export const ROUGE_SPOTS: Readonly<Partial<Record<PlaceId, RougeAdSpot>>> = {
-  neon_alley: { art: '/assets/v2/ads/rouge_small.png', size: 'small', box: [309, 62, 24, 32] },
-  billboard_crossing: { art: '/assets/v2/ads/rouge_large.png', size: 'large', box: [524, 20, 88, 116] },
+  [MAP]: { art: '/assets/v2/ads/rouge_curtain_medium.png', size: 'medium', box: [382, 105, 52, 68] },
+  neon_alley: { art: '/assets/v2/ads/rouge_curtain_small.png', size: 'small', box: [305, 100, 30, 40] },
+  billboard_crossing: { art: '/assets/v2/ads/rouge_curtain_large.png', size: 'large', box: [514, 22, 104, 136] },
 }
 
-/** 戦場の絵の大きさ（ドット）。 */
+/** 景色の絵の大きさ（ドット）。 */
 const FIELD_ART = { width: 640, height: 360 } as const
 
 /** 上の帯（54px）と、その縁の下の端。 */
@@ -33,8 +39,8 @@ export function adRect(place: PlaceId, [left, top, width, height]: RougeAdSpot['
 
 type Run = Parameters<typeof battleTier>[0] & Pick<RunStateDto, 'activeBattle'>
 
-/** 今の場面に映す広告（無ければ null）。決める順は、サーバーの区分 → マスの種類 → 敵の ID → 背景の ID。 */
+/** 今の場面に映す広告（無ければ null）。決める順は、サーバーの区分 → マスの種類 → 敵の ID → 背景の ID。地図の塔には、いつも映す。 */
 export function rougeAdOf(place: PlaceId, run: Run, kind: TileKind): RougeAdSpot | null {
-  if (battleTier(run, kind) === 'Boss' || rougeIsHere(run)) return null
+  if (place !== MAP && (battleTier(run, kind) === 'Boss' || rougeIsHere(run))) return null
   return ROUGE_SPOTS[place] ?? null
 }

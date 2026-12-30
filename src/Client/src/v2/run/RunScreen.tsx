@@ -227,7 +227,7 @@ export function RunScreen({ snapshot: initial, ended, onExitToHub, onFinished, o
   const stage = useStageSize()
   const spot = useMemo(() => layoutMap(snapshot.map, mapBox(stage, party)).get(run.currentNodeId) ?? null, [party, run.currentNodeId, snapshot.map, stage])
   const node = currentNode(snapshot)
-  const { place, dim } = scenePlace(run, node ? shownKind(node, run) : 'Enemy', peeking ? null : scene, battleOn && !peeking)
+  const { place, dim } = scenePlace(run, node ? shownKind(node, run) : 'Enemy', peeking ? null : scene, battleOn && !peeking, snapshot.map)
   useEffect(() => { if (spot) world.from(spot) }, [place, spot])
   usePlace(place, dim)
   const ad = rougeAdOf(place, run, node ? shownKind(node, run) : 'Enemy')
@@ -253,7 +253,7 @@ export function RunScreen({ snapshot: initial, ended, onExitToHub, onFinished, o
     else sound.bgm(track, 900)
   }, [closing, sound, track])
 
-  const openingMap = mapPlace(initial.run)
+  const openingMap = mapPlace(initial.run, initial.map)
   useEffect(() => {
     if (!opening) return
     let gone = false
@@ -307,7 +307,7 @@ export function RunScreen({ snapshot: initial, ended, onExitToHub, onFinished, o
     await wait(WIPE_MS)
     put(value)
     sound.se('reveal2')
-    await mapReady(mapPlace(value.run))
+    await mapReady(mapPlace(value.run, value.map))
     setWipe({ look, phase: 'leave' })
     await wait(WIPE_MS)
     setWipe(null)

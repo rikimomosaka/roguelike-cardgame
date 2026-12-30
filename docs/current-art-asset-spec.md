@@ -374,8 +374,8 @@ node tools/art-pipeline/build-assets.mjs icons/relics   # 種類を指定
 | `places/` | 480×320・96 色・不透明 | 画面ごとの背景（メニュー・キャラクター選択・休憩・宝箱・結果など） |
 | `showcase/` | 480×320・96 色・不透明 | 紹介の画面の、主人公ごとの背景（名前はキャラクターの ID） |
 | `events/` | 480×320・96 色・不透明 | イベントの背景（名前はイベントの ID。差し替えた絵は後ろに `_2`、地形別は `_shrine`・`_cave`・`_hell`） |
-| `fields/` | 640×360・96 色・不透明 | 戦いの背景（層ごとの、強敵の 3 枚とボスの 3 枚。壁と床の境は、上から 184〜190 行目にそろえる）。「虚飾の廃都」の 3 枚（`neon_alley`・`billboard_crossing`・`control_plaza`）は `tools/art-pipeline/kyoshoku-fields.mjs` がコードで描く |
-| `ads/` | 背景の枠と同じ大きさ（24×32・88×116） | 背景の画面に映す、ルージュの広告（小・大）。同じ道具が書き出す |
+| `fields/` | 640×360・96 色・不透明 | 戦いの背景（層ごとの、強敵の 3 枚とボスの 3 枚。壁と床の境は、上から 184〜190 行目にそろえる）。「虚飾の廃都」の 4 枚（地図 `neon_capital`、戦場 `curtain_avenue`・`curtain_crossing`・`hub_plaza`）は `tools/art-pipeline/kyoshoku-fields.mjs` がコードで描く（中身は `lib/neon-city.mjs`） |
+| `ads/` | 背景の枠と同じ大きさ（30×40・52×68・104×136） | 「帳の塔」の画面に映す、ルージュの広告（`rouge_curtain_small`・`_medium`・`_large`）。同じ道具が、似顔絵（`art/source/v2/ads/rouge_bust*.png`）から書き出す |
 | `actors/` | 128×128・48 色 | セレスの旧仮立ち絵。紹介画面も §3.1 の戦闘絵に移行済み |
 | `standing/` | 600×870・WebP・背景は透明・200 KB 未満 | きれいな立ち絵。後から加わった 5 人とセレスの分（ほかの 6 人とつかさは、旧 UI と同じ場所の `standing_hd/`） |
 | `closeup/` | 900×1305・WebP・背景は透明・300 KB 未満 | 同じ立ち絵の 1.5 倍。戦技・奥義のカットインと、カードパックの袋に使う。13 人分と、つかさの前からの姿（`tsukasa.webp`。チュートリアルの中で使う） |
@@ -435,3 +435,9 @@ node tools/art-pipeline/build-assets.mjs icons/relics   # 種類を指定
 ## 虚飾の廃都（2026-12-31）
 
 [22体の素材表](current-kyoshoku-spec.md)に沿い、採用済みの128角原本と native 指定から stand.png を生成。静止画のみ。広告姿の暫定原本は art/source/backgrounds/kyoshoku/rouge-ad.png、配信用は src/Client/public/assets/backgrounds/kyoshoku/rouge-ad.png。kyoshoku-street（通常・強敵）で使用し、kyoshoku-boss（ルージュを含む）では非表示。
+
+### 街の背景（2026-12-31 描き直し）
+
+- 地図・通常・強敵・ボスの 4 枚と広告 3 枚を `node tools/art-pipeline/kyoshoku-fields.mjs` で描く（原画 `art/source/v2/` と表示用 `src/Client/public/assets/v2/` へ同じ物を書く）。物の色と光を分けて塗り、光をぼかして壁・霧・濡れた路面を照らしてから、96 色へ落とす。同じ入力なら、いつも同じ絵になる。
+- 看板の字は光紋だけ。光紋を足す時は、粒・弧・雫・棘で組み、まっすぐな縦横の画の組み合わせ（かな・漢字・ハングル・ローマ字・キリル文字・数字に見える形）を避ける。輪は 3 か所で切る（1 か所だけだと C や G に見える）。
+- 前の 3 枚と、名前の字が入っていた広告は `art/source/_archive/2026-12-31-kyoshoku-city/` に残してある。

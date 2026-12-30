@@ -9,6 +9,7 @@ import { useTooltipTarget, type TooltipContent } from '../../components/Tooltip'
 import { usePresentationSettings } from '../../presentation'
 import { mapIcon } from '../../presentation/assets'
 import { actScenery } from '../../presentation/actScenery'
+import { inKyoshoku } from '../../presentation/kyoshokuScene'
 import { fieldIcon, fieldView } from '../battle/battleField'
 import { toStage } from '../battle/grip'
 import { NODE_ICON, NODE_NAME } from '../ui/labels'
@@ -272,7 +273,7 @@ export function WorldMap({ snapshot, locked, travelling, losesReward, onMove, on
   }
 
   return (
-    <div className="kv-map" data-act={run.currentAct} data-map={scenery?.map} data-locked={locked ? 'true' : undefined} data-writing={writing ? 'true' : undefined} onPointerDownCapture={pointOut}>
+    <div className="kv-map" data-act={run.currentAct} data-map={inKyoshoku(run, map) ? 'neon_capital' : scenery?.map} data-locked={locked ? 'true' : undefined} data-writing={writing ? 'true' : undefined} onPointerDownCapture={pointOut}>
       <MapRoads roads={roads} />
       {map.nodes.map(node => {
         const at = points.get(node.id)
