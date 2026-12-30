@@ -24,8 +24,8 @@
     "name": "崩山双拳",
     "gaugeCost": 7,
     "effects": [
-      { "action": "attack", "scope": "single", "side": "enemy", "amount": 12 },
-      { "action": "attack", "scope": "single", "side": "enemy", "amount": 12 }
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 12 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 12 }
     ]
   },
   "deck": [

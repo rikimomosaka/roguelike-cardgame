@@ -24,8 +24,8 @@
     "name": "響き矢",
     "gaugeCost": 6,
     "effects": [
-      { "action": "attack", "scope": "single", "side": "enemy", "amount": 5 },
-      { "action": "attack", "scope": "single", "side": "enemy", "amount": 5 }
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 5 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 5 }
     ]
   },
   "deck": [
@@ -53,6 +53,6 @@
   "openingActions": [
     "enemy_harp_hart_tune"
   ],
-  "description": "登場時に弦を張り、追撃とブロックを得る。撥ね弦は一体を強く打つ。",
-  "summonRole": "全体への追撃と単体への撥ね弦を使い分ける。"
+  "description": "登場時に弦を張り、追撃とブロックを得る。撥ね弦は全体を強く打つ。",
+  "summonRole": "追撃と撥ね弦で全体を攻撃する。"
 }

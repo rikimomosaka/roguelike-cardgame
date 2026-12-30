@@ -17,7 +17,7 @@
         "effects": [
           {
             "action": "attack",
-            "scope": "single",
+            "scope": "all",
             "side": "enemy",
             "amount": 0,
             "amountSource": "selfAttack",
@@ -25,7 +25,7 @@
           },
           {
             "action": "attack",
-            "scope": "single",
+            "scope": "all",
             "side": "enemy",
             "amount": 0,
             "amountSource": "selfAttack",
@@ -33,7 +33,7 @@
           },
           {
             "action": "attack",
-            "scope": "single",
+            "scope": "all",
             "side": "enemy",
             "amount": 0,
             "amountSource": "selfAttack",

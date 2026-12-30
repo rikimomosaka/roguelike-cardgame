@@ -40,8 +40,6 @@ internal static class IntentTarget
             {
                 var effect = planned.Effect;
                 if (effect.Action is not ("buff" or "debuff")) continue;
-                if (effect.Scope == EffectScope.Single && EnemyAttackingResolver.FirstLivingAllyId(state) != viewer.InstanceId)
-                    continue;
                 viewer = AfterEffect(state, previous, viewer, effect);
             }
         }
@@ -57,7 +55,8 @@ internal static class IntentTarget
         var opponents = caster.Side == ActorSide.Enemy ? state.Allies : state.Enemies;
         bool applies = effect.Scope switch
         {
-            EffectScope.Single => true,
+            EffectScope.Single => caster.Side != ActorSide.Enemy
+                || EnemyAttackingResolver.FirstLivingAllyId(state) == target.InstanceId,
             EffectScope.All => !effect.ExcludeCasterClass || target.CharacterClass != caster.CharacterClass,
             EffectScope.Random => opponents.Count(a => a.IsAlive) == 1 && target.IsAlive,
             _ => false,

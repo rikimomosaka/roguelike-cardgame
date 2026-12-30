@@ -17,7 +17,7 @@
     "name": "窯火の突進",
     "periodTurns": 4,
     "effects": [
-      { "action": "attack", "scope": "single", "side": "enemy", "amount": 8 }
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 8 }
     ]
   },
   "deck": [
@@ -42,6 +42,6 @@
       "count": 1
     }
   ],
-  "description": "炭窯から飛び散る熾火で一体を攻撃し、火傷を負わせる。",
-  "summonRole": "単体に火傷を与え、現在HPの多い相手を削る。"
+  "description": "炭窯から飛び散る熾火で全体を攻撃し、一体に火傷を負わせる。",
+  "summonRole": "単体に火傷を与え、全体のHPを削る。"
 }

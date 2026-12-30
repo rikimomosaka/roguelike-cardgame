@@ -24,7 +24,7 @@
     "name": "名簿抹消",
     "gaugeCost": 8,
     "effects": [
-      { "action": "attack", "scope": "single", "side": "enemy", "amount": 12 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 12 },
       { "action": "debuff", "scope": "single", "side": "enemy", "name": "weak", "amount": 1 }
     ]
   },

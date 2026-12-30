@@ -17,7 +17,7 @@
     "name": "踏み込み",
     "periodTurns": 4,
     "effects": [
-      { "action": "attack", "scope": "single", "side": "enemy", "amount": 12 }
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 12 }
     ]
   },
   "deck": [

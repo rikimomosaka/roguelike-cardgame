@@ -24,7 +24,7 @@
     "name": "破城槌",
     "gaugeCost": 7,
     "effects": [
-      { "action": "attack", "scope": "single", "side": "enemy", "amount": 21 }
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 21 }
     ]
   },
   "deck": [

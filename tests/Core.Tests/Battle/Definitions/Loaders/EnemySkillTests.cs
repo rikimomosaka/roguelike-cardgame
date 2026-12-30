@@ -1,12 +1,50 @@
 using RoguelikeCardGame.Core.Battle.Definitions;
 using RoguelikeCardGame.Core.Battle.Definitions.Loaders;
+using RoguelikeCardGame.Core.Cards;
 using RoguelikeCardGame.Core.Data;
+using RoguelikeCardGame.Core.Summons;
 using Xunit;
 
 namespace RoguelikeCardGame.Core.Tests.Battle.Definitions.Loaders;
 
 public class EnemySkillTests
 {
+    [Fact]
+    public void Every_enemy_and_summon_declares_only_all_target_attacks()
+    {
+        var data = EmbeddedDataLoader.LoadCatalog();
+        void Check(string id, IEnumerable<CardEffect> effects)
+        {
+            foreach (var effect in effects)
+            {
+                if (effect.Action == "attack")
+                    Assert.True(effect.Scope == EffectScope.All && effect.Side == EffectSide.Enemy, id);
+                if (effect.AugmentEffect is { } extra) Check(id, [extra]);
+            }
+        }
+        void CheckCard(string id)
+        {
+            var card = data.Cards[id];
+            Check(id, card.Effects.Concat(card.UpgradedEffects ?? []));
+        }
+        foreach (var card in data.Cards.Values.Where(c => c.IsEnemyCard)) CheckCard(card.Id);
+        foreach (var enemy in data.Enemies.Values)
+        {
+            Assert.True(enemy.IsCardControlled);
+            foreach (var entry in enemy.EffectiveDeck) CheckCard(entry.CardId);
+            foreach (var id in enemy.EffectiveOpeningActions) CheckCard(id);
+            Check(enemy.Id, enemy.TacticalSkill?.Effects ?? []);
+            Check(enemy.Id, enemy.UltimateSkill?.Effects ?? []);
+        }
+        foreach (var unit in data.Units!.Values.Concat(data.Enemies.Values.Select(SummonCards.UnitFromEnemy)))
+        {
+            Assert.True(unit.IsCardControlled);
+            foreach (var entry in unit.EffectiveDeck) CheckCard(entry.CardId);
+            foreach (var id in unit.EffectiveOpeningActions) CheckCard(id);
+            foreach (var skill in unit.EffectiveSkills) Check(unit.Id, skill.Effects);
+        }
+    }
+
     [Fact]
     public void Embedded_bosses_mix_triggers_and_only_the_final_boss_has_a_deadline()
     {

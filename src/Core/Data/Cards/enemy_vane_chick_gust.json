@@ -24,7 +24,7 @@
           },
           {
             "action": "attack",
-            "scope": "random",
+            "scope": "all",
             "side": "enemy",
             "amount": 0,
             "amountSource": "selfAttack",
@@ -32,7 +32,7 @@
           },
           {
             "action": "attack",
-            "scope": "random",
+            "scope": "all",
             "side": "enemy",
             "amount": 0,
             "amountSource": "selfAttack",
@@ -40,7 +40,7 @@
           },
           {
             "action": "attack",
-            "scope": "random",
+            "scope": "all",
             "side": "enemy",
             "amount": 0,
             "amountSource": "selfAttack",

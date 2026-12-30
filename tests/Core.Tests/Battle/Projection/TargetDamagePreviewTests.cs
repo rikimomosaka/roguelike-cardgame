@@ -12,6 +12,29 @@ namespace RoguelikeCardGame.Core.Tests.Battle.Projection;
 
 public class TargetDamagePreviewTests
 {
+    [Fact]
+    public void Single_debuff_before_all_attack_changes_only_front_viewers_forecast()
+    {
+        var front = Hero();
+        var back = Hero(slotIndex: 1) with { InstanceId = "back" };
+        var enemy = Goblin() with
+        {
+            PlannedEffects = [
+                new(new("debuff", EffectScope.Single, EffectSide.Enemy, 1, Name: "vulnerable"), CombatSource.Unattributed),
+                new(new("attack", EffectScope.All, EffectSide.Enemy, 10), CombatSource.Unattributed)],
+        };
+        var data = MinimalCatalog(enemies: [GoblinDef() with { Deck = [new UnitDeckEntry("strike")] }]);
+        var state = MinimalState(allies: [front, back], enemies: [enemy]);
+        var (_, events) = EnemyAttackingResolver.Resolve(state, new FakeRng([], []), data);
+        foreach (var viewer in state.Allies)
+        {
+            var intent = CombatIntentProjector.Project(state, enemy, data, viewer)!;
+            Assert.Equal(viewer == front ? 15 : 10, intent.AttackAll);
+            Assert.Equal(intent.AttackAll, events.Single(e => e.Kind == BattleEventKind.DealDamage
+                && e.TargetInstanceId == viewer.InstanceId).Amount);
+        }
+    }
+
     [Theory]
     [InlineData(0, 11, 13, 16)]
     [InlineData(1, 8, 9, 11)]
