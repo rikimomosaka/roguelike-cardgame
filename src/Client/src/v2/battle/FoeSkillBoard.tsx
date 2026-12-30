@@ -12,6 +12,8 @@ import { fieldLayout, type Size } from './layout'
 /** 使う時（このターン・ゲージが貯まった）は、縁と字を金色にする。詳しい文は、ポップに出す（指では長押し）。 */
 function Row({ row }: { row: CheckRow }) {
   const { state } = row
+  // 右の欄に「ゲージ x/y」が出ている間は、同じ「ゲージy」を並べない。
+  const rule = state?.text.startsWith('ゲージ ') ? row.rule.replace(/／?ゲージ\d+$/, '') : row.rule
   const tip = useTooltipTarget(useMemo(() => ({
     name: `${row.kind}「${row.name}」`, statusLine: row.state ? `(${row.state.text})` : undefined, desc: row.desc, conditions: row.conditions,
   }), [row]))
@@ -19,16 +21,16 @@ function Row({ row }: { row: CheckRow }) {
     <li className="kv-checkrow" data-skill={row.id} data-tone={state?.tone} {...tip} role="img" aria-label={checkRowLabel(row)}>
       <i aria-hidden="true" />
       <span className="kv-checkrow__name"><small>{row.kind}</small><FitText align="start">{row.name}</FitText></span>
-      <span className="kv-checkrow__when">{row.rule && <small>{row.rule}</small>}{state && <FitText align="start">{state.text}</FitText>}</span>
+      <span className="kv-checkrow__when">{rule && <small>{rule}</small>}{state && <FitText align="start">{state.text}</FitText>}</span>
     </li>
   )
 }
 
 export function CheckBoard({ view, stage }: { view: CheckBoardView; stage: Size }) {
   const { x, y } = fieldLayout(stage).right
-  const { charge, gauge, rows } = view
+  const { charge, gauge, rows, wide } = view
   return (
-    <div className="kv-checkboard" style={{ left: x, top: y } as CSSProperties}>
+    <div className="kv-checkboard" data-wide={wide ? 'true' : undefined} style={{ left: x, top: y } as CSSProperties}>
       <div role="group" aria-label="行動確認の一覧">
         {(charge || gauge) && (
           <p className="kv-checkboard__head">

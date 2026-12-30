@@ -128,5 +128,7 @@ describe('札の置き方', () => {
   it('外へ出す幅は、隣の人との間に収める', () => {
     expect(chargeSpot(place(400, 180), 70, 5).out).toBe(20)
     expect(chargeSpot(place(120, 180), 70, 5).out).toBe(5)
+    // 呼んだ仲間は、斜め前の主人公の方へ出しすぎない（位相の印に掛かる）。
+    expect(chargeSpot({ ...place(400, 150), beside: 145 }, 70, 5)).toMatchObject({ out: 5, raised: false })
   })
 })

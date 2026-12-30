@@ -43,6 +43,20 @@ export function lineLooks(lines: readonly string[], view: CardConditionView | nu
   })
 }
 
+/** カードの上で、待っている間の使用制限を 2 段に分けてよい行数（これより多い文は、1 段のまま字幅を詰める）。 */
+const ROOMY_LINES = 3
+
+/**
+ * カードの上に置く行。「3ターンに1度だけ使用可能(あと2ターン)。」は 1 段だと字幅が詰まりすぎて、残りの数が読めないので、「(あと」の前で分ける。
+ * 言葉は変えない。見え方（赤）は、分けた 2 段とも同じ。
+ */
+export function faceLines(lines: readonly string[], looks: readonly LineLook[]): { line: string; look: LineLook }[] {
+  return lines.flatMap((line, at) => {
+    const wait = lines.length <= ROOMY_LINES ? /^(\d+ターンに1度だけ使用可能)(\(あと\d+ターン\)。)$/.exec(line) : null
+    return (wait ? wait.slice(1) : [line]).map(part => ({ line: part, look: looks[at] }))
+  })
+}
+
 /** 放電の行の後ろに添える字。 */
 export const shortText = (short: number): string => `帯電があと${short}足りない`
 

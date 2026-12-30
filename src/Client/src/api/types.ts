@@ -1023,6 +1023,8 @@ export type BattleReplayEffectDto = {
   blockedAmount?: number | null
   hitIndex?: number | null
   hitLanded?: boolean | null
+  /** ダメージの種類。届かない時は、由来（causeChain・source）から落雷だけを見分ける。 */
+  damageType?: string | null
   classTraitNotice?: string | null
   blockImpact?: BlockImpactDto | null
   cardDefinitionId?: string | null

@@ -71,9 +71,18 @@ export function withKyoshokuFoes(catalog: Readonly<Record<string, EnemyCatalogEn
   return missing.length === 0 ? catalog : { ...catalog, ...Object.fromEntries(missing.map(foe => [foe.id, standIn(foe)])) }
 }
 
-/** 図鑑に並べる敵の ID に、まだ無い 22 体を足す（出会った記録は足さないので、黒い影で並ぶ）。 */
+/** 図鑑に並べる敵の ID に、まだ無い 22 体を足す（1 体だけを見せる頁 = 管理画面のプレビューには、足さない）。 */
 export function withKyoshokuIds(ids: readonly string[], enabled: boolean = FOE_STAND_INS): readonly string[] {
-  if (!enabled) return ids
+  if (!enabled || ids.length < 2) return ids
   const missing = KYOSHOKU_FOES.filter(foe => !ids.includes(foe.id)).map(foe => foe.id)
   return missing.length === 0 ? ids : [...ids, ...missing]
+}
+
+/**
+ * 図鑑の「出会った敵」に、まだ無い 22 体を足す。今いる敵の全部に出会っている時だけ（開発サーバーの test アカウント = 図鑑が最初から全部開いて見える）。
+ * それ以外の人には、黒い影で並ぶ。
+ */
+export function withKyoshokuMet(met: readonly string[], known: readonly string[], enabled: boolean = FOE_STAND_INS): readonly string[] {
+  const seen = new Set(met)
+  return known.length > 0 && known.every(id => seen.has(id)) ? [...new Set([...met, ...withKyoshokuIds(known, enabled)])] : met
 }

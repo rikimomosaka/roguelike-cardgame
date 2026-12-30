@@ -5,7 +5,7 @@ import { statusIcon } from '../presentation/assets'
 import { readStatRef, useCardStats, type CardStatValues } from './CardStatRefs'
 import { REAGENT_TOKEN, REAGENT_WORD } from './reagents'
 import { useCardConditions } from './cardConditions'
-import { lineLooks, shortText, type LineLook } from './cardLines'
+import { faceLines, lineLooks, shortText, type LineLook } from './cardLines'
 import './CardDesc.css'
 
 // Why: キーワード ID → 日本語表示名 + 説明文。Core 側 CardKeywords 辞書と同期。
@@ -428,17 +428,18 @@ export function CardDesc({
       </span>
     )
   }
+  const rows = faceLines(lines, looks)
   return (
     <span
       className="card-desc"
-      data-lines={Math.min(lines.length, 5)}
-      data-line-overflow={lines.length > 5 ? 'true' : undefined}
+      data-lines={Math.min(rows.length, 5)}
+      data-line-overflow={rows.length > 5 ? 'true' : undefined}
     >
-      {lines.map((line, lineIdx) => (
+      {rows.map(({ line, look }, lineIdx) => (
         <CardDescLine
           key={lineIdx}
           line={line}
-          tone={looks[lineIdx].tone}
+          tone={look.tone}
           cardNames={cardNames}
           unitNames={unitNames}
           disabledKeywords={disabledKeywords}

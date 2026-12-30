@@ -2,6 +2,7 @@ import type {
   BattleActionResponseDto,
   BattleEventKind,
   BattleParticipantDto,
+  BattleReplayEffectDto,
   BattleReplayEntryDto,
   BattleStateDto,
   CombatActorDto,
@@ -21,6 +22,13 @@ export function placeActorsBySlot<T extends { slotIndex: number }>(
   }
   return slots
 }
+
+/**
+ * 記録の中の落雷（場が落とすダメージ）。記録には種類の欄が無いので、由来の並びの最後の種類か、「場」が出したダメージであることで見分ける。
+ * 見分けないと、落雷が、直前の攻撃の続きとして 1 度に出てしまう（AUTO・ルームのターンの解決は、記録から流す）。
+ */
+const isStrike = (effect: BattleReplayEffectDto): boolean => effect.kind === 'DealDamage'
+  && (effect.damageType === 'Lightning' || effect.causeChain?.at(-1)?.damageType === 'Lightning' || effect.source?.kind === 'Field')
 
 /**
  * Convert an immutable journal entry into the same presentation event stream
@@ -55,6 +63,7 @@ export function replayEntryToActionResponse(
         hitIndex: effect.hitIndex ?? null,
         actualHpLoss: effect.actualHpLoss ?? null,
         hitLanded: effect.hitLanded ?? null,
+        ...(isStrike(effect) ? { damageType: 'Lightning' } : {}),
         card: effect.card ?? null,
         source: effect.source ?? null,
         causeChain: effect.causeChain ?? [],

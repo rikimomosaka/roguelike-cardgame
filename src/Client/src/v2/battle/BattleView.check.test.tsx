@@ -339,7 +339,7 @@ describe('敵の戦技・奥義', () => {
     const rows = all('.kv-checkboard .kv-checkrow')
     expect(all('.kv-checkboard__head')[0].textContent).toBe('ゲージ 2/10')
     expect(rows.map(row => [row.dataset.skill, row.getAttribute('aria-label'), row.dataset.tone, row.textContent])).toEqual([
-      ['tactical', '戦技「粘液の壁」 ゲージ 2/5', 'wait', '戦技粘液の壁ゲージ5ゲージ 2/5'], ['ultimate', '奥義「大津波」 あと1ターン', 'wait', '奥義大津波3ターンに1度あと1ターン'],
+      ['tactical', '戦技「粘液の壁」 ゲージ 2/5', 'wait', '戦技粘液の壁ゲージ 2/5'], ['ultimate', '奥義「大津波」 あと1ターン', 'wait', '奥義大津波3ターンに1度あと1ターン'],
     ])
     expect(all('.kv-actor .kv-checkrow')).toHaveLength(0)
     // READY と AUTO の場所に出す（見ている間は、どちらも出ない）。

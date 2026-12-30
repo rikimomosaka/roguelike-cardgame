@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import type { CardCatalog } from '../../api/catalog'
 import type { BattleStateDto, CharacterSkillCatalogEntryDto, CombatActorDto, EnemySkillDto } from '../../api/types'
-import { checkBoardOf, checkRowLabel, MOST_CARDS } from './checkBoard'
+import { checkBoardOf, checkRowLabel } from './checkBoard'
 import { deskOf, watchedSkills } from './takeover'
 import { actor, card, participant, state } from './testBattle'
 
@@ -91,16 +91,20 @@ describe('主人公・呼んだ仲間', () => {
     expect(right(mine({ characterSkillsRestricted: true }))?.map(row => row.slice(3))).toEqual([['sealed', '封印中'], ['sealed', '封印中']])
   })
 
-  it('札の行は、手札の中の、使用制限・条件・放電のある札だけ。同じ札は 1 行、多くても 2 行', () => {
-    const board = mine({
-      allies: [actor('hero', { definitionId: 'hero', charge: 3 })],
-      hand: [card('a', { cardDefinitionId: 'plain' }), card('b', { cardDefinitionId: 'dash', conditionUnmetReason: 'エナジーがあと1足りない', cardPlayRestricted: true }), card('c', { cardDefinitionId: 'dash' }),
-        card('d', { cardDefinitionId: 'slow', turnsUntilUsable: 1 }), card('e', { cardDefinitionId: 'sip' })],
-    })
-    const listed = right(board)!.filter(([kind]) => kind === '札')
-    expect(listed).toHaveLength(MOST_CARDS)
-    expect(listed).toEqual([['札', '一気呵成', '条件', 'unmet', 'エナジーがあと1足りない'], ['札', '充填', '3ターンに1度', 'wait', 'あと1ターン']])
-    expect(board!.rows.at(-1)!.desc).toContain('3ターンに1度だけ使用可能(あと1ターン)。')
+  it('札の行は、手札の中の、使用制限・条件・放電のある札だけ。同じ札は 1 行。3 行以上は 2 列', () => {
+    const dash = card('b', { cardDefinitionId: 'dash', conditionUnmetReason: 'エナジーがあと1足りない', cardPlayRestricted: true })
+    const slow = card('d', { cardDefinitionId: 'slow', turnsUntilUsable: 1 })
+    const listed = (...hand: BattleStateDto['hand']) => {
+      const board = mine({ allies: [actor('hero', { definitionId: 'hero', charge: 3 })], hand })!
+      return { cards: right(board)!.filter(([kind]) => kind === '札'), wide: board.wide, last: board.rows.at(-1)!.desc }
+    }
+    const { cards, wide, last } = listed(card('a', { cardDefinitionId: 'plain' }), dash, slow)
+    expect(cards).toEqual([['札', '一気呵成', '条件', 'unmet', 'エナジーがあと1足りない'], ['札', '充填', '3ターンに1度', 'wait', 'あと1ターン']])
+    expect(wide).toBe(true)
+    expect(last).toContain('3ターンに1度だけ使用可能(あと1ターン)。')
+    expect(listed(dash, { ...dash, instanceId: 'c' }).cards).toHaveLength(1)
+    // 手札が多い時は、広げると手札に掛かるので、1 列 2 行まで。札の条件は、見えている手札で読む。
+    expect(listed(dash, slow, card('e', { cardDefinitionId: 'sip' }), card('f', { cardDefinitionId: 'plain' }))).toMatchObject({ cards: [], wide: false })
   })
 
   it('払える放電は「放電できる」、封印などで使えない札は「〇〇中」', () => {

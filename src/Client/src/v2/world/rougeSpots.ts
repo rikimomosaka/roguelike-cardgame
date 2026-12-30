@@ -18,10 +18,17 @@ export const ROUGE_SPOTS: Readonly<Partial<Record<PlaceId, RougeAdSpot>>> = {
 /** 戦場の絵の大きさ（ドット）。 */
 const FIELD_ART = { width: 640, height: 360 } as const
 
-/** 絵の四角が、舞台のどこ（px）に映るか。 */
+/** 上の帯（54px）と、その縁の下の端。 */
+const HEAD_FOOT = 58
+
+/**
+ * 絵の四角が、舞台のどこ（px）に映るか。
+ * 横に長い画面（スマホの横持ち）では、景色の上が切れて、枠の上の方が帯の下へ入る。その時は見えている所だけに映し、広告はその上の端から始める（顔が帯に隠れないように。run.css の object-fit）。
+ */
 export function adRect(place: PlaceId, [left, top, width, height]: RougeAdSpot['box'], stage: { width: number; height: number }) {
   const { scale, x, y } = cropOf(placeOf(place), FIELD_ART, stage)
-  return { left: (left - x) * scale, top: (top - y) * scale, width: width * scale, height: height * scale }
+  const [from, to] = [Math.max(HEAD_FOOT, (top - y) * scale), (top - y + height) * scale]
+  return { left: (left - x) * scale, top: from, width: width * scale, height: Math.max(0, to - from) }
 }
 
 type Run = Parameters<typeof battleTier>[0] & Pick<RunStateDto, 'activeBattle'>

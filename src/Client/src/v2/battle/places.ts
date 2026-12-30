@@ -22,6 +22,8 @@ export type Place = {
   tag: number
   /** 隣のキャラの足元までの幅（体力の棒が、隣とくっつかないようにする）。 */
   room: number
+  /** 斜め前に立つ主人公までの幅（呼んだ仲間 1 体の時だけ）。棒の長さは変えず、帯電の札を外へ出す幅だけに使う（主人公の位相の印に掛からないように）。 */
+  beside?: number
   /** 隣の人の予告とぶつからない、予告の幅。 */
   overRoom: number
   /** 足元の名前に使える幅（隣の人の名前にかからない所まで）。 */
@@ -96,10 +98,10 @@ export type ChargeSpot = { out: number; raised: boolean; width: number }
  * 帯電の札は、棒の右の端（左の端のブロックの盾と対）。隣の人の棒と、その左の端の盾に掛からない所までだけ外へ出す。
  * 棒が短くて真ん中の数に掛かる時は、棒の上へ上げる（盾と同じ決まり）。
  */
-export function chargeSpot(place: Pick<Place, 'bodyWidth' | 'room' | 'tag'>, max: number, value: number): ChargeSpot {
+export function chargeSpot(place: Pick<Place, 'bodyWidth' | 'room' | 'tag' | 'beside'>, max: number, value: number): ChargeSpot {
   const width = lifeWidth(place)
   const box = chargeWidth(value)
-  const out = Math.max(CHARGE_OUT_LEAST, Math.min(CHARGE_OUT, Math.round(place.room - width) - SHIELD_IN))
+  const out = Math.max(CHARGE_OUT_LEAST, Math.min(CHARGE_OUT, Math.round(Math.min(place.room, place.beside ?? Infinity) - width) - SHIELD_IN))
   const half = (lifeLook(place, max, false).full ? fullText(max) : shortText(max)) / 2
   return { out, raised: width / 2 - half < box - out + SHIELD_GAP, width: box }
 }
@@ -254,7 +256,7 @@ export function placeActors(views: readonly ActorView[], stage: Size): Map<strin
   const pace = Math.min(step, (front[0] - EDGE) / Math.max(1, ...spots))
   const behind = spots.map(spot => Math.round(front[0] - pace * spot))
   if (!crowd) {
-    stand(units, behind, ground - back.rise)
+    stand(units, behind, ground - back.rise, ({ x }) => ({ beside: (front[0] - x) / tag }))
     return places
   }
   // 体力は、隣の主人公の予告とぶつからない高さまで上げる（予告が出ても、出なくても動かない）。背が高くて入りきらない仲間は、自分の体に重ねる。

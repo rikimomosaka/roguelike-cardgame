@@ -78,6 +78,16 @@ describe('落雷', () => {
     expect(['e1', 'e2', 'hero', 'friend'].map(id => findActor(shown, id)?.charge)).toEqual([5, 1, 4, 2])
   })
 
+  it('アタックのすぐ後でも、アタックの着弾に混ざらず、自分の拍になる（刻印・放電も）', () => {
+    const blow = { casterInstanceId: 'e1', targetInstanceId: 'hero', hitIndex: 0 }
+    const { beats } = play(before, [
+      step('AttackFire', { ...blow, amount: 5 }), step('DealDamage', { ...blow, amount: 5, actualHpLoss: 5, blockedAmount: 0, damageType: 'Attack' }),
+      step('ChargeEngraved', { casterInstanceId: 'e1', targetInstanceId: 'e1', amount: 3, note: 'drawPile' }), gain({ targetInstanceId: 'e1', casterInstanceId: 'e1' }), strike('e1', 5), strike('hero', 4), step('EndTurn'),
+    ])
+    expect(beats.filter(beat => beat.hits.length > 0).map(beat => [beat.thunder ?? beat.kind, beat.hits.map(hit => hit.actorId)])).toEqual([['attack', ['hero']], ['Enemy', ['e1']], ['Ally', ['hero']]])
+    expect(words(beats).flat()).toEqual(expect.arrayContaining(['e1:蓄電を刻印 ×3', 'e1:+1']))
+  })
+
   it('ブロックで防いだ分は、盾が減る', () => {
     const { beats, shown } = play(before, [strike('hero', 1, 3)])
     expect(words(beats).flat()).toContain('hero:盾 −3')

@@ -28,7 +28,8 @@
 /* 札が棒の上まで届く時は、右の端の上の見立て（⚔・HP-N）を、札の分だけ左へよける。 */
 .kv-actor__life[style*='--kv-tag-room'] > :is(.kv-incoming, .kv-reserved) { right: var(--kv-tag-room); }
 
-/* 棒の中の、落雷で減る見込みの所（青緑の縞）。 */
+/* 棒の中の、落雷で減る見込みの所（青緑の縞）。棒の数の下に敷く（棒の中だけで重ねる）。 */
+.kv-actor__life > .kv-hp { isolation: isolate; }
 .kv-hp__strike { position: absolute; z-index: 1; top: 0; bottom: 0; background: repeating-linear-gradient(90deg, #b4fff0 0 2px, #12a08f 2px 6px); box-shadow: -2px 0 0 #062b33; }
 .kv-hp__strike[data-lethal] { background: repeating-linear-gradient(90deg, #ffe1e4 0 2px, #e0284f 2px 6px); }
 
@@ -37,6 +38,7 @@
 
 /* 帯電が増えた・減った時の数（体の上に跳ねる）。 */
 .kv-float[data-kind='charge'] .kv-bolt { width: 24px; height: 24px; margin-right: -4px; background-size: 24px 24px; }
+.kv-rec__mark[data-tone='charge'] { color: var(--kv-charge-hi); }
 .kv-float[data-tone='charge'][data-kind='word'] { color: var(--kv-charge-hi); }
 
 /* 蓄電の札の縁に、短く走る稲妻（1 回ぶん 420ms。director.ts の SPARK_MS と同じ）。面は光らせない。 */
@@ -78,4 +80,6 @@ html[data-compact] .kv-beam { background: none; clip-path: none; }
 /* ---------------------------------------------------------- 動きを控えめに・なし */
 
 html:is([data-motion='reduced'], [data-motion='off']) .kv-stage .kv-hand__spark { display: none; }
+/* 小さい画面: 右の端の敵の名前に掛からないように、AUTO のすぐ上へ詰める。 */
+html[data-compact] .kv-turnbox__warn { bottom: -2px; padding-block: 0 1px; line-height: 1.2; }
 html:is([data-motion='reduced'], [data-motion='off']) .kv-stage :is(.kv-beam, .kv-beamnext, .kv-field, .kv-turnbox__warn, .kv-charge__box) { animation: none; }

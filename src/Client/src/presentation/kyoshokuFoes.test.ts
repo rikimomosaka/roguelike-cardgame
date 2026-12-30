@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { EnemyCatalogEntryDto } from '../api/types'
 import { actorMetrics, actorSheet } from './assets'
-import { FOE_STAND_INS, KYOSHOKU_FOES, KYOSHOKU_PATTERN, kyoshokuFoe, usesCharge, withKyoshokuFoes, withKyoshokuIds } from './kyoshokuFoes'
+import { FOE_STAND_INS, KYOSHOKU_FOES, KYOSHOKU_PATTERN, kyoshokuFoe, usesCharge, withKyoshokuFoes, withKyoshokuIds, withKyoshokuMet } from './kyoshokuFoes'
 
 const known = { id: 'neon_drone', name: 'サーバーの名前', imageId: 'neon_drone', hp: 30, initialMoveId: '', layers: [1], patterns: [KYOSHOKU_PATTERN], tier: 'Normal' } as unknown as EnemyCatalogEntryDto
 
@@ -50,6 +50,15 @@ describe('虚飾の廃都の敵 22 体', () => {
     expect(withKyoshokuIds(['jaw_worm', 'neon_drone'], true)).toHaveLength(23)
     // 全部載っていれば、元の物をそのまま返す。
     expect(withKyoshokuFoes(filled, true)).toBe(filled)
+  })
+
+  it('図鑑: 1 体だけの頁（管理画面のプレビュー）には足さない。今いる敵の全部に出会っている人にだけ、22 体も開いて見せる', () => {
+    expect(withKyoshokuIds(['jaw_worm'], true)).toEqual(['jaw_worm'])
+    expect(withKyoshokuMet(['jaw_worm'], ['jaw_worm'], true)).toEqual(['jaw_worm'])
+    expect(withKyoshokuMet(['jaw_worm', 'red_louse'], ['jaw_worm', 'red_louse'], true)).toHaveLength(24)
+    expect(withKyoshokuMet(['jaw_worm'], ['jaw_worm', 'red_louse'], true)).toEqual(['jaw_worm'])
+    expect(withKyoshokuMet([], [], true)).toEqual([])
+    expect(withKyoshokuMet(['jaw_worm', 'red_louse'], ['jaw_worm', 'red_louse'], false)).toEqual(['jaw_worm', 'red_louse'])
   })
 
   it('補うのは開発サーバーだけ（本番・共有用・画面のテストでは、カタログのまま）', () => {

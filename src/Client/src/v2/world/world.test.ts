@@ -156,6 +156,10 @@ describe('場所', () => {
       const rect = adRect('billboard_crossing', ROUGE_SPOTS.billboard_crossing!.box, stage)
       const seen = Math.min(stage.width, rect.left + rect.width) - Math.max(0, rect.left)
       expect(seen / rect.width, `${width}×${height}`).toBeGreaterThan(0.95)
+      // 上の帯の下に隠れない。絵の上の半分（顔まで）は、いつも見える。
+      expect(rect.top, `${width}×${height}`).toBeGreaterThanOrEqual(58)
+      const whole = rect.width * 116 / 88
+      expect(rect.height / whole, `${width}×${height}`).toBeGreaterThan(0.5)
     }
   })
 

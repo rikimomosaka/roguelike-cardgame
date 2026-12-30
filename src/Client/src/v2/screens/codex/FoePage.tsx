@@ -7,7 +7,7 @@ import { CardArtOwnerProvider } from '../../../components/CardArtOwner'
 import { useCardCatalog } from '../../../hooks/useCardCatalog'
 import { useEnemyCatalog } from '../../../hooks/useEnemyCatalog'
 import { actorMetrics, actorSheet } from '../../../presentation/assets'
-import { usesCharge, withKyoshokuFoes, withKyoshokuIds } from '../../../presentation/kyoshokuFoes'
+import { usesCharge, withKyoshokuFoes, withKyoshokuIds, withKyoshokuMet } from '../../../presentation/kyoshokuFoes'
 import { foeSkillPage, foeSkillsOf } from '../../battle/foeSkills'
 import { Ability } from '../../ui/Ability'
 import { CardFace } from '../../ui/CardFace'
@@ -39,7 +39,7 @@ export function FoePage({ bestiary }: { bestiary: BestiaryDto }) {
   // 虚飾の廃都の 22 体は、サーバーのカタログに載るまで、仮の項目で並べる（開発サーバーだけ。presentation/kyoshokuFoes.ts）。
   const catalog = useMemo(() => withKyoshokuFoes(listed), [listed])
   const { catalog: cards, names } = useCardCatalog()
-  const whole = useMemo(() => foeShelves(withKyoshokuIds(bestiary.allKnownEnemyIds), bestiary.encounteredEnemyIds, catalog), [bestiary, catalog])
+  const whole = useMemo(() => foeShelves(withKyoshokuIds(bestiary.allKnownEnemyIds), withKyoshokuMet(bestiary.encounteredEnemyIds, bestiary.allKnownEnemyIds), catalog), [bestiary, catalog])
   const [picked, setPicked] = useState<string | null>(null)
   const [find, setFind] = useState(NO_FIND)
   const [layer, setLayer] = useState<FoeLayer | null>(null)
@@ -66,7 +66,7 @@ export function FoePage({ bestiary }: { bestiary: BestiaryDto }) {
       <nav className="kv-win kv-rack" aria-label="エネミー">
         <Finder label="エネミー" find={find} onChange={setFind}>
           {layers.length > 0 && (
-            <div className="kv-toggle" role="group" aria-label="層で絞る">
+            <div className="kv-toggle kv-finder__layers" role="group" aria-label="層で絞る">
               {layers.map(({ id, label }) => (
                 <button key={id} type="button" aria-pressed={layer === id} onClick={() => setLayer(layer === id ? null : id)}>{label}</button>
               ))}
@@ -105,7 +105,7 @@ export function FoePage({ bestiary }: { bestiary: BestiaryDto }) {
               {usesCharge(enemy) && <span className="kv-chip kv-foe__charge" role="img" aria-label="帯電を使う" title="帯電を使う"><i className="kv-bolt" aria-hidden="true" />帯電</span>}
             </header>
             <p className="kv-select__desc">{enemy.description?.trim() || '説明はまだありません。'}</p>
-            <StatLine hp={enemy.hp} attack={enemy.attack} defense={enemy.defense} energy={enemy.energyPerTurn} draw={enemy.drawPerTurn} />
+            <StatLine hp={enemy.hp > 0 ? enemy.hp : undefined} attack={enemy.attack} defense={enemy.defense} energy={enemy.energyPerTurn} draw={enemy.drawPerTurn} />
             <CardArtOwnerProvider owner={enemy.imageId ? { kind: 'enemies', imageId: enemy.imageId } : null}>
               <div className="kv-foe__acts kv-scroll" key={enemy.id}>
                 {/* 行動デッキの上の 3 つの枠。どの相手でも、この順で必ず出す（設定が無い枠は「なし」）。 */}

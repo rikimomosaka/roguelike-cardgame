@@ -65,6 +65,13 @@ describe('the production build', () => {
       expect(chunk.code).not.toMatch(/api\/v1\/admin|candidate-stage|管理者の再認証|隔離試遊を開始/)
   })
 
+  it('leaves the preview page of the ruins (?dev=ruins) out of both production skins', () => {
+    for (const chunk of chunks) {
+      expect(chunk.code).not.toMatch(/ruins-preview|ruins_arc_fang|虚飾の廃都の見え方/)
+      expect(Object.keys(chunk.modules).filter(id => id.replaceAll('\\', '/').includes('/src/v2/dev/'))).toEqual([])
+    }
+  })
+
   // 録った声（チュートリアルの台詞）は開発版だけ。配る版のプログラムは、声のファイルの場所も、番号の表も持たない（devOnlyPublic.ts・v2/lesson/voiceLines.ts）。
   it('leaves the recorded tutorial voice out of the programs (no file location, no number table)', () => {
     for (const chunk of chunks) {

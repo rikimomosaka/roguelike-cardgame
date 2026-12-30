@@ -33,10 +33,15 @@ export type CheckBoardView = {
   /** ゲージ（使わない人では null）。 */
   gauge: { now: number; max: number } | null
   rows: CheckRow[]
+  /** 2 列に並べる（3 行以上を 1 列に積むと、敵の体力の棒に掛かる）。 */
+  wide: boolean
 }
 
 /** 札の行は、多くてもこれだけ（全部は、手札・図鑑で読める。一覧が戦場に掛からないように）。 */
 export const MOST_CARDS = 2
+/** 手札がこの枚数までなら、一覧を 2 列に広げても、手札に掛からない。多い時は 1 列 2 行まで（札の条件は、見えている手札そのもので読める）。 */
+export const ROOMY_HAND = 3
+const NARROW_ROWS = 2
 
 type Watching = {
   /** その人の目線の状態（takeover.ts の deskOf）。 */
@@ -141,10 +146,13 @@ export function checkBoardOf({ desk, actor, defs, views, cards, deck }: Watching
   const spends = listed.some(row => row.rule.includes('放電'))
   const gauged = foes.some(skill => skill.meter?.mode === 'gauge') || (foes.length === 0 && views.some(view => view.gaugeCost > 0))
   const now = typeof actor.gauge === 'number' ? actor.gauge : desk.comboGauge
+  const roomy = desk.hand.length <= ROOMY_HAND
+  const rows = [...skills, ...listed.slice(0, roomy ? MOST_CARDS : Math.max(0, NARROW_ROWS - skills.length))]
   const view: CheckBoardView = {
     charge: charge !== null && (charge > 0 || stormy(desk) || spends || engraved) ? { value: charge, engraved } : null,
     gauge: gauged ? { now: Math.max(0, now), max: actor.gaugeMax || COMBO_GAUGE_MAX } : null,
-    rows: [...skills, ...listed.slice(0, MOST_CARDS)],
+    rows,
+    wide: roomy && rows.length > NARROW_ROWS,
   }
   return view.rows.length > 0 || view.charge ? view : null
 }

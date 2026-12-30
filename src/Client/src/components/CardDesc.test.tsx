@@ -362,6 +362,17 @@ describe('CardDesc', () => {
     )
   })
 
+  it('待っている間の「nターンに1度」は、カードの上では「(あと」の前で 2 段に分け、どちらも赤。行が多い文・説明のポップでは分けない', () => {
+    const wait = '3ターンに1度だけ使用可能(あと2ターン)。'
+    const linesOf = (text: string, compress = true) => [...render(<CardDesc text={text} compress={compress} />).container
+      .querySelectorAll(compress ? '.card-desc-line' : '.card-desc-line-plain')].map(line => [line.textContent?.trim(), /usage-limit-reached/.test(line.className)])
+    expect(linesOf(`${wait}\n1枚引く。`)).toEqual([['3ターンに1度だけ使用可能', true], ['(あと2ターン)。', true], ['1枚引く。', false]])
+    expect(linesOf(`${wait}\n一。\n二。\n三。`)[0]).toEqual([wait, true])
+    expect(linesOf(`${wait}\n1枚引く。`, false)[0]).toEqual([wait, true])
+    // 使える間は、1 段のまま。
+    expect(linesOf('3ターンに1度だけ使用可能(0/1)。\n1枚引く。')[0]).toEqual(['3ターンに1度だけ使用可能(0/1)。', false])
+  })
+
   it('handles literal \\n escape sequence', () => {
     // 文字列としての "\\n" (2 文字) も改行として扱う (テスト経由のフィクスチャ向け)
     const text = '行 1。\\n行 2。'
