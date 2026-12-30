@@ -34,6 +34,7 @@ internal static class FormalTurnEndStatusProcessor
             if (actor is null)
                 continue;
 
+            if (actor.GetStatus("crack") > 0) actor = BattleStatusRules.Decrement(actor, "crack");
             bool hasActiveCombo = HasPendingComboCarryover(s, actorId);
             bool preserveBuffs =
                 SupportStatusTurnEndRules.PreservesCountdownBuffs(actor);

@@ -67,7 +67,7 @@ internal static class IntentTarget
         };
         if (!applies) return target;
         if (effect.Action == "dispelBuff")
-            return EffectApplier.FirstDispellableBuff(target) is { } id ? EffectApplier.Dispel(target, id) : target;
+            return EffectApplier.Dispellable(target, true).Aggregate(target, EffectApplier.Dispel);
         if (caster.Side == ActorSide.Enemy && target.GetStatus("marked") > 0
             && effect.EffectiveStatusChanges().Any(c => c.Name == "marked")) return target;
         return WithStatuses(target, effect);
@@ -88,6 +88,6 @@ internal static class IntentTarget
             statuses = amount == 0 || (!signed && amount < 0)
                 ? statuses.Remove(change.Name) : statuses.SetItem(change.Name, amount);
         }
-        return actor with { Statuses = statuses };
+        return (actor with { Statuses = statuses }).CrackBlock(statuses.GetValueOrDefault("crack") - actor.GetStatus("crack"));
     }
 }

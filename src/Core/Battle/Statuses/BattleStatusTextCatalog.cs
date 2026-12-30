@@ -24,6 +24,7 @@ public static class BattleStatusTextCatalog
             [BattleStatusIds.HandCostReduction] = new("節制", "手札のカードの使用コストを[N:X]軽減する。カードの使用時に[S:handCostReduction]が1減少する。"),
             [BattleStatusIds.Weak] = new("萎縮", "アタックで与えるダメージが0.75倍になる。ターン終了時に[S:weak]が1減少する。"),
             ["marked"] = new("標的", "受けるアタックが1個につき50%増加する。増加したアタックを受けたターンの終了時に全て消滅する。"),
+            ["crack"] = new("亀裂", "1個につき得るブロックが10%減少。付与時に今のブロックも減少する。最大5。ターン終了時に1減少する。"),
             [BattleStatusIds.Vulnerable] = new("手薄", "アタックで受けるダメージが1.5倍になる。ターン終了時に[S:vulnerable]が1減少する。"),
             [BattleStatusIds.Poison] = new("毒", "ターン開始時に[N:X]ダメージを受け、[S:poison]が1減少する。"),
             [BattleStatusIds.HandCostIncrease] = new("浪費", "手札のカードの使用コストを[N:X]増加する。カードの使用時に[S:handCostIncrease]が1減少する。"),

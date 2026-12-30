@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "enhancer_ceres"
   ],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -42,6 +42,50 @@
             "amount": 1,
             "side": "ally",
             "name": "barrier"
+          },
+          {
+            "action": "heal",
+            "scope": "single",
+            "amount": 6,
+            "side": "ally"
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2026-12-30T18:18:00Z",
+      "label": "単体のデバフ全解除",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "dispelDebuff",
+            "scope": "single",
+            "side": "ally",
+            "amount": 1
+          },
+          {
+            "action": "heal",
+            "scope": "single",
+            "amount": 4,
+            "side": "ally"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "dispelDebuff",
+            "scope": "single",
+            "side": "ally",
+            "amount": 1
           },
           {
             "action": "heal",

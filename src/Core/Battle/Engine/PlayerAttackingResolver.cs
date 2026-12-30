@@ -397,7 +397,7 @@ internal static class PlayerAttackingResolver
             }
             else if (effect.Action == "block")
             {
-                var newAlly = current with { Block = current.Block.Add(effect.Amount) };
+                var newAlly = current with { Block = current.GainBlock(effect.Amount) };
                 int allyIndex = FindAllyIndex(state, current.InstanceId);
                 if (allyIndex < 0) continue;
 

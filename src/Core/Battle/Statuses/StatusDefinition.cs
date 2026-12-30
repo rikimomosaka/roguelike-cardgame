@@ -22,6 +22,7 @@ public sealed record StatusDefinition(
         new StatusDefinition("dexterity",  StatusKind.Buff,   IsPermanent: true,  StatusTickDirection.None),
         new StatusDefinition("omnistrike", StatusKind.Buff,   IsPermanent: false, StatusTickDirection.Decrement),
         new StatusDefinition("marked", StatusKind.Debuff, false, StatusTickDirection.None),
+        new StatusDefinition("crack", StatusKind.Debuff, false, StatusTickDirection.None),
         new StatusDefinition("vulnerable", StatusKind.Debuff, IsPermanent: false, StatusTickDirection.Decrement),
         new StatusDefinition("weak",       StatusKind.Debuff, IsPermanent: false, StatusTickDirection.Decrement),
         // Phase 10.5.M6.5: poison は SideStatusCountdown ではなく TurnStartProcessor の

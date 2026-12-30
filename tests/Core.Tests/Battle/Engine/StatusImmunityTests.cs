@@ -14,6 +14,20 @@ public class StatusImmunityTests
         EffectApplier.Apply(state, state.Allies[0], effect, new FakeRng([], []), MinimalCatalog()).Item1;
 
     [Fact]
+    public void Crack_hits_existing_and_new_block_then_cleanses_without_restoring_block()
+    {
+        var state = MinimalState(allies: [WithStatus(Hero(), "marked", 1) with { Block = BlockPool.Settled(11) }]);
+        state = Apply(state, new("debuff", EffectScope.Self, null, 2, "crack"));
+        Assert.Equal(8, state.Allies[0].EffectiveBlock());
+        state = Apply(state, new("block", EffectScope.Self, null, 6));
+        Assert.Equal(12, state.Allies[0].EffectiveBlock());
+        state = Apply(state, new("dispelDebuff", EffectScope.Self, null, 1));
+        Assert.Equal(0, state.Allies[0].GetStatus("crack"));
+        Assert.Equal(0, state.Allies[0].GetStatus("marked"));
+        Assert.Equal(12, state.Allies[0].EffectiveBlock());
+    }
+
+    [Fact]
     public void Ward_blocks_groups_and_signed_debuffs_before_resistance_and_ticks_only_on_own_side()
     {
         var hero = WithStatus(WithStatus(Hero(), "debuffWard", 1), "resistance", 1);
@@ -53,16 +67,16 @@ public class StatusImmunityTests
     }
 
     [Fact]
-    public void Dispel_removes_only_first_positive_buff_in_display_order_even_under_ward()
+    public void Dispel_removes_all_positive_buffs_even_under_ward()
     {
         var hero = WithStatus(WithStrength(Hero(), 2), "debuffWard", 3)
             with { StatusDisplayOrder = ["debuffWard", "strength"] };
         var state = MinimalState(allies: [hero, WithStrength(Hero(slotIndex: 1), -1) with { InstanceId = "other" }]);
         var effect = EmbeddedDataLoader.LoadCatalog().Enemies["lost_registrar"].TacticalSkill!.Effects.Single();
         var (after, events) = EffectApplier.Apply(state, state.Enemies[0], effect, new FakeRng([], []), MinimalCatalog());
-        Assert.Equal("debuffWard", Assert.Single(events, e => e.Kind == BattleEventKind.RemoveStatus).Note);
+        Assert.Equal(["debuffWard", "strength"], events.Where(e => e.Kind == BattleEventKind.RemoveStatus).Select(e => e.Note));
         Assert.Equal(0, after.Allies[0].GetStatus("debuffWard"));
-        Assert.Equal(2, after.Allies[0].GetStatus("strength"));
+        Assert.Equal(0, after.Allies[0].GetStatus("strength"));
         Assert.Equal(-1, after.Allies[1].GetStatus("strength"));
     }
 }

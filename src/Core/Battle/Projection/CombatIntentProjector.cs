@@ -29,6 +29,9 @@ public static class CombatIntentProjector
                 if (after.GetStatus("marked") > target.GetStatus("marked"))
                     result.Add(new(viewer.InstanceId, "marked", after.GetStatus("marked"),
                         100 + 50 * after.GetStatus("marked"), after.EffectiveBlock()));
+                if (after.GetStatus("crack") > target.GetStatus("crack"))
+                    result.Add(new(viewer.InstanceId, "crack", after.GetStatus("crack"),
+                        100 + 50 * after.GetStatus("marked"), after.EffectiveBlock()));
                 target = after;
             }
         }

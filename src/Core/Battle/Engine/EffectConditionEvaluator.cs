@@ -21,6 +21,7 @@ internal static class EffectConditionEvaluator
         int value = condition.Value ?? 0;
         switch (condition.Type)
         {
+            case "targetCrackAtLeast": return Target(state, caster)?.GetStatus("crack") >= value;
             case "energyAtLeast": return state.Energy >= value;
             case "gaugeAtLeast": return state.ComboGauge >= value;
             case "chargeAtLeast": return Latest(state, caster).Charge >= value;

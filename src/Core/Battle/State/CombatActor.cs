@@ -119,6 +119,23 @@ public sealed record CombatActor(
     public int GetStatus(string id) => Statuses.TryGetValue(id, out var v) ? v : 0;
 
     /// <summary>実際に攻撃を防ぐブロック量（守勢と、位相の倍率 = 静 1.5 倍・動 0.5 倍を入れた値）。</summary>
+    public static int Cracked(int amount, int count) =>
+        (int)((long)amount * (10 - Math.Clamp(count, 0, 5)) / 10);
+
+    public BlockPool GainBlock(int amount, bool temporary = false)
+    {
+        int dex = GetStatus("dexterity");
+        int crack = GetStatus("crack");
+        if (crack == 0) return temporary ? Block.AddTemporary(amount, dex, Phase) : Block.Add(amount);
+        int gain = Cracked(BlockPool.ScaleForPhase(Math.Max(0, amount + dex), Phase), crack);
+        return Block with { Fixed = Block.Fixed + gain, Expiring = Block.Expiring + (temporary ? gain : 0) };
+    }
+
+    public CombatActor CrackBlock(int added) => added <= 0 ? this : this with
+    {
+        Block = BlockPool.Settled(Cracked(EffectiveBlock(), added)) with { Expiring = Cracked(Block.Expiring, added) },
+    };
+
     public int EffectiveBlock() => Block.Display(GetStatus("dexterity"), Phase);
 
     /// <summary>位相の倍率を入れないブロック量（画面で「位相が無ければ」の値として見せる）。</summary>

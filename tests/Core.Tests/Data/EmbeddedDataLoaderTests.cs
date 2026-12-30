@@ -176,7 +176,7 @@ public class EmbeddedDataLoaderTests
     public void All_potion_JSONs_load_with_new_format()
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
-        Assert.Equal(26, catalog.Potions.Count);
+        Assert.Equal(27, catalog.Potions.Count);
         Assert.Equal(19, catalog.Potions.Values.Count(p => p.IsPotion));
         foreach (var (id, def) in catalog.Potions)
         {

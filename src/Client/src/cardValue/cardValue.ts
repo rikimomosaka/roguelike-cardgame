@@ -374,6 +374,7 @@ function attackPart(e: CardValueEffect, n: number): CardValuePart {
 
 function describeOther(e: CardValueEffect): string {
   switch (e.action) {
+    case 'dispelDebuff': return 'デバフ全解除'
     case 'gatherMarks': return '標的を集める'
     case 'selfDamage': return `自傷${e.amount}`
     case 'gainComboGauge': return `ゲージ+${e.amount}`

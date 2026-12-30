@@ -94,10 +94,13 @@ internal static partial class EffectApplier
     }
 
     // 解除は表示順で最初の正のバフ1種。執行の派生分は執行そのものと一緒に消える。
-    internal static string? FirstDispellableBuff(CombatActor target) =>
-        BattleStatusRules.NormalizeStatusDisplayOrder(target).FirstOrDefault(id =>
-            StatusDefinition.Get(id).Kind == StatusKind.Buff
-            && target.GetStatus(id) > (id == BattleStatusIds.Strength ? target.ExecutionStrengthBonus : 0));
+    internal static IEnumerable<string> Dispellable(CombatActor target, bool buffs) =>
+        BattleStatusRules.NormalizeStatusDisplayOrder(target).Where(id =>
+        {
+            int amount = target.GetStatus(id) - (id == BattleStatusIds.Strength ? target.ExecutionStrengthBonus : 0);
+            return buffs ? amount > 0 && StatusDefinition.Get(id).Kind == StatusKind.Buff
+                : amount < 0 || StatusDefinition.Get(id).Kind == StatusKind.Debuff;
+        });
 
     internal static CombatActor Dispel(CombatActor target, string id) =>
         id == BattleStatusIds.Strength && target.ExecutionStrengthBonus > 0
@@ -110,12 +113,16 @@ internal static partial class EffectApplier
         var events = new List<BattleEvent>();
         foreach (var target in ResolveTargets(state, caster, effect, rng))
         {
-            if (FirstDispellableBuff(target) is not { } name) continue;
-            var updated = Dispel(target, name);
+            if (!target.IsAlive) continue;
+            var updated = target;
+            foreach (var name in Dispellable(target, effect.Action == "dispelBuff"))
+            {
+                updated = Dispel(updated, name);
+                events.Add(new(updated.GetStatus(name) == 0 ? BattleEventKind.RemoveStatus : BattleEventKind.ApplyStatus,
+                    Order: events.Count, CasterInstanceId: caster.InstanceId, TargetInstanceId: target.InstanceId,
+                    Amount: updated.GetStatus(name) - target.GetStatus(name), Note: name, Source: source));
+            }
             state = ReplaceActor(state, target.InstanceId, updated);
-            events.Add(new(updated.GetStatus(name) == 0 ? BattleEventKind.RemoveStatus : BattleEventKind.ApplyStatus,
-                Order: events.Count, CasterInstanceId: caster.InstanceId, TargetInstanceId: target.InstanceId,
-                Amount: updated.GetStatus(name) - target.GetStatus(name), Note: name, Source: source));
         }
         return (state, events);
     }

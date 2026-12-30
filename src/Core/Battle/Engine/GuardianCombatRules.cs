@@ -129,6 +129,7 @@ internal static class GuardianCombatRules
 
         CombatActor Supplement(CombatActor actor, int gain, string note)
         {
+            gain = CombatActor.Cracked(gain, actor.GetStatus("crack"));
             if (gain == 0) return actor;
             blockEvents.Add(new BattleEvent(BattleEventKind.GainBlock, Order: 0,
                 CasterInstanceId: actor.InstanceId, TargetInstanceId: actor.InstanceId,

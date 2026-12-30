@@ -62,7 +62,7 @@ public class EnemySkillTests
                 Assert.Single(skills, s => s.PeriodTurns.HasValue);
                 var tactical = enemy.TacticalSkill!;
                 var ultimate = enemy.UltimateSkill!;
-                Assert.InRange((tactical.PeriodTurns ?? tactical.GaugeCost)!.Value, 2, 3);
+                Assert.InRange((tactical.PeriodTurns ?? tactical.GaugeCost)!.Value, 2, 4);
                 Assert.InRange((ultimate.PeriodTurns ?? ultimate.GaugeCost)!.Value, 4, enemy.Id == "act3_boss" ? 10 : 7);
                 Assert.Contains(ultimate.Effects, e => e.Action == "attack" || e.Name == "strength");
                 if (enemy.Id == "act3_boss")

@@ -1,0 +1,16 @@
+{
+  "id": "purifying_salt",
+  "name": "清めの塩",
+  "shape": "#",
+  "isPotion": false,
+  "rarity": 2,
+  "effects": [
+    {
+      "action": "dispelDebuff",
+      "scope": "single",
+      "side": "ally",
+      "amount": 1,
+      "battleOnly": true
+    }
+  ]
+}

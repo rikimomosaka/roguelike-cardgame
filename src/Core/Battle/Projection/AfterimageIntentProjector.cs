@@ -259,7 +259,7 @@ public static class AfterimageIntentProjector
         {
             projectedActor = actor with
             {
-                Block = actor.Block.Add(effect.Amount),
+                Block = actor.GainBlock(effect.Amount),
             };
             return true;
         }

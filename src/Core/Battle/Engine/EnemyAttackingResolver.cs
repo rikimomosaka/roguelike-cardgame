@@ -383,7 +383,7 @@ internal static class EnemyAttackingResolver
                 else if (eff.Action == "block")
                 {
                     // 敵 move の block effect は scope=self を前提（10.2.A の制約）
-                    var newEnemy = currentEnemyState with { Block = currentEnemyState.Block.Add(eff.Amount) };
+                    var newEnemy = currentEnemyState with { Block = currentEnemyState.GainBlock(eff.Amount) };
                     int idx = -1;
                     for (int i = 0; i < state.Enemies.Length; i++)
                         if (state.Enemies[i].InstanceId == currentEnemyState.InstanceId) { idx = i; break; }

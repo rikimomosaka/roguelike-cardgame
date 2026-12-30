@@ -48,7 +48,7 @@ public static class EffectConditions
     {
         TargetHpAtMost, SelfHpAtMost, HandAtMost, HandAtLeast, SelfBlockAtLeast,
         ExileAtLeast, DiscardAtLeast, CardsPlayedAtLeast, CardsPlayedAtMost,
-        ComboAtMost, ComboAtLeast, "energyAtLeast", "chargeAtLeast", "gaugeAtLeast",
+        ComboAtMost, ComboAtLeast, "energyAtLeast", "chargeAtLeast", "gaugeAtLeast", "targetCrackAtLeast",
     };
 
     public static bool IsStatusType(string type) => Contains(StatusTypes, type);
@@ -91,6 +91,7 @@ public static class EffectConditions
             TargetHpAtMost => $"対象のHPが[N:{value}]%以下なら、",
             SelfHpAtMost => $"自身のHPが[N:{value}]%以下なら、",
             HandAtMost => value <= 0 ? "ほかの手札が無いなら、" : $"ほかの手札が[N:{value}]枚以下なら、",
+            "targetCrackAtLeast" => $"対象の[S:crack]が{value}以上なら、",
             "energyAtLeast" => $"自身のエナジーが{value}以上なら、",
             "chargeAtLeast" => $"自身の帯電が{value}以上なら、",
             "gaugeAtLeast" => $"自身のゲージが{value}以上なら、",

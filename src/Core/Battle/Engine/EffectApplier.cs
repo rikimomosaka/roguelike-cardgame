@@ -148,7 +148,7 @@ internal static partial class EffectApplier
             "searchContingency" or "copyContingencies" => ApplyContingencies(
                 state, caster, resolved.Action == "copyContingencies", rng, catalog, source),
             "gatherMarks" => GatherMarks(state, caster, rng, catalog, source),
-            "dispelBuff" => DispelBuff(state, caster, resolved, rng, source),
+            "dispelBuff" or "dispelDebuff" => DispelBuff(state, caster, resolved, rng, source),
             "stealBuff" => StealBuff(state, caster, rng, catalog, source),
             "drawWithWild" => ApplyDraw(state, caster, resolved with { Amount = 1 }, rng, catalog),
             "draw"   => ApplyDraw(state, caster, resolved, rng, catalog),
@@ -1146,9 +1146,7 @@ internal static partial class EffectApplier
         {
             var current = FindActor(s, t.InstanceId);
             if (current is null) continue;
-            var block = effect.Action == "temporaryBlock"
-                ? current.Block.AddTemporary(effect.Amount, current.GetStatus("dexterity"), current.Phase)
-                : current.Block.Add(effect.Amount);
+            var block = current.GainBlock(effect.Amount, effect.Action == "temporaryBlock");
             var updated = current with { Block = block };
             s = ReplaceActor(s, t.InstanceId, updated);
             events.Add(new BattleEvent(
@@ -1261,6 +1259,7 @@ internal static partial class EffectApplier
                     StatusDisplayOrder = statusDisplayOrder,
                 };
                 // 休眠が付いたら、予約中のアタックを捨てる（寝ているキャラは攻撃しない、2026-12-05〜）。
+                if (change.Name == "crack") updated = updated.CrackBlock(newAmount - currentAmount);
                 if (string.Equals(change.Name, BattleStatusIds.Sleep, StringComparison.Ordinal) && newAmount > 0)
                     updated = BattleStatusRules.DropReservedAttacks(updated);
                 s = ReplaceActor(s, tid, updated);
@@ -1332,6 +1331,7 @@ internal static partial class EffectApplier
     {
         bool afterglow = change.Name == BattleStatusIds.Afterglow && change.Amount > 0;
         int amount = afterglow ? 1 : (int)Math.Clamp((long)current + change.Amount, int.MinValue, int.MaxValue);
+        if (change.Name == "crack") amount = Math.Min(5, amount);
         if (change.Name == "marked") amount = Math.Min(99, amount);
         return (amount, afterglow, SignedStatuses.Contains(change.Name));
     }
