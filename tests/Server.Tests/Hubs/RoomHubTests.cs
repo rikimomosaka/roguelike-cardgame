@@ -94,6 +94,16 @@ public sealed class RoomHubTests : IClassFixture<TempDataFactory>
     }
 
     [Fact]
+    public async Task Host_skipping_an_act_notifies_the_guest()
+    {
+        using var app = RoomRun.WithRooms(_factory);
+        var room = await RoomRun.StartAsync(app, "hub-skip-host", "hub-skip-guest", resolveActStart: false);
+        await using var guest = await ConnectAsync(app, room.GuestId);
+        (await room.Host.PostAsync("/api/v1/debug/skip-act", null)).EnsureSuccessStatusCode();
+        Assert.True(await guest.WaitForAsync("RunChanged"));
+    }
+
+    [Fact]
     public async Task A_seated_account_connects_and_is_marked_connected()
     {
         using var app = RoomRun.WithRooms(_factory);

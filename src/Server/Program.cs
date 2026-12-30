@@ -25,7 +25,7 @@ builder.Services.AddSingleton<AdminAccess>();
 builder.Services.AddSingleton<AdminWorkspace>();
 builder.Services.AddTransient<AdminTrial>();
 builder.Services.AddControllers(options => {
-    options.Conventions.Add(new DisableLegacyAdmin());
+    options.Conventions.Add(new DisableLegacyAdmin(builder.Environment.IsDevelopment()));
     options.Filters.Add<RoomSeatParticipantFilter>();
 })
     .AddJsonOptions(opts =>
@@ -238,9 +238,9 @@ app.Use(async (context, next) =>
 app.Use(async (ctx, next) =>
 {
     var path = ctx.Request.Path;
-    if (path.StartsWithSegments("/api/dev") || path.StartsWithSegments("/api/v1/debug"))
+    if (path.StartsWithSegments("/api/v1/debug") && !app.Environment.IsDevelopment())
     {
-        await next(); // 旧コントローラーはルート未登録。通常ランの認証・保存先解決からも分離。
+        ctx.Response.StatusCode = StatusCodes.Status404NotFound;
         return;
     }
     if (!path.StartsWithSegments("/api/v1/admin")) { await next(); return; }
@@ -381,7 +381,7 @@ app.Use(async (context, next) =>
         var path = request.Path;
         if (path.StartsWithSegments("/api/v1/runs/current") || path.StartsWithSegments("/api/v1/event")
             || path.StartsWithSegments("/api/v1/merchant") || path.StartsWithSegments("/api/v1/act-start")
-            || path.StartsWithSegments("/api/v1/rest"))
+            || path.StartsWithSegments("/api/v1/rest") || path.StartsWithSegments("/api/v1/debug/skip-act"))
         {
             var saves = context.RequestServices.GetRequiredService<ISaveRepository>();
             workspace.SelectRun(await saves.TryLoadAsync(RunAccess.RunKeyOf(context, account.Id), context.RequestAborted));
