@@ -76,9 +76,10 @@ public sealed record RunState(
     public ImmutableDictionary<int, string> NodeFields { get; init; } = ImmutableDictionary<int, string>.Empty;
     public ImmutableArray<string> RecentFields { get; init; } = [];
 
-    public string? FieldAt(int id)
+    public string? FieldAt(int id, bool arriving = false)
     {
         if (!NodeFields.TryGetValue(id, out var field)) return null;
+        if (!arriving && VisitedNodeIds.Contains(id)) return field;
         if (RecentFields.Length < 2 || RecentFields[^1] != field || RecentFields[^2] != field) return field;
         return field == "thunderstorm" ? "searchlight" : "thunderstorm";
     }

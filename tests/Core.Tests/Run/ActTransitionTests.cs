@@ -46,6 +46,26 @@ public class ActTransitionTests
     }
 
     [Fact]
+    public void Field_forecast_prevents_a_third_repeat_and_preserves_visited_nodes()
+    {
+        var data = EmbeddedDataLoader.LoadCatalog();
+        var s = ActTransition.AdvanceAct(TestRunStates.FreshDefault(data) with { RngSeed = 1 },
+            FakeMap(0), FakeMapWithNodes(5), data, new SystemRng(1));
+        for (int id = 1; id <= 3; id++)
+        {
+            var forecast = s.FieldAt(id);
+            s = s with { CurrentNodeId = id, VisitedNodeIds = s.VisitedNodeIds.Add(id) };
+            s = BattlePlaceholder.Start(s, new EncounterPool(2, EncounterGroup.Early), data, new SystemRng(id));
+            var field = data.Encounters[s.ActiveBattle!.EncounterId].FieldId;
+            Assert.Equal(id == 3 ? "searchlight" : "thunderstorm", field);
+            Assert.Equal(forecast, field);
+            Assert.Equal(field, s.FieldAt(id));
+            Assert.Equal("thunderstorm", s.FieldAt(1));
+            s = s with { ActiveBattle = null };
+        }
+    }
+
+    [Fact]
     public void AdvanceAct_IncrementsAct_HealsToMax_ResetsVisited()
     {
         var cat = EmbeddedDataLoader.LoadCatalog();

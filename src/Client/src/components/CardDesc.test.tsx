@@ -3,6 +3,14 @@ import { render } from '@testing-library/react'
 import { CardDesc, KEYWORD_DEFS, STATUS_DEFS, cardDescPlainText, extractCardDescRefs } from './CardDesc'
 
 // 2026-12-27: キーワードの表示名は「調合品」（ID は brewed のまま）。「調合する」は、効果で薬を手に入れる動作を指す。
+it('蓄電の刻印だけに強調と個数を付ける', () => {
+  const text = '[K:storeCharge]/[K:storeCharge|+2]'
+  const { container } = render(<CardDesc text={text} />)
+  expect(cardDescPlainText(text)).toBe('蓄電/蓄電×2')
+  expect(container.querySelectorAll('.card-desc-keyword--enhanced')).toHaveLength(1)
+  expect(container.querySelector('.card-desc-keyword--enhanced')?.textContent).toBe('蓄電×2')
+})
+
 describe('キーワード「調合品」と、効果「調合する」の文', () => {
   it('[K:brewed] は「調合品」と出て、補足にも同じ名前で出る', () => {
     const { container } = render(<CardDesc text={'[K:battleOnly]/[K:brewed]\nHPを[N:5]回復する。'} />)
@@ -251,7 +259,10 @@ describe('CardDesc', () => {
   })
 
   it('defines every expanded status with the canonical Japanese wording', () => {
-    expect(Object.keys(STATUS_DEFS)).toHaveLength(47)
+    expect(Object.keys(STATUS_DEFS)).toHaveLength(49)
+    expect(STATUS_DEFS.marked.name).toBe('標的')
+    expect(STATUS_DEFS.crack.name).toBe('亀裂')
+    expect(STATUS_DEFS.charge).toBeUndefined()
     expect(STATUS_DEFS.buffLock.name).toBe('強化封じ')
     expect(STATUS_DEFS.debuffWard.name).toBe('弱体無効')
     expect(STATUS_DEFS.sparkRecoil.name).toBe('攻勢減少')

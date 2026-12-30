@@ -19,11 +19,12 @@ public sealed record EnemySkillDto(
             skill.Effects.Select(e => new EnemySkillEffectDto(
                 e.Action, e.Scope.ToString().ToLowerInvariant(), e.Side?.ToString().ToLowerInvariant(),
                 e.Amount, e.AmountSource, e.AmountScalePercent,
-                e.Action is "buff" or "debuff" ? e.EffectiveStatusChanges() : [])).ToArray(),
+                e.Action is "buff" or "debuff" ? e.EffectiveStatusChanges() : [], e.Repeat, e.Discharge, e.DrainAll, e.Aim)).ToArray(),
             battle?.Planned, battle?.Ready, battle?.NextTurn, battle?.TurnsRemaining, battle?.UnavailableReason);
 }
 
 /// <summary>1効果につき1件の定義値。実行時の補正込みの合計は従来どおり IntentDto。</summary>
 public sealed record EnemySkillEffectDto(
     string Action, string Scope, string? Side, int Amount, string? AmountSource,
-    int? AmountScalePercent, IReadOnlyList<StatusChange> StatusChanges);
+    int? AmountScalePercent, IReadOnlyList<StatusChange> StatusChanges,
+    int Repeat, int Discharge, bool DrainAll, string? Aim);

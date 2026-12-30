@@ -41,7 +41,7 @@ internal static class DealDamageHelper
             scopeNote,
             orderBase,
             hitIndex,
-            context);
+            context, markBonus: reflected ? 0 : totalAttack - power);
     }
 
     /// <summary>
@@ -101,7 +101,7 @@ internal static class DealDamageHelper
             int orderBase,
             int? hitIndex,
             HitContext context,
-            bool redirected = false)
+            bool redirected = false, int markBonus = 0)
     {
         var target = targetAfterBlock;
         int rawDamage = System.Math.Max(0, remainingAttack);
@@ -152,7 +152,7 @@ internal static class DealDamageHelper
                 CasterInstanceId: attacker.InstanceId, TargetInstanceId: target.InstanceId,
                 Amount: totalAttack, Note: note,
                 HitIndex: hitIndex, DamageType: context.DamageType, Source: context.Source,
-                CauseChain: context.CauseChain, HitLanded: hitLanded));
+                CauseChain: context.CauseChain, HitLanded: hitLanded) { MarkBonus = markBonus });
         }
         events.Add(new BattleEvent(BattleEventKind.DealDamage, Order: orderBase + events.Count,
             CasterInstanceId: attacker.InstanceId, TargetInstanceId: target.InstanceId,

@@ -233,7 +233,7 @@ public sealed class CatalogController : ControllerBase
             int minRarity = tier is { } floorTier && _data.Summons.MinRarityByTier.TryGetValue(floorTier, out var floor)
                 ? (int)floor : (int)CardRarity.Common;
             sources[id] = new SummonSourceDto(id, name, imageId, hp, isEnemy, template, tier?.ToString(), baseCost, minRarity,
-                isEnemy ? _data.Enemies[id].SummonRole : null);
+                isEnemy ? _data.Enemies[id].SummonRole : null, isEnemy ? _data.Enemies[id].AllyDifference : null);
         }
         foreach (var unit in _data.Units?.Values ?? Enumerable.Empty<RoguelikeCardGame.Core.Battle.Definitions.UnitDefinition>())
             AddSource(unit.Id, unit.Name, unit.ImageId, unit.Hp, isEnemy: false);
@@ -271,7 +271,7 @@ public sealed class CatalogController : ControllerBase
                     entry.IsUsableOutsideBattle,
                     entry.Describe(_textContext),
                     entry.UsesPerTurn,
-                    entry.Effects.Any(e => e.Action == "clearCharge") ? "Either" : entry.TargetSide?.ToString(), entry.Shape, entry.IsPotion,
+                    entry.TargetsEitherSide ? "Either" : entry.TargetSide?.ToString(), entry.Shape, entry.IsPotion,
                     ReagentOrder: _data.Medicines.ContainsKey(id) && reagentOrder.TryGetValue(id, out var order) ? order : null);
             }
         }

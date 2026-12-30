@@ -28,7 +28,7 @@ import { metricsOf, type Point, type Pose, type Size } from './layout'
 import { mixPartners, packDropAt, packRow, type PackDrop, type PackSlot } from './packRow'
 
 /** つかんでいる品が、今狙っている側と、その上にいる相手。 */
-export type PackTarget = { side: ActorSide; hot: string | null }
+export type PackTarget = { side: ActorSide | 'both'; hot: string | null }
 
 type Props = {
   bag: BackpackDto
@@ -145,7 +145,7 @@ function guideOf(item: PackItem, bag: BackpackDto, reason: string | null): React
   if (reason) return <em>{reason}</em>
   if (item.card) return '手札の上で離すと加わります。'
   const side = bag.targets?.[item.id] ?? null
-  return side ? `${side === 'Enemy' ? '敵' : '味方'}の上で離すと使います。` : '上へ動かして離すと使います。'
+  return side ? `${side === 'Either' ? '味方か敵' : side === 'Enemy' ? '敵' : '味方'}の上で離すと使います。` : '上へ動かして離すと使います。'
 }
 
 // ---------------------------------------------------------------- 列
@@ -199,7 +199,7 @@ export function PackShelf({ bag, uses, energy, stage, locked, activeId, flying, 
         // 指の時は、狙う相手のいない側に説明を出す（指が近づいたら、反対側へ移る）。
         const first: DockSide = side ? (side === 'Enemy' ? 'left' : 'right') : at.x < now.stage.width / 2 ? 'right' : 'left'
         setHeld(current => ({ item, at, drop, stage: 'drag', dock: byTouch ? dockSide(current?.stage === 'drag' && current.dock ? current.dock : first, at, now.stage) : null }))
-        now.onAim(side && { side, hot: drop?.kind === 'actor' ? drop.actorId : null })
+        now.onAim(side && { side: side === 'Either' ? 'both' : side, hot: drop?.kind === 'actor' ? drop.actorId : null })
         return true
       },
       onDrop(at) {

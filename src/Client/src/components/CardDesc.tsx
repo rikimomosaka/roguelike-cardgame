@@ -21,6 +21,7 @@ export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
     desc: '位相が[P:calm]の時、手札にある限り、次のターンに持ち越される。\n位相が[P:motion]の時、発動時にエナジーを+[N:X]する。',
   },
   // 表示名は「刻印」（2026-11-28 に エンハンス から改名）。ID は enhance のまま。
+  storeCharge: { name: '蓄電', desc: 'このカードが手札に加わるたび、自身の帯電+1。' },
   enhance: {
     name: '刻印',
     desc: '【 】内の効果をカードに付与する。刻印した効果は、そのカードを使用すると消滅する。',
@@ -97,6 +98,8 @@ export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
 export const STATUS_DEFS: Record<string, { name: string; desc: string }> = {
   strength: { name: '攻勢', desc: 'アタックで与えるダメージが[N:X]増加する。' },
   dexterity: { name: '守勢', desc: '得るブロックが[N:X]増加する。' },
+  marked: { name: '標的', desc: '受けるアタックが1個ごとに50%増える。増えたターンの終了時に全て消える。' },
+  crack: { name: '亀裂', desc: '1個ごとに得るブロックが10%減る。付いた時のブロックも減る。上限5、ターン終了時に1減る。' },
   weak: { name: '萎縮', desc: 'アタックで与えるダメージが0.75倍になる。ターン終了時に[S:weak]が1減少する。' },
   vulnerable: { name: '手薄', desc: 'アタックで受けるダメージが1.5倍になる。ターン終了時に[S:vulnerable]が1減少する。' },
   poison: { name: '毒', desc: 'ターン開始時に[N:X]ダメージを受け、[S:poison]が1減少する。' },
@@ -328,7 +331,7 @@ export function cardDescPlainText(
     switch (kind) {
       case 'K': {
         const { count } = parseKeywordExtra(extra)
-        return (KEYWORD_DEFS[value]?.name ?? value) + (count !== null ? String(count) : '')
+        return (KEYWORD_DEFS[value]?.name ?? value) + (count !== null ? (value === 'storeCharge' ? '×' : '') + String(count) : '')
       }
       case 'S': return STATUS_DEFS[value]?.name ?? value
       case 'T': return TRIGGER_JP[value] ?? value
@@ -629,7 +632,7 @@ function renderMarker(
           ].filter(Boolean).join(' ')}
           data-keyword={value}
         >
-          <span className="card-desc-keyword__label">{jp}{count !== null ? <span className="card-desc-num">{count}</span> : null}</span>
+          <span className="card-desc-keyword__label">{jp}{count !== null ? <span className="card-desc-num">{value === 'storeCharge' ? '×' : ''}{count}</span> : null}</span>
           {disabled ? <span className="card-desc-keyword__disabled"> (無効)</span> : null}
         </span>
       )

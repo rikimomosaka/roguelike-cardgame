@@ -185,7 +185,7 @@ public class AdminInventoryStageTests
         var work=(await client.GetFromJsonAsync<JsonElement>("/api/v1/admin/work")).GetProperty("work");
         var items=work.GetProperty("originals").Deserialize<WorkItem[]>(new JsonSerializerOptions(JsonSerializerDefaults.Web))!
             .Where(x=>AuthoringCandidate.IsInventoryDocument(x.Kind)).ToArray();
-        Assert.Equal(65+26+3,items.Length);
+        Assert.Equal(66+28+3,items.Length);
         ws.Preview(items.Select(i=>i with {Publish=true}).ToArray(),true);
         var art=AdminWorkspaceTests.Art();
         var ring=Relic() with {Art=art.Id,Publish=true};

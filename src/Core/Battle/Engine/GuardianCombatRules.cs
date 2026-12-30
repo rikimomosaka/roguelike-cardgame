@@ -206,7 +206,7 @@ internal static class GuardianCombatRules
             scopeNote,
             orderBase,
             hitIndex,
-            context);
+            context, markBonus: totalAttack - power);
         s = s with { Allies = s.Allies.SetItem(targetIndex, updatedTarget) };
         if (protector is not null)
         {

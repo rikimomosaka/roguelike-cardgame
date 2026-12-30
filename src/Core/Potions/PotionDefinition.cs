@@ -80,6 +80,7 @@ public sealed record PotionDefinition(
     /// 対象を選んで使うポーションなら、その側（単体の効果の側）。対象を取らなければ null。
     /// 戦闘画面で「使う」を選んだあと、狙う相手をクリックで決めるのに使う（2026-12-04〜）。
     /// </summary>
+    public bool TargetsEitherSide => Effects.Any(e => e.Action == "clearCharge");
     public EffectSide? TargetSide =>
         Effects.FirstOrDefault(e => e.Scope == EffectScope.Single && e.Side is not null)?.Side;
 }

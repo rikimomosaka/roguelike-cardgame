@@ -3055,7 +3055,7 @@ function BattleScreenInner({
   const [potionAim, setPotionAim] = useState<{
     itemId: number
     potionId: string
-    side: ActorSide
+    side: ActorSide | 'Either'
     /** バックパックのボタンの中心（舞台座標）。 */
     from: { x: number; y: number }
     /** カーソルの位置（舞台の座標）。 */
@@ -6480,13 +6480,13 @@ function BattleScreenInner({
     if (!potionAim) return
     setPotionAim({ ...potionAim, to: local })
     // ポーションは対象の側のキャラだけを狙える。カーソルの下にいる間だけ対象として表示する。
-    updateAimTarget(hitTestTarget(clientX, clientY, [potionAim.side]))
+    updateAimTarget(hitTestTarget(clientX, clientY, potionAim.side === 'Either' ? ['Ally', 'Enemy'] : [potionAim.side]))
   }
 
   async function handlePotionAimPick(clientX: number, clientY: number) {
     if (!potionAim) return
     const aim = potionAim
-    const hit = hitTestTarget(clientX, clientY, [aim.side])
+    const hit = hitTestTarget(clientX, clientY, aim.side === 'Either' ? ['Ally', 'Enemy'] : [aim.side])
     setPotionAim(null)
     if (!hit) {
       setPackOpen(true)

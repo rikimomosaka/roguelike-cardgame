@@ -653,7 +653,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
    * 瓶を使う相手を押して選ぶ間だけは、選べる人みんなに出す。
    */
   const circled = ({ id, side }: ActorView) => {
-    if (vialSide === side) return true
+    if (vialSide === 'Either' || vialSide === side) return true
     const pointed = aim && views.find(view => view.id === aim.hot && view.side === side)
     return id === (pointed?.id ?? (side === 'Enemy' ? targetEnemy : alliesAlive > 1 ? targetAlly : undefined))
   }
@@ -694,7 +694,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
             {views.map(view => {
               const place = places.get(view.id)
               if (!place) return null
-              const selectable = vial ? vialSide === view.side : aim ? aim.side === 'both' || aim.side === view.side : false
+              const selectable = vial ? vialSide === 'Either' || vialSide === view.side : aim ? aim.side === 'both' || aim.side === view.side : false
               const cue = shown.cues[view.id]
               // 残光を分身に任せている間、本人は動かない。
               const resting = clone?.actorId === view.id && !clone.leaving
@@ -783,7 +783,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
         )}
         {vial && (
           <div className="kv-aimnote kv-thin" role="status">
-            <span><b>{vialName}</b>を使う{vialSide === 'Enemy' ? '敵' : '味方'}を選んでください。</span>
+            <span><b>{vialName}</b>を使う{vialSide === 'Either' ? '味方か敵' : vialSide === 'Enemy' ? '敵' : '味方'}を選んでください。</span>
             <button type="button" className="kv-btn kv-btn--small" onClick={cancelVial}>やめる</button>
           </div>
         )}

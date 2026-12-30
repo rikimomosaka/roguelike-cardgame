@@ -154,7 +154,7 @@ export function packDropAt({ item, bag, at, stage, actorAt, first }: PackAim): P
   if (item.card) return overHand(at, stage) ? { kind: 'hand' } : null
   const side = bag.targets?.[item.id] ?? null
   if (side) {
-    const actorId = actorAt(side)
+    const actorId = side === 'Either' ? actorAt('Ally') ?? actorAt('Enemy') : actorAt(side)
     return actorId ? { kind: 'actor', actorId } : null
   }
   return at.y < playLine(stage) ? { kind: 'use' } : null

@@ -33,6 +33,44 @@ public class EnemySkillDtoTests
     }
 
     [Fact]
+    public void Tape_has_the_same_target_in_battle_and_catalog()
+    {
+        var state = Start(Data, "enc_city_boss_3");
+        var owner = BattleParticipantAccess.GetPrimary(state);
+        var bag = Core.BackpackState.Empty.Receive(Data.Potions["insulating_tape"], Core.Receipt.Reward)
+            .Move(1, new(0, 0)).Close([]);
+        state = BattleParticipantAccess.Replace(state, owner with { Backpack = bag });
+        var dto = BattleStateDtoMapper.ToDto(state, Data);
+        Assert.Equal("Either", dto.Participants![0].Backpack.Targets![1]);
+        var result = Assert.IsType<OkObjectResult>(new CatalogController(Data).GetPotions());
+        var catalog = JsonSerializer.SerializeToElement(result.Value, JsonSerializerOptions.Web);
+        Assert.Equal("Either", catalog.GetProperty("insulating_tape").GetProperty("targetSide").GetString());
+    }
+
+    [Fact]
+    public void City_contract_separates_charge_and_exposes_field_and_summon_variants()
+    {
+        var dto = BattleStateDtoMapper.ToDto(Start(Data, "enc_city_boss_3"), Data);
+        Assert.Equal("thunderstorm", dto.FieldId);
+        Assert.Equal("kyoshoku-boss", dto.BackgroundId);
+        var enemy = Assert.Single(dto.Enemies);
+        Assert.True(enemy.UsesCharge);
+        Assert.True(enemy.Charge > 0);
+        Assert.True(enemy.InscribedThisTurn >= 3);
+        Assert.DoesNotContain("charge", enemy.Statuses.Keys);
+        Assert.True(enemy.UltimateSkill!.Effects[0].DrainAll);
+        Assert.Equal(Enumerable.Range(0, dto.ChargeEvents!.Count), dto.ChargeEvents.Select(e => e.Sequence));
+        var light = BattleStateDtoMapper.ToDto(Start(Data, "enc_city_boss_1"), Data);
+        Assert.Equal("ally", light.NextLightSide);
+        Assert.Equal(light.Allies[0].InstanceId, Assert.Single(light.NextLightTargets!));
+        Assert.Equal(2, light.Enemies[0].UltimateSkill!.Effects[0].Repeat);
+        var result = Assert.IsType<OkObjectResult>(new CatalogController(Data).GetSummonCards());
+        var sources = JsonSerializer.SerializeToElement(result.Value, JsonSerializerOptions.Web).GetProperty("sources");
+        Assert.Equal(Data.Enemies["kyoshoku_c13"].AllyDifference,
+            sources.GetProperty("kyoshoku_c13").GetProperty("allyDifference").GetString());
+    }
+
+    [Fact]
     public void EnemySkill_party_save_keeps_encounter_and_both_views_share_the_live_plan()
     {
         var run = RunState.NewPartyRun(Data, ["default", "striker_shion"], 42, 0,

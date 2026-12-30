@@ -371,7 +371,7 @@ internal static class BattleStateDtoMapper
         foreach (var item in bag.Items)
         {
             targets[item.Id] = item.Card == null && data.TryGetPotion(item.DefinitionId, out var potion)
-                ? potion.TargetSide?.ToString() : null;
+                ? potion.TargetsEitherSide ? "Either" : potion.TargetSide?.ToString() : null;
             reasons[item.Id] = actor is not { IsAlive: true } ? "戦闘不能"
                 : BattleEngine.BackpackRestriction(projected, actor, item, data);
             if (item.Card == null || !item.Consumable || item.Position == null) continue;
@@ -493,6 +493,8 @@ internal static class BattleStateDtoMapper
             IntentByMember = variants,
             Gauge = gauge,
             GaugeMax = gauge.HasValue ? BattleEngine.MaxComboGauge : null,
+            UsesCharge = enemy?.UsesCharge == true,
+            AllyDifference = enemy?.AllyDifference,
             Charge = actor.Charge,
             InscribedThisTurn = state.ChargeEvents.Where(e => e.Turn == state.Turn
                 && e.ActorId == actor.InstanceId && e.Kind == "inscribe").Sum(e => e.Amount),

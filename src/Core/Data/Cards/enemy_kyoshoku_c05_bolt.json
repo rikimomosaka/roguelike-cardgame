@@ -22,7 +22,7 @@
             "side": "enemy",
             "amount": 0,
             "amountSource": "selfAttack",
-            "amountScalePercent": 65
+            "amountScalePercent": 60
           },
           {
             "action": "attack",

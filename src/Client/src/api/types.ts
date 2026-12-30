@@ -522,6 +522,10 @@ export type EnemySkillDto = {
 }
 
 export type EnemySkillEffectDto = {
+  repeat?: number
+  discharge?: number
+  drainAll?: boolean
+  aim?: string | null
   action: string
   scope: string
   side: string | null
@@ -548,7 +552,7 @@ export type BackpackDto = {
   items: PackItem[]
   cards?: Record<number, BattleCardInstanceDto>
   restrictions?: Record<number, string | null>
-  targets?: Record<number, ActorSide | null>
+  targets?: Record<number, ActorSide | 'Either' | null>
   recipes?: Record<number, Record<number, { resultId: string | null; copy: boolean; draw: boolean }>> | null
   canDrawPotions?: boolean
   brewingBlocked?: boolean

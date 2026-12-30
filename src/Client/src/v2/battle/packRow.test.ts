@@ -135,6 +135,13 @@ describe('離した先で起きる事', () => {
   const slotOf = (id: number, of: BackpackDto = bag): Point => packRow(of, stage).slots.find(slot => slot.item.id === id)!
   const drop = (id: number, at: Point, { of = bag, who = null }: { of?: BackpackDto; who?: Partial<Record<ActorSide, string>> | null } = {}): PackDrop | null =>
     packDropAt({ item: of.items.find(entry => entry.id === id)!, bag: of, at, stage, actorAt: side => side ? who?.[side] ?? null : null })
+
+  it('絶縁テープは味方か敵のどちらか一人に使える', () => {
+    const of: BackpackDto = { ...bag, targets: { 3: 'Either' } }
+    for (const side of ['Ally', 'Enemy'] as const) {
+      expect(drop(3, { x: 0, y: 0 }, { of, who: { [side]: 'one' } })).toEqual({ kind: 'actor', actorId: 'one' })
+    }
+  })
   const field = { x: 640, y: 300 }
 
   it('狙える相手の上で離すと使う。相手がいない所では、何も起きない', () => {

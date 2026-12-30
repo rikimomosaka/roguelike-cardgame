@@ -95,7 +95,7 @@ public static partial class BattleEngine
 
         if (!catalog.TryGetPotion(potionId, out var def))
             throw new InvalidOperationException($"potion '{potionId}' not in catalog");
-        if (def.Effects.Any(e => e.Action == "clearCharge") && targetEnemyIndex.HasValue == targetAllyIndex.HasValue)
+        if (def.TargetsEitherSide && targetEnemyIndex.HasValue == targetAllyIndex.HasValue)
             throw new InvalidOperationException("味方か敵1人を選んでください。");
         if (catalog.Medicines.ContainsKey(def.Id)
             && (def.TargetSide == Cards.EffectSide.Enemy
