@@ -1211,7 +1211,7 @@ internal static partial class EffectApplier
             CombatActor? current = FindActor(s, tid);
             if (current is null) continue;
 
-            if (caster.Side == ActorSide.Enemy && current.GetStatus("marked") > 0
+            if (caster.Side == ActorSide.Enemy && effect.Scope != EffectScope.Self && current.GetStatus("marked") > 0
                 && changes.Any(c => c.Name == "marked")) continue;
             if (BlocksStatusGroup(current, effect.Action, changes)) continue;
 

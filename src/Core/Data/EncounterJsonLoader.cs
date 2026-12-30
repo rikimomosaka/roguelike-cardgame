@@ -50,6 +50,8 @@ public static class EncounterJsonLoader
                 throw new EncounterJsonException($"{id} の第1層パターンが不明です（{firstActPool}）。");
             return new EncounterDefinition(id, new EncounterPool(act, tier), enemyIds)
             {
+                FieldId = root.TryGetProperty("fieldId", out var field) ? field.GetString() : null,
+                BackgroundId = root.TryGetProperty("backgroundId", out var bg) ? bg.GetString() : null,
                 FirstActPool = firstActPool,
                 EventOnly = root.TryGetProperty("eventOnly", out var only) && only.GetBoolean()
             };

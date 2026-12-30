@@ -134,6 +134,8 @@ public static partial class BattleEngine
             CharacterTraitUsesThisTurn = ImmutableDictionary<string, int>.Empty,
             CardUsesThisTurn = ImmutableDictionary<string, int>.Empty,
             PotionUsesThisTurn = ImmutableDictionary<string, int>.Empty,
+            FieldId = encounter.FieldId,
+            BackgroundId = encounter.BackgroundId,
             CharacterId = run.CharacterId,
             EnemyHpScalePercent = enemyHpScalePercent,
             EnemyBlockScalePercent = enemyBlockScalePercent,

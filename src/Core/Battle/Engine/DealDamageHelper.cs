@@ -26,7 +26,7 @@ internal static class DealDamageHelper
     {
         context ??= HitContext.Attack(CombatSource.Unattributed, hitIndex);
 
-        bool reflected = context.DamageType == DamageType.Reflected;
+        bool reflected = context.DamageType is DamageType.Reflected or DamageType.Environment;
         int power = CalculateTotalAttack(attacker, baseAmount);
         int totalAttack = reflected ? baseAmount : MarkedPower(target, power);
         if (!reflected && totalAttack > power) target = target with { MarkTriggered = true };
@@ -105,7 +105,7 @@ internal static class DealDamageHelper
     {
         var target = targetAfterBlock;
         int rawDamage = System.Math.Max(0, remainingAttack);
-        bool reflected = context.DamageType == DamageType.Reflected;
+        bool reflected = context.DamageType is DamageType.Reflected or DamageType.Environment;
         int damage = redirected || reflected ? rawDamage : AfterVulnerable(target, rawDamage);
         int hpBefore = System.Math.Max(0, target.CurrentHp);
         bool barrierConsumed = totalAttack > 0
@@ -137,7 +137,7 @@ internal static class DealDamageHelper
             StatusSources = statusSources,
         };
         // 休眠: ダメージを受けた 1 撃ごとに 1 減る（防ぎきった・バリアで消したヒットは数えない）。
-        updated = BattleStatusRules.WakeOnHit(updated, damage > 0);
+        if (context.DamageType != DamageType.Environment) updated = BattleStatusRules.WakeOnHit(updated, damage > 0);
         bool revived = BattleStatusRules.TryRevive(updated, out var afterRevive);
         updated = afterRevive;
         bool diedNow = wasAlive && !updated.IsAlive;

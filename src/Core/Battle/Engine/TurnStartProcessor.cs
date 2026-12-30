@@ -61,6 +61,7 @@ internal static class TurnStartProcessor
 
         // Step 2: 毒ダメージ tick（Allies → Enemies、SlotIndex 順、InstanceId 検索で更新）
         s = ApplyPoisonTick(s, events, ref order, catalog, rng);
+        s = FieldRules.Start(s, events, ref order, rng, catalog);
 
         // 10.2.D: 毒死で召喚も死んだ場合のクリーンアップ（Outcome 確定前に SummonHeld → Discard）
         s = SummonCleanup.Apply(s, events, ref order);

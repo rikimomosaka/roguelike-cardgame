@@ -72,6 +72,8 @@ public sealed record BattleState(
         ImmutableDictionary<(string, string), (int, int)>.Empty;
 
     public ImmutableList<Engine.ChargeEvent> ChargeEvents { get; init; } = ImmutableList<Engine.ChargeEvent>.Empty;
+    public string? FieldId { get; init; }
+    public string? BackgroundId { get; init; }
     public long ActionRevision { get; init; }
 
     /// <summary>

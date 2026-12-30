@@ -26,6 +26,20 @@ public class OnDamageReceivedPowerTests
             },
             UpgradedEffects: null, Keywords: null);
 
+    [Theory]
+    [InlineData(0, 2)]
+    [InlineData(1, 0)]
+    public void Lightning_only_triggers_when_hp_is_lost(int block, int remaining)
+    {
+        var hero = BattleFixtures.Hero() with { Charge = 1, Block = BlockPool.Settled(block) };
+        var state = BattleFixtures.MinimalState(allies: [hero]) with
+            { FieldId = FieldRules.Rain, PowerCards = [BattleFixtures.MakeBattleCard("p_dmg", "p_inst")] };
+        int order = 0;
+        var next = FieldRules.End(state, [], ref order, MakeRng(),
+            BattleFixtures.MinimalCatalog(cards: [DamageReceivedPower("p_dmg")]));
+        Assert.Equal(remaining, next.Allies[0].EffectiveBlock());
+    }
+
     [Fact]
     public void Only_reflection_that_reaches_hp_triggers_power_and_the_next_hit_uses_its_block()
     {

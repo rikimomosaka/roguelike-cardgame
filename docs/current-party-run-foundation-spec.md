@@ -29,7 +29,7 @@
 
 - `RunState.FirstActPatternId`（保存時 `firstActPatternId`）をパーティで共有する。スナップショットの `run.firstAct` は `id` と `name`。再開時はサーバーの設定を使って決め直さない。
 - v12 に任意項目を追加。項目のない旧セーブは移行処理後も `legacy`。ID の読み替えも、保存済みの4列や進行中の戦闘・イベントの再抽選もしない。未知のパターン ID は検証エラー。
-- [遭遇](current-enemy-card-ai-spec.md)はラン開始時、[イベント](current-events.md)は入場時に出現先を照合する。第2層以降は従来の層別抽選・背景。チュートリアルは固定のまま。
+- [遭遇](current-enemy-card-ai-spec.md)はラン開始時、[イベント](current-events.md)は入場時に出現先を照合する。第2層は[虚飾の廃都](current-kyoshoku-spec.md)と従来の層別抽選を分ける。第3層は従来どおり。チュートリアルは固定のまま。
 - パターン追加時は Core の `FirstActPattern.All`、編成・イベントの `firstActPool`、管理画面の選択肢、Client の `presentation/actScenery.ts` と各画面の景色をそろえる。
 
 ## 2. 保存モデル

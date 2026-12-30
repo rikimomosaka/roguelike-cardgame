@@ -293,6 +293,9 @@ export type RestHealPreviewDto = {
 export type RestSummonHealDto = { deckIndex: number; hpBefore: number; hpAfter: number; maxHp: number }
 
 export type MapNodeDto = {
+  fieldId?: string | null
+  placeName?: string | null
+  backgroundId?: string | null
   id: number
   row: number
   column: number
@@ -301,6 +304,8 @@ export type MapNodeDto = {
 }
 
 export type MapDto = {
+  patternId?: string | null
+  layerName?: string | null
   startNodeId: number
   bossNodeId: number
   nodes: MapNodeDto[]
@@ -698,6 +703,11 @@ export type PendingCardPlayDto = {
 }
 
 export type BattleStateDto = {
+  fieldId?: 'thunderstorm' | 'searchlight' | null
+  fieldDescription?: string | null
+  backgroundId?: string | null
+  nextLightSide?: 'enemy' | 'ally' | null
+  nextLightTargets?: string[] | null
   chargeEvents?: {sequence: number; turn: number; actorId: string; kind: string; amount: number; charge: number}[] | null
   /**
    * 画面だけが付ける印（サーバーは送らない）: パーティの戦闘で、直下の手札などを誰の内容に写したか。

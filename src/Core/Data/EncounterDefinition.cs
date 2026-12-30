@@ -12,6 +12,8 @@ public sealed record EncounterDefinition(
     EncounterPool Pool,
     IReadOnlyList<string> EnemyIds)
 {
+    public string? FieldId { get; init; }
+    public string? BackgroundId { get; init; }
     public bool EventOnly { get; init; }
     public string FirstActPool { get; init; } = FirstActPattern.Legacy.Id;
 

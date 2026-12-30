@@ -17,6 +17,12 @@ public static class BattlePlaceholder
             throw new InvalidOperationException("ActiveReward already present");
 
         var (queueBefore, selector) = SelectQueue(state, pool);
+        if (state.FieldAt(state.CurrentNodeId) is { } field)
+        {
+            int match = Array.FindIndex(queueBefore.ToArray(), id => data.Encounters[id].FieldId == field);
+            if (match > 0) queueBefore = queueBefore.RemoveAt(match).Insert(0, queueBefore[match]);
+            state = state with { RecentFields = [.. state.RecentFields.TakeLast(1), field] };
+        }
         var (encounterId, queueAfter) = EncounterQueue.Draw(queueBefore);
         var encounter = data.Encounters[encounterId];
 

@@ -15,10 +15,11 @@ namespace RoguelikeCardGame.Core.Battle;
 public static class EncounterQueue
 {
     public static ImmutableArray<string> Initialize(EncounterPool pool, DataCatalog data, IRng rng,
-        FirstActPattern? pattern = null)
+        FirstActPattern? pattern = null, bool city = false)
     {
         pattern ??= FirstActPattern.Default;
-        var ids = data.Encounters.Values.Where(e => e.Pool == pool && e.InRotation(pattern)).Select(e => e.Id).ToList();
+        var ids = data.Encounters.Values.Where(e => e.Pool == pool && e.InRotation(pattern)
+            && (pool.Act != 2 || (e.FieldId != null) == city)).Select(e => e.Id).ToList();
         // Fisher-Yates
         for (int i = ids.Count - 1; i > 0; i--)
         {

@@ -72,6 +72,17 @@ public sealed record RunState(
     public string? LastNormalEncounterId { get; init; }
 
     // 旧セーブは項目がないため従来のまま。新規ランだけファクトリで既定を設定する。
+    public string? SecondActPatternId { get; init; }
+    public ImmutableDictionary<int, string> NodeFields { get; init; } = ImmutableDictionary<int, string>.Empty;
+    public ImmutableArray<string> RecentFields { get; init; } = [];
+
+    public string? FieldAt(int id)
+    {
+        if (!NodeFields.TryGetValue(id, out var field)) return null;
+        if (RecentFields.Length < 2 || RecentFields[^1] != field || RecentFields[^2] != field) return field;
+        return field == "thunderstorm" ? "searchlight" : "thunderstorm";
+    }
+
     public string FirstActPatternId { get; init; } = FirstActPattern.Legacy.Id;
 
     /// <summary>The representative member used by the legacy root projection.</summary>

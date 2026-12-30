@@ -38,10 +38,18 @@ public static class ActTransition
         }
 
         int nextAct = state.CurrentAct + 1;
-        var queueEarly = EncounterQueue.Initialize(new EncounterPool(nextAct, EncounterGroup.Early), catalog, rng);
-        var queueLate = EncounterQueue.Initialize(new EncounterPool(nextAct, EncounterGroup.Late), catalog, rng);
-        var queueElite = EncounterQueue.Initialize(new EncounterPool(nextAct, EncounterGroup.Elite), catalog, rng);
-        var queueBoss = EncounterQueue.Initialize(new EncounterPool(nextAct, EncounterGroup.Boss), catalog, rng);
+        // 従来の第2層と抽選列を分離。戦闘用の乱数は消費しない。
+        bool city = nextAct == 2 && (state.RngSeed & 1) == 1
+            && catalog.Encounters.Values.Any(e => e.Pool.Act == 2 && e.FieldId != null);
+        var fields = city ? newMap.Nodes.Where(n =>
+                n.Kind is TileKind.Enemy or TileKind.Elite or TileKind.Boss or TileKind.Unknown)
+            .ToImmutableDictionary(n => n.Id, n => (n.Row + (int)(state.RngSeed >> 1)) % 2 == 0
+                ? Battle.Engine.FieldRules.Rain : Battle.Engine.FieldRules.Light)
+            : ImmutableDictionary<int, string>.Empty;
+        var queueEarly = EncounterQueue.Initialize(new EncounterPool(nextAct, EncounterGroup.Early), catalog, rng, city: city);
+        var queueLate = EncounterQueue.Initialize(new EncounterPool(nextAct, EncounterGroup.Late), catalog, rng, city: city);
+        var queueElite = EncounterQueue.Initialize(new EncounterPool(nextAct, EncounterGroup.Elite), catalog, rng, city: city);
+        var queueBoss = EncounterQueue.Initialize(new EncounterPool(nextAct, EncounterGroup.Boss), catalog, rng, city: city);
 
         var oldActEntries = JourneyLogger.EntriesFor(state, oldMap);
         var existingLog = state.JourneyLog.IsDefault
@@ -51,6 +59,9 @@ public static class ActTransition
         var advanced = state with
         {
             CurrentAct = nextAct,
+            SecondActPatternId = city ? Battle.Engine.FieldRules.City : null,
+            NodeFields = fields,
+            RecentFields = [],
             NormalBattleCount = 0,
             LastNormalNodeId = null,
             LastNormalEncounterId = null,

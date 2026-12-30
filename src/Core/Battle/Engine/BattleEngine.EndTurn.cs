@@ -322,6 +322,13 @@ public static partial class BattleEngine
             Allies = s.Allies.Select(BattleStatusRules.FinishMark).ToImmutableArray(),
             Enemies = s.Enemies.Select(BattleStatusRules.FinishMark).ToImmutableArray(),
         };
+        s = FieldRules.End(s, events, ref order, rng, catalog);
+        if (BattleOutcomeResolver.Evaluate(s) != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending)
+        {
+            var (terminal, finalEvents) = BattleOutcomeResolver.ApplyIfTerminal(s, order);
+            AddWithOrder(events, finalEvents, ref order);
+            return new QueuedTurnResolutionResult(terminal, events.ToImmutableArray(), null, terminal);
+        }
         var (afterEnd, evsEnd) = TurnEndProcessor.Process(s, rng, catalog);
         s = afterEnd;
         AddWithOrder(events, evsEnd, ref order);

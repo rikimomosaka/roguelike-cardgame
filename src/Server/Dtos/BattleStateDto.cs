@@ -41,6 +41,8 @@ public sealed record BattleStateDto(
     IReadOnlyList<FinisherRecordCardDto>? PlayHistoryThisTurn = null,
     IReadOnlyDictionary<string, string>? SkillRestrictions = null,
     BattleOutlookDto? Outlook = null,
+    string? FieldId = null, string? FieldDescription = null, string? BackgroundId = null,
+    string? NextLightSide = null, IReadOnlyList<string>? NextLightTargets = null,
     IReadOnlyList<RoguelikeCardGame.Core.Battle.Engine.ChargeEvent>? ChargeEvents = null);
 
 public sealed record BattleOutlookDto(

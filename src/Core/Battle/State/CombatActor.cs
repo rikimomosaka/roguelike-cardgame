@@ -34,6 +34,7 @@ public sealed record CombatActor(
     /// </summary>
     public int EnteredTurn { get; init; } = 1;
     public bool MarkTriggered { get; init; }
+    public bool LightningImmune { get; init; }
     public int Charge { get; init; }
     public int? OwnerPlayerSlot { get; init; }
     public string? OwnerActorInstanceId { get; init; }

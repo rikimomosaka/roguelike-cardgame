@@ -103,6 +103,10 @@ internal static class BattleStateDtoMapper
                         CandidateInstanceIds: state.PendingCardPlay.Choice
                             .CandidateInstanceIds.ToArray())),
             ChargeEvents: state.ChargeEvents,
+            FieldId: state.FieldId, FieldDescription: FieldRules.Description(state.FieldId),
+            BackgroundId: state.BackgroundId,
+            NextLightSide: state.FieldId == FieldRules.Light ? (state.Turn % 2 == 0 ? "enemy" : "ally") : null,
+            NextLightTargets: FieldRules.Illuminated(state, state.Turn + 1),
             SkillRestrictions: SkillRestrictions(state, hero, data),
             CharacterSkillsRestricted: hero is not null && SleepRules.CharacterSkillsRestricted(hero),
             ActionRevision: state.ActionRevision,

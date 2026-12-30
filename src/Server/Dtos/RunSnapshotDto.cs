@@ -245,7 +245,7 @@ public static class RunSnapshotDtoMapper
             UnknownRoomsRevealed = s.UnknownRoomsRevealed,
             HeroStats = ToHeroStats(s, data),
         };
-        return new RunSnapshotDto(run, MapDtoMapper.From(map));
+        return new RunSnapshotDto(run, MapDtoMapper.From(map, s));
     }
 
     private static RunPartyMemberStateDto ToPartyMemberDto(
@@ -398,16 +398,26 @@ public sealed record MerchantOfferDto(
     int Price,
     bool Sold);
 
-public sealed record MapDto(int StartNodeId, int BossNodeId, IReadOnlyList<MapNodeDto> Nodes);
-public sealed record MapNodeDto(int Id, int Row, int Column, TileKind Kind, IReadOnlyList<int> OutgoingNodeIds);
+public sealed record MapDto(int StartNodeId, int BossNodeId, IReadOnlyList<MapNodeDto> Nodes,
+    string? PatternId = null, string? LayerName = null);
+public sealed record MapNodeDto(int Id, int Row, int Column, TileKind Kind, IReadOnlyList<int> OutgoingNodeIds,
+    string? FieldId = null, string? PlaceName = null, string? BackgroundId = null);
 
 public static class MapDtoMapper
 {
-    public static MapDto From(DungeonMap map)
+    public static MapDto From(DungeonMap map, RunState? run = null)
     {
+        bool city = run?.SecondActPatternId == "kyoshoku" && run.CurrentAct == 2;
+        static string Place(TileKind kind) => kind switch
+        {
+            TileKind.Start => "無人改札", TileKind.Merchant => "自販機通り", TileKind.Treasure => "コインロッカー",
+            TileKind.Rest => "軒下", TileKind.Boss => "中枢塔", TileKind.Enemy => "高架下", _ => "裏通り",
+        };
         var nodes = new List<MapNodeDto>(map.Nodes.Length);
         foreach (var n in map.Nodes)
-            nodes.Add(new MapNodeDto(n.Id, n.Row, n.Column, n.Kind, n.OutgoingNodeIds.ToArray()));
-        return new MapDto(map.StartNodeId, map.BossNodeId, nodes);
+            nodes.Add(new MapNodeDto(n.Id, n.Row, n.Column, n.Kind, n.OutgoingNodeIds.ToArray(),
+                city && n.Kind != TileKind.Unknown ? run!.FieldAt(n.Id) : null, city ? Place(n.Kind) : null,
+                !city ? null : n.Kind == TileKind.Boss ? "kyoshoku-boss" : "kyoshoku-street"));
+        return new MapDto(map.StartNodeId, map.BossNodeId, nodes, city ? "kyoshoku" : null, city ? "虚飾の廃都" : null);
     }
 }
