@@ -37,7 +37,14 @@ public sealed record TrialRequest(WorkItem[] Items, TrialSetup Setup, TrialStep[
     string? Event = null, bool Normal = false, bool Upgraded = false, int? Branch = null,
     string? Character = null, string? Enemy = null, string? Encounter = null, string? Unit = null, bool FromMap = false,
     string? InventoryKind = null, string? InventoryId = null, bool Shopping = false, bool StoreCard = false,
-    string? Relic = null, string? Potion = null, int? StartAct = null);
+    string? Relic = null, string? Potion = null, int? StartAct = null, TrialScene? Scene = null);
+/// <summary>
+/// 場面へ飛ぶ（開発用の試し戦闘）。編成は TrialRequest.Encounter、または Draw（"Early"・"Late"・"Elite"・"Boss"）と Act で
+/// シードの山から引く。Turn はこのターンの始まりまで進める。Hp・MaxHp は主人公全員の HP（0 は変えない）。
+/// EnemyGauge は敵全員のゲージ（Turn ターン目の行動予約の前に入れる）。Heroes は主人公の並び（空なら setup.Hero と人数）。
+/// </summary>
+public sealed record TrialScene(int Turn = 1, int Hp = 0, int MaxHp = 0, int? EnemyGauge = null,
+    string[]? Heroes = null, string? Draw = null, int Act = 0);
 
 // 操作ごとに専用シードと手順から再生。通常のリポジトリ、戦闘ストア、ルームを注入しない。
 public sealed partial class AdminTrial(AdminWorkspace workspace, IDungeonMapGenerator generator, DataCatalogProvider provider)
@@ -62,7 +69,9 @@ public sealed partial class AdminTrial(AdminWorkspace workspace, IDungeonMapGene
         var subject = request.Normal ? null : request.InventoryKind;
         var itemId = request.InventoryId ?? "";
         var lab = subject is "medicines" or "recipes";
-        var heroId = lab ? data.Alchemist : request.Character ?? setup.Hero;
+        var scene = request.Scene;
+        if (scene != null) CheckScene(request, scene, data);
+        var heroId = lab ? data.Alchemist : request.Character ?? (scene?.Heroes is { Length: > 0 } picked ? picked[0] : setup.Hero);
         if (!data.Characters.TryGetValue(heroId, out var hero) || request.Normal && !workspace.Playable(hero))
             throw new InvalidDataException($"characters/{heroId} を選択できません。");
         var encounter = request.Encounter ?? setup.Encounter;
@@ -96,10 +105,16 @@ public sealed partial class AdminTrial(AdminWorkspace workspace, IDungeonMapGene
                 data = data with { Encounters = encounters };
             }
         }
+        else if (scene?.Draw is { } drawn)
+        {
+            // 編成をシードの山から引く（通常の 3 戦目 = 後半グループの山の先頭、など）。引くのは地図を作った後。
+            pool = new EncounterPool(scene.Act, Enum.Parse<EncounterGroup>(drawn));
+            encounter = "";
+        }
         else if (!string.IsNullOrEmpty(encounter))
             pool = data.Encounters.TryGetValue(encounter, out var selectedEncounter) ? selectedEncounter.Pool
                 : throw new InvalidDataException($"encounters/{encounter} が反映候補にありません。");
-        if (string.IsNullOrEmpty(encounter))
+        if (string.IsNullOrEmpty(encounter) && scene?.Draw == null)
             encounter = data.Encounters.Values.OrderBy(e => e.Id).FirstOrDefault(e => e.Pool == pool && e.InRotation(FirstActPattern.Default))?.Id
                 ?? throw new InvalidDataException($"第{pool.Act}層 {pool.Tier} の編成を選んでください。");
         if (request.Unit != null && !data.TryGetUnit(request.Unit, out _))
@@ -120,12 +135,13 @@ public sealed partial class AdminTrial(AdminWorkspace workspace, IDungeonMapGene
             data = data with { Enemies = enemies };
             options = new(EnemyDrawOrder:new Dictionary<string,IReadOnlyList<string>> { [enemyId] = [card.Id] });
         }
-        var heroes = new[] { heroId }.Concat(data.Characters.Values.Where(h => !h.Hidden && h.Id != heroId
+        var heroes = scene?.Heroes is { Length: > 0 } chosen && request.Character == null && !lab ? chosen
+            : new[] { heroId }.Concat(data.Characters.Values.Where(h => !h.Hidden && h.Id != heroId
             && (!request.Normal || workspace.Playable(h)))
             .OrderBy(h => h.Id).Select(h => h.Id).Take(setup.Party - 1)).ToArray();
         var start = new RunStartService(generator, provider.CurrentMapConfig, new MemorySave(),
             () => DateTimeOffset.UnixEpoch, () => setup.Seed, () => data)
-        { Pattern = FirstActPattern.Find(data.Encounters[encounter].FirstActPool)! };
+        { Pattern = encounter.Length == 0 ? FirstActPattern.Default : FirstActPattern.Find(data.Encounters[encounter].FirstActPool)! };
         var (run, map) = await start.StartAsync("trial", heroes, request.Character == null && !request.Normal && setup.Deck is {Length:>0} ? setup.Deck : null, ct);
         var act = startAct ?? (request.Event == null ? pool.Act : setup.Act);
         if (act != pool.Act && startAct != null) throw new InvalidDataException("同じ層の編成を選んでください。");
@@ -147,6 +163,20 @@ public sealed partial class AdminTrial(AdminWorkspace workspace, IDungeonMapGene
             CurrentAct = act, Gold = request.Character != null ? hero.StartingGold : setup.Gold,
             CurrentHp = setup.Hp == 0 ? run.MaxHp : Math.Min(run.MaxHp, setup.Hp)
         };
+        if (scene?.Draw != null)
+        {
+            // 実際のランと同じ山の先頭を使う（山は進めない）。後半グループは 3 戦目以降なので、通常戦闘の数もそろえる。
+            var queue = pool.Tier switch
+            {
+                EncounterGroup.Early => run.EncounterQueueEarly,
+                EncounterGroup.Late => run.EncounterQueueLate,
+                EncounterGroup.Elite => run.EncounterQueueElite,
+                _ => run.EncounterQueueBoss
+            };
+            encounter = queue.IsDefaultOrEmpty ? throw new InvalidDataException($"第{act}層の {pool.Tier} の山が空です。")
+                : queue[0];
+            if (pool.Tier == EncounterGroup.Late) run = run with { NormalBattleCount = RunConstants.EarlyNormalBattles };
+        }
         var shopping = request.Shopping && subject is "potions" or "relics";
         // 持ち物（盤面の大きさ・レリック・収納カード・消耗品・試す品）をそろえる。商人で買って試す時は、試す品を先に持たせない。
         run = PrepareInventory(run, request, data, shopping ? null : subject, itemId);
@@ -167,6 +197,13 @@ public sealed partial class AdminTrial(AdminWorkspace workspace, IDungeonMapGene
             card = null;
         }
         run = RunPartyAccess.CaptureRootIntoHost(run);
+        if (scene is { Hp: > 0 } or { MaxHp: > 0 })
+            run = RunPartyAccess.CaptureRootIntoHost(PartyNodeFlow.ForEachMember(run, m =>
+            {
+                // 最大 HP を省いた時は、今の最大 HP か指定の HP の大きい方。HP を省いた時は満タン。
+                var max = scene.MaxHp > 0 ? scene.MaxHp : Math.Max(m.MaxHp, scene.Hp);
+                return m with { MaxHp = max, CurrentHp = scene.Hp > 0 ? Math.Min(scene.Hp, max) : max };
+            }));
         var initialDeck = run.Deck;
         BattleState? battle = null;
         BattleState? initial = null;
@@ -294,6 +331,59 @@ public sealed partial class AdminTrial(AdminWorkspace workspace, IDungeonMapGene
                 }
             }
         }
+        // 戦闘中の 1 手。画面からの操作と、場面へ飛ぶ時の READY は、同じ流れを通す。
+        void Act(TrialStep command, string prefix)
+        {
+            initial = null;
+            var before = battle!;
+            (battle, events) = Fight(before, command, data, rng);
+            if (battle.PendingTurnResolution == null && battle.Phase == BattlePhase.PlayerInput)
+            {
+                var planned = BattleCpuPlanningCoordinator.PlanAfterCommittedAction(before, battle,
+                    command.ParticipantId ?? before.Participants[0].ParticipantId, rng, data);
+                Record(battle, planned, prefix, before.Turn != battle.Turn);
+                battle = planned.State;
+                events = [..events, ..planned.Actions.SelectMany(a => a.Events)];
+            }
+            NoteEvents(events, battle);
+        }
+        // 場面へ飛ぶ。ターン数を書き換えず、主人公が何もせずに READY を押すのを (Turn - 1) 回くり返す。
+        // 敵の山札・手札・周期の技（戦闘の絶対ターンで数える）・登場時行動・状態の残りターンは、実際に進めた結果のまま。
+        // 進める間は、READY の前に主人公の HP を最大まで戻して倒れないようにし、着いたら指定の HP にそろえる。
+        void JumpToTurn(TrialScene target)
+        {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            if (target.Turn == 1 && target.EnemyGauge is int now) battle = WithEnemyGauge(battle!, now);
+            for (int guard = 0; battle!.Turn < target.Turn; guard++)
+            {
+                ct.ThrowIfCancellationRequested();
+                var turn = battle.Turn;
+                if (battle.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending)
+                    throw new InvalidDataException(battle.Outcome == RoguelikeCardGame.Core.Battle.State.BattleOutcome.Victory
+                        ? $"{turn} ターン目で敵が全滅したため、{target.Turn} ターン目まで進めませんでした。"
+                        : $"{turn} ターン目で主人公が倒れたため、{target.Turn} ターン目まで進めませんでした。最大 HP を上げてください。");
+                if (battle.Phase != BattlePhase.PlayerInput || battle.PendingTurnResolution != null)
+                    throw new InvalidDataException($"{turn} ターン目で選択が必要になったため、{target.Turn} ターン目まで進めませんでした。");
+                if (clock.Elapsed > SceneTimeLimit || guard > target.Turn * 8)
+                    throw new InvalidDataException($"{target.Turn} ターン目まで進める途中（{turn} ターン目）で時間切れになりました。ターンを減らしてください。");
+                battle = WithHeroHp(battle, null);
+                // ゲージは、目的のターンの行動予約（ターンの始まり）より前に入れる。
+                if (turn + 1 == target.Turn && target.EnemyGauge is int gauge) battle = WithEnemyGauge(battle, gauge);
+                var waiting = BattleParticipantAccess.EffectiveParticipants(battle).FirstOrDefault(p => !p.IsReady &&
+                    battle.Allies.Any(a => a.IsAlive && a.InstanceId == p.ActorInstanceId))
+                    ?? throw new InvalidDataException($"{turn} ターン目で READY にできる主人公がいません。");
+                Act(new TrialStep("set-ready", ParticipantId: waiting.ParticipantId), $"jump-{turn}");
+            }
+            if (battle.Outcome != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending)
+                throw new InvalidDataException($"{target.Turn} ターン目に入る時に戦闘が終わりました。");
+            if (target.Turn > 1)
+            {
+                // 着いた時の HP は、指定の HP（省いた時は最大 HP）。進める途中の演出は流さない。
+                battle = WithHeroHp(battle, target.Hp > 0 ? target.Hp : null);
+                events = [];
+                initial = null;
+            }
+        }
         int? mapTarget = null;
         if (startAct != null)
         {
@@ -336,7 +426,11 @@ public sealed partial class AdminTrial(AdminWorkspace workspace, IDungeonMapGene
             }
         }
         // 所持品（商人で買う・専用薬以外の分類指定・実画面で試す入口）と収納の確認は、戦闘の外から始める。
-        else if (request.Event == null && !inventory && subject is not ("potions" or "relics" or "backpacks") && !request.StoreCard) Begin();
+        else if (request.Event == null && !inventory && subject is not ("potions" or "relics" or "backpacks") && !request.StoreCard)
+        {
+            Begin();
+            if (scene != null) JumpToTurn(scene);
+        }
         else if (request.Event != null)
         {
             // RunMover と同じくマス生成専用の乱数で価格を一度だけ決め、全員に同じ提示を渡す。
@@ -359,21 +453,7 @@ public sealed partial class AdminTrial(AdminWorkspace workspace, IDungeonMapGene
             step++;
             try
             {
-                if (battle != null)
-                {
-                    initial = null;
-                    var before = battle;
-                    (battle, events) = Fight(battle, command, data, rng);
-                    if (battle.PendingTurnResolution == null && battle.Phase == BattlePhase.PlayerInput)
-                    {
-                        var planned = BattleCpuPlanningCoordinator.PlanAfterCommittedAction(before, battle,
-                            command.ParticipantId ?? before.Participants[0].ParticipantId, rng, data);
-                        Record(battle, planned, $"step-{step}", before.Turn != battle.Turn);
-                        battle = planned.State;
-                        events = [..events, ..planned.Actions.SelectMany(a => a.Events)];
-                    }
-                    NoteEvents(events, battle);
-                }
+                if (battle != null) Act(command, $"step-{step}");
                 else if (request.StoreCard && command.Action == "store" && request.Card is { } reward)
                     run = RunPartyAccess.CaptureRootIntoHost(BackpackActions.ChooseCard(run, reward, data));
                 // 分類を指定して試す入口と、報酬カードの収納は、先頭の主人公の盤面を動かす。
@@ -470,6 +550,47 @@ public sealed partial class AdminTrial(AdminWorkspace workspace, IDungeonMapGene
             run.StatBonuses, run.PendingBattleEffects, candidate.Art
         };
     }
+
+    /// <summary>場面へ飛ぶで進められるターンの上限と、進める処理にかけてよい時間。</summary>
+    public const int MaxSceneTurn = 30;
+    public const int MaxSceneHp = 99999;
+    private static readonly TimeSpan SceneTimeLimit = TimeSpan.FromSeconds(20);
+
+    private static void CheckScene(TrialRequest request, TrialScene scene, DataCatalog data)
+    {
+        if (request.Normal || request.Event != null || request.FromMap || request.StoreCard || request.Shopping
+            || request.InventoryKind != null || request.Relic != null || request.Potion != null || request.StartAct != null)
+            throw new InvalidDataException("場面へ飛ぶは、戦闘から始める試遊だけで使えます。");
+        if (scene.Turn is < 1 or > MaxSceneTurn)
+            throw new InvalidDataException($"ターンは 1〜{MaxSceneTurn} で指定してください。");
+        if (scene.Hp is < 0 or > MaxSceneHp || scene.MaxHp is < 0 or > MaxSceneHp)
+            throw new InvalidDataException($"HP は 0〜{MaxSceneHp} で指定してください（0 は変えない）。");
+        if (scene.EnemyGauge is < 0 or > BattleEngine.MaxComboGauge)
+            throw new InvalidDataException($"敵のゲージは 0〜{BattleEngine.MaxComboGauge} で指定してください。");
+        if (scene.Heroes is { } heroes && (heroes.Length > 4 || heroes.Distinct().Count() != heroes.Length
+            || heroes.Any(id => !data.Characters.ContainsKey(id))))
+            throw new InvalidDataException("主人公は、別々のキャラを 4 人までで選んでください。");
+        if (scene.Draw is { } draw)
+        {
+            if (draw is not ("Early" or "Late" or "Elite" or "Boss") || scene.Act is < 1 or > RunConstants.MaxAct)
+                throw new InvalidDataException("抽選する層と区分を確認してください。");
+            if (!string.IsNullOrEmpty(request.Encounter) || request.Enemy != null || !string.IsNullOrEmpty(request.Setup.Encounter)
+                || request.Card is { } id && data.Cards.TryGetValue(id, out var card) && card.IsEnemyCard)
+                throw new InvalidDataException("編成を抽選する時は、編成を指定しないでください。");
+        }
+    }
+
+    /// <summary>生きている主人公の HP をそろえる。hp が null なら最大 HP まで戻す。</summary>
+    private static BattleState WithHeroHp(BattleState state, int? hp) => state with
+    {
+        Allies = [..state.Allies.Select(a => a.DefinitionId == "hero" && a.IsAlive
+            ? a with { CurrentHp = Math.Min(hp ?? a.MaxHp, a.MaxHp) } : a)]
+    };
+
+    private static BattleState WithEnemyGauge(BattleState state, int gauge) => state with
+    {
+        EnemyParticipants = [..state.EnemyParticipants.Select(p => p with { ComboGauge = gauge })]
+    };
 
     // 指定試遊のスナップショットだけに適用。抽選以外の乱数や元のカタログは変更しない。
     private static ImmutableArray<EventChoice> ForceBranch(ImmutableArray<EventChoice> choices, int branch)

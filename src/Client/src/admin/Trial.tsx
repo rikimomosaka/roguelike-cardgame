@@ -9,6 +9,8 @@ import { projectStateForParticipant } from '../screens/battleScreen/partyControl
 import { projectSnapshotToMember } from '../party/partyView'
 import { adminRequest } from './api'
 import { Conditions, Pick } from './Fields'
+import { SceneForm } from './Scene'
+import { sceneRequest, type SceneJump } from './sceneJump'
 import type { PotionCatalog } from '../api/catalog'
 import { inventoryDocument, actorDocument, defaults, key, reason, spec, type Doc, type Item, type Preview, type Setup } from './model'
 
@@ -28,12 +30,14 @@ type Props={session:string,item:Item,items:Item[],refs:ReferenceCatalog,preview:
   pending:boolean,
   /** サーバーが持つ選択肢の表示名（「分類:値」→ 名前）。試遊の記録に、発動条件などを日本語で出す。 */
   labels:Record<string,string>,
-  shared:Setup, share:(s:Setup)=>void, screen:Screen, show:(s:Screen)=>void}
+  shared:Setup, share:(s:Setup)=>void, screen:Screen, show:(s:Screen)=>void,
+  /** 組込と作業中の全文書。「場面へ飛ぶ」の編成を層・区分ごとに並べるのに使う。 */
+  docs?:ReadonlyMap<string,Item>}
 const actions=['backpack','play-card','resolve-card-choice','use-potion','use-tactical-skill','use-ultimate-skill','set-target',
   'act-choice','buy','discard','leave','heal','upgrade',
   'end-turn','set-controller','advance','set-ready','auto-play','choose','select-cards','choose-relic','battle','reward']
 const sizes=[[1280,720],[1680,720],[896,504],[895,503],[812,375],[390,844]]
-export function Trial({session,item,items,refs,preview,blocked,pending,labels,shared,share,screen,show}:Props) {
+export function Trial({session,item,items,refs,preview,blocked,pending,labels,shared,share,screen,show,docs}:Props) {
   const frame=useRef<HTMLIFrameElement>(null)
   const box=useRef<HTMLDivElement>(null)
   const [space,setSpace]=useState(430)
@@ -60,6 +64,8 @@ export function Trial({session,item,items,refs,preview,blocked,pending,labels,sh
   const [branch,force]=useState<number|null>(null)
   const [member,view]=useState(0)
   const [steps,setSteps]=useState<Doc[]|null>(item.kind==='events'?[]:null)
+  // 場面へ飛ぶ（開発用）。始めている間は、開いている文書に関係なく、選んだ編成・ターンの戦闘を試す。
+  const [scene,jump]=useState<SceneJump|null>(null)
   const [trial,setTrial]=useState<Result>()
   // 編成の配置は実際の戦闘開始結果を表示する。試遊開始までは入力を受け取らない。
   const [placement,setPlacement]=useState<Result>()
@@ -121,19 +127,25 @@ export function Trial({session,item,items,refs,preview,blocked,pending,labels,sh
     return ()=>window.removeEventListener('message',receive)
   },[steps,busy,member])
   useEffect(()=>{
-    const state:FrameState={data:trial?.display??preview,inventory:inventory?item:undefined,staged,storeCard,card,trial:steps?trial:placement,hero,member,serial,book:inBook,
+    // 場面へ飛んでいる間は、文書の種類に合わせた見せ方（所持品の盤面・登場人物の記録など）を使わず、ふつうの戦闘として出す。
+    const plain=!!scene
+    const state:FrameState={data:trial?.display??preview,inventory:inventory&&!plain?item:undefined,staged:staged&&!plain,storeCard:storeCard&&!plain,
+      card:plain?undefined:card,trial:steps?trial:placement,hero,member,serial,book:inBook,
       discovered:known,
-      actor:actor?{kind:item.kind,id:item.id}:undefined}
+      actor:actor&&!plain?{kind:item.kind,id:item.id}:undefined}
     send({type:'display',state})
-  },[ready,preview,trial,placement,steps,card,member,serial,hero,inBook,setup.discovered,actor,item,known,inventory,storeCard,staged])
+  },[ready,preview,trial,placement,steps,card,member,serial,hero,inBook,setup.discovered,actor,item,known,inventory,storeCard,staged,scene])
   useEffect(()=>{
     if((!steps&&!encounter&&!pool)||blocked||pending)return
     const abort=new AbortController()
     const timer=setTimeout(()=>{
       setBusy(true)
-      adminRequest<Result>('trial',session,{items,setup,steps:steps??[],card,event,normal:!!steps&&normal,
+      // 場面へ飛ぶ時は、試遊条件（シード・デッキ・レリックなど）だけを使い、文書ごとの試し方（カード・イベント・所持品など）は送らない。
+      const body=scene&&steps?{items,setup:{...setup,encounter:'',start:''},steps,...sceneRequest(scene)}
+        :{items,setup,steps:steps??[],card,event,normal:!!steps&&normal,
         ...(staged?{relic,potion,startAct}:{inventoryKind:inventory?item.kind:undefined,inventoryId:item.id,shopping:buying,storeCard}),
-        upgraded,branch,character,enemy,encounter,unit,fromMap:!!steps&&fromMap},abort.signal).then(result=>{
+        upgraded,branch,character,enemy,encounter,unit,fromMap:!!steps&&fromMap}
+      adminRequest<Result>('trial',session,body,abort.signal).then(result=>{
         if(abort.signal.aborted)return
         if(!steps){setPlacement(result);reload(v=>v+1);warn('');return}
         setTrial(result);if(!failed.current)warn('');failed.current=false
@@ -156,7 +168,7 @@ export function Trial({session,item,items,refs,preview,blocked,pending,labels,sh
     },reply.current===null?200:0)
     // 途中でやめた計算は「計算中」のまま残さない（入力が未完成になると、次の計算は始まらない）。
     return ()=>{abort.abort();clearTimeout(timer);setBusy(false)}
-  },[items,session,steps,setup,event,card,normal,upgraded,branch,blocked,pending,character,enemy,encounter,unit,fromMap,inventory,item.id,item.kind,buying,storeCard,staged,relic,potion,startAct,pool])
+  },[items,session,steps,setup,event,card,normal,upgraded,branch,blocked,pending,character,enemy,encounter,unit,fromMap,inventory,item.id,item.kind,buying,storeCard,staged,relic,potion,startAct,pool,scene])
   // 枠の幅と、画面の高さの両方に収める。等倍の時だけ拡縮しない。
   // ふだんは高さの 6 割まで（低い窓では、下の「試遊を開始」の行が隠れない所まで）。全画面では、下の操作 4 行を残した全部（低い窓では、試遊の行だけ残す）。
   const room=Math.max(140, full ? Math.max(tall-196,Math.min(tall*0.6,tall-104)) : Math.min(tall*0.6,tall-190))
@@ -216,11 +228,11 @@ export function Trial({session,item,items,refs,preview,blocked,pending,labels,sh
       {run && <div>所持レリック {run.relics.map(id=>refs.relics?.find(r=>r.id===id)?.name??id).join('・')||'なし'}</div>}
     </div>}
     <div className="trial-run">
-      <button disabled={busy||pending||blocked||!!steps} onClick={()=>{view(0);warn('');setSteps([])}}>試遊を開始</button>
+      <button disabled={busy||pending||blocked||!!steps} onClick={()=>{jump(null);view(0);warn('');setSteps([])}}>試遊を開始</button>
       <button disabled={busy||blocked||!steps} onClick={()=>{view(0);warn('');setSteps([])}}>最初から</button>
       <button disabled={busy||!steps?.length} onClick={()=>setSteps(steps!.slice(0,-1))}>1手戻る</button>
-      <button disabled={!steps} onClick={()=>{setTrial(undefined);setSteps(null);warn('');setBusy(false)}}>試遊を終了</button>
-      <small>{w} × {h}・{busy?'試遊を計算中':shown||'表示を確認中'}・{steps?.length??0} 手・{normal?'通常抽選':unit?'指定試遊（仮の召喚札）':inventory||storeCard?'指定試遊（所持品）':actor?'指定試遊':'指定試遊（手札固定）'}{branch!==null&&!normal?'・分岐指定中':''}</small>
+      <button disabled={!steps} onClick={()=>{setTrial(undefined);setSteps(null);jump(null);warn('');setBusy(false)}}>試遊を終了</button>
+      <small>{w} × {h}・{busy?'試遊を計算中':shown||'表示を確認中'}・{steps?.length??0} 手・{scene?'場面へ飛ぶ（'+scene.turn+' ターン目から）':normal?'通常抽選':unit?'指定試遊（仮の召喚札）':inventory||storeCard?'指定試遊（所持品）':actor?'指定試遊':'指定試遊（手札固定）'}{branch!==null&&!normal?'・分岐指定中':''}</small>
     </div>
     <p className="problem" role="alert">{problem ? '⚠ '+problem : blocked && steps ? '入力が未完成のため、試遊は前回の表示のままです。' : ''}</p>
     {/* 試遊条件は、試遊の途中で増える操作（下の枠）より上に置く。戦闘が始まっても位置が変わらない。 */}
@@ -242,6 +254,8 @@ export function Trial({session,item,items,refs,preview,blocked,pending,labels,sh
         {event && !normal && <label>確率分岐（空欄は通常）<input type="number" min={1} value={branch==null?'':branch+1} onChange={e=>force(e.target.value?Number(e.target.value)-1:null)}/></label>}
       </div>
     </details>
+    <SceneForm refs={refs} docs={docs} hero={setup.hero} busy={busy||pending||blocked}
+      start={next=>{jump(next);view(0);warn('');setTrial(undefined);setSteps([])}}/>
     <div className="trial-ops">
       <span className="trial-state">{run ? <>HP {run.currentHp}/{run.maxHp}・{run.gold} G・デッキ {run.deck.length} 枚{run.pendingBattleEffects?.length ? '・'+run.pendingBattleEffects.join('・') : ''}
         {battle && <>・ターン {battle.turn}・エナジー {battle.energy}{battle.outcome==='Victory'?'・勝利':battle.outcome==='Defeat'?'・敗北':''}</>}</>
@@ -249,7 +263,7 @@ export function Trial({session,item,items,refs,preview,blocked,pending,labels,sh
       {trial?.mapTarget!=null && <button disabled={busy} onClick={()=>push({action:'battle'})}>戦闘マスへ進む</button>}
       {run && (run.partyMembers?.length??0)>1 && run.partyMembers!.map((m,i)=><button key={m.memberId} aria-pressed={member===i} title={m.characterId} onClick={()=>view(i)}>
         {refs.characters.find(c=>c.id===m.characterId)?.name??m.characterId}</button>)}
-      {staged && <InventoryOps preview={trial?.display??preview} run={run} battle={battle} member={member} busy={busy||blocked||pending} push={push}/>}
+      {staged && !scene && <InventoryOps preview={trial?.display??preview} run={run} battle={battle} member={member} busy={busy||blocked||pending} push={push}/>}
       {run && !battle && !staged && (inventory||storeCard) && <>
         {trial?.price!=null && <>
           <button disabled={busy} onClick={()=>push({action:'buy'})}>購入 {trial.price} G</button>
@@ -282,9 +296,9 @@ export function Trial({session,item,items,refs,preview,blocked,pending,labels,sh
         <button disabled={busy||battle.phase!=='PlayerInput'} onClick={()=>push({action:'end-turn',isReady:!seat?.isReady})}>{seat?.isReady?'準備を取り消す':'ターン終了'}</button>
       </span>}
     </div>
-    {staged && <InventorySummary item={item} preview={trial?.display??preview} run={run} battle={battle}
+    {staged && !scene && <InventorySummary item={item} preview={trial?.display??preview} run={run} battle={battle}
       trial={trial} member={member} normal={normal} labels={labels}/>}
-    {(actor||(inventory||storeCard)&&battle) && <ActorLog item={item} seat={seat} battle={battle} preview={trial?.display??preview} refs={refs} labels={labels} trial={trial} busy={busy} push={push}/>}
+    {(actor||(inventory||storeCard)&&battle) && !scene && <ActorLog item={item} seat={seat} battle={battle} preview={trial?.display??preview} refs={refs} labels={labels} trial={trial} busy={busy} push={push}/>}
     {run && <details><summary>デッキと補正・操作記録</summary><pre>{JSON.stringify({deck:run.deck,stats:run.heroStats,bonuses:run.statBonuses,steps},null,2)}</pre></details>}
     {card && active && <>
       <p className="trial-card"><code>{preview.cards[card]?.code}</code> {cardDescPlainText(preview.cards[card]?.description??'',names)}</p>
