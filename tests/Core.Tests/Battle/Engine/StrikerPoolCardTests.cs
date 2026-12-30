@@ -35,7 +35,7 @@ public class StrikerPoolCardTests
         Assert.Equal(1, ready.Allies[0].Statuses[BattleStatusIds.Afterimage]);
         var (after, _) = PlayerAttackingResolver.Resolve(ready with { Phase = BattlePhase.PlayerAttacking }, rng, Catalog);
 
-        Assert.Equal(100 - 2 * (5 + 13 + 12), after.Enemies[0].CurrentHp);
+        Assert.Equal(100 - 2 * (5 + 15 + 15), after.Enemies[0].CurrentHp);
         Assert.False(after.Allies[0].Statuses.ContainsKey(BattleStatusIds.Afterimage));
     }
 

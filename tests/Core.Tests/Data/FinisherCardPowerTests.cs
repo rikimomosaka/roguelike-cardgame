@@ -15,8 +15,10 @@ public class FinisherCardPowerTests
 
     [Theory]
     // カード, 強化, 書いてある数のアタック（並び順）
-    [InlineData("striker_basic_finishing_slash", false, new[] { 12, 6 })]   // 決着斬り（乗勢 4 で追撃）
-    [InlineData("striker_basic_finishing_slash", true, new[] { 15, 8 })]
+    [InlineData("striker_basic_finishing_slash", false, new[] { 15, 6 })]   // 決着斬り（乗勢 4 で追撃）
+    [InlineData("striker_basic_finishing_slash", true, new[] { 18, 8 })]
+    [InlineData("striker_basic_kesa_slash", false, new[] { 15 })]
+    [InlineData("striker_basic_kesa_slash", true, new[] { 19 })]
     [InlineData("striker_basic_twin_palm", false, new[] { 8, 8 })]          // 双掌打（前は 6×2）
     [InlineData("striker_basic_twin_palm", true, new[] { 11, 11 })]         // （前は 8×2）
     [InlineData("striker_sera_ext_blade_gale", false, new[] { 11 })]        // 刃風

@@ -35,9 +35,10 @@ public sealed class RunBaselineTests
     {
         if (Environment.GetEnvironmentVariable("RCG_WALK_OUT") is not { Length: > 0 } path) return;
         int runs = int.Parse(Environment.GetEnvironmentVariable("RCG_WALK_RUNS") ?? "4");
+        bool first = Environment.GetEnvironmentVariable("RCG_WALK_STRIKERS_ACT1") == "1";
         var jobs = (from i in Enumerable.Range(0, runs)
                     from id in Data.Characters.Keys.Order(StringComparer.Ordinal)
-                    where id != "tutorial_tsukasa"
+                    where id != "tutorial_tsukasa" && (!first || id is "default" or "striker_shion" or "striker_cain")
                     from policy in Enum.GetValues<Pick>()
                     select (id, policy, seed: 7919 + i * 104729)).ToArray();
         File.WriteAllText(path + ".partial", "");
@@ -48,7 +49,7 @@ public sealed class RunBaselineTests
                 var (id, policy, seed) = jobs[index];
                 try
                 {
-                    rows[index] = await Walk(id, policy, seed, ct);
+                    rows[index] = await Walk(id, policy, seed, first, ct);
                     lock (rows)
                         File.AppendAllLines(path + ".partial", rows[index].Select(row => JsonSerializer.Serialize(row)));
                 }
@@ -60,7 +61,7 @@ public sealed class RunBaselineTests
         table.AppendLine("|キャラ|方針|層（目標%）|到達%|突破%|終了時平均枚数|敗北・打切（件数）|");
         table.AppendLine("|---|---|---:|---:|---:|---:|---|");
         foreach (var g in all.GroupBy(x => (x.Character, x.Policy)))
-        for (int act = 1; act <= RunConstants.MaxAct; act++)
+        for (int act = 1; act <= (first ? 1 : RunConstants.MaxAct); act++)
         {
             var here = g.Where(x => x.Act == act).ToArray();
             int goal = act switch { 1 => 70, 2 => 40, _ => 10 };
@@ -101,7 +102,7 @@ public sealed class RunBaselineTests
     private static SystemRng Stream(RunState s, RunRngPurpose purpose) =>
         new(RunRngSeed.Derive(s.RngSeed, s.CurrentAct, s.CurrentNodeId, purpose));
 
-    private static async Task<List<Row>> Walk(string id, Pick policy, int seed, CancellationToken ct)
+    private static async Task<List<Row>> Walk(string id, Pick policy, int seed, bool first, CancellationToken ct)
     {
         using var scope = CpuSearchLimits.Use(CpuSearchLimits.Default with
             { MaxMillisecondsPerCall = 0, ThrowOnSearchError = true });
@@ -161,7 +162,7 @@ public sealed class RunBaselineTests
                 if (run.ActiveReward != null) run = TakeReward(run, policy, choices);
             }
             rows.Add(new(id, policy, run.RngSeed, run.CurrentAct, run.Deck.Length, null));
-            if (run.CurrentAct == RunConstants.MaxAct) return rows;
+            if (first || run.CurrentAct == RunConstants.MaxAct) return rows;
             int act = run.CurrentAct + 1;
             var next = start.RehydrateMap(run.RngSeed, act);
             var advance = new SystemRng(RunRngSeed.Derive(run.RngSeed, act, next.StartNodeId, RunRngPurpose.ActTransition));
