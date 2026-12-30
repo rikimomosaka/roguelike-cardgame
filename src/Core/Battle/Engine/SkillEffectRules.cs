@@ -17,6 +17,8 @@ public static partial class BattleEngine
     public static string? SkillEffectRestriction(
         BattleState state, CombatActor hero, CharacterSkillDefinition skill, DataCatalog catalog)
     {
+        if (UseLimit.Reason(state, hero, "skill:" + skill.Id, skill.UseLimit, skill.UseCondition) is { } reason)
+            return reason;
         foreach (var effect in skill.EffectsForPhase(PhaseRules.Name(hero.Phase)))
         {
             if (effect.Action is "searchContingency" or "copyContingencies" or "drawWithWild"

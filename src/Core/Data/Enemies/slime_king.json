@@ -24,6 +24,7 @@
   "ultimateSkill": {
     "name": "王の大跳躍",
     "periodTurns": 5,
+    "firstTurn": 5,
     "effects": [
       { "action": "attack", "scope": "all", "side": "enemy", "amount": 24 }
     ]

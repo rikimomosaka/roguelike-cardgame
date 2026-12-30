@@ -23,7 +23,7 @@ export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
   // 表示名は「刻印」（2026-11-28 に エンハンス から改名）。ID は enhance のまま。
   enhance: {
     name: '刻印',
-    desc: '【 】内の効果をカードに付与する。刻印した効果は発動後に消滅する。',
+    desc: '【 】内の効果をカードに付与する。刻印した効果は、そのカードを使用すると消滅する。',
   },
   // 登場時行動として使ったカードの説明の一行目に付く（サーバーが付ける）。
   opening: {

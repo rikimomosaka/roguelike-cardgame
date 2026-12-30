@@ -50,7 +50,7 @@ public sealed record CharacterTraitClause(
     CharacterTraitTrigger Trigger,
     IReadOnlyList<CardEffect> Effects,
     int Threshold = 0,
-    int UsesPerTurn = 0);
+    int UsesPerTurn = 0, UseLimit? UseLimit = null);
 
 /// <summary>
 /// One character-owned passive trait. Effects share the same data model as
@@ -70,6 +70,7 @@ public sealed record CharacterTraitDefinition(
     // 使える action は TraitPassives.SupportedActions（今は手札のコストの増減 = modifyCardCost）。
     IReadOnlyList<CardEffect>? Passives = null)
 {
+    public UseLimit? UseLimit { get; init; }
     /// <summary>常時の効果（無ければ空）。</summary>
     public IReadOnlyList<CardEffect> EffectivePassives => Passives ?? System.Array.Empty<CardEffect>();
 
@@ -83,7 +84,7 @@ public sealed record CharacterTraitDefinition(
     {
         // 常時の効果だけの特性は、主の発動条件を持たない。
         if (Effects.Count > 0)
-            yield return (Id, new CharacterTraitClause(Trigger, Effects, Threshold, UsesPerTurn));
+            yield return (Id, new CharacterTraitClause(Trigger, Effects, Threshold, UsesPerTurn, UseLimit));
         if (Clauses is null) yield break;
         for (int i = 0; i < Clauses.Count; i++)
             yield return ($"{Id}#{i + 1}", Clauses[i]);

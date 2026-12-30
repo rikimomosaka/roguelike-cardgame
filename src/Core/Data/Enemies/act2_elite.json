@@ -23,6 +23,7 @@
   "ultimateSkill": {
     "name": "破城槌",
     "periodTurns": 5,
+    "firstTurn": 5,
     "effects": [
       { "action": "attack", "scope": "all", "side": "enemy", "amount": 24 }
     ]

@@ -137,6 +137,8 @@ public static partial class BattleEngine
         if (item.Card == null)
         {
             if (!catalog.TryGetPotion(item.DefinitionId, out var potion)) return "不明な品";
+            if (potion.UseLimit?.Remaining(projected, actor, "potion:" + potion.Id) is > 0 and int left)
+                return $"あと{left}ターン";
             return PotionUsageTracker.HasReachedLimit(projected, potion.Id, potion.UsesPerTurn)
                 ? "このターンの使用上限です" : null;
         }

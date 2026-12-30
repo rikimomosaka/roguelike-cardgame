@@ -16,6 +16,7 @@
   "tacticalSkill": {
     "name": "青鋼の構え",
     "periodTurns": 2,
+    "firstTurn": 2,
     "effects": [
       { "action": "buff", "scope": "self", "name": "debuffWard", "amount": 2 }
     ]

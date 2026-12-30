@@ -12,28 +12,17 @@ public sealed record EnemySkillDefinition(
     int? PeriodTurns = null,
     int? FirstTurn = null)
 {
+    public UseLimit? UseLimit { get; init; }
+    public EffectCondition? UseCondition { get; init; }
     /// <summary>指定ターン以降に周期が来る最初のターン。戦闘の絶対ターンで数える。</summary>
-    public long? NextTurn(long turn)
-    {
-        if (PeriodTurns is not int period) return null;
-        long first = FirstTurn ?? period;
-        if (turn <= first) return first;
-        return first + (turn - first + period - 1) / period * period;
-    }
-
-    public bool CanPayOrDue(int turn, int gauge) =>
-        GaugeCost is int cost ? gauge >= cost : NextTurn(turn) == turn;
-
-    public string TriggerText => GaugeCost is int cost
-        ? $"ゲージ{cost}で使用"
-        : FirstTurn is int first && first != PeriodTurns
-            ? $"{first}ターン目から{PeriodTurns}ターンごとに使用"
-            : $"{PeriodTurns}ターンごとに使用";
+    public UseLimit? Limit => UseLimit ?? (PeriodTurns is int n ? new UseLimit(n, FirstTurn ?? n) : null);
+    public string TriggerText => (GaugeCost is int cost ? $"ゲージ{cost}で使用" : "")
+        + Cards.UseLimit.Prefix(Limit, UseCondition).TrimEnd();
 
     internal string? ValidationError()
     {
         if (string.IsNullOrWhiteSpace(Name)) return "name must not be empty.";
-        if (GaugeCost.HasValue == PeriodTurns.HasValue)
+        if (UseLimit == null ? GaugeCost.HasValue == PeriodTurns.HasValue : PeriodTurns.HasValue)
             return "specify exactly one of gaugeCost and periodTurns.";
         if (GaugeCost is < 1 or > BattleEngine.MaxComboGauge)
             return $"gaugeCost must be between 1 and {BattleEngine.MaxComboGauge}.";

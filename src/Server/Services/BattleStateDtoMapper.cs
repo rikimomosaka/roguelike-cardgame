@@ -449,7 +449,7 @@ internal static class BattleStateDtoMapper
         }
         EnemySkillDto? Skill(EnemySkillDefinition? skill, string id) => skill is null ? null :
             EnemySkillDto.From(skill, CardActorContext.Empty with { Catalog = data },
-                EnemySkillProjection.Project(skill, id, actor, state.Turn, gauge ?? 0));
+                EnemySkillProjection.Project(skill, id, actor, state, gauge ?? 0));
         return new CombatActorDto(
             InstanceId: actor.InstanceId,
             DefinitionId: actor.DefinitionId,
@@ -559,7 +559,7 @@ internal static class BattleStateDtoMapper
                 definition.EffectiveUsesPerTurn(card.IsUpgraded));
             cardPlayRestrictionReason = owner is not null
                 ? BattleCardCostCalculator.GetPlayRestrictionReason(
-                    battleState, owner, definition)
+                    battleState, owner, definition, card.InstanceId)
                 : null;
 
             var augmentedKeywords = card.AugmentedKeywords();
@@ -631,6 +631,7 @@ internal static class BattleStateDtoMapper
             cardUsageLimitReached,
             CardPlayRestricted: cardPlayRestrictionReason is not null,
             CardPlayRestrictionReason: cardPlayRestrictionReason,
+            TurnsRemaining: owner == null ? null : definition?.UseLimit?.Remaining(battleState, owner, "card:" + definition.Name),
             Consumable: card.Consumable,
             CostChanges: costChanges,
             PoolClass: poolClass,

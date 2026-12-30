@@ -1225,7 +1225,7 @@ function knownPropertiesFor(
       ?? { required: ['scope', 'amount'] as EffectField[], optional: commonBattleOptions }
     for (const field of [...schema.required, ...(schema.optional ?? [])]) {
       if (field === 'side' && value.scope === 'self') continue
-      // レリックの発動条件は下で効果種別に合わせて一度だけ追加する。
+      // レリックの発動タイミングは下で効果種別に合わせて一度だけ追加する。
       if (field === 'trigger' && (contentKind === 'potions' || contentKind === 'relics' || path.endsWith('.effect'))) continue
       if (field === 'battleOnly' && contentKind==='relics') continue
       if (field === 'chancePercent' && value.trigger !== 'OnHit') continue
@@ -1753,7 +1753,7 @@ const LABELS: Record<string, string> = {
   eligibleCharacterIds: '取得可能キャラクター',
   trait: '特性', threshold: '発動しきい値', passives: '常時の効果（条件を満たす間ずっと効く）',
   skills: '固有スキル', choices: '選択肢', pools: 'プール', relicIds: 'レリックID', ownedRelicIds: '所持レリック', potions: '所持消耗品', enemyIds: '敵ID',
-  action: '効果種別', scope: '範囲', side: '対象側', amount: '数値', trigger: '発動条件', usesPerTurn: '本体の1ターン使用回数', upgradedUsesPerTurn: '強化版本体の1ターン使用回数',
+  action: '効果種別', scope: '範囲', side: '対象側', amount: '数値', trigger: '発動タイミング', usesPerTurn: '本体の1ターン使用回数', upgradedUsesPerTurn: '強化版本体の1ターン使用回数',
   amountSource: '参照する変数', type: 'イベント処理', cardRefId: '参照カード', unitId: '召喚キャラクター',
   select: '選択方法', pile: '対象領域', cardCount: '対象カード枚数', costDuration: 'コスト変更期限',
   statusChanges: '付与する状態変化',
@@ -1770,7 +1770,7 @@ const LABELS: Record<string, string> = {
   aiProfileId: 'CPU行動方針', traitDescription: '特性説明',
   implemented: '実装済み', condition: '選択条件', imageId: '画像ID', startingGold: '初期ゴールド',
   potionSlotCount: '旧ポーション枠数（未使用）', releaseWave: '実装の陣（表示順の指定がない場合）', createdAt: '作成日時', version: 'バージョンID', label: '管理ラベル',
-  attack: '攻撃力', defense: '守備力', openingActions: '登場時行動', clauses: '追加の発動条件',
+  attack: '攻撃力', defense: '守備力', openingActions: '登場時行動', clauses: '追加の発動タイミング',
   // イベント
   percent: '割合（%）', stat: '能力値', mode: '選び方',
   pool: 'カードの種類（共通・自クラス）', keyword: 'キーワード', basic: '基本カード',

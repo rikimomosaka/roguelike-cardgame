@@ -32,6 +32,8 @@ public sealed record CombatActor(
     /// these fields; resolvers retain a solo-safe fallback for those snapshots.
     /// Enemy actors normally leave both values null.
     /// </summary>
+    public int EnteredTurn { get; init; } = 1;
+    public int Charge { get; init; }
     public int? OwnerPlayerSlot { get; init; }
     public string? OwnerActorInstanceId { get; init; }
 

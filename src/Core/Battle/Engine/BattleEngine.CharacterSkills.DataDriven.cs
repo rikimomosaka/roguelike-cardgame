@@ -141,6 +141,7 @@ public static partial class BattleEngine
             throw new InvalidOperationException(reason);
         var source = CharacterSkillSource(hero, skill.Id);
         var remainingGauge = state.ComboGauge - skill.Cost.ComboGauge;
+        if (skill.UseLimit != null) state = skill.UseLimit.Spend(state, hero, "skill:" + skill.Id);
         var useState = MarkCharacterSkillUsed(state, skill.Id, skill.EffectiveUsesPerTurn);
         var next = state with
         {

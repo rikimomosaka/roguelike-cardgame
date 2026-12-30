@@ -217,11 +217,15 @@ internal static class EnemyCardPlanner
             return state;
 
         // カードの計画で得たゲージまで使える。奥義の分を先に確保し、予約順は戦技→奥義。
-        int gauge = participant.ComboGauge;
+        bool Available(string id, EnemySkillDefinition skill, int reserved = 0) =>
+            participant.ComboGauge - reserved >= (skill.GaugeCost ?? 0)
+            && Cards.UseLimit.Reason(BattleParticipantAccess.ProjectDetachedToRoot(state, participant),
+                actor, "skill:" + id, skill.Limit, skill.UseCondition) == null;
+
         var ultimate = def.UltimateSkill;
-        if (ultimate?.CanPayOrDue(state.Turn, gauge) != true) ultimate = null;
+        if (ultimate != null && !Available(BattleEngine.UltimateSkillId, ultimate)) ultimate = null;
         if (def.TacticalSkill is { } tactical
-            && tactical.CanPayOrDue(state.Turn, gauge - (ultimate?.GaugeCost ?? 0)))
+            && Available(BattleEngine.TacticalSkillId, tactical, ultimate?.GaugeCost ?? 0))
             Reserve(BattleEngine.TacticalSkillId, tactical);
         if (ultimate != null) Reserve(BattleEngine.UltimateSkillId, ultimate);
         return state;
@@ -230,6 +234,7 @@ internal static class EnemyCardPlanner
         {
             var before = state;
             var actorBefore = actor;
+            if (skill.Limit is { } limit) state = limit.Spend(state, actor, "skill:" + id);
             int cost = skill.GaugeCost ?? 0;
             participant = participant with
             {

@@ -22,6 +22,7 @@ public sealed record RelicDefinition(
     string Description = "",
     bool Implemented = true)
 {
+    public UseLimit? UseLimit { get; init; }
     // 戦闘効果ごとの発動上限。0 は制限なし。常時・戦闘外には適用しない。
     public int UsesPerTurn { get; init; }
 }

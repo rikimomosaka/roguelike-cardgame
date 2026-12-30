@@ -122,6 +122,11 @@ public static class CharacterTraitRuntime
             return (state, Array.Empty<BattleEvent>());
 
         // 選んでいる敵がもう倒れていれば、この特性の対象（アタックも弱体も同じ 1 体）を決め直す。
+        if (clause.UseLimit is { } limit)
+        {
+            if (limit.Remaining(state, caster, "trait:" + usageKey) > 0) return (state, []);
+            state = limit.Spend(state, caster, "trait:" + usageKey);
+        }
         var next = CardTargetRules.BeginAllyCard(state) with
         {
             CharacterTraitUsesThisTurn =

@@ -218,7 +218,7 @@ public static class CpuCardPlayPolicy
             if (CardUsageTracker.HasReachedLimit(projected, definition.Id, usesPerTurn))
                 continue;
             if (BattleCardCostCalculator.GetPlayRestrictionReason(
-                    projected, actor, definition) is not null)
+                    projected, actor, definition, card.InstanceId) is not null)
                 continue;
             if (definition.ComboGaugeCost < 0
                 || projected.ComboGauge < definition.ComboGaugeCost)

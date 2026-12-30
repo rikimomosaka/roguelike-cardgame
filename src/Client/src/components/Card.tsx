@@ -282,7 +282,7 @@ export function Card({
   ])
   const tip = useTooltipTarget(tooltipContent)
   const contingencyLabel = contingencyArmed
-    ? `伏策待機中：${contingencyTriggerText ?? '発動条件待ち'}`
+    ? `伏策待機中：${contingencyTriggerText ?? '発動タイミング待ち'}`
     : null
 
   const combinedEnter: MouseEventHandler<HTMLDivElement> = (e) => {

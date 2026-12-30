@@ -23,6 +23,7 @@
   "ultimateSkill": {
     "name": "月食",
     "periodTurns": 5,
+    "firstTurn": 5,
     "effects": [
       { "action": "attack", "scope": "all", "side": "enemy", "amount": 10 }
     ]

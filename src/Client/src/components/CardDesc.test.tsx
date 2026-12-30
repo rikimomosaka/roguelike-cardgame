@@ -85,7 +85,7 @@ describe('CardDesc', () => {
     expect(refs.map(r => r.id)).toEqual(['bipolar', 'phase:calm', 'enhance', 'invert', 'phase:motion'])
     const calm = refs.find(r => r.id === 'phase:calm')
     expect(calm?.name).toBe('静')
-    expect(refs.find(r => r.id === 'enhance')).toMatchObject({ name: '刻印', desc: '【 】内の効果をカードに付与する。刻印した効果は発動後に消滅する。' })
+    expect(refs.find(r => r.id === 'enhance')).toMatchObject({ name: '刻印', desc: '【 】内の効果をカードに付与する。刻印した効果は、そのカードを使用すると消滅する。' })
     expect(refs.find(r => r.id === 'invert')).toMatchObject({ name: '反転', desc: '位相を持つ場合、対となる位相に変更する。' })
   })
 

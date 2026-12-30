@@ -24,6 +24,7 @@
   "ultimateSkill": {
     "name": "終焉の九刻",
     "periodTurns": 10,
+    "firstTurn": 10,
     "effects": [
       { "action": "attack", "scope": "all", "side": "enemy", "amount": 999 },
       { "action": "attack", "scope": "all", "side": "enemy", "amount": 999 },

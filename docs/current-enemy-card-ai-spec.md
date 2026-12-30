@@ -32,7 +32,7 @@
 | `tacticalSkill` / `ultimateSkill` | なし | 敵として戦う時だけ使う戦技・奥義。各々省略・null 可。旧 Move では指定不可。 |
 
 技は空でない `name` とカードと同形式の `effects` 配列（1件以上）を持つ。`gaugeCost`（1〜10）と `periodTurns`（1以上、1なら毎ターン）のどちらか一方を必ず指定する。後者だけ初回の `firstTurn`（1以上、省略時は周期）を指定できる。説明はカードの効果文と条件から生成する。
-対象は §4 の予約できる戦場効果に限定し、選択・召喚・別契機の効果は使えない。同じアタックを並べると1効果につき1撃になる。サモンカードで味方になった敵には技を移さず、独立召喚の `skills` とも区別する。
+対象は §4 の予約できる戦場効果に限定し、選択・召喚・別発動タイミングの効果は使えない。同じアタックを並べると1効果につき1撃になる。サモンカードで味方になった敵には技を移さず、独立召喚の `skills` とも区別する。
 
 - 敵用カードは `src/Core/Data/Cards/enemy_*.json`（レアリティ Token、報酬・収集対象外）。
   - 共通: `enemy_common_attack`（通常攻撃: コスト1、全体に「自身の攻撃力」アタック）、
@@ -63,7 +63,7 @@
 戦闘 `enemies[]` の `gauge` / `gaugeMax` はカード制御の敵の現在値 / 上限10。味方・旧 Move は null。戦闘と敵図鑑で `tacticalSkill` / `ultimateSkill` を返す（未設定は null）。
 
 - 共通は `name`、自動効果文 `description`、`triggerKind`（`gauge` / `turnCycle`）、`triggerText`、`gaugeCost` または `periodTurns` と既定値補完済みの `firstTurn`、定義値の `effects`（1撃1件）。
-- 戦闘では `planned` が当ターンの予約の有無。ゲージ型の `ready` は現在値で支払えるか。支払い後は `planned=true` でも `ready=false` になり得る。周期型の `ready` は予約中か。`nextTurn` は周期の来る絶対ターン、`turnsRemaining` はそこまでの差。予約中なら当ターンと0、封印などで飛ばした回は次の周期を指す。図鑑では動的な4項目は null。
+- 戦闘では `planned` が当ターンの予約の有無。ゲージ型の `ready` は現在値で支払えるか。支払い後は `planned=true` でも `ready=false` になり得る。周期型の `ready` は予約中か。`nextTurn` は周期の来る絶対ターン、`turnsRemaining` はそこまでの差。予約中なら当ターンと0、封印などで使えなかった時は次の機会を指す。図鑑では動的な4項目は null。
 - 補正後の攻撃・回数・ブロックなどの合計は従来の `intent` を使う。技の分も含むので足し直さない。
 
 - 敵ごとのカード資源は `BattleState.EnemyParticipants`（`BattleParticipantState`）に持つ。

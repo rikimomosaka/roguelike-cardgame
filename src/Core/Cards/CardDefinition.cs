@@ -45,6 +45,8 @@ public sealed record CardDefinition(
     // 管理番号（例: SXWCA01）。並べる・数えるための番号で、tools/card-codes.mjs が振る。カードを指すのには使わない（指すのは Id）。
     string? Code = null)
 {
+    public UseLimit? UseLimit { get; init; }
+    public EffectCondition? UseCondition { get; init; }
     /// <summary>通常プール外のカードでは空。JSON 欠落時も空として後方互換に扱う。</summary>
     /// <summary>
     /// 敵が使うカード（ID が enemy_ で始まる）。レア度はコモン（基本行動）・レア（汎用の特殊行動）・

@@ -23,6 +23,7 @@
   "ultimateSkill": {
     "name": "鉄拳落とし",
     "periodTurns": 5,
+    "firstTurn": 5,
     "effects": [
       { "action": "attack", "scope": "all", "side": "enemy", "amount": 8 }
     ]

@@ -28,7 +28,7 @@ type Props={session:string,item:Item,items:Item[],refs:ReferenceCatalog,preview:
   blocked:boolean,
   /** 今の入力をまだ確かめ終えていない（入力の直後）。確かめ終わるまで試遊の計算を待つ。 */
   pending:boolean,
-  /** サーバーが持つ選択肢の表示名（「分類:値」→ 名前）。試遊の記録に、発動条件などを日本語で出す。 */
+  /** サーバーが持つ選択肢の表示名（「分類:値」→ 名前）。試遊の記録に、発動タイミングなどを日本語で出す。 */
   labels:Record<string,string>,
   shared:Setup, share:(s:Setup)=>void, screen:Screen, show:(s:Screen)=>void,
   /** 組込と作業中の全文書。「場面へ飛ぶ」の編成を層・区分ごとに並べるのに使う。 */

@@ -16,6 +16,7 @@
   "tacticalSkill": {
     "name": "護りの輪",
     "periodTurns": 3,
+    "firstTurn": 3,
     "effects": [
       { "action": "buff", "scope": "self", "name": "debuffWard", "amount": 2 }
     ]

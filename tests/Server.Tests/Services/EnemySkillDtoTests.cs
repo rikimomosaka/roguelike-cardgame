@@ -74,7 +74,7 @@ public class EnemySkillDtoTests
         Assert.Equal(10, entry.GetProperty("firstTurn").GetInt32());
         Assert.Contains("999", entry.GetProperty("description").GetString());
         Assert.Contains("[N:9]", entry.GetProperty("description").GetString());
-        Assert.Equal("10ターンごとに使用", entry.GetProperty("triggerText").GetString());
+        Assert.Equal("10ターンに1度だけ使用可能。初回は10ターン目。", entry.GetProperty("triggerText").GetString());
         for (int turn = 1; turn <= 10; turn++)
         {
             var enemy = Assert.Single(BattleStateDtoMapper.ToDto(state, Data).Enemies);

@@ -16,6 +16,7 @@
   "tacticalSkill": {
     "name": "黒鉄の守り",
     "periodTurns": 2,
+    "firstTurn": 2,
     "effects": [
       { "action": "buff", "scope": "self", "name": "barrier", "amount": 1 }
     ]

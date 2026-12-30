@@ -23,6 +23,7 @@
   "ultimateSkill": {
     "name": "深淵の斬撃",
     "periodTurns": 5,
+    "firstTurn": 5,
     "effects": [
       { "action": "attack", "scope": "all", "side": "enemy", "amount": 28 }
     ]

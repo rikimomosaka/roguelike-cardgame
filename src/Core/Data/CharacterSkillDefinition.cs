@@ -24,6 +24,8 @@ public sealed record CharacterSkillDefinition(
     /// </summary>
     IReadOnlyDictionary<string, IReadOnlyList<CardEffect>>? PhaseEffects = null)
 {
+    public UseLimit? UseLimit { get; init; }
+    public EffectCondition? UseCondition { get; init; }
     /// <summary>使用時の位相名（none / calm / motion）に応じた効果（共通の効果 → 位相ごとの効果）。</summary>
     public IReadOnlyList<CardEffect> EffectsForPhase(string phaseName)
     {

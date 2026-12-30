@@ -111,7 +111,7 @@ public static class RelicJsonLoader
 
         int limit = spec.TryGetProperty("usesPerTurn", out _) ? GetRequiredInt(spec, "usesPerTurn", id) : 0;
         if (limit < 0) throw new RelicJsonException($"発動回数は0以上です (relic id={id})。");
-        return new RelicDefinition(id, name, rarity, effects, description, implemented) { UsesPerTurn = limit };
+        return new RelicDefinition(id, name, rarity, effects, description, implemented) { UseLimit = UseLimit.Read(spec), UsesPerTurn = limit };
     }
 
     private static IReadOnlyList<CardEffect> ParseEffects(JsonElement root, string key, string? id)

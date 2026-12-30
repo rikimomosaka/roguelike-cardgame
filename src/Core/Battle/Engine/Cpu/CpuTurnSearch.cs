@@ -2083,7 +2083,7 @@ internal sealed partial class CpuTurnSearch
             if (!_catalog.TryGetCard(card.CardDefinitionId, out var definition)) continue;
             int usesPerTurn = definition.EffectiveUsesPerTurn(card.IsUpgraded);
             if (CardUsageTracker.HasReachedLimit(projected, definition.Id, usesPerTurn)) continue;
-            if (BattleCardCostCalculator.GetPlayRestrictionReason(projected, actor, definition) is not null)
+            if (BattleCardCostCalculator.GetPlayRestrictionReason(projected, actor, definition, card.InstanceId) is not null)
                 continue;
             if (definition.ComboGaugeCost < 0 || projected.ComboGauge < definition.ComboGaugeCost)
                 continue;

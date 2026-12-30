@@ -126,7 +126,7 @@ public static partial class BattleEngine
             throw new InvalidOperationException(
                 $"card '{def.Id}' has reached its per-turn usage limit");
         string? restriction = BattleCardCostCalculator.GetPlayRestrictionReason(
-            state, actingActor, def);
+            state, actingActor, def, card.InstanceId);
         if (restriction is not null)
             throw new InvalidOperationException(
                 $"card '{def.Id}' is restricted by status '{restriction}'");
@@ -245,6 +245,7 @@ public static partial class BattleEngine
         }
         s = ReplaceParticipantCaster(s, updatedActor);
         s = CardUsageTracker.MarkUsed(s, def.Id, usesPerTurn);
+        if (def.UseLimit != null) s = def.UseLimit.Spend(s, actingActor, "card:" + def.Name);
 
         // 再演・残光で再実行するのはカード本来の効果だけ（刻印した効果は発動後に消えている）。
         var playedSnapshot = CreatePlayedCardSnapshot(

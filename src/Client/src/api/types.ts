@@ -507,6 +507,7 @@ export type EnemySkillDto = {
   planned: boolean | null
   ready: boolean | null
   nextTurn: number | null
+  unavailableReason?: string | null
   turnsRemaining: number | null
 }
 
@@ -571,6 +572,7 @@ export type BattleCardInstanceDto = {
   cardUsageLimitReached?: boolean
   /** Core判定: 状態変化によって現在このカードを使用できない。 */
   cardPlayRestricted?: boolean
+  turnsRemaining?: number | null
   cardPlayRestrictionReason?: string | null
   /** Ordered Core-authored explanation of every active cost influence. */
   costChanges?: CardCostChangeDto[] | null

@@ -955,7 +955,7 @@ public static class BattleCpuPlanningCoordinator
             if (CardUsageTracker.HasReachedLimit(
                     projected, definition.Id, usesPerTurn)
                 || BattleCardCostCalculator.GetPlayRestrictionReason(
-                    projected, actor, definition) is not null
+                    projected, actor, definition, card.InstanceId) is not null
                 || definition.ComboGaugeCost < 0
                 || projected.ComboGauge < definition.ComboGaugeCost)
                 continue;

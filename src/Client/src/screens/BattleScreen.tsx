@@ -570,7 +570,7 @@ const SKILL_CARD_MOTION_RELEASE_RATIO: Readonly<Record<CardMotion, number>> = {
 }
 /** 伏策が発動したときに、中央のカードを見せる追加の時間（判子と光を読ませる）。 */
 const CONTINGENCY_TRIGGER_EXTRA_MS = 420
-/** 伏策の発動条件（Core の ContingencyTriggerTiming）→ 判子の下に出す言葉。 */
+/** 伏策の発動タイミング（Core の ContingencyTriggerTiming）→ 判子の下に出す言葉。 */
 const CONTINGENCY_TIMING_LABEL: Readonly<Record<string, string>> = {
   TurnStart: 'ターン開始時',
   BeforeEnemyAttack: '相手の攻撃時',
@@ -1008,7 +1008,7 @@ type ReenactCardState = {
   fromY?: number
   toX?: number
   toY?: number
-  /** 伏策の発動: 判子の下に出す発動条件（例: 相手の攻撃時）。空文字なら条件は出さない。 */
+  /** 伏策の発動: 判子の下に出す発動タイミング（例: 相手の攻撃時）。空文字なら条件は出さない。 */
   contingencyTrigger?: string
   /** 中央のカードの絵の持ち主（敵カードで専用のイラストが無い時に、その敵のドット絵を出す）。 */
   artOwner?: CardArtOwner | null

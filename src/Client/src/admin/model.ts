@@ -65,18 +65,18 @@ const hints: [RegExp, (...found: string[]) => string][] = [
   [/deck が空です \((?:enemy|unit) id=[^)]*\)。?/, () => '行動デッキが空です。「行動デッキに追加」でカードを入れてください。'],
   [/enemyIds が空 \(id=[^)]*\)/, () => '敵がいません。「敵を追加」で敵を入れてください。'],
   [/trait '[^']*' (clause )?effects must not be empty \(character id=[^)]*\)/,
-    (_, clause) => '特性の' + (clause ? '追加の発動条件の' : '') + '効果が空です。「効果」に 1 つ以上足してください。'],
+    (_, clause) => '特性の' + (clause ? '追加の発動タイミングの' : '') + '効果が空です。「効果」に 1 つ以上足してください。'],
   [/skill '([^']*)' effects must not be empty \(character id=[^)]*\)/,
     (_, id) => (id === 'tactical' ? '戦技' : id === 'ultimate' ? '奥義' : '技「' + id + '」') + 'の効果が空です。「効果」に 1 つ以上足してください。'],
   [/effects must not be empty/, () => '効果を1つ以上追加してください。'],
   // レリックの検査（Core の英語の文）。効果の番号は、編集欄の「#1」と同じ数え方に直す。
   [/Embedded relic '[^']*' is marked implemented but has no effects\./, () => 'の効果が空です。「効果」に 1 つ以上足すか、「実装済み」を無効にしてください。'],
-  [/Embedded relic '[^']*' effects\[(\d+)\]: trigger is required for every implemented relic effect\./, (_, n) => `の効果 #${Number(n) + 1} の「発動条件」を選んでください。`],
+  [/Embedded relic '[^']*' effects\[(\d+)\]: trigger is required for every implemented relic effect\./, (_, n) => `の効果 #${Number(n) + 1} の「発動タイミング」を選んでください。`],
   [/Embedded relic '[^']*' effects\[(\d+)\]: action is required\./, (_, n) => `の効果 #${Number(n) + 1} の「効果種別」を選んでください。`],
   [/Embedded relic '[^']*' effects\[(\d+)\]: action '([^']*)' is not supported for trigger '([^']*)' by the current Core\./,
-    (_, n, action, trigger) => `の効果 #${Number(n) + 1}: 効果種別「${action}」は、発動条件「${trigger}」では使えません。どちらかを選び直してください。`],
+    (_, n, action, trigger) => `の効果 #${Number(n) + 1}: 効果種別「${action}」は、発動タイミング「${trigger}」では使えません。どちらかを選び直してください。`],
   [/Embedded relic '[^']*' effects\[(\d+)\]: trigger '([^']*)' is not supported by the current Core\./,
-    (_, n, trigger) => `の効果 #${Number(n) + 1}: 発動条件「${trigger}」は、まだ使えません。別の発動条件を選んでください。`],
+    (_, n, trigger) => `の効果 #${Number(n) + 1}: 発動タイミング「${trigger}」は、まだ使えません。別の発動タイミングを選んでください。`],
   [/Embedded relic '[^']*' effects\[(\d+)\]: /, (_, n) => `の効果 #${Number(n) + 1}: `],
 ]
 /** 文の中の「分類/ID」を「カード「名前」」に読み替える。名前がまだ無い文書は ID を出す。 */

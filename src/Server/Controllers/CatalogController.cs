@@ -416,6 +416,7 @@ public sealed class CatalogController : ControllerBase
             {
                 var manual = r.Description ?? string.Empty;
                 var auto = r.Effects is { Count: > 0 } ? CardTextFormatter.FormatEffects(r.Effects, _textContext) : string.Empty;
+                if (r.UseLimit != null) auto = r.UseLimit.Text(true) + "\n" + auto;
                 if (r.UsesPerTurn > 0) auto = $"戦闘中、各効果は1ターンに{r.UsesPerTurn}回まで。\n" + auto;
                 string combined =
                     manual.Length > 0 && auto.Length > 0 ? auto + "\n" + manual :

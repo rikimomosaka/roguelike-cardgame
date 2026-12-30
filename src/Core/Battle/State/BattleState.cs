@@ -68,6 +68,9 @@ public sealed record BattleState(
     /// Monotonic action-stream revision reserved for authoritative command and
     /// replay coordination. Legacy snapshots start at zero.
     /// </summary>
+    public ImmutableDictionary<(string Actor, string Key), (int Turn, int Count)> UseHistory { get; init; } =
+        ImmutableDictionary<(string, string), (int, int)>.Empty;
+
     public long ActionRevision { get; init; }
 
     /// <summary>

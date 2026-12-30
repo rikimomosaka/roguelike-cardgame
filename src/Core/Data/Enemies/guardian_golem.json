@@ -16,6 +16,7 @@
   "tacticalSkill": {
     "name": "石扉の構え",
     "periodTurns": 3,
+    "firstTurn": 3,
     "effects": [
       { "action": "dispelBuff", "scope": "all", "side": "enemy", "amount": 1 }
     ]

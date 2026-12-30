@@ -270,7 +270,7 @@ public static class BattleCardCostCalculator
     public static string? GetPlayRestrictionReason(
         BattleState state,
         CombatActor owner,
-        CardDefinition definition)
+        CardDefinition definition, string? cardInstanceId = null)
     {
         if (state.CardUseLockedThisTurn)
             return BattleStatusIds.Curse;
@@ -283,7 +283,7 @@ public static class BattleCardCostCalculator
         if (owner.GetStatus(BattleStatusIds.Silence) > 0
             && definition.CardType != CardType.Attack)
             return BattleStatusIds.Silence;
-        return null;
+        return UseLimit.Reason(state, owner, "card:" + definition.Name, definition.UseLimit, definition.UseCondition, cardInstanceId);
     }
 
     /// <summary>手札表示と PlayCard が共有する、現在支払うコストの完全な投影。</summary>

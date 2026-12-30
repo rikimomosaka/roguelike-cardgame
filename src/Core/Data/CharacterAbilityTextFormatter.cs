@@ -90,7 +90,7 @@ public static class CharacterAbilityTextFormatter
     {
         var text = TraitTriggerText(clause.Trigger, clause.Threshold)
             + CardTextFormatter.FormatEffects(clause.Effects, context);
-        return WithTurnLimit(text, clause.UsesPerTurn);
+        return (clause.UseLimit == null ? "" : clause.UseLimit.Text(true) + "\n") + WithTurnLimit(text, clause.UsesPerTurn);
     }
 
     private static string WithTurnLimit(string text, int uses) => uses switch
@@ -106,7 +106,7 @@ public static class CharacterAbilityTextFormatter
     public static string FormatSkill(CharacterSkillDefinition skill, CardActorContext? context = null)
     {
         var actor = context ?? CardActorContext.Empty;
-        return AppendPhaseLines(
+        return UseLimit.Prefix(skill.UseLimit, skill.UseCondition) + AppendPhaseLines(
             CardTextFormatter.FormatEffectsWithKeywords(skill.Effects, skill.Keywords, actor), skill, actor);
     }
 
@@ -115,7 +115,7 @@ public static class CharacterAbilityTextFormatter
     /// </summary>
     public static string FormatSkillWithUsage(
         CharacterSkillDefinition skill, CardActorContext context, int usesThisTurn = 0) =>
-        AppendPhaseLines(
+        UseLimit.Prefix(skill.UseLimit, skill.UseCondition) + AppendPhaseLines(
             CardTextFormatter.FormatUsableEffects(
                 skill.Effects, skill.Keywords, context, skill.EffectiveUsesPerTurn, usesThisTurn),
             skill, context);

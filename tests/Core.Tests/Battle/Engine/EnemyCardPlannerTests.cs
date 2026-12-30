@@ -156,13 +156,20 @@ public class EnemyCardPlannerTests
     [Theory]
     [InlineData(null, "3,6,9")]
     [InlineData(2, "2,5,8")]
-    public void EnemySkill_period_uses_absolute_battle_turns(int? first, string expected)
+    [InlineData(3, "4,7,10", true)]
+    public void EnemySkill_period_from_last_use(int? first, string expected, bool sealThird = false)
     {
         var skill = Hit(1) with { GaugeCost = null, PeriodTurns = 3, FirstTurn = first };
         var catalog = Catalog(CardGoblin() with { UltimateSkill = skill });
+        var previous = WithGauge(2);
         var turns = Enumerable.Range(1, 10).Where(t =>
         {
-            var (plan, events) = EnemyCardPlanner.StartTurnAndPlan(WithGauge(2) with { Turn = t }, Rng(), catalog);
+            var fresh = WithGauge(2);
+            var actor = fresh.Enemies[0];
+            if (sealThird && t == 3) actor = actor with { Statuses = actor.Statuses.Add("seal", 1) };
+            var (plan, events) = EnemyCardPlanner.StartTurnAndPlan(fresh with
+                { Turn = t, UseHistory = previous.UseHistory, Enemies = [actor] }, Rng(), catalog);
+            previous = plan;
             Assert.Equal(2, Participant(plan).ComboGauge);
             Assert.DoesNotContain(events, e => e.Kind == BattleEventKind.ComboGaugeChanged);
             return !plan.Enemies[0].PlannedEffects.IsEmpty;

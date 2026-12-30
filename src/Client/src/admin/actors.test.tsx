@@ -96,7 +96,7 @@ it('名前の無い敵編成は敵の名前で出し、空から作った直後�
   expect(readable('enemies/beast　deck が空です (enemy id=beast)。',docs)).toBe('敵「獣」　行動デッキが空です。「行動デッキに追加」でカードを入れてください。')
   expect(readable('encounters/pair　enemyIds が空 (id=pair)',docs)).toBe('敵編成「獣 ×2・wolf」　敵がいません。「敵を追加」で敵を入れてください。')
   expect(readable("skill 'ultimate' effects must not be empty (character id=hero_0001)",docs)).toBe('奥義の効果が空です。「効果」に 1 つ以上足してください。')
-  expect(readable("trait 't' clause effects must not be empty (character id=hero_0001)",docs)).toBe('特性の追加の発動条件の効果が空です。「効果」に 1 つ以上足してください。')
+  expect(readable("trait 't' clause effects must not be empty (character id=hero_0001)",docs)).toBe('特性の追加の発動タイミングの効果が空です。「効果」に 1 つ以上足してください。')
   expect(readable('知らない検査の文 (id=x)',docs)).toBe('知らない検査の文 (id=x)')
 })
 it('敵は、同じ分類の組込の絵を借りられる（画像 ID をそろえる）。キャラには出さない',()=>{

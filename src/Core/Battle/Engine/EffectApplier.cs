@@ -2116,6 +2116,7 @@ internal static partial class EffectApplier
             RemainingLifetimeTurns: null,
             AssociatedSummonHeldInstanceId: null)    // PlayCard card-move logic で設定
         {
+            EnteredTurn = state.Turn,
             AttackPower = unitDef.Attack,
             DefensePower = unitDef.Defense,
             OwnerPlayerSlot = source?.OwnerSlot

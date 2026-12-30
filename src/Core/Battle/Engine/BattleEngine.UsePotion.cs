@@ -116,6 +116,12 @@ public static partial class BattleEngine
             throw new InvalidOperationException("potion owner is not available");
 
         // 効果中の X はこの個体を消費した後のマス数を使う。
+        if (def.UseLimit is { } limit)
+        {
+            if (limit.Remaining(state, caster, "potion:" + def.Id) > 0)
+                throw new InvalidOperationException("消耗品の再使用待ちです");
+            state = limit.Spend(state, caster, "potion:" + def.Id);
+        }
         state = state with { Backpack = state.Backpack.UsePotion(itemId) };
         var s = targetAllyIndex is { } selectedAlly
             ? SelectAllyTarget(state, selectedAlly, caster.InstanceId)

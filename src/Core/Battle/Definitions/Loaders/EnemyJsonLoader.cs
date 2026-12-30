@@ -142,7 +142,7 @@ public static class EnemyJsonLoader
         foreach (var effect in array.EnumerateArray())
             effects.Add(CardEffectParser.ParseEffect(effect, Error));
         var result = new EnemySkillDefinition(GetRequiredString(skill, "name", id), effects,
-            OptionalInt("gaugeCost"), OptionalInt("periodTurns"), OptionalInt("firstTurn"));
+            OptionalInt("gaugeCost"), OptionalInt("periodTurns"), OptionalInt("firstTurn")) { UseLimit = UseLimit.Read(skill), UseCondition = UseLimit.Condition(skill) };
         if (result.ValidationError() is { } error) throw Error(error);
         return result;
     }

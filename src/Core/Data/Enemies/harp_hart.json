@@ -23,6 +23,7 @@
   "ultimateSkill": {
     "name": "響き矢",
     "periodTurns": 5,
+    "firstTurn": 5,
     "effects": [
       { "action": "attack", "scope": "all", "side": "enemy", "amount": 6 },
       { "action": "attack", "scope": "all", "side": "enemy", "amount": 6 }

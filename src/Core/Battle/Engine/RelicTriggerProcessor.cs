@@ -389,11 +389,13 @@ internal static class RelicTriggerProcessor
         // レリック ID に「:」は使えない。無制限の既存品ではキーも作らない。
         var key = relic.UsesPerTurn > 0 ? $"{caster.InstanceId}:{relic.Id}:{index}" : null;
         int count = key == null ? 0 : state.RelicUsesThisTurn.GetValueOrDefault(key);
-        if (key != null && count >= relic.UsesPerTurn ||
+        if (relic.UseLimit?.Remaining(state, caster, $"relic:{relic.Id}:{index}") > 0 ||
+            key != null && count >= relic.UsesPerTurn ||
             state.ComboCount < effect.ComboMin || state.MaxComboThisTurn < effect.MaxComboMin ||
             !EffectConditionEvaluator.IsMet(state, caster, effect, playingCardInstanceId) ||
             !PassesChance(effect, rng)) return false;
         // 入れ子の発動より先に数える。条件不成立・確率不発では消費しない。
+        if (relic.UseLimit != null) state = relic.UseLimit.Spend(state, caster, $"relic:{relic.Id}:{index}");
         if (key != null)
             state = state with { RelicUsesThisTurn = state.RelicUsesThisTurn.SetItem(key, count + 1) };
         return true;

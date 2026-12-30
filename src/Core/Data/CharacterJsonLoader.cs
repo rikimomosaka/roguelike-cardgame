@@ -190,7 +190,7 @@ public static class CharacterJsonLoader
                     clauseTrigger,
                     clauseEffects,
                     ParseOptionalIntInRange(clauseEl, "threshold", 0, 0, int.MaxValue, characterId),
-                    ParseOptionalIntInRange(clauseEl, "usesPerTurn", 0, 0, int.MaxValue, characterId)));
+                    ParseOptionalIntInRange(clauseEl, "usesPerTurn", 0, 0, int.MaxValue, characterId), UseLimit.Read(clauseEl)));
             }
         }
 
@@ -225,7 +225,7 @@ public static class CharacterJsonLoader
 
         return new CharacterTraitDefinition(
             id, name, trigger, effects, threshold, usesPerTurn, description, clauses,
-            Passives: passives);
+            Passives: passives) { UseLimit = UseLimit.Read(traitEl) };
     }
 
     private static CharacterClass ParseCharacterClass(JsonElement root, string characterId)
@@ -308,7 +308,7 @@ public static class CharacterJsonLoader
             result.Add(new CharacterSkillDefinition(
                 id, name, new ResourceCost(energy, gauge), once, effects,
                 description, requiresHand, keywords, usesPerTurn,
-                RequiresPhase: requiresPhase, PhaseEffects: phaseEffects));
+                RequiresPhase: requiresPhase, PhaseEffects: phaseEffects) { UseLimit = UseLimit.Read(skillEl), UseCondition = UseLimit.Condition(skillEl) });
         }
         return result;
     }

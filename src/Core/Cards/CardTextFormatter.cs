@@ -82,6 +82,7 @@ public static class CardTextFormatter
             augmentedEffects, context);
 
         var limit = def.EffectiveUsesPerTurn(upgraded);
+        body = UseLimit.Prefix(def.UseLimit, def.UseCondition) + body;
         var usageLine = limit > 0
             ? $"ターン中{limit}度だけ使用可能(0/{limit})。"
             : null;

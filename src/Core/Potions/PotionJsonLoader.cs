@@ -55,7 +55,7 @@ public static class PotionJsonLoader
                 if (shape == null || !PackShape.Valid(shape))
                     throw new PotionJsonException($"形状は # と . で表し、/ で行を区切ります。全マスを上下左右でつなげてください ({id})。");
                 bool potion = !root.TryGetProperty("isPotion", out var kind) || kind.GetBoolean();
-                return new PotionDefinition(id, name, rarity, effects, usesPerTurn, upgradedEffects, shape, potion);
+                return new PotionDefinition(id, name, rarity, effects, usesPerTurn, upgradedEffects, shape, potion) { UseLimit = UseLimit.Read(root) };
             }
             catch (PotionJsonException)
             {

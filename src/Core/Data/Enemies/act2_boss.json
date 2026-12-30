@@ -24,6 +24,7 @@
   "ultimateSkill": {
     "name": "斉射命令",
     "periodTurns": 5,
+    "firstTurn": 5,
     "effects": [
       { "action": "attack", "scope": "all", "side": "enemy", "amount": 10 },
       { "action": "attack", "scope": "all", "side": "enemy", "amount": 10 },

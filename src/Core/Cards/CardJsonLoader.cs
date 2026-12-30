@@ -192,7 +192,7 @@ public static class CardJsonLoader
             cost, upgradedCost, effects, upgraded, keywords, upgradedKeywords,
             description, upgradedDescription, comboGaugeCost, usesPerTurn, upgradedUsesPerTurn,
             poolMetadata.PoolClass, poolMetadata.PoolKinds, poolMetadata.EligibleCharacterIds,
-            abilities, upgradedAbilities);
+            abilities, upgradedAbilities) { UseLimit = UseLimit.Read(spec), UseCondition = UseLimit.Condition(spec) };
     }
 
     private static IReadOnlyList<CardAbilityDefinition>? ParseAbilities(

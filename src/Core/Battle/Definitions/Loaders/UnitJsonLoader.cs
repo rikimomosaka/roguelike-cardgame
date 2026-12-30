@@ -191,7 +191,7 @@ public static class UnitJsonLoader
                 keywords,
                 usesPerTurn,
                 RequiresPhase: ParseOptionalBoolean(skillEl, "requiresPhase", false, unitId),
-                PhaseEffects: phaseEffects));
+                PhaseEffects: phaseEffects) { UseLimit = UseLimit.Read(skillEl), UseCondition = UseLimit.Condition(skillEl) });
             index++;
         }
 

@@ -16,6 +16,7 @@
   "tacticalSkill": {
     "name": "年輪の盾",
     "periodTurns": 2,
+    "firstTurn": 2,
     "effects": [
       { "action": "buff", "scope": "self", "name": "fortify", "amount": 2 },
       { "action": "buff", "scope": "self", "name": "regeneration", "amount": 1 }

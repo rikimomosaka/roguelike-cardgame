@@ -17,6 +17,7 @@ public sealed record PotionDefinition(
     int ReagentWeight = 0,
     int? RandomChance = null)
 {
+    public UseLimit? UseLimit { get; init; }
     public string Describe(CardActorContext context, int usesThisTurn = 0, bool brewed = false)
     {
         var keywords = new List<string>();
@@ -27,7 +28,7 @@ public sealed record PotionDefinition(
             ? $"{chance}%の確率で次のうち1つを等確率で付与。\n" +
               string.Join("／", Effects.Select(e => CardTextFormatter.FormatUsableEffects([e], [], context, 0, 0)))
             : null;
-        var text = CardTextFormatter.FormatUsableEffects(
+        var text = UseLimit.Prefix(UseLimit, null) + CardTextFormatter.FormatUsableEffects(
             randomText == null ? Effects : [], keywords, context, UsesPerTurn, usesThisTurn);
         return randomText == null ? text : text + "\n" + randomText;
     }
