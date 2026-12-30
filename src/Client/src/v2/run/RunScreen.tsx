@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
 import { enterActStart } from '../../api/actStart'
 import { getCardCatalog } from '../../api/catalog'
+import { skipActForDebug } from '../../api/debug'
 import { useTradeTime } from '../../hooks/useTradeTime'
 import { setActiveRunMember } from '../../api/client'
 import { editBackpack, proceedReward } from '../../api/rewards'
@@ -29,7 +30,7 @@ import type { BattleTurn } from '../battle/battleModel'
 import { BattleView } from '../battle/BattleView'
 import { toStage } from '../battle/grip'
 import type { BattleCompany } from '../battle/seats'
-import { Toast } from '../ui/kv'
+import { Sheet, Toast } from '../ui/kv'
 import { useKvSound } from '../ui/kvHooks'
 import { PartyStrip, PartyWait } from '../ui/PartyStrip'
 import { Pins, type Pin } from '../ui/Pins'
@@ -58,7 +59,7 @@ import { sharedPen, sheetKey, soloPen } from './penLines'
 import { RestLayer } from './RestLayer'
 import { RewardLayer } from './RewardLayer'
 import { RunHeader } from './RunHeader'
-import { activeLayer, canEnterStart, currentNode, isRunResult, layoutMap, mapBox, shownKind, type Dismissed, type LayerKind } from './runLogic'
+import { activeLayer, canEnterStart, canReopenHere, currentNode, isRunResult, layoutMap, mapBox, shownKind, type Dismissed, type LayerKind } from './runLogic'
 import type { PerformOptions, RunCommand, RunTools } from './runTools'
 import { fieldsAhead, mapPlace, scenePlace } from './scenePlace'
 import { useRoomSync, useRoomTrouble } from './useRoomSync'
@@ -108,6 +109,28 @@ function showsOf(change: NonNullable<PerformOptions['change']>, before: RunState
   const cards = change === 'infer' ? inferCardChanges(before.deck, after.deck) : cardChangesForOperation(change.kind, change.indices, before.deck, after.deck)
   const gains = change === 'infer' && !after.activeBattle ? inferGains(before, after) : []
   return [...gains.map(gain => ({ gain })), ...cards ? [{ change: cards }] : []]
+}
+
+function SkipActButton({ accountId, run, room, perform }: RunTools) {
+  const [confirm, setConfirm] = useState(false)
+  if (room === 'guest' || run.progress !== 'InProgress' || run.currentAct >= 3 || run.activeBattle
+    || canReopenHere(run) || run.partyMembers?.some(member => canReopenHere(member) || needsSorting(member.backpack))) return null
+  return (
+    <>
+      <button type="button" className="kv-btn kv-btn--small kv-dev-skip" onClick={() => setConfirm(true)}>層をスキップ（開発用）</button>
+      {confirm && (
+        <Sheet title="層をスキップ（開発用）" onClose={() => setConfirm(false)} closeLabel="やめる" className="kv-confirm">
+          <p>ボス報酬を受け取らずに、{room && '全員で'}第{run.currentAct + 1}層へ進みますか？ この進行は保存されます。</p>
+          <div className="kv-sheet__foot">
+            <button type="button" className="kv-btn kv-btn--key" onClick={() => {
+              setConfirm(false)
+              void perform('層をスキップできませんでした。', () => skipActForDebug(accountId))
+            }}>次の層へ進む</button>
+          </div>
+        </Sheet>
+      )}
+    </>
+  )
 }
 
 export function RunScreen({ snapshot: initial, ended, onExitToHub, onFinished, onAbandoned }: Props) {
@@ -609,6 +632,10 @@ export function RunScreen({ snapshot: initial, ended, onExitToHub, onFinished, o
             }}
             onReopen={() => setDismissals(current => ({ ...current, [viewed]: NONE_DISMISSED }))} />
         )}
+        {(import.meta.env.DEV || import.meta.env.VITE_RCG_TUTORIAL_VOICE === '1')
+          && !mapLocked && !peeking && !panel && !inspected && !show && !ended && (
+            <SkipActButton key={run.currentAct} {...tools} />
+          )}
         {battleOn && (
           <BattleView accountId={accountId} snapshot={snapshot} kind={kind} onReady={notifyBattleReady} onHp={setBattleHp} onResolved={leaveBattle} company={company} onTurn={setBattleTurn} />
         )}

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import http from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { STATIC_CACHE_CONTROL, applyStaticCache, fromThisPc, guardPrivateApi, isPrivateApi, staticCacheControl } from './previewCache'
 
 describe('staticCacheControl', () => {
@@ -84,8 +84,8 @@ describe('guardPrivateApi', () => {
   it('answers 404 to everyone else and lets the game itself through', async () => {
     const server = http.createServer((req, res) => guardPrivateApi(req, res, () => { res.end('reached') }))
     await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
-    const ask = (path: string, host: string) => new Promise<string>((resolve, reject) => {
-      http.get({ host: '127.0.0.1', port: (server.address() as AddressInfo).port, path, headers: { host } }, (response) => {
+    const ask = (path: string, host: string, method = 'GET') => new Promise<string>((resolve, reject) => {
+      http.get({ host: '127.0.0.1', port: (server.address() as AddressInfo).port, path, method, headers: { host } }, (response) => {
         let body = ''
         response.setEncoding('utf8').on('data', (part) => { body += part }).on('end', () => resolve(`${response.statusCode} ${body}`))
       }).on('error', reject)
@@ -97,7 +97,18 @@ describe('guardPrivateApi', () => {
       expect(await ask('/api/v1/admin/work', 'localhost:4173')).toBe('404 ')
       expect(await ask('/api/v1/%61dmin/open', 'localhost:4173')).toBe('404 ')
       expect(await ask('/api/v1/runs/current', '100.84.229.64:4173')).toBe('200 reached')
+      const skip = '/api/v1/debug/skip-act'
+      const phone = '100.84.229.64:4173'
+      vi.stubEnv('VITE_RCG_TUTORIAL_VOICE', undefined)
+      expect(await ask(skip, phone, 'POST')).toBe('404 ')
+      vi.stubEnv('VITE_RCG_TUTORIAL_VOICE', '1')
+      expect(await ask(skip, phone, 'POST')).toBe('200 reached')
+      expect(await ask(skip, phone)).toBe('404 ')
+      expect(await ask(skip, 'abc.trycloudflare.com', 'POST')).toBe('404 ')
+      expect(await ask('/api/v1/debug/damage', phone, 'POST')).toBe('404 ')
+      expect(await ask('/api/v1/admin/open', phone, 'POST')).toBe('404 ')
     } finally {
+      vi.unstubAllEnvs()
       await new Promise(resolve => server.close(resolve))
     }
   })

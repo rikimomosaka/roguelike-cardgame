@@ -265,6 +265,11 @@
 .kv-pen > .kv-btn { gap: 4px; padding-inline: 8px; }
 .kv-pen__quill { width: 28px; height: 30px; margin: -2px 0 0 -4px; background: var(--kv-quill) center / 28px 30px no-repeat; image-rendering: pixelated; }
 
+/* 出発点へ歩く間は、地図側で出発点の操作が止まる。ペン使用中も隠す。 */
+.kv-run > .kv-dev-skip { position: absolute; right: 18px; bottom: 66px; z-index: 1; }
+.kv-map:has(.kv-map__omen) + .kv-dev-skip { bottom: auto; top: 72px; right: 160px; }
+.kv-map:is([data-writing], :has(.kv-node[data-start][aria-disabled])) + .kv-dev-skip { display: none; }
+
 .kv-map__foot { left: 0; right: 0; bottom: 14px; z-index: 5; display: grid; justify-items: center; gap: 10px; pointer-events: none; }
 .kv-map__back { pointer-events: auto; }
 .kv-map__hint { min-height: 28px; margin: 0; font-size: var(--kv-fs-lg); line-height: 28px; text-shadow: var(--kv-outline); }

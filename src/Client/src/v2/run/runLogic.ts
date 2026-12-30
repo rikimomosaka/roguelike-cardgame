@@ -1,7 +1,7 @@
 // src/Client/src/v2/run/runLogic.ts
 // ランの画面の決まり（どの窓を出すか・どこへ進めるか・地図の並べ方）。画面を持たない純粋関数だけを置く。
 // 決まりそのもの（進める条件・報酬の失い方など）は v1 の MapScreen と同じ。
-import type { MapDto, MapNodeDto, RunResultDto, RunSnapshotDto, RunStateDto, TileKind } from '../../api/types'
+import type { MapDto, MapNodeDto, RunPartyMemberStateDto, RunResultDto, RunSnapshotDto, RunStateDto, TileKind } from '../../api/types'
 
 /** マスに着いた時に開く窓。戦闘は別の画面なので含めない。 */
 export type LayerKind = 'relic' | 'event' | 'reward' | 'merchant' | 'rest'
@@ -26,7 +26,7 @@ export function activeLayer(run: RunStateDto, dismissed: Dismissed): LayerKind |
 }
 
 /** 今のマスに、開き直せる窓が残っているか。 */
-export function canReopenHere(run: RunStateDto): boolean {
+export function canReopenHere(run: RunStateDto | RunPartyMemberStateDto): boolean {
   return !!(run.activeActStartRelicChoice || run.activeEvent || run.activeReward || run.activeMerchant || run.activeRestPending)
 }
 
