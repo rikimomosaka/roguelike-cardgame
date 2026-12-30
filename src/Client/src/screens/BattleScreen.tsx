@@ -315,6 +315,8 @@ export type IntentAttackBreakdown = {
   randomHits?: number
   allHits?: number
   total?: number
+  /** このターンに放電で払う帯電（ダメージの合計に入っている。数の横に稲妻の印を出す）。 */
+  discharge?: number
 }
 
 export type IntentDemo = {
@@ -455,6 +457,8 @@ export type HandCardDemo = {
   art?: ReactNode
   playable?: boolean
   unavailableReason?: string
+  /** 「条件：〇〇。」を満たしていない理由（満たしている・条件が無い時は null）。条件の行だけを赤くするのに使う。 */
+  unmetReason?: string | null
   desc: string
   /** 強化済みフラグ。Card 側でバッジを描画。 */
   upgraded?: boolean

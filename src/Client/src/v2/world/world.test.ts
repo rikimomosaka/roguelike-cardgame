@@ -152,7 +152,7 @@ describe('場所', () => {
       expect([png.readUInt32BE(16), png.readUInt32BE(20)], art).toEqual([box[2], box[3]])
     }
     for (const [width, height] of [[1280, 720], [2560, 1080], [1280, 1024], [932, 430], [844, 390], [667, 375]]) {
-      const { scale: _scale, ...stage } = computeStageLayout(width, height)
+      const stage = computeStageLayout(width, height)
       const rect = adRect('billboard_crossing', ROUGE_SPOTS.billboard_crossing!.box, stage)
       const seen = Math.min(stage.width, rect.left + rect.width) - Math.max(0, rect.left)
       expect(seen / rect.width, `${width}×${height}`).toBeGreaterThan(0.95)

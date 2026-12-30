@@ -33,7 +33,9 @@ import { LIGHTS, world } from '../world/world'
 import { ActionLog } from './ActionLog'
 import { Actor } from './Actor'
 import type { Face } from './ActorFace'
+import { fieldView, nextLine, spotlightOf } from './battleField'
 import { comboView, hasPlayableCard, heroOf, skillViews, ultimateNews, type BattleTurn, type SkillId } from './battleModel'
+import { chargeTags, strikeWarning } from './charge'
 import type { Cause, Topic } from './chronicle'
 import { ComboBadge } from './Combo'
 import { cloneSpot } from './clone'
@@ -43,6 +45,7 @@ import { Pile, PowerConsole, TurnControls } from './Controls'
 import { TacticalCutin, UltimateCutin } from './Cutins'
 import { BattleDirector, handInView, ULTIMATE_RELEASE_AT, type DirectorDeps, type LiveFloat, type StageFx } from './director'
 import { EchoClone } from './EchoClone'
+import { FieldCard, FieldWeather } from './FieldWeather'
 import { Flights } from './Flights'
 import { FloatMark } from './FloatMark'
 import type { Lane } from './floats'
@@ -69,6 +72,7 @@ import { TakeoverBar } from './TakeoverBar'
 import { useTakeover } from './useTakeover'
 import '../styles/battle.css'
 import '../styles/check.css'
+import '../styles/field.css'
 
 type Props = {
   accountId: string
@@ -337,6 +341,10 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   // 予約したアタックで減る HP は、予約している間だけ出す（ターンの解決を流している間・前の行動の記録を見ている間は、もう減り始めているので出さない）。
   const reserving = !film.state && playing !== 'turn'
   const foeMarks = useMemo(() => scene ? foeOutlooksOf(scene, reserving) : null, [reserving, scene])
+  // 帯電の札と、落雷の見込み（charge.ts）。場（雷雨・サーチライト）は battleField.ts。どれも、見せている状態から読む。無いサーバーでは、何も出さない。
+  const charges = useMemo(() => scene ? chargeTags(scene, reserving) : null, [reserving, scene])
+  const field = useMemo(() => fieldView(scene?.field), [scene?.field])
+  const spotlight = useMemo(() => scene ? spotlightOf(scene) : null, [scene])
   // 行動確認で見ている人（戦場に映している状態の中の、その人）と、その人が主人公なら、そのキャラ。
   const watchedActor = watch && scene ? findActor(scene, watch.actorId) : undefined
   const watchedHero = watch && board ? characterOf(board, watch.actorId) : null
@@ -673,6 +681,11 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   const heroPlace = lead && lead.currentHp > 0 ? places.get(lead.instanceId) : undefined
   /** 記録の窓の上の端。 */
   const recordTop = Math.round(fieldLayout(stage).ground + 10 + (LIFE_END - 10) * tag + RECORD_GAP)
+  const nameOf = (id: string) => {
+    const demo = views.find(view => view.id === id)?.demo
+    return demo?.charName ?? demo?.name ?? id
+  }
+  const warning = open && charges && !taking ? strikeWarning(scene, charges, hero?.instanceId, nameOf) : null
   const waiting = room && (room.notice ?? waitingFor(state, { playing, ready, fallen, host: room.host }))
   /** 状態の一覧を開いている人（倒れた・いなくなった時は、閉じる）。 */
   const listedView = listed !== null ? views.find(view => view.id === listed && !view.dead && view.demo.buffs.length > 0) : undefined
@@ -689,6 +702,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
         }}>
         {/* 人と、その足元や体に掛かる光・数字は、景色と一緒に動く（world/drift.ts）。操作の道具は、画面に固定する。 */}
         <div className="kv-arena" ref={standOnGround}>
+          {field && <FieldWeather field={field} light={spotlight} places={places} stage={stage} sky={behind} />}
           <FxCanvas engineRef={behind} />
           <div className="kv-arena__actors" data-kv-sound="off">
             {views.map(view => {
@@ -708,7 +722,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
                   act={resting ? null : cue?.act ?? null} hit={cue?.hit ?? null} resting={resting}
                   dashTo={!resting && cue?.act?.echo && cue.act.aimId ? places.get(cue.act.aimId)?.bodyX ?? null : null}
                   action={shown.action?.actorId === view.id ? actionText : null} words={floatsOf(view.id, 'head')}
-                  cover={badges.get(view.id) ?? null} coverQuiet={!!vial || !!aim} outlook={outlook?.heroId === view.id && (!watch || watchedHero) ? outlook : null} foe={view.side === 'Enemy' ? foeMarks?.get(view.id) ?? null : null}
+                  cover={badges.get(view.id) ?? null} coverQuiet={!!vial || !!aim} outlook={outlook?.heroId === view.id && (!watch || watchedHero) ? outlook : null} charge={charges?.get(view.id) ?? null} foe={view.side === 'Enemy' ? foeMarks?.get(view.id) ?? null : null}
                   onPick={taking ? null : vial ? (selectable ? pick : null) : open && (view.side === 'Enemy' || alliesAlive > 1) ? pick : null}
                   onTrace={traceable ? traceActor : null}
                   onCheck={checkOf(view)} ceiling={checkCeiling(place)} watched={watch?.actorId === view.id} onStatuses={openStatuses} />
@@ -741,6 +755,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
           })}
         </div>
 
+        {field && <FieldCard field={field} next={spotlight && nextLine(spotlight, nameOf)} />}
         {/* ここから下の手元の道具は、行動確認の間、見ている人の物を映す（table）。読めるが、使えない（lockedReason・各操作の入口）。 */}
         <ComboBadge state={table} combo={comboView(table, taking ? watchedActor : undefined)} room={comboSpace} stage={stage} />
         <PowerConsole state={table} skills={deskSkills} stage={stage} theme={deskTheme} onSkill={castSkill} onTrace={traceable ? () => setTopic('gauge') : null} owner={taking ? watchedActor : undefined}
@@ -753,9 +768,9 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
         {!taking && (
           <TurnControls stage={stage} ready={ready} playing={showing} disabled={!myTurn || choosing || cpu || fallen}
             calling={open && !hasPlayableCard(state)} autoReserved={snap.autoReserved} autoRunning={playing === 'auto'}
-            advance={advance} onReady={pressReady} onAuto={showAuto(accountId) ? pressAuto : undefined} onSkip={director.skip} />
+            advance={advance} warning={warning} onReady={pressReady} onAuto={showAuto(accountId) ? pressAuto : undefined} onSkip={director.skip} />
         )}
-        <Hand cards={hand} guest={taking ? null : guest} energy={table.energy} stage={stage} arrivals={desk.arrivals} locked={!open || taking} onPlay={playCard} targetAt={targetAt} onAim={aimCard} />
+        <Hand cards={hand} guest={taking ? null : guest} energy={table.energy} charge={(taking ? watchedActor : hero)?.charge ?? null} sparks={desk.sparks} stage={stage} arrivals={desk.arrivals} locked={!open || taking} onPlay={playCard} targetAt={targetAt} onAim={aimCard} />
         <Flights flights={shown.flights} state={scene} legend={legend !== null} />
 
         {/* バックパックは主人公の持ち物。行動確認で、敵・呼んだ仲間を見ている間は、出さない。 */}

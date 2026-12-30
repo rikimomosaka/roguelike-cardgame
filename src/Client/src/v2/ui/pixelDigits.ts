@@ -60,6 +60,7 @@ export const DIGIT_TONES = {
   violet: ['#FBF4FF', '#CDAEFF', '#7C4FE0'],
   fire: ['#FFFBE0', '#FFB03E', '#E0431C'],
   poison: ['#FBFFE0', '#C3EE5E', '#5B9E2C'],
+  charge: ['#F2FFFC', '#6FF5DC', '#12A08F'],
 } as const satisfies Record<string, readonly [Paint, Paint, Paint]>
 export type DigitTone = keyof typeof DIGIT_TONES
 

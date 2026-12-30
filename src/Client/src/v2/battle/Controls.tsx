@@ -157,6 +157,8 @@ type ReadyProps = {
   autoRunning: boolean
   /** 残った主人公が全員 CPU: READY の代わりに、ターンを進める（押せない間は false）。 */
   advance: { now: boolean } | null
+  /** READY の上に出す警告（落雷でダウンする見込みの時だけ）。 */
+  warning?: string | null
   onReady: () => void
   onAuto?: () => void
   onSkip: () => void
@@ -164,7 +166,7 @@ type ReadyProps = {
 
 const ADVANCE_TIP: TooltipContent = { name: '進める', desc: '主人公は全員 CPU が操作している。このターンを進める。' }
 
-export function TurnControls({ stage, ready, playing, disabled, calling, autoReserved, autoRunning, advance, onReady, onAuto, onSkip }: ReadyProps) {
+export function TurnControls({ stage, ready, playing, disabled, calling, autoReserved, autoRunning, advance, warning = null, onReady, onAuto, onSkip }: ReadyProps) {
   const readyTip = usePressQuietTip(useMemo<TooltipContent>(() => ready
     ? { name: '解除', desc: 'READY を取り消して、カードを使える状態に戻す。' }
     : { name: 'READY', desc: 'このターンの行動を決めて、ターンを終える。予約した攻撃が順に始まる。' }, [ready]))
@@ -176,6 +178,7 @@ export function TurnControls({ stage, ready, playing, disabled, calling, autoRes
     <div className="kv-turnbox" style={at(fieldLayout(stage).right)} data-kv-sound="off">
       {playing && <button type="button" className="kv-btn kv-btn--small kv-turnbox__skip" onClick={onSkip}>演出を省略</button>}
       {calling && <i className="kv-spear kv-turnbox__call" aria-hidden="true" />}
+      {warning && !playing && <p className="kv-turnbox__warn kv-thin" role="alert"><i className="kv-bolt" aria-hidden="true" />{warning}</p>}
 
       {/* 上の段が AUTO、下の段が READY。AUTO を出さないアカウントでも、READY は下の段のまま（上の段を空ける。場所は battle.css）。 */}
       {onAuto && <button type="button" className="kv-auto" {...autoTip} onClick={onAuto} aria-keyshortcuts="a" aria-pressed={autoReserved || autoRunning}

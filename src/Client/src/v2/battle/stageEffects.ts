@@ -161,6 +161,32 @@ const TONES: Readonly<Partial<Record<FloatTone, (layers: Layers, place: Place) =
   },
 }
 
+/** 蓄電: 体の輪郭のあたりに、短い稲妻が 2、3 本走る。数字（HP の棒の右の端）へも 1 本。顔は隠さない。 */
+function crackle({ near }: Layers, place: Place, spent: boolean) {
+  const body = bodyOf(place)
+  const half = place.bodyWidth * 0.46
+  const tall = Math.max(30, (place.ground - place.headY) * 0.42)
+  if (!spent) {
+    for (const [side, delay] of [[-1, 0], [1, 50]] as const) {
+      near.bolt({ x: body.x + side * half, y: body.y - tall * 0.5 }, { x: body.x + side * half * 0.62, y: body.y + tall }, { sway: 9, branches: 1, life: 190, delay })
+    }
+    near.sparks({ x: body.x, y: body.y + 10 }, { tone: 'teal', count: 6, speed: 150, gravity: 160, size: 2, life: 320, spreadX: half })
+    return
+  }
+  // 放電: 体から外へ、稲妻が抜ける。
+  for (const side of [-1, 1]) near.bolt({ x: body.x + side * half * 0.4, y: body.y }, { x: body.x + side * (half + 40), y: body.y - tall * 0.4 }, { sway: 10, branches: 2, life: 210 })
+}
+
+/** 落雷: 空から足元まで、1 本の太い稲妻。画面は揺らさない。まわりが明るくなるのは、閃光の設定が「あり」の時だけ（world.flash の中で決まる）。 */
+function thunderbolt({ near, behind }: Layers, place: Place) {
+  const feet = feetOf(place)
+  const top = { x: place.bodyX + (place.bodyX % 2 ? 26 : -26), y: 40 }
+  near.bolt(top, feet, { thick: 3, sway: 20, branches: 3, life: 300 })
+  behind.ring(feet, { tone: 'teal', from: 14, radius: Math.max(80, place.bodyWidth * 0.8), life: 360 })
+  near.sparks(feet, { tone: 'teal', count: 14, angle: -Math.PI / 2, spread: 2.2, speed: 280, gravity: 520, size: 3, life: 480 })
+  world.flash(bodyOf(place), GLOW.teal, { power: 1.1, life: 380, r: 200 })
+}
+
 /** 位相が替わった瞬間。静 = 水面の輪が足元へ縮み、まわりの滴が体へ集まる。動 = 炎が噴き上がり、輪が外へ広がる。この後は、足元の気配（fx/Aura）が残る。 */
 function shiftPhase(fx: PixelFx, place: Place, phase: Extract<Change, { kind: 'phase' }>['phase']) {
   const feet = feetOf(place)
@@ -304,9 +330,16 @@ export function createStageFx({ layers: getLayers, placeOf, motion, shake, theme
         // 毒・炎上が付いた時は、弱体の印ではなく、それが分かる絵にする。
         const named = float.tone === 'debuff' && (float.statusId === 'burn' || float.statusId === 'poison') ? float.statusId : float.tone
         TONES[named]?.(layers, place)
-        if (float.tone === 'damage') {
+        if (float.tone === 'charge') crackle(layers, place, float.text.startsWith('−'))
+        if (float.tone === 'damage' && !beat.thunder) {
           fx.hit(bodyOf(place), { tone: 'ruby', size: 58 })
           fx.sparks(bodyOf(place), { tone: 'ruby', count: 10, speed: 240 })
+        }
+      }
+      if (beat.thunder) {
+        for (const hit of beat.hits) {
+          const place = placeOf(hit.actorId)
+          if (place) thunderbolt(layers, place)
         }
       }
       for (const change of beat.changes) {

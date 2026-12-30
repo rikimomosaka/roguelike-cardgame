@@ -4,6 +4,8 @@ import type { ReactNode } from 'react'
 import { statusIcon } from '../presentation/assets'
 import { readStatRef, useCardStats, type CardStatValues } from './CardStatRefs'
 import { REAGENT_TOKEN, REAGENT_WORD } from './reagents'
+import { useCardConditions } from './cardConditions'
+import { lineLooks, shortText, type LineLook } from './cardLines'
 import './CardDesc.css'
 
 // Why: キーワード ID → 日本語表示名 + 説明文。Core 側 CardKeywords 辞書と同期。
@@ -406,6 +408,8 @@ export function CardDesc({
   const normalized = text.replace(/\\n/g, '\n')
   const lines = normalized.split('\n')
   const stats = useCardStats()
+  const conditions = useCardConditions()
+  const looks = lineLooks(lines, conditions)
   if (!compress) {
     // 圧縮ロジックを skip。CSS の white-space: pre-wrap で自然折返し。
     return (
@@ -413,9 +417,11 @@ export function CardDesc({
         {lines.map((line, lineIdx) => (
           <span
             key={lineIdx}
-            className={`card-desc-line-plain${isUsageLimitReachedLine(line) ? ' card-desc-line--usage-limit-reached' : ''}`}
+            className={`card-desc-line-plain${lineClass(looks[lineIdx])}`}
           >
+            {looks[lineIdx].tone === 'lit' || looks[lineIdx].tone === 'dim' ? <i className="card-desc-bolt" aria-hidden="true" /> : null}
             {renderLine(line, cardNames, unitNames, disabledKeywords, renderTerm, true, renderCardRef, stats, renderItemTerm)}
+            {looks[lineIdx].short > 0 ? <span className="card-desc-short">（{shortText(looks[lineIdx].short)}）</span> : null}
             {lineIdx < lines.length - 1 ? '\n' : null}
           </span>
         ))}
@@ -432,6 +438,7 @@ export function CardDesc({
         <CardDescLine
           key={lineIdx}
           line={line}
+          tone={looks[lineIdx].tone}
           cardNames={cardNames}
           unitNames={unitNames}
           disabledKeywords={disabledKeywords}
@@ -465,12 +472,14 @@ function contentKey(value: object): string {
  */
 function CardDescLine({
   line,
+  tone,
   cardNames,
   unitNames,
   disabledKeywords,
   renderTerm,
 }: {
   line: string
+  tone: LineLook['tone']
   cardNames: Record<string, string>
   unitNames: Record<string, string>
   disabledKeywords: readonly string[]
@@ -551,24 +560,24 @@ function CardDescLine({
     }
     return undefined
     // 表示文、catalog 解決名、無効化表示のいずれが変わっても再計算する。
-  }, [line, namesKey, unitsKey, disabledKey, statsKey])
+  }, [line, tone, namesKey, unitsKey, disabledKey, statsKey])
 
   return (
     <span
       ref={wrapperRef}
-      className={`card-desc-line${isUsageLimitReachedLine(line) ? ' card-desc-line--usage-limit-reached' : ''}`}
+      className={`card-desc-line${lineClass({ tone })}`}
     >
       <span ref={innerRef} className="card-desc-line-inner">
+        {tone === 'lit' || tone === 'dim' ? <i className="card-desc-bolt" aria-hidden="true" /> : null}
         {renderLine(line, cardNames, unitNames, disabledKeywords, renderTerm, false, undefined, stats)}
       </span>
     </span>
   )
 }
 
-function isUsageLimitReachedLine(line: string): boolean {
-  const match = line.match(/^ターン中\d+度だけ使用可能\((\d+)\/(\d+)\)。$/)
-  return match !== null && match[1] === match[2]
-}
+/** 行の見え方（使い切った制限・満たしていない条件・放電の足りる／足りない）のクラス名。 */
+const lineClass = ({ tone }: Pick<LineLook, 'tone'>): string =>
+  tone === null ? '' : ` card-desc-line--${tone === 'reached' ? 'usage-limit-reached' : tone}`
 
 function renderLine(
   line: string,
@@ -671,7 +680,8 @@ function renderMarker(
           ].filter(Boolean).join(' ')}
           data-keyword={value}
         >
-          <span className="card-desc-keyword__label">{jp}{count !== null ? <span className="card-desc-num">{count}</span> : null}</span>
+          {/* 刻印の蓄電は、足した数ではなく「蓄電」「蓄電×2」と書く（元の蓄電とは別に働く）。 */}
+          <span className="card-desc-keyword__label">{jp}{count === null || (value === 'accumulate' && count <= 1) ? null : <span className="card-desc-num">{value === 'accumulate' ? `×${count}` : count}</span>}</span>
           {disabled ? <span className="card-desc-keyword__disabled"> (無効)</span> : null}
         </span>
       )

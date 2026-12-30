@@ -9,7 +9,7 @@ import { resolveFeedbackStatusId } from '../../screens/battleScreen/statusFeedba
 
 // ---------------------------------------------------------------- 形
 
-export type CauseKind = 'card' | 'relic' | 'power' | 'potion' | 'status' | 'skill' | 'trait'
+export type CauseKind = 'card' | 'relic' | 'power' | 'potion' | 'status' | 'skill' | 'trait' | 'field'
 /** 出来事の元になった物。 */
 export type Cause = {
   kind: CauseKind
@@ -21,7 +21,7 @@ export type Cause = {
   actorId: string | null
 }
 
-export type Way = 'attack' | 'reflect' | 'poison' | 'burn' | 'self'
+export type Way = 'attack' | 'reflect' | 'poison' | 'burn' | 'self' | 'lightning'
 export type What =
   /** power = 攻撃した側の数、covered = 護衛が代わりに受けた数、guarded = 自分のブロックで防いだ数、dealt = その後に当たった数、lost = 実際に減った HP。 */
   | { kind: 'hit'; just?: boolean; preserved?:boolean; way: Way; power: number | null; covered: number; guarded: number; dealt: number; lost: number; down: boolean }
@@ -32,6 +32,12 @@ export type What =
   /** left = 変わった後の数。 */
   | { kind: 'gauge'; amount: number; left: number | null }
   | { kind: 'status'; id: string; amount: number }
+  /** 帯電が増えた。engraved = 刻印の蓄電（元の蓄電とは別の 1 行）、order = 何番目か（同じ行にまとめないための番号）。 */
+  | { kind: 'charge'; amount: number; engraved: boolean; field: boolean; order: number }
+  /** 放電で払った。short = 足りずに不発だった数（払っていない）。 */
+  | { kind: 'discharge'; amount: number; short: number }
+  /** 自分の札に蓄電を刻んだ枚数。 */
+  | { kind: 'engrave'; amount: number }
 
 /** 戦いの始まり・カードを使っている間・ターンの終わり・次のターンの始まり。 */
 export type Phase = 'start' | 'plan' | 'end' | 'next'
@@ -62,7 +68,7 @@ export type TurnRecord = {
 // ---------------------------------------------------------------- 由来を読む
 
 const CAUSE: Readonly<Record<string, CauseKind>> = {
-  CardEffect: 'card', PowerEffect: 'power', RelicEffect: 'relic', PotionEffect: 'potion', Status: 'status', CharacterSkill: 'skill', CharacterTrait: 'trait',
+  CardEffect: 'card', PowerEffect: 'power', RelicEffect: 'relic', PotionEffect: 'potion', Status: 'status', CharacterSkill: 'skill', CharacterTrait: 'trait', Field: 'field',
 }
 /** 書き付けが、効き目の名前そのものになっている回復。 */
 const HEALERS = new Set(['regeneration', 'revive'])
@@ -105,7 +111,7 @@ function whatOf(event: BattleEventDto, power: number | null, covered: number): W
     case 'DealDamage':
     case 'PoisonTick':
       return {
-        kind: 'hit', way: event.kind === 'PoisonTick' ? 'poison' : WAYS[event.note ?? ''] ?? 'attack', power, covered,
+        kind: 'hit', way: event.kind === 'PoisonTick' ? 'poison' : event.damageType === 'Lightning' ? 'lightning' : WAYS[event.note ?? ''] ?? 'attack', power, covered,
         ...guard, guarded: impact?absorbed:event.blockedAmount ?? 0, dealt: amount, lost: event.actualHpLoss ?? amount, down: false,
       }
     case 'CoverBlockSpent': return absorbed > 0 ? { kind: 'cover', amount:absorbed,...guard } : null
@@ -120,6 +126,12 @@ function whatOf(event: BattleEventDto, power: number | null, covered: number): W
       const id = resolveFeedbackStatusId(event.note?.split(';', 1)[0])
       return id && amount !== 0 ? { kind: 'status', id, amount } : null
     }
+    case 'ChargeGained': return amount > 0 ? { kind: 'charge', amount, engraved: /(?:^|;)engraved(?:;|$)/.test(event.note ?? ''), field: event.source?.kind === 'Field', order: event.order } : null
+    case 'ChargeSpent': {
+      const short = Number(/(?:^|;)short:(\d+)/.exec(event.note ?? '')?.[1] ?? 0)
+      return amount > 0 || short > 0 ? { kind: 'discharge', amount, short: amount > 0 ? 0 : short } : null
+    }
+    case 'ChargeEngraved': return amount > 0 ? { kind: 'engrave', amount } : null
     default: return null
   }
 }

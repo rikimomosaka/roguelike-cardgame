@@ -106,6 +106,8 @@ export type BattleSnapshot = {
   floats: readonly LiveFloat[]
   flights: readonly Flight[]
   arrivals: Readonly<Record<string, Arrival>>
+  /** 蓄電で、縁に稲妻が走っている札（個体の番号 → その回の番号。続けて 2 つ増えた時は、2 回走る）。 */
+  sparks: Readonly<Record<string, number>>
   /** もう手札にあるが、まだ見せていない札（効果で生まれた札。中央で見せてから、手札へ入れる）。 */
   held: ReadonlySet<string>
   /** 残光で、もう一度動いている人（その間、戦場が青く沈む）。 */
@@ -185,6 +187,10 @@ const RISE_MS = 200
 const LEAVE_MS = 300
 const BURN_MS = 460
 const FLOAT_MS = 1300
+/** 蓄電の札の縁に、稲妻が走っている長さ（battle.css の kv-spark と同じ）。 */
+const SPARK_MS = 420
+/** だれも蓄電していない時（同じ物を渡して、手札を描き直さない）。 */
+const NO_SPARKS: Readonly<Record<string, number>> = {}
 /** 体の動きの長さ（拍より長く、次の拍が始まっても続く）。 */
 const POSE_MS = { brandish: 460, cast: 640, guard: 640, tactical: 820, ultimate: 1200, act: 420, hurt: 340, hurtHeavy: 480, block: 260, arrive: 760 } as const
 /** 戦闘の始まりに、光のドットが集まり始めるまで（場面転換のブロックが引くのを待つ）と、次の 1 人までの間。 */
@@ -215,11 +221,11 @@ const RECEIVED_MS = 4200
 const RECEIVED_MAX = 3
 
 const EMPTY: BattleSnapshot = {
-  state: null, busy: false, playing: null, beat: null, cues: {}, action: null, floats: [], flights: [], arrivals: {}, held: NO_CARDS, echo: null, clone: null, step: null, traps: [],
+  state: null, busy: false, playing: null, beat: null, cues: {}, action: null, floats: [], flights: [], arrivals: {}, sparks: NO_SPARKS, held: NO_CARDS, echo: null, clone: null, step: null, traps: [],
   banner: null, notice: null, autoReserved: false, skipped: false, trouble: null, record: 'first', received: [], called: false,
 }
 /** 見せている途中の物が、何も無い（演出を省略した時）。 */
-const NOTHING = { beat: null, cues: {}, action: null, floats: [], flights: [], arrivals: {}, echo: null, clone: null, banner: null, received: [] } satisfies Partial<BattleSnapshot>
+const NOTHING = { beat: null, cues: {}, action: null, floats: [], flights: [], arrivals: {}, sparks: NO_SPARKS, echo: null, clone: null, banner: null, received: [] } satisfies Partial<BattleSnapshot>
 
 /** ターンの解決（か決着）を含む返事か。含む時は、手札なども拍の中で変えていく。 */
 export function isResolving(shown: BattleStateDto, response: BattleActionResponseDto): boolean {
@@ -662,6 +668,7 @@ export class BattleDirector {
     const live: LiveBeat = {
       ...beat, id: ++this.sequence, realMs: beat.ms * this.pace, realContactMs: beat.contactMs * this.pace, landed: beat.contactMs === 0,
     }
+    if (beat.sparks) this.spark(beat.sparks)
     this.followEcho(beat)
     if (beat.step) this.patch({ step: beat.step })
     if (beat.sprung) this.patch({ traps: this.snap.traps.map(trap => trap.id === beat.sprung ? { ...trap, sprung: true } : trap) })
@@ -709,6 +716,18 @@ export class BattleDirector {
     }
     await this.wait(beat.ms - beat.contactMs + (died.length > 0 ? 420 : 0))
     if (!this.snap.skipped) putAway?.()
+  }
+
+  /** 蓄電の札の縁に、短く稲妻を走らせる（動きの量は、CSS と Hand.tsx が見る）。 */
+  private spark(cardInstanceId: string) {
+    const key = ++this.sequence
+    this.patch({ sparks: { ...this.snap.sparks, [cardInstanceId]: key } })
+    this.later(SPARK_MS, () => {
+      if (this.snap.sparks[cardInstanceId] !== key) return
+      const rest = { ...this.snap.sparks }
+      delete rest[cardInstanceId]
+      this.patch({ sparks: Object.keys(rest).length > 0 ? rest : NO_SPARKS })
+    })
   }
 
   /** 中央に札を出す拍（再実行・伏策・生まれた札）と、品を投げる拍。返すのは、拍の終わりに片付ける処理。 */

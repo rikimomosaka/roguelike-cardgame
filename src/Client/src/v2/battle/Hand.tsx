@@ -7,6 +7,7 @@
 // 触った時の音（触れる・持ち上げる・戻す・めくる）は、いつ何を鳴らすかを audio/cardFeel.ts が決める。使った時の音は director.ts。
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
 import type { BattleCardInstanceDto } from '../../api/types'
+import { CardConditionProvider } from '../../components/cardConditions'
 import { useCardCatalog } from '../../hooks/useCardCatalog'
 import type { HandCardDemo } from '../../screens/BattleScreen'
 import { toHandCardDemo } from '../../screens/battleScreen/dtoAdapter'
@@ -30,6 +31,10 @@ type Props = {
   /** いる間は、手札の端に席を 1 つ空ける。 */
   guest: HandGuest | null
   energy: number
+  /** 持ち主の今の帯電（帯電の仕組みが無い時は null。放電の行の明るさに使う）。 */
+  charge?: number | null
+  /** 蓄電で、縁に稲妻が走っている札（director.ts）。 */
+  sparks?: Readonly<Record<string, number>>
   stage: Size
   arrivals: Readonly<Record<string, Arrival>>
   /** 自分の番ではない間は、読めるが使えない。 */
@@ -45,6 +50,7 @@ type Drag = { id: string; at: Point; targetId: string | null; dock: DockSide | n
 
 const DRAG_SCALE = 1.16
 const nothing = () => {}
+const NO_SPARKS: Readonly<Record<string, number>> = {}
 /** 立てた札の頭（狙いの光の玉が出る所）。 */
 const headOf = (pose: Pose): Point => ({ x: pose.x, y: pose.y - CARD.height * pose.s / 2 + 8 })
 
@@ -60,19 +66,22 @@ type SlotProps = {
   dragging: boolean
   locked: boolean
   arrival: Arrival | undefined
+  charge: number | null
+  /** 蓄電 1 回ごとに変わる番号（縁の稲妻を、その度に最初から走らせる）。 */
+  spark: number | undefined
   onEnter: (id: string) => void
   onLeave: (id: string) => void
   onPress: (event: ReactPointerEvent, id: string) => void
   onClick: (id: string) => void
 }
 
-const Slot = memo(function Slot({ id, demo, rest, pose, order, raised, dragging, locked, arrival, onEnter, onLeave, onPress, onClick }: SlotProps) {
+const Slot = memo(function Slot({ id, demo, rest, pose, order, raised, dragging, locked, arrival, charge, spark, onEnter, onLeave, onPress, onClick }: SlotProps) {
   // 山から来た時の動きは、手札に加わった時の 1 度だけ。
   const [born] = useState(arrival)
   const face = useMemo(() => (
     // 押した時の動作は外側で受ける（Card には「押せる」ことだけを伝える）。
-    <BattleCard demo={demo} onClick={nothing} detailsDisabled />
-  ), [demo])
+    <CardConditionProvider view={{ charge, unmet: !!demo.unmetReason }}><BattleCard demo={demo} onClick={nothing} detailsDisabled /></CardConditionProvider>
+  ), [charge, demo])
   return (
     <div className="kv-hand__slot" data-card-id={demo.cardId} data-instance-id={id} data-raised={raised ? 'true' : undefined}
       data-dim={!demo.playable && !locked ? 'true' : undefined} data-dragging={dragging ? 'true' : undefined}
@@ -91,6 +100,7 @@ const Slot = memo(function Slot({ id, demo, rest, pose, order, raised, dragging,
           ...(born ? { '--kv-from': poseTransform(born.from), animationDelay: `${Math.round(born.delay)}ms` } : {}),
         } as CSSProperties}>
         {face}
+        {spark !== undefined && <i key={spark} className="kv-hand__spark" aria-hidden="true" />}
       </div>
     </div>
   )
@@ -98,7 +108,7 @@ const Slot = memo(function Slot({ id, demo, rest, pose, order, raised, dragging,
 
 // ---------------------------------------------------------------- 手札
 
-export function Hand({ cards, guest, energy, stage, arrivals, locked, onPlay, targetAt, onAim }: Props) {
+export function Hand({ cards, guest, energy, charge = null, sparks = NO_SPARKS, stage, arrivals, locked, onPlay, targetAt, onAim }: Props) {
   const { catalog } = useCardCatalog()
   const sound = useKvSound()
   /** 触った時の音の決まり（間引き・高さ）。 */
@@ -290,15 +300,15 @@ export function Hand({ cards, guest, energy, stage, arrivals, locked, onPlay, ta
         const pose = dragging ? (dragAttack ? hoverPose(rests[index], stage, true) : { ...drag.at, r: 0, s: DRAG_SCALE }) : up ? standPose(index) : spread[index]
         return (
           <Slot key={id} id={id} demo={demos[index]} rest={rests[index]} pose={pose} order={index} raised={up} dragging={dragging}
-            locked={locked} arrival={arrivals[id]} onEnter={enter} onLeave={leave} onPress={press} onClick={click} />
+            locked={locked} arrival={arrivals[id]} charge={charge} spark={sparks[id]} onEnter={enter} onLeave={leave} onPress={press} onClick={click} />
         )
       })}
       {guest && <span className="kv-hand__seat" data-on={guest === 'over' ? 'true' : undefined} style={{ transform: poseTransform(rests[cards.length]) }} aria-hidden="true" />}
       {focusIndex >= 0 && !drag && (
-        <HandNote demo={demos[focusIndex]} pose={standPose(focusIndex)} stage={stage}
+        <HandNote demo={demos[focusIndex]} charge={charge} pose={standPose(focusIndex)} stage={stage}
           compare={touched ? { on: compared !== null, onToggle: () => setCompared(compared === null ? raised : null) } : null} />
       )}
-      {drag?.dock && dragIndex >= 0 && <HeldNote side={drag.dock} stage={stage} demo={demos[dragIndex]} />}
+      {drag?.dock && dragIndex >= 0 && <HeldNote side={drag.dock} stage={stage} demo={demos[dragIndex]} charge={charge} />}
       {drag && dragAttack && <AimLine from={headOf(hoverPose(rests[dragIndex], stage, true))} to={drag.at} locked={drag.targetId !== null} />}
     </div>
   )

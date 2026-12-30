@@ -24,6 +24,7 @@ import type {
 import type { CardRarity, CardType } from '../../components/Card'
 import { STATUS_DEFS } from '../../components/CardDesc'
 import { withConsumableKeyword } from '../../components/cardDisplay'
+import { withWait } from '../../components/cardLines'
 import { rarityCodeFromName, rarityCodeFromNumber } from '../../components/rarity'
 import type {
   BuffDemo,
@@ -299,7 +300,7 @@ export function toIntentDemos(intent: IntentDto): IntentDemo[] {
       .reduce<number>((sum, amount) => sum + (amount ?? 0), 0)
     const desc = `ターン終了時に${scopes
       .map(scope => `${scope.label}：${scope.hits} HIT、合計${scope.amount}ダメージ`)
-      .join('／')}。`
+      .join('／')}。${(intent.dischargeAmount ?? 0) > 0 ? `\n帯電を${intent.dischargeAmount}放電する（ダメージは、放電の分を含む合計）。` : ''}`
     list.push({
       kind: 'attack',
       icon: attackIcon,
@@ -314,6 +315,8 @@ export function toIntentDemos(intent: IntentDto): IntentDemo[] {
         randomHits: intent.attackRandomHits ?? undefined,
         allHits: intent.attackAllHits ?? undefined,
         total,
+        // 放電の分は、合計のダメージに入っている（画面では足さない）。
+        ...((intent.dischargeAmount ?? 0) > 0 ? { discharge: intent.dischargeAmount! } : {}),
       },
     })
   }
@@ -336,6 +339,10 @@ export function toIntentDemos(intent: IntentDto): IntentDemo[] {
   if (intent.hasDebuff) {
     list.push({ kind: 'buff', icon: intentIcon('debuff'),
                 name: '弱体化', desc: '次のターンにこちらを弱体化する。' })
+  }
+  if ((intent.engravedCards ?? 0) > 0) {
+    list.push({ kind: 'buff', icon: intentIcon('engrave_charge'), num: intent.engravedCards!,
+                name: '蓄電の刻印', desc: `自分のカード${intent.engravedCards}枚に、[K:accumulate]を刻印する。` })
   }
   if (intent.hasHeal) {
     list.push({ kind: 'heal', icon: intentIcon('heal'),
@@ -645,9 +652,13 @@ export function toHandCardDemo(
     && currentCost <= energy
     && !cardUsageLimitReached
     && !(card.cardPlayRestricted ?? false)
+    && !card.conditionUnmetReason
+    && !((card.turnsUntilUsable ?? 0) > 0)
   const unavailableReason = playable
     ? undefined
     : restrictionReasonText(card.cardPlayRestrictionReason)
+      ?? card.conditionUnmetReason
+      ?? ((card.turnsUntilUsable ?? 0) > 0 ? `あと${card.turnsUntilUsable}ターンで使用可能` : null)
       ?? (cardUsageLimitReached
         ? 'このターンの使用回数に到達'
         : currentCost === null
@@ -659,8 +670,10 @@ export function toHandCardDemo(
   //   するようになった。null (戦闘外 catalog 等) のときは catalog の static description
   //   にフォールバックする。adjustedDescription/adjustedUpgradedDescription は marker
   //   `[N:N|up]` `[N:N|down]` を含み得るので、CardDesc で赤/青に色分けされる。
-  const normal = card.adjustedDescription ?? def?.description ?? ''
-  const upgraded = card.adjustedUpgradedDescription ?? def?.upgradedDescription ?? null
+  // 「3ターンに1度だけ使用可能(0/1)。」は、待っている間「(あとNターン)」に直す。
+  const normal = withWait(card.adjustedDescription ?? def?.description ?? '', card.turnsUntilUsable)
+  const raised = card.adjustedUpgradedDescription ?? def?.upgradedDescription ?? null
+  const upgraded = raised && withWait(raised, card.turnsUntilUsable)
   const description = card.consumable ? withConsumableKeyword(normal) : normal
   const upgradedDescription = card.consumable && upgraded ? withConsumableKeyword(upgraded) : upgraded
   return {
@@ -681,7 +694,7 @@ export function toHandCardDemo(
     comboRingHighlighted: card.comboRingHighlighted ?? card.comboContinues ?? false,
     wildDisabled: card.wildDisabled ?? false,
     cardUsageLimitReached,
-    costUnavailable: cardUsageLimitReached || (card.cardPlayRestricted ?? false),
+    costUnavailable: cardUsageLimitReached || (card.cardPlayRestricted ?? false) || (card.turnsUntilUsable ?? 0) > 0,
     // 変更理由に関係なく上段=現在値、下段=コンボ参照用の元コスト。
     costOrig: currentCost !== originalCost ? originalCost : null,
     type: cardTypeFromString(def?.cardType),
@@ -692,6 +705,7 @@ export function toHandCardDemo(
     poolClass: card.poolClass ?? def?.poolClass ?? 'Universal',
     playable,
     unavailableReason,
+    unmetReason: card.conditionUnmetReason ?? null,
     desc: card.isUpgraded
       ? upgradedDescription ?? description
       : description,

@@ -149,7 +149,7 @@ export function comboView(state: BattleStateDto, owner?: CombatActorDto): ComboV
 /** 今の手で、まだ使えるカードが残っているか（無ければ、ターンを終えるボタンを目立たせる）。 */
 export function hasPlayableCard(state: BattleStateDto): boolean {
   return state.hand.some(card => card.currentCost !== null && card.currentCost <= state.energy
-    && !card.cardUsageLimitReached && !card.cardPlayRestricted)
+    && !card.cardUsageLimitReached && !card.cardPlayRestricted && !card.conditionUnmetReason && !((card.turnsUntilUsable ?? 0) > 0))
 }
 
 /** 戦いの始まりの一言。同じ相手が並ぶ時は数で、3 種類以上は「たち」でまとめる。 */

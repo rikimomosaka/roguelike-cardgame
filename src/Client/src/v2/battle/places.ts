@@ -84,6 +84,26 @@ export function lifeLook(place: Pick<Place, 'bodyWidth' | 'room' | 'tag'>, max: 
   return { full, raised: blocked && width / 2 - half < SHIELD_IN + SHIELD_GAP }
 }
 
+/** 帯電の札の幅（battle.css の .kv-charge: 稲妻 16px + 数 + 左右の余白）と、棒の右の端から外へ出す幅の上限・下限。 */
+const chargeWidth = (value: number) => 26 + String(value).length * 14
+const CHARGE_OUT = 20
+const CHARGE_OUT_LEAST = 5
+
+/** 帯電の札の置き方。out = 棒の右の端から外へ出す幅、raised = 棒の上（右の端）へ上げる、width = 札の幅。 */
+export type ChargeSpot = { out: number; raised: boolean; width: number }
+
+/**
+ * 帯電の札は、棒の右の端（左の端のブロックの盾と対）。隣の人の棒と、その左の端の盾に掛からない所までだけ外へ出す。
+ * 棒が短くて真ん中の数に掛かる時は、棒の上へ上げる（盾と同じ決まり）。
+ */
+export function chargeSpot(place: Pick<Place, 'bodyWidth' | 'room' | 'tag'>, max: number, value: number): ChargeSpot {
+  const width = lifeWidth(place)
+  const box = chargeWidth(value)
+  const out = Math.max(CHARGE_OUT_LEAST, Math.min(CHARGE_OUT, Math.round(place.room - width) - SHIELD_IN))
+  const half = (lifeLook(place, max, false).full ? fullText(max) : shortText(max)) / 2
+  return { out, raised: width / 2 - half < box - out + SHIELD_GAP, width: box }
+}
+
 /** 状態の印の幅と、詰めない時の間（battle.css の .kv-status: 32px・--kv-step）。 */
 const CHIP = 32
 const CHIP_STEP = 34

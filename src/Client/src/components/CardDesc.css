@@ -33,6 +33,24 @@
   color: var(--desc-red, #ff5d5d);
 }
 
+/* 満たしていない「条件」の行は赤。放電の行は、帯電が足りれば稲妻を点け、足りなければその行だけ暗くする（札全体は暗くしない）。 */
+.card-desc-line--unmet,
+.card-desc-line--unmet :is(.card-desc-keyword, .card-desc-num, .card-desc-status, .card-desc-var) {
+  color: var(--desc-red, #ff5d5d);
+}
+.card-desc-bolt {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.1em;
+  vertical-align: -0.12em;
+  background: url('/assets/icons/system/charge.png') center / contain no-repeat;
+  image-rendering: pixelated;
+}
+.card-desc-line--dim { opacity: 0.55; }
+.card-desc-line--dim .card-desc-bolt { filter: grayscale(1) brightness(0.8); }
+.card-desc-line--dim .card-desc-short { color: var(--desc-red, #ff8e94); }
+
 /* 太字の数字が日本語に密着しないよう、字詰めを妨げない範囲で余白を取る。 */
 .card-desc-num {
   color: var(--desc-amber, #ffd23f);

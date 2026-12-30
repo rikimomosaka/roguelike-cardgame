@@ -7,13 +7,15 @@ import type { FloatSpec, FloatTone } from './playback'
 export type FloatLook =
   | { kind: 'number'; value: string; tone: DigitTone; dot: number }
   | { kind: 'block'; value: string; tone: DigitTone; dot: number }
+  /** 帯電の増減（稲妻の印と数）。 */
+  | { kind: 'charge'; value: string; tone: DigitTone; dot: number }
   | { kind: 'plan'; value: string; tone: DigitTone; dot: number }
   /** アタックをブロックで全部防いだ時の、ドットの英字。just = ジャストガード（金の、ひと回り大きな字）。 */
   | { kind: 'guard'; value: string; tone: DigitTone; dot: number; just: boolean }
   | { kind: 'word'; text: string }
 
 const TONE: Readonly<Record<FloatTone, DigitTone>> = {
-  damage: 'white', poison: 'poison', burn: 'fire', block: 'crystal', guard: 'crystal', justGuard: 'gold', heal: 'leaf', buff: 'gold', debuff: 'violet', attack: 'ruby', fail: 'violet', trait: 'white',
+  damage: 'white', poison: 'poison', burn: 'fire', block: 'crystal', guard: 'crystal', justGuard: 'gold', heal: 'leaf', buff: 'gold', debuff: 'violet', attack: 'ruby', fail: 'violet', trait: 'white', charge: 'charge',
 }
 
 /** ダメージの大きさで変わる、1 ドットの大きさ（舞台の px）。 */
@@ -31,6 +33,7 @@ export function readFloat({ tone, text }: Pick<FloatSpec, 'tone' | 'text'>, hurt
   const plan = tone === 'attack' && /予約 ([+-]\d+)$/.exec(plain)
   if (plan) return { kind: 'plan', value: plan[1], tone: 'gold', dot: 2 }
   if (!/^[+-]?\d+$/.test(plain)) return { kind: 'word', text }
+  if (tone === 'charge') return { kind: 'charge', value: plain, tone: 'charge', dot: 3 }
   const amount = Math.abs(Number(plain))
   const loss = tone === 'damage' || tone === 'poison' || tone === 'burn'
   const color = tone === 'damage' ? (hurt ? 'ruby' : amount >= 18 ? 'gold' : 'white') : TONE[tone]
@@ -77,4 +80,4 @@ export function bodySpot(order: number, width: number): { x: number; y: number }
 
 /** 数の幅（舞台の px）。盾の印は、数に少し重ねて左に付く。 */
 export const lookWidth = (look: FloatLook): number =>
-  look.kind === 'word' || look.kind === 'guard' ? 0 : (look.value.length * (DIGIT_WIDTH - 1) + 1) * look.dot + (look.kind === 'block' ? 32 : 0)
+  look.kind === 'word' || look.kind === 'guard' ? 0 : (look.value.length * (DIGIT_WIDTH - 1) + 1) * look.dot + (look.kind === 'block' ? 32 : look.kind === 'charge' ? 18 : 0)
