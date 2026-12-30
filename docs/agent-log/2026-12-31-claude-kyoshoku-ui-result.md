@@ -47,7 +47,13 @@
 | `2f2a7c90` | 現行仕様書 |
 | この報告書のコミット | 報告書 |
 
-渡す物: `.artifacts/kyoshoku-ui-20261231.bundle` と `.artifacts/kyoshoku-ui-20261231.patch`（どちらも `bd3a2f98` からの差分）。
+渡す物: `.artifacts/kyoshoku-ui-20261231.patch`（`bd3a2f98` からの差分。絵も入っている）。
+
+**bundle は作れていない**（`git bundle create` が権限で止まった）。このブランチは本体と同じリポジトリにあるので、そのまま取り込める。bundle が要る時は、この作業ツリーの直下で次を流す。
+
+```bash
+git bundle create .artifacts/kyoshoku-ui-20261231.bundle bd3a2f98..kyoshoku-ui-claude-20261231
+```
 
 ## 3. 想定した DTO の契約（エンジン担当へ）
 
@@ -209,7 +215,7 @@
 
 ### 権限で止まった操作
 
-`sed -i`、`awk`、`git ls-tree`、`git check-ignore`、`git switch --detach`、`git mv`、`netstat`。成果に影響したのは、起点での E2E の比較と、`FoeSkillBoard.tsx` の名前の変更だけ。
+`sed -i`、`awk`、`git ls-tree`、`git check-ignore`、`git switch --detach`、`git mv`、`git bundle create`、`netstat`。成果に影響したのは、bundle（§2）・起点での E2E の比較・`FoeSkillBoard.tsx` の名前の変更の 3 つ。
 
 ## 9. 提案（作っていない物）
 
