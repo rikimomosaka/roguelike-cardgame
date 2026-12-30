@@ -23,7 +23,8 @@ export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
   // 表示名は「刻印」（2026-11-28 に エンハンス から改名）。ID は enhance のまま。
   enhance: {
     name: '刻印',
-    desc: '【 】内の効果をカードに付与する。刻印した効果は発動後に消滅する。',
+    // 2026-12-31: 「発動後に」から変更。蓄電は引いた時に働くので、引いただけでは消えない事が分かる文にした（動きは前から同じ）。
+    desc: '【 】内の効果をカードに付与する。刻印した効果は、そのカードを使用すると消滅する。',
   },
   // 登場時行動として使ったカードの説明の一行目に付く（サーバーが付ける）。
   opening: {
@@ -89,7 +90,45 @@ export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
     name: '召喚',
     desc: '指定されたユニットを味方として呼び出す。',
   },
+  // 2026-12-31〜（虚飾の廃都）。
+  condition: {
+    name: '条件',
+    desc: '満たしていない時、このカードは使用できない。条件そのものは何も消費しない。',
+  },
+  accumulate: {
+    name: '蓄電',
+    desc: 'このカードを引いた時、自身の[K:electricity]を+1する。',
+  },
+  discharge: {
+    name: '放電',
+    // X は放電の数（放電2 なら 2）。
+    desc: '自身の[K:electricity]が[N:X]以上なら、[N:X]減らして効果を実行する。足りない時は効果が起きず、[K:electricity]も減らない。',
+  },
+  // 帯電はバフでもデバフでもない数。状態（STATUS_DEFS）には入れない（状態の印の列・状態の一覧に出さない）。
+  electricity: {
+    name: '帯電',
+    desc: 'キャラクターに溜まる電気の数。バフでもデバフでもなく、それだけでは何も起きない。自然には減らず、ダウンすると0になる。',
+  },
+  purge: {
+    name: '全解除',
+    desc: 'バフ全解除はバフを、デバフ全解除はデバフを、1つではなく全て消滅させる。[K:electricity]・ブロック・位相には効かない。',
+  },
 }
+
+/** 場（戦闘の間ずっと続く、その場所の決まり）の名前と文。desc = 場の札に出す文、detail = 長押しなどで出す詳しい説明。 */
+// eslint-disable-next-line react-refresh/only-export-components
+export const FIELD_DEFS = {
+  thunderstorm: {
+    name: '雷雨',
+    desc: 'ターン開始時、全キャラに[K:electricity]+1。\nターン終了時、全キャラは自身の[K:electricity]の数だけ落雷ダメージを受ける。',
+    detail: '落雷を受けても[K:electricity]は減らない。[K:discharge]すると落雷が軽くなる。落雷はブロックで防げる。敵、味方の順に落ち、敵が全滅すると味方には落ちない。',
+  },
+  searchlight: {
+    name: 'サーチライト',
+    desc: '奇数ターンの開始時、現在HPが最も多い敵に[S:marked]+1。\n偶数ターンの開始時、現在HPが最も多い味方に[S:marked]+1。',
+    detail: '現在HPが同じなら、その全員に付く。召喚されたユニットも含む。',
+  },
+} as const satisfies Record<string, { name: string; desc: string; detail: string }>
 
 // Why: status ID → 日本語名 + 効果説明。tooltip 二段目で定義 popup 表示用。
 //   Core 側 (CardTextFormatter.JpStatusName / Server meta endpoint) と同期。
@@ -151,6 +190,9 @@ export const STATUS_DEFS: Record<string, { name: string; desc: string }> = {
   resonance: { name: '共鳴', desc: '自身に[S:resonance]以外のバフが付与された時、自身と全ての味方に再度そのバフを付与し、[S:resonance]が1減少する。' },
   disruption: { name: '攪乱', desc: '自身の全てのアタックをランダム攻撃に変更し、全ての行動がX％の確率で失敗する(Xは攪乱の数×10、最大50％)。ターン終了時に[S:disruption]が1減少する。' },
   sleep: { name: '休眠', desc: 'カード・戦技・奥義を使用できず、アタックを行わない。ダメージを受けた時に1撃につき[S:sleep]が1減少する。ターン終了時に[S:sleep]が1減少する。' },
+  // 2026-12-31〜（虚飾の廃都）。標的は 1 つにつき +10%（[N:X] は付いている数なので、割合は「数×10」と書く）。
+  marked: { name: '標的', desc: 'アタックで受けるダメージが、[S:marked]1つにつき10%増加する。増加したアタックを受けたターンの終了時に、[S:marked]が全て消滅する。' },
+  crack: { name: '亀裂', desc: '得るブロックが、[S:crack]1つにつき10%減少する。付与された時、今のブロックも同じ割合で減少する。最大5。ターン終了時に[S:crack]が1減少する。' },
 }
 
 // Why: relic / power カード共通の発火タイミング ID → 日本語表示。
@@ -230,7 +272,7 @@ function parseKeywordExtra(extra: string | undefined): { enhanced: boolean; coun
 
 /** キーワードの説明。X はその場の数（双究2 なら 2、数が無ければ 1）に置き換える。 */
 function keywordDesc(desc: string, count: number | null): string {
-  return desc.replace('[N:X]', `[N:${count ?? 1}]`)
+  return desc.replaceAll('[N:X]', `[N:${count ?? 1}]`)
 }
 
 // Pure parser used by Tooltip; it has no Fast Refresh state of its own.

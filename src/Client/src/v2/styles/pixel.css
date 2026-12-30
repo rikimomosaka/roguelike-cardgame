@@ -35,6 +35,10 @@ html[data-ui='v2'] {
   --kv-ruby: #ff5470;
   --kv-ruby-hi: #ff9aa8;
   --kv-leaf: #6ee7a2;
+  /* 帯電（稲妻と数字）の青緑。 */
+  --kv-charge: #2ee6c8;
+  --kv-charge-hi: #b4fff0;
+  --kv-charge-dark: #0f7d78;
 
   --kv-text: #f2f6ff;
   --kv-text-soft: #c0cbf2;
@@ -613,6 +617,15 @@ html[data-flash='off'] .kv-cry[data-luck='3'] > b { animation: kv-cry 420ms step
   font-size: var(--kv-fs-xs);
   color: var(--kv-text-soft);
   white-space: nowrap;
+}
+
+/* 稲妻（帯電の印）。絵は 16px のドット（tools/art-pipeline/kyoshoku-icons.mjs）。 */
+.kv-bolt {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: url('/assets/icons/system/charge.png') center / 16px 16px no-repeat;
+  image-rendering: pixelated;
 }
 
 /* カードを入れる枠。カードの大きさは Card.css のまま、ここで拡大縮小する。 */

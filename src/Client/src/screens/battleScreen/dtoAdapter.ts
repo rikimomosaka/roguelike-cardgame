@@ -579,6 +579,12 @@ function statusMeta(id: string, amount: number): {
     case 'sleep':
       return { kind: 'debuff', icon: statusIcon('sleep'), name: '休眠',
                desc: STATUS_DEFS.sleep.desc }
+    case 'marked':
+      return { kind: 'debuff', icon: statusIcon('marked'), name: '標的',
+               desc: STATUS_DEFS.marked.desc }
+    case 'crack':
+      return { kind: 'debuff', icon: statusIcon('crack'), name: '亀裂',
+               desc: STATUS_DEFS.crack.desc }
     default:
       return { kind: 'buff', icon: statusIcon('status_unknown'), name: id, desc: '' }
   }

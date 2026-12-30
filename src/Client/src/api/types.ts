@@ -127,6 +127,8 @@ export type PlaceholderEnemyInstanceDto = {
 
 export type BattlePlaceholderStateDto = {
   encounterId: string
+  /** 戦いの区分。背景と、ルージュの広告の出し分けに使う。省略した時は、マスの種類と敵から決める（presentation/kyoshokuScene.ts）。 */
+  encounterTier?: EnemyTier | null
   enemies: PlaceholderEnemyInstanceDto[]
   outcome: BattleOutcome
 }
@@ -200,6 +202,8 @@ export type RunStateDto = {
   schemaVersion: number
   currentAct: number
   firstAct?: { id: string; name: string }
+  /** 今の層の景色の ID（'neon-ruins' = 虚飾の廃都。presentation/kyoshokuFoes.ts の KYOSHOKU_PATTERN）。無ければ、今までどおり層の番号と firstAct で決める。 */
+  sceneryId?: string | null
   currentNodeId: number
   visitedNodeIds: number[]
   unknownResolutions: Record<number, TileKind>
@@ -298,6 +302,8 @@ export type MapNodeDto = {
   column: number
   kind: TileKind
   outgoingNodeIds: number[]
+  /** そのマスの戦いの場（BattleFieldDto の id と同じ値）。入る前に分かる時だけ。無ければ、地図に何も出さない。 */
+  fieldId?: string | null
 }
 
 export type MapDto = {
@@ -421,6 +427,16 @@ export type BattleEventKind =
   | 'ComboReset'
   /** 代償で手札を 1 枚除外した（cardId = 除外したカード、note = curse ならカースから）。 */
   | 'SacrificePaid'
+  // 虚飾の廃都（2026-12-31〜。古いサーバーは送らない）。
+  /**
+   * 帯電が増えた。targetInstanceId = 増えた本人、amount = 増えた数（蓄電 1 つにつき 1 件。まとめない）。
+   * source.kind = CardEffect（蓄電。cardId = 引いたカードの定義 ID、source.instanceId = その個体）／ Field（場）。note = engraved なら刻印の蓄電。
+   */
+  | 'ChargeGained'
+  /** 放電で帯電を払った（targetInstanceId = 払った本人、amount = 払った数）。足りずに不発の時は amount = 0、note = short:<足りない数>（画面には出さず、記録にだけ残す）。 */
+  | 'ChargeSpent'
+  /** 自分の札に蓄電を刻んだ（casterInstanceId = 刻んだ本人、amount = 刻んだ枚数、note = drawPile / discardPile）。 */
+  | 'ChargeEngraved'
 
 export type IntentDto = {
   /** 通常攻撃 (single) の予定ダメージ。 */
@@ -442,6 +458,10 @@ export type IntentDto = {
   hasBuff: boolean
   hasDebuff: boolean
   hasHeal: boolean
+  /** このターンに放電で払う帯電の合計（0・省略 = 放電しない）。攻撃の予定ダメージは、放電の分を含めた合計で送る。 */
+  dischargeAmount?: number | null
+  /** このターンに、自分の札へ蓄電を刻む枚数（0・省略 = 刻まない）。 */
+  engravedCards?: number | null
 }
 
 export type CombatActorDto = {
@@ -469,6 +489,12 @@ export type CombatActorDto = {
   statuses: Record<string, number>
   /** Status ids in acquisition order; newly gained statuses are appended. */
   statusOrder?: string[] | null
+  /** 帯電（0 以上）。状態ではないので statuses には入れない。省略 = 帯電の仕組みの無いサーバー（何も出さない）。 */
+  charge?: number | null
+  /** ターンの終わりの落雷で減る HP の見込み（敵のアタックとブロックの後）。省略した時は、画面が今見えている数から出す（v2/battle/charge.ts）。 */
+  lightningHpLoss?: number | null
+  /** 本人の山札・捨札・手札にある、蓄電を刻んだ枚数（行動確認に出す）。 */
+  engravedCharge?: { drawPile: number; hand: number; discardPile: number } | null
   /** 位相（none = なし、calm = 静、motion = 動）。旧サーバーでは省略。 */
   phase?: 'none' | 'calm' | 'motion'
   /** 基礎攻撃力・基礎守備力（攻勢・守勢は含まない）。旧サーバーでは省略。 */
@@ -508,6 +534,10 @@ export type EnemySkillDto = {
   ready: boolean | null
   nextTurn: number | null
   turnsRemaining: number | null
+  /** 条件：〇〇。を満たさない時の理由（「エナジーがあと1足りない」）。満たしている・条件が無い時は null か省略。 */
+  unmetReason?: string | null
+  /** 封印などで、今は使えない。 */
+  sealed?: boolean | null
 }
 
 export type EnemySkillEffectDto = {
@@ -572,6 +602,10 @@ export type BattleCardInstanceDto = {
   /** Core判定: 状態変化によって現在このカードを使用できない。 */
   cardPlayRestricted?: boolean
   cardPlayRestrictionReason?: string | null
+  /** 「条件：〇〇。」を満たさない時の理由（「エナジーがあと1足りない」）。満たしている・条件が無い時は null か省略。この時は cardPlayRestricted も true の想定。 */
+  conditionUnmetReason?: string | null
+  /** 「nターンに1度だけ使用可能」の、次に使えるまでのターン数。0・省略 = 待たなくてよい。 */
+  turnsUntilUsable?: number | null
   /** Ordered Core-authored explanation of every active cost influence. */
   costChanges?: CardCostChangeDto[] | null
   /** True only while this card is armed and waiting in the normal Exhaust pile. */
@@ -689,6 +723,8 @@ export type PendingCardPlayDto = {
 }
 
 export type BattleStateDto = {
+  /** 戦いの場（雷雨・サーチライト）。場が無い戦い・古いサーバーは null か省略。 */
+  field?: BattleFieldDto | null
   /**
    * 画面だけが付ける印（サーバーは送らない）: パーティの戦闘で、直下の手札などを誰の内容に写したか。
    * 付いていれば、その参加者を「操作中のキャラ」として扱う。
@@ -740,6 +776,18 @@ export type BattleStateDto = {
   playHistoryThisTurn?: FinisherRecordCardDto[]
   /** 戦闘の判断支援（このターンに受けるアタック・倒せる敵の見立て）。古いサーバーでは無い（画面は、敵の頭上の予告の合計で代わりにする）。 */
   outlook?: BattleOutlookDto | null
+}
+
+/**
+ * 戦いの場。id = 'thunderstorm'（雷雨）／ 'searchlight'（サーチライト）。画面の名前と文は id から出す（components/CardDesc.tsx の FIELD_DEFS）。
+ * 知らない id の時だけ、name と description をそのまま出す。
+ */
+export type BattleFieldDto = {
+  id: string
+  name?: string | null
+  description?: string | null
+  /** サーチライト: 次に標的が付く相手（現在HPが最多。同率は全員）。省略した時は、画面が今見えている HP から出す（v2/battle/battleField.ts）。 */
+  nextTargetInstanceIds?: string[] | null
 }
 
 /** 戦闘の判断支援の値（Core が、本番の解決と同じ計算で求める。画面では計算しない。読むのは v2/battle/outlook.ts）。 */
@@ -1047,6 +1095,8 @@ export type EnemyCatalogEntryDto = {
   patterns?: string[]
   /** この敵が出る遭遇（編成）の ID。結果の画面で、倒れた遭遇から相手の名前を引く（2026-12-30〜）。 */
   encounters?: string[]
+  /** 帯電を使う敵（図鑑に稲妻の印を付ける）。届かない間は、画面の対応表（presentation/kyoshokuFoes.ts）で決める。 */
+  usesCharge?: boolean
   /** ポジション（通常の弱・通常の強・強敵・ボス）。 */
   tier?: EnemyTier
   /** 図鑑用のキャラクター説明。 */

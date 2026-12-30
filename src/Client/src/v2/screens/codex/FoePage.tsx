@@ -7,6 +7,7 @@ import { CardArtOwnerProvider } from '../../../components/CardArtOwner'
 import { useCardCatalog } from '../../../hooks/useCardCatalog'
 import { useEnemyCatalog } from '../../../hooks/useEnemyCatalog'
 import { actorMetrics, actorSheet } from '../../../presentation/assets'
+import { usesCharge, withKyoshokuFoes, withKyoshokuIds } from '../../../presentation/kyoshokuFoes'
 import { foeSkillsOf } from '../../battle/foeSkills'
 import { Ability } from '../../ui/Ability'
 import { CardFace } from '../../ui/CardFace'
@@ -34,9 +35,11 @@ const SKILL_SLOTS = [{ id: 'tactical', kind: '戦技' }, { id: 'ultimate', kind:
 const tierName = (tier: EnemyTier | null) => (tier ? TIER_NAME[tier] : UNKNOWN_TIER)
 
 export function FoePage({ bestiary }: { bestiary: BestiaryDto }) {
-  const { catalog } = useEnemyCatalog()
+  const { catalog: listed } = useEnemyCatalog()
+  // 虚飾の廃都の 22 体は、サーバーのカタログに載るまで、仮の項目で並べる（開発サーバーだけ。presentation/kyoshokuFoes.ts）。
+  const catalog = useMemo(() => withKyoshokuFoes(listed), [listed])
   const { catalog: cards, names } = useCardCatalog()
-  const whole = useMemo(() => foeShelves(bestiary.allKnownEnemyIds, bestiary.encounteredEnemyIds, catalog), [bestiary, catalog])
+  const whole = useMemo(() => foeShelves(withKyoshokuIds(bestiary.allKnownEnemyIds), bestiary.encounteredEnemyIds, catalog), [bestiary, catalog])
   const [picked, setPicked] = useState<string | null>(null)
   const [find, setFind] = useState(NO_FIND)
   const [layer, setLayer] = useState<FoeLayer | null>(null)
@@ -99,6 +102,7 @@ export function FoePage({ bestiary }: { bestiary: BestiaryDto }) {
               <h2 className="kv-select__name">{enemy.name}</h2>
               <span className="kv-select__class">{layerNames(selected?.layers ?? [])}</span>
               {enemy.tier && <span className="kv-chip" data-tier={enemy.tier}>{TIER_NAME[enemy.tier]}</span>}
+              {usesCharge(enemy) && <span className="kv-chip kv-foe__charge" role="img" aria-label="帯電を使う" title="帯電を使う"><i className="kv-bolt" aria-hidden="true" />帯電</span>}
             </header>
             <p className="kv-select__desc">{enemy.description?.trim() || '説明はまだありません。'}</p>
             <StatLine hp={enemy.hp} attack={enemy.attack} defense={enemy.defense} energy={enemy.energyPerTurn} draw={enemy.drawPerTurn} />

@@ -122,6 +122,8 @@
 .kv-foe { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: 10px; }
 .kv-chip[data-tier='Elite'] { color: var(--kv-gold); box-shadow: 0 0 0 2px #a8621d; }
 .kv-chip[data-tier='Boss'] { color: var(--kv-ruby-hi); box-shadow: 0 0 0 2px #981a48; }
+/* 帯電を使う敵の印（稲妻）。 */
+.kv-foe__charge { gap: 5px; color: var(--kv-charge-hi); box-shadow: 0 0 0 2px var(--kv-charge-dark); }
 .kv-foe__acts { min-height: 0; margin-left: -8px; padding: 0 4px 4px 8px; }
 /* 行動デッキの上の 3 つの枠（登場時行動・戦技・奥義。2026-12-29〜）: どの相手でも、この順で必ず出る。設定が無い枠には「なし」と書く。
    枠の作りは、ユニットの頁の特性・戦技・奥義と同じ（.kv-ability）。登場時行動は横いっぱい、戦技と奥義は、その下に左右に並ぶ（高さは、高い方にそろう）。 */
