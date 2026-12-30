@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 
 // Node 25 以降は、Node 自身の Web Storage（localStorage）が最初から有効になっている。
@@ -16,5 +16,8 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
     css: false,
+    // Playwright の結果置き場（test-results）に残った確認用のテストを、ふつうの vitest が拾わないようにする
+    // （2026-12-30〜。残っていた 1 本のせいで、全件が毎回 1 件失敗になっていた）。
+    exclude: [...configDefaults.exclude, 'test-results/**'],
   },
 })

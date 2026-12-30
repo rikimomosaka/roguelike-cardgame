@@ -1,14 +1,21 @@
 # push と pull request のたびに、手元で流しているのと同じ確認を自動で行う。
 #   - server: Core / Server のビルドと xUnit（dotnet test）
 #   - client: 型チェック・lint・vitest・本番ビルド
-#   - e2e: Playwright / Chrome。tools/e2e-core.txt の 8 件は必須、残りは試験運用
+#   - e2e-core: Playwright / Chrome。tools/e2e-core.txt の 8 件（必須。上限 15 分）
+#   - e2e-trial: 残りの E2E（試験運用。落ちても・時間切れでも全体は失敗にしない。上限 45 分・再試行 0）
+# 必須と試験運用を別のジョブに分けてある（2026-12-30〜）。赤 = server・client・e2e-core のどれかが落ちた、と読める。
 # 開発環境に合わせて Windows で動かす（パスの区切りや大文字小文字の扱いを手元と同じにするため）。
 name: CI
 
 on:
   push:
     branches: [master]
+    # 作業の記録（docs/agent-log）だけのコミットでは流さない（統合の直後に、同じプログラムを 2 回流さないため）。
+    paths-ignore:
+      - 'docs/agent-log/**'
   pull_request:
+    paths-ignore:
+      - 'docs/agent-log/**'
 
 # 同じブランチに続けて push した時は、古い方の実行を止める。
 concurrency:
@@ -58,10 +65,10 @@ jobs:
       - name: Build
         run: npm run build
 
-  e2e:
-    name: E2E (Playwright / Chrome)
+  e2e-core:
+    name: E2E core (required 8)
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: src/Client
@@ -76,27 +83,51 @@ jobs:
           cache: npm
           cache-dependency-path: src/Client/package-lock.json
       - name: Install
-        id: install
         run: npm ci
       - name: E2E core (required)
-        id: core
         working-directory: .
         run: .\tools\e2e-core.cmd
-      - name: E2E remaining (experimental)
-        id: trial
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        continue-on-error: true
-        run: npx playwright test --test-list-invert ../../tools/e2e-core.txt
       - name: Upload failure traces
-        if: ${{ !cancelled() && (steps.core.outcome == 'failure' || steps.trial.outcome == 'failure') }}
+        if: ${{ failure() }}
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-test-results
+          name: e2e-core-test-results
           # .artifacts 以下からはログと画像・トレースだけを選び、.e2e-data は含めない。
           include-hidden-files: true
           path: |
             .artifacts/e2e-core/*/playwright.log
             .artifacts/e2e-core/*/test-results/**
             docs/agent-log/*-e2e-core-result.md
-            src/Client/test-results
+          retention-days: 7
+
+  e2e-trial:
+    name: E2E trial (experimental, may fail)
+    runs-on: windows-latest
+    # 試験運用: このジョブが落ちても・時間切れになっても、全体は失敗にしない。
+    continue-on-error: true
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: src/Client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: src/Client/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: E2E remaining (experimental)
+        # 必須の 8 件を除いた残り。再試行はしない（前から落ちるテストの再試行で時間を使い切らないため）。
+        run: npx playwright test --retries=0 --test-list-invert ../../tools/e2e-core.txt
+      - name: Upload failure traces
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-trial-test-results
+          path: src/Client/test-results
           retention-days: 7
