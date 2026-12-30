@@ -64,8 +64,8 @@
           {
             "action": "block",
             "amount": 4,
-            "scope": "self",
-            "side": "enemy"
+            "scope": "single",
+            "side": "ally"
           },
           {
             "action": "discard",
@@ -85,8 +85,8 @@
           {
             "action": "block",
             "amount": 5,
-            "scope": "self",
-            "side": "enemy"
+            "scope": "single",
+            "side": "ally"
           },
           {
             "action": "discard",

@@ -1,6 +1,6 @@
 # カードの数値査定（基準とのずれ）
 
-> 生成: 2026-12-28（`node tools/card-value-audit.mjs > docs/card-value-audit.md`）
+> 生成: 2026-12-30（`node tools/card-value-audit.mjs > docs/card-value-audit.md`）
 > 基準: [current-card-value-baseline.md](current-card-value-baseline.md)。開発用の上書きを合成した「今ゲームで使われている版」で査定。
 
 ## 見方
@@ -50,7 +50,7 @@
 | 静水の構え <br><small>striker_phase_calm_form</small> | 報酬・コモン | スキル | 1 | ブロック5、位相を静に | 6.8 / 7 | -2% |  | ×1.51 |
 | 研ぎ澄まし <br><small>striker_phase_honing</small> | 報酬・コモン | スキル | 1 | 捨札のアタック2枚に双究を刻印 | 6 / 7 | -14% △ |  | ×0.00※ |
 | 奔流の構え <br><small>striker_phase_motion_form</small> | 報酬・コモン | スキル | 1 | 1枚引く、位相を動に | 5 / 7 | -29% ▲ |  | ×2.40 |
-| 鎮めの一喝 <br><small>striker_phase_quelling_shout</small> | 報酬・コモン | スキル | 1 | 萎縮1、ブロック4 | 6.7 / 7 | -5% |  | ×1.33 |
+| 鎮めの一喝 <br><small>striker_phase_quelling_shout</small> | 報酬・コモン | スキル | 1 | 萎縮1、味方単体にブロック4 | 6.7 / 7 | -5% |  | ×1.33 |
 | 返し刃 <br><small>striker_phase_return_edge</small> | 報酬・コモン | アタック | 1 | 単体6、位相を反転 | 6 / 7 | -14% △ |  | ×1.50 |
 | 烈紅閃 <br><small>striker_sera_ext_afterglow_flash</small> | 報酬・コモン | アタック | 1 | 単体5、乗勢3: 単体4 | 7 / 7 | +0% |  | ×1.26 |
 | 残像の型 <br><small>striker_sera_ext_afterimage_form</small> | 報酬・コモン | スキル | 1 | ブロック3、乗勢3: 自身に残光1 | 7.5 / 7 | +7% |  | ×1.31 |
@@ -61,7 +61,7 @@
 | 怨念の鎖 <br><small>striker_cain_grudge_chains</small> | 報酬・レア（striker_cain専用） | スキル | 1 | カース「断絶」2枚を手札へ、喪失 | 1 / 8.8 | -89% ▲ |  | ×8.00 |
 | 連座 <br><small>striker_cain_joint_guilt</small> | 報酬・レア（striker_cain専用） | アタック | 1 | 単体6×2、代償1 | 11.3 / 8.8 | +30% ▲ |  | ×1.39 |
 | 静動の理 <br><small>striker_phase_principle</small> | 報酬・レア | スキル | 1 | ブロック4、位相を反転、手札のアタック1枚に双究を刻印 | 7.7 / 8.8 | -12% △ |  | ×1.91 |
-| 残心 <br><small>striker_rare_composure</small> | 報酬・レア（default専用） | アタック | 1 | 単体2×3、ブロック2 | 9.4 / 8.8 | +7% |  | ×1.25 |
+| 残心 <br><small>striker_rare_composure</small> | 報酬・レア（default専用） | アタック | 1 | 単体2×3、味方単体にブロック2 | 9.4 / 8.8 | +7% |  | ×1.25 |
 | 闘志 <br><small>striker_rare_fighting_spirit</small> | 報酬・レア | アーツ | 1 | 自身に攻勢1 | 10 / 8.8 | （アーツ） |  | ×1.70 |
 | 返り風 <br><small>striker_rare_returning_wind</small> | 報酬・レア | スキル | 1 | 捨札から選んで1枚回収、乗勢3: 1枚引く、スーパーワイルド | 8.5 / 8.8 | -3% |  | ×1.18 |
 | 回転斬り <br><small>striker_rare_spinning_slash</small> | 報酬・レア | アタック | 1 | 全体7 | 9.3 / 8.8 | +7% |  | ×1.29 |
@@ -75,7 +75,7 @@
 | 贄斬り <br><small>striker_cain_ext_offering_slash</small> | 報酬・レア | アタック | 2 | 単体12、代償1 | 10 / 17.5 | -43% ▲ | 単体（exhaustPileCount 参照） | ×1.40 |
 | 怒涛 <br><small>striker_phase_surge</small> | 報酬・レア | アタック | 2 | 単体14、双究 | 17 / 17.5 | -3% |  | ×1.24 |
 | 崩し割り <br><small>striker_rare_fault_line</small> | 報酬・レア | アタック | 2 | 単体13、手薄1、萎縮1 | 17 / 17.5 | -3% |  | ×1.24 |
-| 迎え撃ち <br><small>striker_rare_meet_head_on</small> | 報酬・レア | スキル | 2 | 単体5、ブロック10 | 16.7 / 17.5 | -5% |  | ×1.27 |
+| 迎え撃ち <br><small>striker_rare_meet_head_on</small> | 報酬・レア | スキル | 2 | 単体5、味方単体にブロック10 | 16.7 / 17.5 | -5% |  | ×1.27 |
 | 刻み上げ <br><small>striker_rare_rising_flurry</small> | 報酬・レア | アタック | 2 | 単体8、自身に攻勢1、待機 | 21 / 17.5 | +20% △ |  | ×1.14 |
 | 双瀑 <br><small>striker_rare_twin_falls</small> | 報酬・レア | アタック | 2 | 単体6×2、乗勢3: エナジー+1 | 16.8 / 17.5 | -4% |  | ×1.26 |
 | 刃風 <br><small>striker_sera_ext_blade_gale</small> | 報酬・レア | アタック | 2 | 全体11、終撃 | 14.7 / 17.5 | -16% △ |  | ×1.27 |
@@ -83,7 +83,7 @@
 | 闘気循環 <br><small>striker_epic_battle_breath</small> | 報酬・エピック | スキル | 0 | 3枚引く、手札をランダムに1枚除外 | 11 / 6 | +83% ▲ |  | ×1.18 |
 | 咎人の祈り <br><small>striker_cain_ext_sinners_prayer</small> | 報酬・エピック | スキル | 1 | エナジー+1、2枚引く、カース「断絶」1枚を手札へ | 15 / 10.5 | +43% ▲ |  | ×1.33 |
 | 冥府送り <br><small>striker_cain_netherworld</small> | 報酬・エピック（striker_cain専用） | スキル | 1 | 手札を全て除外、3枚引く | 14 / 10.5 | +33% ▲ |  | ×1.36 |
-| 双流交差 <br><small>striker_epic_crosscurrent</small> | 報酬・エピック | アタック | 1 | 単体5、ブロック4、双究 | 12.7 / 10.5 | +21% △ |  | ×1.09 |
+| 双流交差 <br><small>striker_epic_crosscurrent</small> | 報酬・エピック | アタック | 1 | 単体5、味方単体にブロック4、双究 | 12.7 / 10.5 | +21% △ |  | ×1.09 |
 | 陣太鼓 <br><small>striker_epic_pulse</small> | 報酬・エピック | スキル | 1 | 自身に元気1、乗勢3: 味方全体に耐性1、1枚引く | 10 / 10.5 | -5% |  | ×1.30 |
 | 風の門 <br><small>striker_epic_wind_gate</small> | 報酬・エピック | スキル | 1 | 捨札から選んで1枚回収、乗勢2: エナジー+1、ブロック2 | 11.2 / 10.5 | +7% |  | ×1.21 |
 | 陰陽流転 <br><small>striker_phase_yin_yang</small> | 報酬・エピック | スキル | 1 | 位相を反転、エナジー+1、1枚引く | 10 / 10.5 | -5% |  | ×1.40 |
@@ -116,13 +116,13 @@
 | 足固め <br><small>guardian_basic_foothold</small> | 初期・コモン（guardian_mireille専用） | スキル | 0 | ブロック3 | 3.5 / 4 | -12% △ |  | ×1.67 |
 | 拳固め <br><small>guardian_basic_set_fist</small> | 初期・コモン（guardian_baldo専用） | スキル | 0 | ブロック2、自身に洞察1 | 4.3 / 4 | +8% |  | ×1.27 |
 | すり抜け <br><small>guardian_basic_slip_past</small> | 初期・コモン（guardian_sylvie専用） | スキル | 0 | ブロック1、1枚引く | 4.2 / 4 | +4% |  | ×1.28 |
-| 刃合わせ <br><small>guardian_basic_blade_bind</small> | 初期・コモン（guardian_sylvie専用） | アタック | 1 | 単体3、ブロック3 | 6.5 / 7 | -7% |  | ×1.31 |
+| 刃合わせ <br><small>guardian_basic_blade_bind</small> | 初期・コモン（guardian_sylvie専用） | アタック | 1 | 単体3、味方単体にブロック3 | 6.5 / 7 | -7% |  | ×1.31 |
 | 踏み留まり <br><small>guardian_basic_brace_bridge</small> | 初期・コモン（guardian_mireille専用） | スキル | 1 | ブロック4、自身に堅持1 | 7.7 / 7 | +10% |  | ×1.30 |
 | 強がり <br><small>guardian_basic_brave_face</small> | 初期・コモン（guardian_baldo専用） | スキル | 1 | ブロック4、自身に再生2、喪失 | 11.7 / 7 | +67% ▲ |  | ×1.20 |
 | 身軽な一歩 <br><small>guardian_basic_light_step</small> | 初期・コモン（guardian_sylvie専用） | スキル | 1 | ブロック3、ワイルド | 5.5 / 7 | -21% △ | ゲージ+1 | ×1.61 |
 | 針の一突き <br><small>guardian_basic_needle_point</small> | 初期・コモン（guardian_sylvie専用） | アタック | 1 | 単体5、手薄1 | 7 / 7 | +0% |  | ×1.29 |
-| 返し斬り <br><small>guardian_basic_return_cut</small> | 初期・コモン（guardian_mireille専用） | アタック | 1 | 単体4、ブロック2 | 6.3 / 7 | -10% |  | ×1.32 |
-| 肩当て <br><small>guardian_basic_shoulder_ram</small> | 初期・コモン（guardian_baldo専用） | アタック | 1 | 単体5、ブロック2 | 7.3 / 7 | +5% |  | ×1.27 |
+| 返し斬り <br><small>guardian_basic_return_cut</small> | 初期・コモン（guardian_mireille専用） | アタック | 1 | 単体4、味方単体にブロック2 | 6.3 / 7 | -10% |  | ×1.32 |
+| 肩当て <br><small>guardian_basic_shoulder_ram</small> | 初期・コモン（guardian_baldo専用） | アタック | 1 | 単体5、味方単体にブロック2 | 7.3 / 7 | +5% |  | ×1.27 |
 | 大喝 <br><small>guardian_basic_war_cry</small> | 初期・コモン（guardian_baldo専用） | スキル | 1 | 萎縮1、ワイルド | 4 / 7 | -43% ▲ | ゲージ+1 | ×1.25※ |
 | 堅陣構え <br><small>guardian_basic_defensive_form</small> | 初期・コモン（guardian_mireille専用） | スキル | 2 | ブロック7、ワイルド | 10.2 / 14 | -27% ▲ | 自身に堅陣1 | ×1.44 |
 | 叩き落とし <br><small>guardian_basic_hammer_fist</small> | 初期・コモン（guardian_baldo専用） | アタック | 2 | 単体11、手薄1 | 13 / 14 | -7% |  | ×1.23 |
@@ -136,18 +136,18 @@
 | 巻き直し <br><small>guardian_baldo_ext_rewrap</small> | 報酬・コモン | スキル | 1 | 味方単体にブロック5、HP2回復、喪失 | 6.8 / 7 | -2% |  | ×1.34 |
 | 頭突き <br><small>guardian_baldo_headbutt</small> | 報酬・コモン（guardian_baldo専用） | アタック | 1 | 単体5、萎縮1 | 7 / 7 | +0% |  | ×1.29 |
 | 受けの型 <br><small>guardian_common_defensive_stance</small> | 報酬・コモン | スキル | 1 | ブロック3、ブロック3 | 7 / 7 | +0% |  | ×1.67 |
-| 門止め <br><small>guardian_common_gate_lock</small> | 報酬・コモン | スキル | 1 | ブロック4、萎縮1 | 6.7 / 7 | -5% |  | ×1.35 |
+| 門止め <br><small>guardian_common_gate_lock</small> | 報酬・コモン | スキル | 1 | 味方単体にブロック4、萎縮1 | 6.7 / 7 | -5% |  | ×1.35 |
 | 硬化 <br><small>guardian_common_harden</small> | 報酬・コモン | スキル | 1 | 味方単体にブロック3 | 3.5 / 7 | -50% ▲ | 自身に堅陣1 | ×1.67 |
 | 砂の堤 <br><small>guardian_common_sand_dike</small> | 報酬・コモン | スキル | 1 | 味方単体にブロック3、味方単体にブロック2 | 5.8 / 7 | -17% △ |  | ×1.40 |
 | 継ぎ目 <br><small>guardian_common_seam</small> | 報酬・コモン | アタック | 1 | 単体4、手薄1 | 6 / 7 | -14% △ |  | ×1.33 |
 | 雨宿り <br><small>guardian_common_shelter</small> | 報酬・コモン | スキル | 1 | 味方単体にブロック4 | 4.7 / 7 | -33% ▲ | brewItem | ×1.50 |
-| 盾撃 <br><small>guardian_common_shield_bash</small> | 報酬・コモン | アタック | 1 | 単体5、ブロック4、ランダムに1枚捨てる | 8.7 / 7 | +24% △ |  | ×1.31 |
+| 盾撃 <br><small>guardian_common_shield_bash</small> | 報酬・コモン | アタック | 1 | 単体5、味方単体にブロック4、ランダムに1枚捨てる | 8.7 / 7 | +24% △ |  | ×1.31 |
 | 耐風 <br><small>guardian_common_windbreak</small> | 報酬・コモン | スキル | 1 | 味方単体にブロック4、自身に耐性1 | 7.7 / 7 | +10% |  | ×1.30 |
 | 盾の手入れ <br><small>guardian_mireille_ext_polish_shield</small> | 報酬・コモン | スキル | 1 | 味方単体にブロック5、自身に堅持1 | 8.8 / 7 | +26% ▲ |  | ×1.26 |
 | 見張り台 <br><small>guardian_mireille_ext_watchtower</small> | 報酬・コモン | スキル | 1 | 味方単体にブロック4、自身に洞察1 | 6.7 / 7 | -5% |  | ×1.35 |
-| 盾の一押し <br><small>guardian_mireille_shield_shove</small> | 報酬・コモン（guardian_mireille専用） | アタック | 1 | 単体4、ブロック3 | 7.5 / 7 | +7% |  | ×1.31 |
-| 弾む小盾 <br><small>guardian_sylvie_ext_bouncing_buckler</small> | 報酬・コモン | アタック | 1 | 単体5、ブロック2 | 7.3 / 7 | +5% |  | ×1.30 |
-| 月燕返し <br><small>guardian_sylvie_swallow_turn</small> | 報酬・コモン（guardian_sylvie専用） | アタック | 1 | 単体3、単体2、ブロック2 | 7.3 / 7 | +5% |  | ×1.27 |
+| 盾の一押し <br><small>guardian_mireille_shield_shove</small> | 報酬・コモン（guardian_mireille専用） | アタック | 1 | 単体4、味方単体にブロック3 | 7.5 / 7 | +7% |  | ×1.31 |
+| 弾む小盾 <br><small>guardian_sylvie_ext_bouncing_buckler</small> | 報酬・コモン | アタック | 1 | 単体5、味方単体にブロック2 | 7.3 / 7 | +5% |  | ×1.30 |
+| 月燕返し <br><small>guardian_sylvie_swallow_turn</small> | 報酬・コモン（guardian_sylvie専用） | アタック | 1 | 単体3、単体2、味方単体にブロック2 | 7.3 / 7 | +5% |  | ×1.27 |
 | 重み <br><small>guardian_baldo_ext_weight</small> | 報酬・コモン | アタック | 2 | 単体10 | 10 / 14 | -29% ▲ | 自身に堅陣1 | ×1.30 |
 | 仁王立ち <br><small>guardian_baldo_towering_stance</small> | 報酬・コモン（guardian_baldo専用） | スキル | 2 | ブロック10、自身に護衛1 | 13.7 / 14 | -2% |  | ×1.26 |
 | 受け流し <br><small>guardian_common_parry</small> | 報酬・コモン | アタック | 2 | ランダム13 | 14.4 / 14 | +3% |  | ×1.23 |
@@ -158,18 +158,18 @@
 | 蒼の行路 <br><small>guardian_mireille_ext_azure_route</small> | 報酬・レア | スキル | 1 | 味方単体にブロック6、自身に護衛2 | 11 / 8.8 | +26% ▲ | ゲージ+1 | ×1.21 |
 | 白羽の光 <br><small>guardian_mireille_ext_feather_light</small> | 報酬・レア | スキル | 1 | 味方単体にブロック6、味方単体に耐性1 | 10 / 8.8 | +14% △ |  | ×1.23 |
 | かばい手 <br><small>guardian_rare_covering_hand</small> | 報酬・レア（guardian_mireille専用） | スキル | 1 | 味方単体にブロック7、自身に護衛1 | 10.2 / 8.8 | +16% △ |  | ×1.43 |
-| 弾性 <br><small>guardian_rare_elasticity</small> | 報酬・レア | アタック | 1 | 単体5、ブロック3 | 8.5 / 8.8 | -3% |  | ×1.39 |
+| 弾性 <br><small>guardian_rare_elasticity</small> | 報酬・レア | アタック | 1 | 単体5、味方単体にブロック3 | 8.5 / 8.8 | -3% |  | ×1.39 |
 | 持ち堪え <br><small>guardian_rare_endure</small> | 報酬・レア | スキル | 1 | エナジー+1、味方単体にブロック2 | 9.3 / 8.8 | +7% |  | ×1.25 |
 | 防火線 <br><small>guardian_rare_firebreak</small> | 報酬・レア | スキル | 1 | 味方全体にブロック3 | 3.5 / 8.8 | -60% ▲ | ゲージ+1 | ×1.67 |
 | 横陣 <br><small>guardian_rare_shield_line</small> | 報酬・レア | アタック | 1 | 単体6、1枚引く | 9 / 8.8 | +3% |  | ×1.22 |
 | 衝撃吸収 <br><small>guardian_rare_shock_absorber</small> | 報酬・レア | スキル | 1 | 味方単体にブロック5 | 5.8 / 8.8 | -33% ▲ | 自身に堅陣1、ゲージ+1 | ×1.40 |
 | 鋼の鎖 <br><small>guardian_rare_steel_chain</small> | 報酬・レア | アタック | 1 | 単体5、自身に護衛2 | 9 / 8.8 | +3% |  | ×1.22 |
-| 月の水切り <br><small>guardian_sylvie_skipping_stone</small> | 報酬・レア（guardian_sylvie専用） | アタック | 1 | 単体3×2、ブロック2 | 9 / 8.8 | +3% |  | ×1.25 |
+| 月の水切り <br><small>guardian_sylvie_skipping_stone</small> | 報酬・レア（guardian_sylvie専用） | アタック | 1 | 単体3×2、味方単体にブロック2 | 9 / 8.8 | +3% |  | ×1.25 |
 | 翻る月 <br><small>guardian_sylvie_turning_moon</small> | 報酬・レア（guardian_sylvie専用） | スキル | 1 | 味方単体にブロック4、1枚引く | 7.7 / 8.8 | -12% △ | ゲージ+1 | ×1.15 |
 | 岩を穿つ <br><small>guardian_baldo_ext_pierce_rock</small> | 報酬・レア | アタック | 2 | 単体11、手薄2 | 15 / 17.5 | -14% △ |  | ×1.20 |
 | 焼き入れ <br><small>guardian_baldo_ext_temper</small> | 報酬・レア | アーツ | 2 | 自身に攻勢1、味方単体にブロック6 | 17 / 17.5 | （アーツ） |  | ×1.59 |
 | 地響き <br><small>guardian_baldo_tremor</small> | 報酬・レア（guardian_baldo専用） | アタック | 2 | 全体9、敵全体に萎縮1 | 16 / 17.5 | -9% |  | ×1.25 |
-| 剣の誓約 <br><small>guardian_mireille_ext_sword_oath</small> | 報酬・レア | アタック | 2 | 単体10、ブロック6 | 17 / 17.5 | -3% |  | ×1.18 |
+| 剣の誓約 <br><small>guardian_mireille_ext_sword_oath</small> | 報酬・レア | アタック | 2 | 単体10、味方単体にブロック6 | 17 / 17.5 | -3% |  | ×1.18 |
 | 白翼の陣 <br><small>guardian_mireille_white_wing</small> | 報酬・レア（guardian_mireille専用） | スキル | 2 | 味方全体にブロック7 | 8.2 / 17.5 | -53% ▲ | 自身に堅陣1 | ×1.29 |
 | 揺るがぬ礎 <br><small>guardian_rare_foundation</small> | 報酬・レア | スキル | 2 | 味方単体にブロック12、自身に堅持2 | 20 / 17.5 | +14% △ |  | ×1.18 |
 | 地固め <br><small>guardian_rare_groundwork</small> | 報酬・レア | アーツ | 2 | 自身に守勢1、味方単体にブロック6 | 17 / 17.5 | （アーツ） |  | ×1.21 |
@@ -188,10 +188,10 @@
 | 要塞化 <br><small>guardian_epic_fortification</small> | 報酬・エピック | アーツ | 2 | 自身に守勢2 | 20 / 21 | （アーツ） |  | ×1.50 |
 | 大樹の庇護 <br><small>guardian_epic_great_tree</small> | 報酬・エピック | スキル | 2 | 味方全体にブロック7、味方全体に再生2、喪失 | 23.2 / 21 | +10% △ |  | ×1.10 |
 | 天の関 <br><small>guardian_epic_heaven_gate</small> | 報酬・エピック | スキル | 2 | 味方単体にブロック12、自身に護衛2、自身に堅持1 | 21 / 21 | +0% |  | ×1.17 |
-| 星の鉄床 <br><small>guardian_epic_star_anvil</small> | 報酬・エピック | アタック | 2 | ブロック8 | 9.3 / 21 | -56% ▲ | 単体（selfBlock 参照） | ×1.25 |
+| 星の鉄床 <br><small>guardian_epic_star_anvil</small> | 報酬・エピック | アタック | 2 | 味方単体にブロック8 | 9.3 / 21 | -56% ▲ | 単体（selfBlock 参照） | ×1.25 |
 | 不落 <br><small>guardian_epic_unfallen</small> | 報酬・エピック（guardian_mireille専用） | スキル | 2 | エナジー+3 | 21 / 21 | +0% |  | ×0.81 |
 | 青天の翼 <br><small>guardian_mireille_ext_azure_wings</small> | 報酬・エピック | スキル | 2 | 味方全体にブロック8、味方全体に耐性1 | 15.3 / 21 | -27% ▲ |  | ×1.15 |
-| 雷光の剣 <br><small>guardian_mireille_ext_lightning_sword</small> | 報酬・エピック | アタック | 2 | 単体6、ブロック8 | 15.3 / 21 | -27% ▲ | 単体（selfBlock 参照） | ×1.15 |
+| 雷光の剣 <br><small>guardian_mireille_ext_lightning_sword</small> | 報酬・エピック | アタック | 2 | 単体6、味方単体にブロック8 | 15.3 / 21 | -27% ▲ | 単体（selfBlock 参照） | ×1.15 |
 | 白銀の旋風 <br><small>guardian_sylvie_ext_silver_gale</small> | 報酬・エピック | アタック | 2 | 全体10、味方単体にブロック6 | 20.3 / 21 | -3% |  | ×1.20 |
 | 千の切っ先 <br><small>guardian_sylvie_thousand_points</small> | 報酬・エピック（guardian_sylvie専用） | アタック | 2 | 単体6×3 | 21.2 / 21 | +1% | ゲージ+2 | ×1.17 |
 | 金角の轟き <br><small>guardian_baldo_ext_golden_horns</small> | 報酬・エピック | アタック | 3 | 全体15、敵全体に萎縮2 | 28 / 31.5 | -11% △ |  | ×1.19 |
@@ -199,9 +199,9 @@
 | 海割り <br><small>guardian_epic_split_sea</small> | 報酬・エピック | アタック | 3 | 全体15、味方単体にブロック9 | 30.5 / 31.5 | -3% |  | ×1.17 |
 | 不動の峰 <br><small>guardian_epic_still_peak</small> | 報酬・エピック | アーツ | 3 | 自身に守勢2 | 20 / 31.5 | （アーツ） | 自身に堅陣3 | ×1.50 |
 | 風の城塞 <br><small>guardian_mireille_ext_wind_citadel</small> | 報酬・エピック | アーツ | 3 | 自身に守勢2、自身に堅持3 | 29 / 31.5 | （アーツ） |  | ×1.34 |
-| 星降る城門 <br><small>guardian_mireille_star_gate</small> | 報酬・エピック（guardian_mireille専用） | アタック | 3 | ブロック16、自身に堅持2 | 24.7 / 31.5 | -22% △ | 単体（selfBlock 参照） | ×1.19 |
+| 星降る城門 <br><small>guardian_mireille_star_gate</small> | 報酬・エピック（guardian_mireille専用） | アタック | 3 | 味方単体にブロック16、自身に堅持2 | 24.7 / 31.5 | -22% △ | 単体（selfBlock 参照） | ×1.19 |
 | 不落の城塞 <br><small>guardian_legend_bastion</small> | 報酬・レジェンダリー | スキル | 2 | 味方単体にブロック30、自身に堅牢15、自身に耐性1、待機 | 58.5 / 24.5 | +139% ▲ |  | ×1.30 |
-| 月下の返し <br><small>guardian_sylvie_legend_moon_counter</small> | 報酬・レジェンダリー（guardian_sylvie専用） | アタック | 2 | 単体12×2、ブロック10 | 38.3 / 24.5 | +56% ▲ | ゲージ+3 | ×1.35 |
+| 月下の返し <br><small>guardian_sylvie_legend_moon_counter</small> | 報酬・レジェンダリー（guardian_sylvie専用） | アタック | 2 | 単体12×2、味方単体にブロック10 | 38.3 / 24.5 | +56% ▲ | ゲージ+3 | ×1.35 |
 | 山砕き <br><small>guardian_baldo_legend_mountain_breaker</small> | 報酬・レジェンダリー（guardian_baldo専用） | アタック | 3 | 全体18、HP12回復 | 36 / 36.8 | -2% | 単体（selfHpLost 参照） | ×1.22 |
 | 蒼天の誓い <br><small>guardian_mireille_legend_sky_oath</small> | 報酬・レジェンダリー（guardian_mireille専用） | スキル | 3 | 味方全体にブロック18、自身に護衛3、自身に堅持3 | 36 / 36.8 | -2% | 自身に堅陣3 | ×1.19 |
 
@@ -219,7 +219,7 @@
 | 風読み <br><small>tactician_basic_read_wind</small> | 初期・コモン（tactician_yuno専用） | スキル | 1 | 1枚引く、自身に洞察1、伏策 | 5 / 7 | -29% ▲ |  | ×1.80 |
 | 輪くぐり <br><small>tactician_basic_ring_dive</small> | 初期・コモン（tactician_theo専用） | アタック | 1 | 単体4、ワイルド | 6 / 7 | -14% △ | ゲージ+1 | ×1.50 |
 | 早業 <br><small>tactician_basic_sleight_of_hand</small> | 初期・コモン（tactician_theo専用） | アタック | 1 | 単体5、ワイルド | 7 / 7 | +0% |  | ×1.43 |
-| 煙に巻く <br><small>tactician_basic_smoke_trick</small> | 初期・コモン（tactician_arle専用） | スキル | 1 | 萎縮1、ブロック4 | 6.7 / 7 | -5% |  | ×1.35 |
+| 煙に巻く <br><small>tactician_basic_smoke_trick</small> | 初期・コモン（tactician_arle専用） | スキル | 1 | 萎縮1、味方単体にブロック4 | 6.7 / 7 | -5% |  | ×1.35 |
 | 迎撃伏策 <br><small>tactician_basic_counterplan</small> | 初期・コモン（tactician_yuno専用） | スキル | 2 | ブロック8、ワイルド、伏策 | 11.3 / 14 | -19% △ |  | ×1.40 |
 | 逆立ち <br><small>tactician_basic_handstand</small> | 初期・コモン（tactician_theo専用） | スキル | 2 | ブロック8、1枚引く | 12.3 / 14 | -12% △ |  | ×1.28 |
 | ひと振り <br><small>tactician_basic_quick_shake</small> | 初期・コモン（tactician_arle専用） | アタック | 2 | 単体9、毒3 | 13.5 / 14 | -4% |  | ×1.22 |
@@ -239,21 +239,21 @@
 | 仕込み盾 <br><small>tactician_common_prepared_shield</small> | 報酬・コモン | スキル | 1 | ブロック8、伏策 | 9.3 / 7 | +33% ▲ |  | ×1.38 |
 | 順繰り <br><small>tactician_common_relay</small> | 報酬・コモン | スキル | 1 | ブロック4、ワイルド | 6.7 / 7 | -5% | ゲージ+1 | ×1.50 |
 | 煙幕 <br><small>tactician_common_smokescreen</small> | 報酬・コモン | スキル | 1 | 萎縮1、攪乱1 | 5 / 7 | -29% ▲ | brewItem | ×1.40 |
-| 脚止め <br><small>tactician_common_tripwire</small> | 報酬・コモン | スキル | 1 | 萎縮1、攪乱1、ブロック2 | 7.3 / 7 | +5% |  | ×1.32 |
+| 脚止め <br><small>tactician_common_tripwire</small> | 報酬・コモン | スキル | 1 | 萎縮1、攪乱1、味方単体にブロック2 | 7.3 / 7 | +5% |  | ×1.32 |
 | 風向き <br><small>tactician_common_wind_shift</small> | 報酬・コモン | スキル | 1 | ブロック7、伏策 | 8.2 / 7 | +17% △ | ゲージ+1 | ×1.29 |
 | 鈴の合図 <br><small>tactician_theo_ext_bell_signal</small> | 報酬・コモン | スキル | 1 | ブロック3、自身に洞察1、ワイルド | 7.5 / 7 | +7% |  | ×1.44 |
 | 知恵の輪 <br><small>tactician_theo_ext_puzzle_ring</small> | 報酬・コモン | アタック | 1 | 単体4、攪乱1、ワイルド | 9 / 7 | +29% ▲ |  | ×1.33 |
 | とんぼ返り <br><small>tactician_theo_flip</small> | 報酬・コモン（tactician_theo専用） | スキル | 1 | ブロック4、自身に洞察1、ワイルド | 8.7 / 7 | +24% △ |  | ×1.25 |
 | 予備の矢 <br><small>tactician_yuno_ext_spare_arrow</small> | 報酬・コモン | アタック | 1 | 単体6、1枚引く、伏策 | 9 / 7 | +29% ▲ |  | ×1.33 |
-| 罠の糸 <br><small>tactician_yuno_ext_trap_wire</small> | 報酬・コモン | スキル | 1 | 萎縮1、ブロック5、伏策 | 7.8 / 7 | +12% △ |  | ×1.30 |
+| 罠の糸 <br><small>tactician_yuno_ext_trap_wire</small> | 報酬・コモン | スキル | 1 | 萎縮1、味方単体にブロック5、伏策 | 7.8 / 7 | +12% △ |  | ×1.30 |
 | 目星 <br><small>tactician_yuno_mark_target</small> | 報酬・コモン（tactician_yuno専用） | アタック | 1 | 単体5、攪乱1、伏策 | 8 / 7 | +14% △ |  | ×1.25 |
 | 伏刃 <br><small>tactician_common_hidden_blade</small> | 報酬・コモン（tactician_yuno専用） | スキル | 2 | ランダム10、伏策 | 11.1 / 14 | -21% △ |  | ×1.40 |
 | 反応熱 <br><small>tactician_arle_ext_reaction_heat</small> | 報酬・レア | アタック | 1 | 単体3、毒1 | 4.5 / 8.8 | -49% ▲ | brewItem | ×1.44 |
-| 分離 <br><small>tactician_arle_ext_separation</small> | 報酬・レア | スキル | 1 | ブロック3、毒2 | 6.5 / 8.8 | -26% ▲ | brewItem | ×1.36 |
+| 分離 <br><small>tactician_arle_ext_separation</small> | 報酬・レア | スキル | 1 | 味方単体にブロック3、毒2 | 6.5 / 8.8 | -26% ▲ | brewItem | ×1.36 |
 | 凍る雫 <br><small>tactician_arle_frozen_drop</small> | 報酬・レア（tactician_arle専用） | スキル | 1 | 毒1、萎縮1 | 3.5 / 8.8 | -60% ▲ | brewItem | ×1.43 |
 | 地下水路 <br><small>tactician_rare_aqueduct</small> | 報酬・レア | スキル | 1 | 1枚引く、エナジー+1、伏策 | 10 / 8.8 | +14% △ | ゲージ+1 | ×1.00※ |
 | 夜明けの策 <br><small>tactician_rare_dawn_scheme</small> | 報酬・レア（tactician_yuno専用） | スキル | 1 | 2枚引く、自身に連環1、伏策 | 10 / 8.8 | +14% △ |  | ×1.50 |
-| 囮 <br><small>tactician_rare_decoy</small> | 報酬・レア | スキル | 1 | 敵全体に萎縮1、ブロック5、伏策 | 9.8 / 8.8 | +12% △ |  | ×1.24 |
+| 囮 <br><small>tactician_rare_decoy</small> | 報酬・レア | スキル | 1 | 敵全体に萎縮1、味方単体にブロック5、伏策 | 9.8 / 8.8 | +12% △ |  | ×1.24 |
 | 誘導 <br><small>tactician_rare_guide</small> | 報酬・レア | スキル | 1 | 手薄1、1枚引く | 5 / 8.8 | -43% ▲ | ゲージ+2 | ×1.00※ |
 | 組み替え <br><small>tactician_rare_rearrange</small> | 報酬・レア | スキル | 1 | 2枚引く、ブロック2 | 9.3 / 8.8 | +7% |  | ×1.25 |
 | 合図 <br><small>tactician_rare_signal</small> | 報酬・レア | アーツ | 1 | 自身に攻勢1 | 10 / 8.8 | （アーツ） |  | ×2.00 |
@@ -266,27 +266,27 @@
 | 沸騰 <br><small>tactician_arle_boiling_point</small> | 報酬・レア（tactician_arle専用） | アタック | 2 | 単体6、毒3 | 10.5 / 17.5 | -40% ▲ | brewItem | ×1.29 |
 | 連環の計 <br><small>tactician_rare_chain_plan</small> | 報酬・レア | スキル | 2 | 味方全体にブロック12 | 14 / 17.5 | -20% △ |  | ×1.25 |
 | 夜襲の刻 <br><small>tactician_rare_night_raid</small> | 報酬・レア | アタック | 2 | 単体15、攪乱2、伏策 | 21 / 17.5 | +20% △ |  | ×1.19 |
-| 双方向 <br><small>tactician_rare_two_way</small> | 報酬・レア | アタック | 2 | 単体8、ブロック7 | 16.2 / 17.5 | -8% |  | ×1.33 |
+| 双方向 <br><small>tactician_rare_two_way</small> | 報酬・レア | アタック | 2 | 単体8、味方単体にブロック7 | 16.2 / 17.5 | -8% |  | ×1.33 |
 | 喝采 <br><small>tactician_theo_ext_applause</small> | 報酬・レア | スキル | 2 | 2枚引く、ブロック6、ワイルド | 16 / 17.5 | -9% |  | ×1.21 |
 | 火の輪 <br><small>tactician_theo_fire_ring</small> | 報酬・レア（tactician_theo専用） | アタック | 2 | 全体9、ワイルド | 14 / 17.5 | -20% △ | ゲージ+2 | ×1.36 |
-| 二重の罠 <br><small>tactician_yuno_ext_double_trap</small> | 報酬・レア | スキル | 2 | ブロック10、毒4、伏策 | 17.7 / 17.5 | +1% |  | ×1.20 |
+| 二重の罠 <br><small>tactician_yuno_ext_double_trap</small> | 報酬・レア | スキル | 2 | 味方単体にブロック10、毒4、伏策 | 17.7 / 17.5 | +1% |  | ×1.20 |
 | 跳弾 <br><small>tactician_yuno_ricochet</small> | 報酬・レア（tactician_yuno専用） | アタック | 2 | 全体9、敵全体に萎縮1、伏策 | 16 / 17.5 | -9% |  | ×1.25 |
 | 猛毒射撃 <br><small>tactician_rare_virulent_shot</small> | 報酬・レア | アタック | 3 | 単体8、毒4、猛毒1、猛毒1 | 20 / 26.3 | -24% △ |  | ×1.30 |
 | 毒計終幕 <br><small>tactician_epic_venomous_finale</small> | 報酬・エピック | スキル | 1 | 2枚引く、手札を選んで1枚除外 | 8 / 10.5 | -24% △ |  | ×1.63 |
 | 星渡り <br><small>tactician_theo_star_crossing</small> | 報酬・エピック（tactician_theo専用） | スキル | 1 | 2枚引く、スーパーワイルド | 10 / 10.5 | -5% | ゲージ+2 | ×1.00※ |
 | 森の眼 <br><small>tactician_yuno_ext_forest_eye</small> | 報酬・エピック | スキル | 1 | ブロック4、1枚引く、伏策 | 7.7 / 10.5 | -27% ▲ | brewItem | ×1.30 |
 | 極光の雫 <br><small>tactician_arle_ext_aurora_drop</small> | 報酬・エピック | スキル | 2 | 敵全体に毒5、敵全体に萎縮1、喪失 | 18 / 21 | -14% △ | brewItem | ×1.33 |
-| 結晶樹 <br><small>tactician_arle_ext_crystal_tree</small> | 報酬・エピック | スキル | 2 | ブロック6、敵全体に毒2 | 13 / 21 | -38% ▲ | brewItem | ×1.27 |
+| 結晶樹 <br><small>tactician_arle_ext_crystal_tree</small> | 報酬・エピック | スキル | 2 | 味方単体にブロック6、敵全体に毒2 | 13 / 21 | -38% ▲ | brewItem | ×1.27 |
 | 星の蒸留 <br><small>tactician_arle_stellar_distillation</small> | 報酬・エピック（tactician_arle専用） | スキル | 2 | 2枚引く、喪失 | 6 / 21 | -71% ▲ | ゲージ+1、brewItem | ×1.00※ |
 | 時を束ねる <br><small>tactician_epic_bind_time</small> | 報酬・エピック | スキル | 2 | 自身に連環2、喪失 | 5 / 21 | -76% ▲ | 自身に継続1 | ×1.00※ |
-| 封鎖 <br><small>tactician_epic_blockade</small> | 報酬・エピック | スキル | 2 | ブロック14、敵全体に萎縮1、伏策 | 20.3 / 21 | -3% |  | ×1.23 |
+| 封鎖 <br><small>tactician_epic_blockade</small> | 報酬・エピック | スキル | 2 | 味方単体にブロック14、敵全体に萎縮1、伏策 | 20.3 / 21 | -3% |  | ×1.23 |
 | 決めの一手 <br><small>tactician_epic_decisive_move</small> | 報酬・エピック | アタック | 2 | 単体16、1枚引く | 19 / 21 | -10% |  | ×1.21 |
-| 遠雷の合図 <br><small>tactician_epic_distant_thunder</small> | 報酬・エピック | アタック | 2 | 全体10、ブロック8、伏策 | 22.7 / 21 | +8% |  | ×1.18 |
+| 遠雷の合図 <br><small>tactician_epic_distant_thunder</small> | 報酬・エピック | アタック | 2 | 全体10、味方単体にブロック8、伏策 | 22.7 / 21 | +8% |  | ×1.18 |
 | 未来の扉 <br><small>tactician_epic_future_door</small> | 報酬・エピック | スキル | 2 | エナジー+2、2枚引く、伏策 | 21 / 21 | +0% |  | ×1.24 |
-| 重層防衛 <br><small>tactician_epic_layered_defense</small> | 報酬・エピック | アタック | 2 | 単体10、ブロック10 | 21.7 / 21 | +3% |  | ×1.30 |
+| 重層防衛 <br><small>tactician_epic_layered_defense</small> | 報酬・エピック | アタック | 2 | 単体10、味方単体にブロック10 | 21.7 / 21 | +3% |  | ×1.30 |
 | 大転換 <br><small>tactician_epic_reversal</small> | 報酬・エピック | スキル | 2 | 3枚引く、エナジー+1、喪失 | 18 / 21 | -14% △ |  | ×1.28 |
 | 星読みの夜 <br><small>tactician_epic_star_reading</small> | 報酬・エピック | スキル | 2 | 3枚引く、自身に連環1、伏策 | 15 / 21 | -29% ▲ | ゲージ+2 | ×1.00※ |
-| 天秤の逆転 <br><small>tactician_epic_tip_scales</small> | 報酬・エピック | スキル | 2 | 敵全体に萎縮2、敵全体に手薄2、ブロック5 | 21.8 / 21 | +4% |  | ×1.11 |
+| 天秤の逆転 <br><small>tactician_epic_tip_scales</small> | 報酬・エピック | スキル | 2 | 敵全体に萎縮2、敵全体に手薄2、味方単体にブロック5 | 21.8 / 21 | +4% |  | ×1.11 |
 | 終幕の礼 <br><small>tactician_theo_curtain_call</small> | 報酬・エピック（tactician_theo専用） | アタック | 2 | 全体11、自身に連環1、ワイルド | 19.7 / 21 | -6% | ゲージ+2 | ×1.25 |
 | 無限の輪 <br><small>tactician_theo_ext_endless_ring</small> | 報酬・エピック | スキル | 2 | 2枚引く、自身に連環1、スーパーワイルド | 13 / 21 | -38% ▲ | ゲージ+2 | ×1.00※ |
 | 夜空の舞台 <br><small>tactician_theo_ext_night_stage</small> | 報酬・エピック | アタック | 2 | 全体11、1枚引く、ワイルド | 19.7 / 21 | -6% |  | ×1.32 |
@@ -312,7 +312,7 @@
 | 花の祈り <br><small>enhancer_basic_flower_prayer</small> | 初期・コモン（enhancer_ceres専用） | スキル | 1 | HP3回復、味方単体に耐性1、喪失 | 5 / 7 | -29% ▲ |  | ×1.40 |
 | 灯火 <br><small>enhancer_basic_lamplight</small> | 初期・コモン（enhancer_ceres専用） | アタック | 1 | 単体5 | 5 / 7 | -29% ▲ | ゲージ+1 | ×1.40 |
 | 朝の一音 <br><small>enhancer_basic_morning_note</small> | 初期・コモン（enhancer_lyra専用） | アタック | 1 | 単体5、自身に洞察1 | 7 / 7 | +0% |  | ×1.29 |
-| 夜の帳 <br><small>enhancer_basic_night_veil</small> | 初期・コモン（enhancer_lilith専用） | スキル | 1 | ブロック4、萎縮1、ワイルド | 8.7 / 7 | +24% △ |  | ×1.38 |
+| 夜の帳 <br><small>enhancer_basic_night_veil</small> | 初期・コモン（enhancer_lilith専用） | スキル | 1 | 味方単体にブロック4、萎縮1、ワイルド | 8.7 / 7 | +24% △ |  | ×1.38 |
 | 爪先の火 <br><small>enhancer_basic_spark_kick</small> | 初期・コモン（enhancer_lilith専用） | アタック | 1 | 単体4、単体2 | 6 / 7 | -14% △ |  | ×1.33 |
 | 陽だまり <br><small>enhancer_basic_sunshine</small> | 初期・コモン（enhancer_ceres専用） | スキル | 1 | ブロック4、味方単体に再生2、喪失 | 11.7 / 7 | +67% ▲ |  | ×1.20 |
 | 朝露払い <br><small>enhancer_basic_clear_path</small> | 初期・コモン（enhancer_ceres専用） | アタック | 2 | 単体9、萎縮1、ワイルド | 13 / 14 | -7% |  | ×1.31 |
@@ -337,9 +337,9 @@
 | 芽吹き <br><small>enhancer_common_sprout</small> | 報酬・コモン | スキル | 1 | HP2回復、味方単体に再生1、喪失 | 5 / 7 | -29% ▲ |  | ×1.20 |
 | 活力注入 <br><small>enhancer_common_vitality_infusion</small> | 報酬・コモン | スキル | 1 | ブロック4、味方単体に元気1 | 8.7 / 7 | +24% △ |  | ×1.87 |
 | ぬくもり <br><small>enhancer_common_warmth</small> | 報酬・コモン | スキル | 1 | HP3回復、ブロック3、喪失 | 5.5 / 7 | -21% △ |  | ×1.18 |
-| 月の耳飾り <br><small>enhancer_lilith_ext_moon_earring</small> | 報酬・コモン | スキル | 1 | 萎縮1、ブロック4 | 6.7 / 7 | -5% |  | ×1.35 |
+| 月の耳飾り <br><small>enhancer_lilith_ext_moon_earring</small> | 報酬・コモン | スキル | 1 | 萎縮1、味方単体にブロック4 | 6.7 / 7 | -5% |  | ×1.35 |
 | 指遊び <br><small>enhancer_lilith_finger_flame</small> | 報酬・コモン（enhancer_lilith専用） | アタック | 1 | 単体3×2 | 6.7 / 7 | -5% | ゲージ+1 | ×1.33 |
-| 眼差し <br><small>enhancer_lilith_gaze</small> | 報酬・コモン（enhancer_lilith専用） | スキル | 1 | 萎縮1、手薄1、ブロック3 | 7.5 / 7 | +7% |  | ×1.16 |
+| 眼差し <br><small>enhancer_lilith_gaze</small> | 報酬・コモン（enhancer_lilith専用） | スキル | 1 | 萎縮1、手薄1、味方単体にブロック3 | 7.5 / 7 | +7% |  | ×1.16 |
 | 調べの跡 <br><small>enhancer_lyra_ext_melody_trace</small> | 報酬・コモン | アタック | 1 | 単体5、自身に余韻1 | 8 / 7 | +14% △ |  | ×1.25 |
 | 星飾り <br><small>enhancer_lyra_ext_star_charm</small> | 報酬・コモン | スキル | 1 | ブロック4、自身に耐性1 | 7.7 / 7 | +10% |  | ×1.30 |
 | 弦の囁き <br><small>enhancer_lyra_whispering_strings</small> | 報酬・コモン（enhancer_lyra専用） | スキル | 1 | 自身に共鳴1、ブロック3 | 7.5 / 7 | +7% |  | ×1.31 |
@@ -359,7 +359,7 @@
 | 蝙蝠の群れ <br><small>enhancer_lilith_bat_swarm</small> | 報酬・レア（enhancer_lilith専用） | アタック | 2 | 全体5×2 | 14.8 / 17.5 | -15% △ |  | ×1.20 |
 | 宵の宝玉 <br><small>enhancer_lilith_ext_dusk_jewel</small> | 報酬・レア | アタック | 2 | 単体11、自身に元気1 | 15 / 17.5 | -14% △ |  | ×1.20 |
 | 共鳴の弦 <br><small>enhancer_lyra_ext_echo_string</small> | 報酬・レア | スキル | 2 | 自身に共鳴1、自身に耐性1、1枚引く | 10 / 17.5 | -43% ▲ |  | ×1.30 |
-| 夜想曲 <br><small>enhancer_lyra_ext_nocturne</small> | 報酬・レア | スキル | 2 | 敵全体に萎縮2、自身に余韻1、ブロック5 | 16.8 / 17.5 | -4% |  | ×1.14 |
+| 夜想曲 <br><small>enhancer_lyra_ext_nocturne</small> | 報酬・レア | スキル | 2 | 敵全体に萎縮2、自身に余韻1、味方単体にブロック5 | 16.8 / 17.5 | -4% |  | ×1.14 |
 | 波紋の歌 <br><small>enhancer_lyra_ripple_song</small> | 報酬・レア（enhancer_lyra専用） | スキル | 2 | 自身に共鳴1、自身に再生2 | 12 / 17.5 | -31% ▲ |  | ×1.33 |
 | 残響結界 <br><small>enhancer_rare_afterglow_barrier</small> | 報酬・レア | スキル | 2 | ブロック9、味方全体に余韻1 | 16.5 / 17.5 | -6% |  | ×1.28 |
 | 重奏 <br><small>enhancer_rare_duet</small> | 報酬・レア | アーツ | 2 | 自身に攻勢1、自身に洞察1 | 12 / 17.5 | （アーツ） |  | ×1.83 |
@@ -524,11 +524,11 @@
 | カード | クラス | レア度 | コスト | 数値効果 | 要判断の効果 | 点数 / 予算 | ずれ |
 |---|---|---|---|---|---|---|---|
 | 黎明の灯 | エンハンサー | レジェンダリー | 3 | 味方全体のHP14回復、味方全体に再生5 | 味方全体に復活1 | 68 / 36.8 | +85% |
-| 月下の返し | ガーディアン | レジェンダリー | 2 | 単体12×2、ブロック10 | ゲージ+3 | 38.3 / 24.5 | +56% |
+| 月下の返し | ガーディアン | レジェンダリー | 2 | 単体12×2、味方単体にブロック10 | ゲージ+3 | 38.3 / 24.5 | +56% |
 | 鉄の呼吸 | ガーディアン | レア | 1 | 自身に再生3、喪失 | ゲージ+2 | 11 / 8.8 | +26% |
 | 蒼の行路 | ガーディアン | レア | 1 | 味方単体にブロック6、自身に護衛2 | ゲージ+1 | 11 / 8.8 | +26% |
-| 分離 | タクティシャン | レア | 1 | ブロック3、毒2 | brewItem | 6.5 / 8.8 | -26% |
-| 雷光の剣 | ガーディアン | エピック | 2 | 単体6、ブロック8 | 単体（selfBlock 参照） | 15.3 / 21 | -27% |
+| 分離 | タクティシャン | レア | 1 | 味方単体にブロック3、毒2 | brewItem | 6.5 / 8.8 | -26% |
+| 雷光の剣 | ガーディアン | エピック | 2 | 単体6、味方単体にブロック8 | 単体（selfBlock 参照） | 15.3 / 21 | -27% |
 | 森の眼 | タクティシャン | エピック | 1 | ブロック4、1枚引く、伏策 | brewItem | 7.7 / 10.5 | -27% |
 | 堅陣構え | ガーディアン | コモン | 2 | ブロック7、ワイルド | 自身に堅陣1 | 10.2 / 14 | -27% |
 | 灯火 | エンハンサー | コモン | 1 | 単体5 | ゲージ+1 | 5 / 7 | -29% |
@@ -546,7 +546,7 @@
 | 銀河の奏で | エンハンサー | レジェンダリー | 2 | 自身に共鳴2、自身に元気2 | 自身にhaste2 | 16 / 24.5 | -35% |
 | 絶壁の都 | ガーディアン | エピック | 3 | 味方全体にブロック12、自身に護衛3 | ゲージ+2 | 20 / 31.5 | -37% |
 | 猛牛の突進 | ガーディアン | エピック | 2 | 単体13 | 単体（selfHpLost 参照） | 13 / 21 | -38% |
-| 結晶樹 | タクティシャン | エピック | 2 | ブロック6、敵全体に毒2 | brewItem | 13 / 21 | -38% |
+| 結晶樹 | タクティシャン | エピック | 2 | 味方単体にブロック6、敵全体に毒2 | brewItem | 13 / 21 | -38% |
 | 無限の輪 | タクティシャン | エピック | 2 | 2枚引く、自身に連環1、スーパーワイルド | ゲージ+2 | 13 / 21 | -38% |
 | 鏡の月 | ガーディアン | レア | 2 | 味方単体にブロック10、喪失 | 自身に反射2 | 10.7 / 17.5 | -39% |
 | 沸騰 | タクティシャン | レア | 2 | 単体6、毒3 | brewItem | 10.5 / 17.5 | -40% |
@@ -568,7 +568,7 @@
 | 指回し | タクティシャン | コモン | 0 | ワイルド | ゲージ+1 | 2 / 4 | -50% |
 | 白翼の陣 | ガーディアン | レア | 2 | 味方全体にブロック7 | 自身に堅陣1 | 8.2 / 17.5 | -53% |
 | 天蓋 | ガーディアン | エピック | 2 | 味方全体にブロック8 | 自身に堅陣2 | 9.3 / 21 | -56% |
-| 星の鉄床 | ガーディアン | エピック | 2 | ブロック8 | 単体（selfBlock 参照） | 9.3 / 21 | -56% |
+| 星の鉄床 | ガーディアン | エピック | 2 | 味方単体にブロック8 | 単体（selfBlock 参照） | 9.3 / 21 | -56% |
 | 朝露の活力 | ストライカー | コモン | 1 | 1枚引く | brewItem | 3 / 7 | -57% |
 | 滴定 | タクティシャン | コモン | 1 | 毒2 | brewItem | 3 / 7 | -57% |
 | 防火線 | ガーディアン | レア | 1 | 味方全体にブロック3 | ゲージ+1 | 3.5 / 8.8 | -60% |

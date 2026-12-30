@@ -1362,9 +1362,7 @@ internal static partial class EffectApplier
                     // （CardTargetRules。アタックの対象もここと同じ番号から決まる）。
                     bool poolIsAllies = SideResolvesToAllies(caster, effect.Side.Value);
                     if (poolIsAllies)
-                        return state.TargetAllyIndex is { } ai && ai < state.Allies.Length
-                            ? new[] { state.Allies[ai] }
-                            : Array.Empty<CombatActor>();
+                        return CardTargetRules.SelectedAlly(state, caster);
                     return state.TargetEnemyIndex is { } ei && ei < state.Enemies.Length
                         ? new[] { state.Enemies[ei] }
                         : Array.Empty<CombatActor>();
@@ -1601,9 +1599,7 @@ internal static partial class EffectApplier
             {
                 bool poolIsAllies = SideResolvesToAllies(caster, EffectSide.Ally);
                 if (poolIsAllies)
-                    return state.TargetAllyIndex is { } ai && ai < state.Allies.Length
-                        ? new[] { state.Allies[ai] }
-                        : (IReadOnlyList<CombatActor>)Array.Empty<CombatActor>();
+                    return CardTargetRules.SelectedAlly(state, caster);
                 return state.TargetEnemyIndex is { } ei && ei < state.Enemies.Length
                     ? new[] { state.Enemies[ei] }
                     : (IReadOnlyList<CombatActor>)Array.Empty<CombatActor>();

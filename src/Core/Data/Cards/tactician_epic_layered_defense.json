@@ -82,8 +82,8 @@
           {
             "action": "block",
             "amount": 10,
-            "scope": "self",
-            "side": "enemy"
+            "scope": "single",
+            "side": "ally"
           }
         ],
         "upgradedEffects": [
@@ -96,8 +96,8 @@
           {
             "action": "block",
             "amount": 13,
-            "scope": "self",
-            "side": "enemy"
+            "scope": "single",
+            "side": "ally"
           }
         ]
       }

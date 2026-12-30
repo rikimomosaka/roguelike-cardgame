@@ -37,8 +37,9 @@
           },
           {
             "action": "heal",
-            "scope": "self",
-            "amount": 12
+            "scope": "single",
+            "amount": 12,
+            "side": "ally"
           }
         ],
         "upgradedEffects": [
@@ -58,8 +59,9 @@
           },
           {
             "action": "heal",
-            "scope": "self",
-            "amount": 12
+            "scope": "single",
+            "amount": 12,
+            "side": "ally"
           }
         ]
       }

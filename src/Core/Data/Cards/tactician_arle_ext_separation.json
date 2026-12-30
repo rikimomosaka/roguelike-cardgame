@@ -69,8 +69,9 @@
         "effects": [
           {
             "action": "block",
-            "scope": "self",
-            "amount": 3
+            "scope": "single",
+            "amount": 3,
+            "side": "ally"
           },
           {
             "action": "debuff",
@@ -89,8 +90,9 @@
         "upgradedEffects": [
           {
             "action": "block",
-            "scope": "self",
-            "amount": 5
+            "scope": "single",
+            "amount": 5,
+            "side": "ally"
           },
           {
             "action": "debuff",
