@@ -32,6 +32,19 @@ public class ActTransitionTests
         return new DungeonMap(StartNodeId: 0, BossNodeId: nodeCount - 1, Nodes: b.ToImmutable());
     }
 
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(2, false)]
+    public void Act_two_keeps_the_city_separate_from_the_legacy_pool(int seed, bool city)
+    {
+        var data = EmbeddedDataLoader.LoadCatalog();
+        var run = TestRunStates.FreshDefault(data) with { RngSeed = (ulong)seed };
+        var next = ActTransition.AdvanceAct(run, FakeMap(0), FakeMapWithNodes(8), data, new SystemRng(1));
+        Assert.Equal(city, next.SecondActPatternId == "kyoshoku");
+        var battle = NodeEffectResolver.Resolve(next, TileKind.Enemy, 1, data, new SystemRng(2));
+        Assert.Equal(city, battle.ActiveBattle!.EncounterId.StartsWith("enc_city_"));
+    }
+
     [Fact]
     public void AdvanceAct_IncrementsAct_HealsToMax_ResetsVisited()
     {

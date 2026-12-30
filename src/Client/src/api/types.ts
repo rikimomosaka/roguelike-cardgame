@@ -492,6 +492,7 @@ export type CombatActorDto = {
   charge?: number
   inscribedThisTurn?: number
   statusForecasts?: { targetId: string; status: string; count: number; attackPercent: number; block: number }[]
+  usesCharge?: boolean
   allyDifference?: string | null
   tacticalSkill?: EnemySkillDto | null
   ultimateSkill?: EnemySkillDto | null
@@ -1072,6 +1073,7 @@ export type EnemyCatalogEntryDto = {
   /** 図鑑用のキャラクター説明。 */
   description?: string | null
   /** 敵の戦技・奥義（未設定は null）。 */
+  usesCharge?: boolean
   allyDifference?: string | null
   tacticalSkill?: EnemySkillDto | null
   ultimateSkill?: EnemySkillDto | null

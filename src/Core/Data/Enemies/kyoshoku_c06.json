@@ -1,0 +1,36 @@
+{
+  "id": "kyoshoku_c06",
+  "name": "偶像のホロドール",
+  "imageId": "kyoshoku_c06",
+  "hp": 35,
+  "act": 2,
+  "heightTier": 5,
+  "tier": "Normal",
+  "attack": 4,
+  "defense": 3,
+  "initialEnergy": 0,
+  "energyPerTurn": 1,
+  "drawPerTurn": 1,
+  "handLimit": 5,
+  "aiProfileId": "low_cost_combo",
+  "description": "登場時に最後列に標的を付け、仲間に攻勢を与える。",
+  "summonRole": "登場時に最後列に標的を付け、仲間に攻勢を与える。",
+  "usesCharge": false,
+  "deck": [
+    {
+      "cardId": "enemy_kyoshoku_c06_idol",
+      "count": 3
+    },
+    {
+      "cardId": "enemy_common_attack",
+      "count": 5
+    },
+    {
+      "cardId": "enemy_common_defend",
+      "count": 2
+    }
+  ],
+  "openingActions": [
+    "enemy_kyoshoku_c06_holo"
+  ]
+}

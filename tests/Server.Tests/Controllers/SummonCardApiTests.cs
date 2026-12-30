@@ -101,9 +101,9 @@ public sealed class SummonCardApiTests : IClassFixture<TempDataFactory>
 
         var body = await (await client.GetAsync("/api/v1/catalog/summon-cards")).Content.ReadFromJsonAsync<JsonElement>();
 
-        var shrine = Catalog.Enemies.Values.Where(e => e.SummonRole is not null).ToArray();
-        Assert.Equal(25, shrine.Length);
-        foreach (var enemy in shrine)
+        var withRole = Catalog.Enemies.Values.Where(e => e.SummonRole is not null).ToArray();
+        Assert.Equal(47, withRole.Length);
+        foreach (var enemy in withRole)
         {
             var entry = body.GetProperty("sources").GetProperty(enemy.Id);
             Assert.Equal(enemy.SummonRole, entry.GetProperty("role").GetString());

@@ -322,6 +322,10 @@ public static partial class BattleEngine
             Allies = s.Allies.Select(BattleStatusRules.FinishMark).ToImmutableArray(),
             Enemies = s.Enemies.Select(BattleStatusRules.FinishMark).ToImmutableArray(),
         };
+        var (discharged, dischargeEvents) = RelicTriggerProcessor.FireForAllLivingParticipants(
+                s, "BeforeLightning", catalog, rng, order);
+        s = discharged;
+        AddWithOrder(events, dischargeEvents, ref order);
         s = FieldRules.End(s, events, ref order, rng, catalog);
         if (BattleOutcomeResolver.Evaluate(s) != RoguelikeCardGame.Core.Battle.State.BattleOutcome.Pending)
         {

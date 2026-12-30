@@ -1,0 +1,68 @@
+{
+  "id": "kyoshoku_c03",
+  "name": "ゴーストップ",
+  "imageId": "kyoshoku_c03",
+  "hp": 49,
+  "act": 2,
+  "heightTier": 5,
+  "tier": "Normal",
+  "attack": 5,
+  "defense": 4,
+  "initialEnergy": 0,
+  "energyPerTurn": 1,
+  "drawPerTurn": 1,
+  "handLimit": 5,
+  "aiProfileId": "low_cost_combo",
+  "description": "青で攻勢を配り、黄で停滞を与える。",
+  "summonRole": "青で攻勢を配り、黄で停滞を与える。",
+  "usesCharge": false,
+  "deck": [
+    {
+      "cardId": "enemy_kyoshoku_c03_yellow",
+      "count": 3
+    },
+    {
+      "cardId": "enemy_common_attack",
+      "count": 5
+    },
+    {
+      "cardId": "enemy_common_defend",
+      "count": 2
+    }
+  ],
+  "openingActions": [
+    "enemy_kyoshoku_c03_blue"
+  ],
+  "tacticalSkill": {
+    "name": "赤",
+    "periodTurns": 3,
+    "firstTurn": 3,
+    "effects": [
+      {
+        "action": "attack",
+        "scope": "all",
+        "side": "enemy",
+        "amount": 0,
+        "amountSource": "selfAttack",
+        "amountScalePercent": 200
+      }
+    ]
+  },
+  "allyDeck": {
+    "deck": [
+      {
+        "cardId": "enemy_kyoshoku_c03_yellow_ally",
+        "count": 3
+      },
+      {
+        "cardId": "enemy_common_attack",
+        "count": 5
+      },
+      {
+        "cardId": "enemy_common_defend",
+        "count": 2
+      }
+    ]
+  },
+  "allyDifference": "黄の停滞1→2"
+}

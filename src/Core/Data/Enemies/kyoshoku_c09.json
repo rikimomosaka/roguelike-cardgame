@@ -1,0 +1,26 @@
+{
+  "id": "kyoshoku_c09",
+  "name": "着信怨霊",
+  "imageId": "kyoshoku_c09",
+  "hp": 35,
+  "act": 2,
+  "heightTier": 2,
+  "tier": "Normal",
+  "attack": 3,
+  "defense": 2,
+  "initialEnergy": 0,
+  "energyPerTurn": 1,
+  "drawPerTurn": 1,
+  "handLimit": 5,
+  "aiProfileId": "low_cost_combo",
+  "description": "ほかの誰かが倒れるたび、自身に攻勢1。",
+  "summonRole": "ほかの誰かが倒れるたび、自身に攻勢1。",
+  "usesCharge": false,
+  "deck": [
+    {
+      "cardId": "enemy_kyoshoku_c09_ring",
+      "count": 10
+    }
+  ],
+  "strengthOnOtherDeath": 1
+}

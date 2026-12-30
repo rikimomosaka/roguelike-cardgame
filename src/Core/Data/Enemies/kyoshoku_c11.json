@@ -1,0 +1,78 @@
+{
+  "id": "kyoshoku_c11",
+  "name": "車掌人形",
+  "imageId": "kyoshoku_c11",
+  "hp": 66,
+  "act": 2,
+  "heightTier": 5,
+  "tier": "Normal",
+  "attack": 6,
+  "defense": 5,
+  "initialEnergy": 0,
+  "energyPerTurn": 1,
+  "drawPerTurn": 1,
+  "handLimit": 5,
+  "aiProfileId": "low_cost_combo",
+  "description": "発車時に大打と停滞を与える。",
+  "summonRole": "発車時に大打と停滞を与える。",
+  "usesCharge": false,
+  "deck": [
+    {
+      "cardId": "enemy_kyoshoku_c11_ticket",
+      "count": 4
+    },
+    {
+      "cardId": "enemy_common_attack",
+      "count": 4
+    },
+    {
+      "cardId": "enemy_common_defend",
+      "count": 2
+    }
+  ],
+  "tacticalSkill": {
+    "name": "発車",
+    "periodTurns": 4,
+    "firstTurn": 4,
+    "effects": [
+      {
+        "action": "attack",
+        "scope": "all",
+        "side": "enemy",
+        "amount": 0,
+        "amountSource": "selfAttack",
+        "amountScalePercent": 250
+      },
+      {
+        "action": "debuff",
+        "scope": "all",
+        "name": "stagnation",
+        "amount": 1,
+        "side": "enemy"
+      }
+    ]
+  },
+  "allyTacticalSkill": {
+    "name": "発車",
+    "periodTurns": 4,
+    "firstTurn": 4,
+    "effects": [
+      {
+        "action": "attack",
+        "scope": "all",
+        "side": "enemy",
+        "amount": 0,
+        "amountSource": "selfAttack",
+        "amountScalePercent": 250
+      },
+      {
+        "action": "debuff",
+        "scope": "all",
+        "name": "stagnation",
+        "amount": 2,
+        "side": "enemy"
+      }
+    ]
+  },
+  "allyDifference": "発車の停滞1→2"
+}

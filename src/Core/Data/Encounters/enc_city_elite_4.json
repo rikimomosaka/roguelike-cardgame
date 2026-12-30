@@ -1,0 +1,10 @@
+{
+  "id": "enc_city_elite_4",
+  "act": 2,
+  "tier": "Elite",
+  "enemyIds": [
+    "kyoshoku_c19"
+  ],
+  "fieldId": "thunderstorm",
+  "backgroundId": "kyoshoku-street"
+}

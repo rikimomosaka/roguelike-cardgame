@@ -217,6 +217,160 @@
       "top": 55,
       "bottom": 123
     },
+    "enemies/kyoshoku_c01": {
+      "centerY": 0.563,
+      "footprint": 60,
+      "left": 34,
+      "top": 50,
+      "bottom": 93
+    },
+    "enemies/kyoshoku_c02": {
+      "centerY": 0.641,
+      "footprint": 72,
+      "left": 28,
+      "top": 40,
+      "bottom": 123
+    },
+    "enemies/kyoshoku_c03": {
+      "centerY": 0.68,
+      "footprint": 56,
+      "left": 36,
+      "top": 50,
+      "bottom": 123
+    },
+    "enemies/kyoshoku_c04": {
+      "centerY": 0.742,
+      "footprint": 86,
+      "left": 21,
+      "top": 66,
+      "bottom": 123
+    },
+    "enemies/kyoshoku_c05": {
+      "centerY": 0.742,
+      "footprint": 58,
+      "left": 35,
+      "top": 66,
+      "bottom": 123
+    },
+    "enemies/kyoshoku_c06": {
+      "centerY": 0.688,
+      "footprint": 48,
+      "left": 40,
+      "top": 52,
+      "bottom": 123
+    },
+    "enemies/kyoshoku_c07": {
+      "centerY": 0.813,
+      "footprint": 59,
+      "left": 35,
+      "top": 84,
+      "bottom": 123
+    },
+    "enemies/kyoshoku_c08": {
+      "centerY": 0.656,
+      "footprint": 92,
+      "left": 18,
+      "top": 44,
+      "bottom": 123
+    },
+    "enemies/kyoshoku_c09": {
+      "centerY": 0.805,
+      "footprint": 25,
+      "left": 52,
+      "top": 82,
+      "bottom": 123
+    },
+    "enemies/kyoshoku_c10": {
+      "centerY": 0.75,
+      "footprint": 78,
+      "left": 25,
+      "top": 68,
+      "bottom": 123
+    },
+    "enemies/kyoshoku_c11": {
+      "centerY": 0.672,
+      "footprint": 44,
+      "left": 42,
+      "top": 48,
+      "bottom": 123
+    },
+    "enemies/kyoshoku_c12": {
+      "centerY": 0.563,
+      "footprint": 73,
+      "left": 28,
+      "top": 40,
+      "bottom": 103
+    },
+    "enemies/kyoshoku_c13": {
+      "centerY": 0.703,
+      "footprint": 70,
+      "left": 29,
+      "top": 56,
+      "bottom": 123
+    },
+    "enemies/kyoshoku_c14": {
+      "centerY": 0.672,
+      "footprint": 68,
+      "left": 30,
+      "top": 48,
+      "bottom": 123
+    },
+    "enemies/kyoshoku_c15": {
+      "centerY": 0.633,
+      "footprint": 87,
+      "left": 21,
+      "top": 38,
+      "bottom": 123
+    },
+    "enemies/kyoshoku_c16": {
+      "centerY": 0.664,
+      "footprint": 115,
+      "left": 7,
+      "top": 46,
+      "bottom": 123
+    },
+    "enemies/kyoshoku_c17": {
+      "centerY": 0.586,
+      "footprint": 92,
+      "left": 18,
+      "top": 26,
+      "bottom": 123
+    },
+    "enemies/kyoshoku_c18": {
+      "centerY": 0.586,
+      "footprint": 86,
+      "left": 21,
+      "top": 26,
+      "bottom": 123
+    },
+    "enemies/kyoshoku_c19": {
+      "centerY": 0.586,
+      "footprint": 87,
+      "left": 21,
+      "top": 26,
+      "bottom": 123
+    },
+    "enemies/kyoshoku_c20": {
+      "centerY": 0.531,
+      "footprint": 114,
+      "left": 7,
+      "top": 12,
+      "bottom": 123
+    },
+    "enemies/kyoshoku_c21": {
+      "centerY": 0.523,
+      "footprint": 93,
+      "left": 18,
+      "top": 10,
+      "bottom": 123
+    },
+    "enemies/kyoshoku_c22": {
+      "centerY": 0.531,
+      "footprint": 114,
+      "left": 7,
+      "top": 12,
+      "bottom": 123
+    },
     "enemies/ladle_tanuki": {
       "centerY": 0.719,
       "footprint": 76,

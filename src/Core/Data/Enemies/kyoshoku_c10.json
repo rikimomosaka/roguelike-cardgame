@@ -1,0 +1,33 @@
+{
+  "id": "kyoshoku_c10",
+  "name": "監視蜘蛛",
+  "imageId": "kyoshoku_c10",
+  "hp": 49,
+  "act": 2,
+  "heightTier": 5,
+  "tier": "Normal",
+  "attack": 6,
+  "defense": 4,
+  "initialEnergy": 0,
+  "energyPerTurn": 1,
+  "drawPerTurn": 1,
+  "handLimit": 5,
+  "aiProfileId": "low_cost_combo",
+  "description": "HPが最も少ない者に標的を付け、強打する。",
+  "summonRole": "HPが最も少ない者に標的を付け、強打する。",
+  "usesCharge": false,
+  "deck": [
+    {
+      "cardId": "enemy_kyoshoku_c10_eye",
+      "count": 2
+    },
+    {
+      "cardId": "enemy_common_attack",
+      "count": 6
+    },
+    {
+      "cardId": "enemy_common_defend",
+      "count": 2
+    }
+  ]
+}

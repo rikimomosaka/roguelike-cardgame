@@ -956,6 +956,7 @@ internal static class PlayerAttackingResolver
                 order++;
             }
 
+            if (!reflected.IsAlive) state = DeathRules.Notify(state, attackerId, events, ref order);
             if (triggerPower)
             {
                 var (afterPower, powerEvents) = PowerTriggerProcessor.FireOnDamageReceived(
@@ -1144,6 +1145,7 @@ internal static class PlayerAttackingResolver
 
         foreach (string deadId in newlyDead)
         {
+            state = DeathRules.Notify(state, deadId, events, ref order);
             var (afterRelic, relicEvents) = RelicTriggerProcessor.FireOnEnemyDeath(
                 state, deadId, catalog, rng, orderStart: order);
             state = afterRelic;

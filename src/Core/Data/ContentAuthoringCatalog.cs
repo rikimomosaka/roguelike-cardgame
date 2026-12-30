@@ -74,6 +74,13 @@ public static class ContentAuthoringCatalog
             ["actions:searchContingency"] = "山札から伏策を手札に加える",
             ["actions:copyContingencies"] = "発動待ちの伏策をコピー",
             ["actions:drawWithWild"] = "山札の先頭にワイルドを刻印して引く",
+            ["actions:gatherMarks"] = "標的を集める", ["actions:inscribeCharge"] = "蓄電刻印",
+            ["actions:clearCharge"] = "帯電を全て失う", ["actions:gainCharge"] = "帯電を得る",
+            ["actions:electricalDamage"] = "放電ダメージ",
+            ["effectConditionTypes:energyAtLeast"] = "自身のエナジーが◯以上",
+            ["effectConditionTypes:gaugeAtLeast"] = "自身のゲージが◯以上",
+            ["effectConditionTypes:chargeAtLeast"] = "自身の帯電が◯以上",
+            ["effectConditionTypes:targetCrackAtLeast"] = "対象の亀裂が◯以上",
             ["actions:dispelBuff"] = "バフ全解除", ["actions:dispelDebuff"] = "デバフ全解除",
             ["actions:stealBuff"] = "敵のバフを奪う",
             ["actions:healAttackDamagePercent"] = "アタックによるHP減少量の割合で回復",
@@ -219,7 +226,7 @@ public static class ContentAuthoringCatalog
     public static IReadOnlyList<string> EffectActions { get; } = Array.AsReadOnly(new[]
     {
         "attack", "block", "buff", "debuff", "heal", "draw", "discard",
-        "searchContingency", "copyContingencies", "drawWithWild", "stealBuff", "dispelBuff", "dispelDebuff", "gatherMarks", "inscribeCharge", "healAttackDamagePercent",
+        "searchContingency", "copyContingencies", "drawWithWild", "stealBuff", "dispelBuff", "dispelDebuff", "gatherMarks", "inscribeCharge", "clearCharge", "gainCharge", "electricalDamage", "healAttackDamagePercent",
         "temporaryBlock", "nextAttackBlock", "blockReserve", "preserveBlock", "spendAllBlock", "clearBlock", "attackPerStrength",
         "expandBattleBackpackUp", "brewReagent", "fillReagents", "brewItem", "gainEnergy", "gainComboGauge", "gainMaxEnergy", "exhaustCard", "upgrade", "summon",
         "selfDamage", "addCard", "recoverFromDiscard", "recoverFromExhaust", "modifyCardCost", "setPhase", "invertPhase", "augmentCards", "saveComboAttacks", "resetCombo",

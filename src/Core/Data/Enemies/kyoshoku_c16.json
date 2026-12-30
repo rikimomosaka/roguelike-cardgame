@@ -1,0 +1,68 @@
+{
+  "id": "kyoshoku_c16",
+  "name": "暴走迎車デッドヘッド",
+  "imageId": "kyoshoku_c16",
+  "hp": 171,
+  "act": 2,
+  "heightTier": 8,
+  "tier": "Elite",
+  "attack": 8,
+  "defense": 8,
+  "initialEnergy": 0,
+  "energyPerTurn": 2,
+  "drawPerTurn": 2,
+  "handLimit": 5,
+  "aiProfileId": "low_cost_combo",
+  "description": "最前列に標的を付け、攻勢を積んで突進する。",
+  "summonRole": "最前列に標的を付け、攻勢を積んで突進する。",
+  "usesCharge": false,
+  "deck": [
+    {
+      "cardId": "enemy_kyoshoku_c16_drive",
+      "count": 3
+    },
+    {
+      "cardId": "enemy_common_attack",
+      "count": 4
+    },
+    {
+      "cardId": "enemy_common_defend",
+      "count": 3
+    }
+  ],
+  "tacticalSkill": {
+    "name": "迎車",
+    "gaugeCost": 3,
+    "effects": [
+      {
+        "action": "debuff",
+        "scope": "single",
+        "name": "marked",
+        "amount": 1,
+        "side": "enemy",
+        "aim": "front"
+      }
+    ]
+  },
+  "ultimateSkill": {
+    "name": "暴走",
+    "periodTurns": 6,
+    "firstTurn": 6,
+    "effects": [
+      {
+        "action": "attack",
+        "scope": "all",
+        "side": "enemy",
+        "amount": 0,
+        "amountSource": "selfAttack",
+        "amountScalePercent": 150
+      },
+      {
+        "action": "buff",
+        "scope": "self",
+        "name": "strength",
+        "amount": 2
+      }
+    ]
+  }
+}

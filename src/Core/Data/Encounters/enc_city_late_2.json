@@ -1,0 +1,11 @@
+{
+  "id": "enc_city_late_2",
+  "act": 2,
+  "tier": "Late",
+  "enemyIds": [
+    "kyoshoku_c10",
+    "kyoshoku_c08"
+  ],
+  "fieldId": "searchlight",
+  "backgroundId": "kyoshoku-street"
+}

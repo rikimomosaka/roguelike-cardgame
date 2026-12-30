@@ -95,6 +95,8 @@ public static partial class BattleEngine
 
         if (!catalog.TryGetPotion(potionId, out var def))
             throw new InvalidOperationException($"potion '{potionId}' not in catalog");
+        if (def.Effects.Any(e => e.Action == "clearCharge") && targetEnemyIndex.HasValue == targetAllyIndex.HasValue)
+            throw new InvalidOperationException("味方か敵1人を選んでください。");
         if (catalog.Medicines.ContainsKey(def.Id)
             && (def.TargetSide == Cards.EffectSide.Enemy
                 ? targetEnemyIndex == null || targetAllyIndex != null
@@ -167,6 +169,7 @@ public static partial class BattleEngine
         for (int effectIndex = 0; effectIndex < effects.Count; effectIndex++)
         {
             var eff = effects[effectIndex];
+            if (eff.Action == "clearCharge" && targetEnemyIndex.HasValue) eff = eff with { Side = Cards.EffectSide.Enemy };
             if (s.ComboCount < eff.ComboMin || s.MaxComboThisTurn < eff.MaxComboMin ||
                 !EffectConditionEvaluator.IsMet(s, caster, eff)) continue;
             var source = useSource with

@@ -1,0 +1,31 @@
+{
+  "id": "enemy_kyoshoku_c06_idol",
+  "code": "M2ZXS03",
+  "name": "応援",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Enemy",
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "label": "虚飾の廃都",
+      "createdAt": "2026-12-30T18:18:00Z",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "single",
+            "name": "strength",
+            "amount": 1,
+            "side": "ally",
+            "aim": "other"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "kyoshoku_c12",
+  "name": "誘頭蛾",
+  "imageId": "kyoshoku_c12",
+  "hp": 44,
+  "act": 2,
+  "heightTier": 5,
+  "tier": "Normal",
+  "attack": 4,
+  "defense": 3,
+  "initialEnergy": 0,
+  "energyPerTurn": 1,
+  "drawPerTurn": 1,
+  "handLimit": 5,
+  "aiProfileId": "low_cost_combo",
+  "description": "蓄電し、放電で最前列に火傷を付ける。",
+  "summonRole": "蓄電し、放電で最前列に火傷を付ける。",
+  "usesCharge": true,
+  "deck": [
+    {
+      "cardId": "enemy_kyoshoku_c12_flame",
+      "count": 6
+    },
+    {
+      "cardId": "enemy_common_attack",
+      "count": 3
+    },
+    {
+      "cardId": "enemy_common_defend",
+      "count": 1
+    }
+  ]
+}

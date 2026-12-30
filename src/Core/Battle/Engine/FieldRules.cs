@@ -77,6 +77,7 @@ public static class FieldRules
             if (ev.Kind != BattleEventKind.ActorDeath || !ClassTraitRuntime.TryRescue(ref state, updated, events, ref order))
                 events.Add(ev with { Order = order++ });
 
+        if (died) state = DeathRules.Notify(state, id, events, ref order);
         if (died && actor.Side == ActorSide.Enemy)
         {
             var (afterRelic, relicEvents) = RelicTriggerProcessor.FireOnEnemyDeath(state, id, data, rng, order);

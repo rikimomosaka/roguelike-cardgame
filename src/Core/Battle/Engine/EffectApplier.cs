@@ -161,6 +161,9 @@ internal static partial class EffectApplier
             "heal"   => ApplyHeal(state, caster, resolved, rng),
             "searchContingency" or "copyContingencies" => ApplyContingencies(
                 state, caster, resolved.Action == "copyContingencies", rng, catalog, source),
+            "gainCharge" => (ChargeRules.Change(state, caster.InstanceId, resolved.Amount, "relic"), []),
+            "clearCharge" => ClearCharge(state, caster, resolved, rng),
+            "electricalDamage" => ElectricalDamage(state, resolved, rng, catalog, source),
             "inscribeCharge" => (ChargeRules.Inscribe(state, caster, resolved, rng), []),
             "gatherMarks" => GatherMarks(state, caster, rng, catalog, source),
             "dispelBuff" or "dispelDebuff" => DispelBuff(state, caster, resolved, rng, source),
@@ -635,6 +638,7 @@ internal static partial class EffectApplier
                 Source: resolvedSource, CauseChain: context.CauseChain,
                 ActualHpLoss: actualHpLoss, Overkill: overkill,
                 HitLanded: damage > 0));
+            next = DeathRules.Notify(next, caster.InstanceId, events, ref order);
         }
         else if (updated.IsAlive && actualHpLoss > 0)
         {
@@ -1364,6 +1368,28 @@ internal static partial class EffectApplier
             || action == "debuff" && SignedStatuses.Contains(change.Name) && change.Amount < 0;
     }
 
+    private static (BattleState, IReadOnlyList<BattleEvent>) ClearCharge(
+        BattleState state, CombatActor caster, CardEffect effect, IRng rng)
+    {
+        foreach (var target in ResolveTargets(state, caster, effect, rng))
+            state = ChargeRules.Change(state, target.InstanceId, -target.Charge, "clear");
+        return (state, []);
+    }
+
+    private static (BattleState, IReadOnlyList<BattleEvent>) ElectricalDamage(
+        BattleState state, CardEffect effect, IRng rng, DataCatalog data, CombatSource? source)
+    {
+        int order = 0;
+        var events = new List<BattleEvent>();
+        foreach (var id in state.Enemies.Where(a => a.IsAlive).Select(a => a.InstanceId))
+        {
+            var actor = state.Enemies.First(a => a.InstanceId == id);
+            if (actor.IsAlive) state = FieldRules.EnvironmentalHit(state, actor, effect.Amount,
+                "lightningRod", events, ref order, rng, data, source);
+        }
+        return (state, events);
+    }
+
     private static (BattleState, IReadOnlyList<BattleEvent>) GatherMarks(
         BattleState state, CombatActor caster, IRng rng, DataCatalog catalog, CombatSource? source)
     {
@@ -1399,6 +1425,13 @@ internal static partial class EffectApplier
                 return new[] { caster };
 
             case EffectScope.Single:
+                if (effect.Side == EffectSide.Ally && effect.Aim == "other")
+                {
+                    var team = caster.Side == ActorSide.Ally ? state.Allies : state.Enemies;
+                    var other = team.Where(a => a.IsAlive && a.InstanceId != caster.InstanceId)
+                        .OrderBy(a => a.CurrentHp).ThenBy(a => a.SlotIndex).FirstOrDefault();
+                    return [other ?? caster];
+                }
                 if (caster.Side == ActorSide.Enemy && effect.Side == EffectSide.Enemy && effect.Aim != null)
                     return AimedTarget(state, effect.Aim) is { } aimed ? [aimed] : [];
                 if (effect.Side is null)
@@ -2174,6 +2207,12 @@ internal static partial class EffectApplier
                 ?? (caster.DefinitionId == "hero" ? caster.InstanceId : null),
         };
 
+        if (catalog.TryGetEnemy(unitDef.Id, out var enemySource))
+            newActor = newActor with
+            {
+                StrengthOnOtherDeath = enemySource.StrengthOnOtherDeath,
+                HealHeroesOnDeath = enemySource.HealHeroesOnDeath,
+            };
         var next = state with { Allies = state.Allies.Add(newActor) };
         var ev = new BattleEvent(
             BattleEventKind.Summon, Order: 0,

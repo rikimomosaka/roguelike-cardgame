@@ -471,6 +471,7 @@ internal static class TurnStartProcessor
                         DamageType: DamageType.Environment,
                         Source: burnSource, CauseChain: burnChain,
                         ActualHpLoss: actual, HitLanded: true));
+                    s = DeathRules.Notify(s, actorId, events, ref order);
                     if (wasEnemy)
                     {
                         var (afterRelic, relicEvents) =
@@ -707,6 +708,7 @@ internal static class TurnStartProcessor
                     DamageType: DamageType.Poison, Source: poisonSource,
                     CauseChain: poisonChain, ActualHpLoss: actualHpLoss,
                     Overkill: overkill, HitLanded: poison > 0));
+                s = DeathRules.Notify(s, aid, events, ref order);
 
                 // 10.2.E: 敵の毒死で OnEnemyDeath 発火
                 if (wasEnemy)

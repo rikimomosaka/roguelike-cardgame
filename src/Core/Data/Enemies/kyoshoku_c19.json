@@ -1,0 +1,74 @@
+{
+  "id": "kyoshoku_c19",
+  "name": "汚濁龍スラッジ",
+  "imageId": "kyoshoku_c19",
+  "hp": 178,
+  "act": 2,
+  "heightTier": 8,
+  "tier": "Elite",
+  "attack": 8,
+  "defense": 8,
+  "initialEnergy": 0,
+  "energyPerTurn": 2,
+  "drawPerTurn": 2,
+  "handLimit": 5,
+  "aiProfileId": "low_cost_combo",
+  "description": "雷雨で帯電し、放電で再生する。毒と亀裂を与える。",
+  "summonRole": "雷雨で帯電し、放電で再生する。毒と亀裂を与える。",
+  "usesCharge": true,
+  "deck": [
+    {
+      "cardId": "enemy_kyoshoku_c19_sludge",
+      "count": 4
+    },
+    {
+      "cardId": "enemy_common_attack",
+      "count": 3
+    },
+    {
+      "cardId": "enemy_common_defend",
+      "count": 3
+    }
+  ],
+  "tacticalSkill": {
+    "name": "腐食",
+    "periodTurns": 3,
+    "firstTurn": 3,
+    "effects": [
+      {
+        "action": "buff",
+        "scope": "self",
+        "name": "regeneration",
+        "amount": 3
+      },
+      {
+        "action": "debuff",
+        "scope": "all",
+        "name": "poison",
+        "amount": 3,
+        "side": "enemy"
+      }
+    ]
+  },
+  "ultimateSkill": {
+    "name": "地割れ",
+    "gaugeCost": 6,
+    "effects": [
+      {
+        "action": "attack",
+        "scope": "all",
+        "side": "enemy",
+        "amount": 0,
+        "amountSource": "selfAttack",
+        "amountScalePercent": 150
+      },
+      {
+        "action": "debuff",
+        "scope": "all",
+        "name": "crack",
+        "amount": 2,
+        "side": "enemy"
+      }
+    ]
+  }
+}

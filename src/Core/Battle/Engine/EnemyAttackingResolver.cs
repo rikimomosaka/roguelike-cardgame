@@ -380,7 +380,7 @@ internal static class EnemyAttackingResolver
                         currentEnemyState = refreshedEnemy;
                     }
                 }
-                else if (eff.Action == "block")
+                else if (eff.Action == "block" && eff.Scope == EffectScope.Self)
                 {
                     // 敵 move の block effect は scope=self を前提（10.2.A の制約）
                     var newEnemy = currentEnemyState with { Block = currentEnemyState.GainBlock(eff.Amount) };
@@ -600,6 +600,8 @@ internal static class EnemyAttackingResolver
         List<BattleEvent> events,
         ref int order)
     {
+        foreach (var death in damageEvents.Where(e => e.Kind == BattleEventKind.ActorDeath))
+            if (death.TargetInstanceId != null) state = DeathRules.Notify(state, death.TargetInstanceId, events, ref order);
         var damageEvent = damageEvents.LastOrDefault(e => e.Kind == BattleEventKind.DealDamage);
         if (damageEvent is null) return state;
         int actualHpLoss = damageEvent.ActualHpLoss ?? 0;
@@ -633,6 +635,7 @@ internal static class EnemyAttackingResolver
             state = ReplaceActor(state, attackerId, updated);
             events.AddRange(reflectedEvents);
             order += reflectedEvents.Count;
+            if (!updated.IsAlive) state = DeathRules.Notify(state, attackerId, events, ref order);
         }
         return state;
     }

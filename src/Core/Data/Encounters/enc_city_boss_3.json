@@ -1,0 +1,10 @@
+{
+  "id": "enc_city_boss_3",
+  "act": 2,
+  "tier": "Boss",
+  "enemyIds": [
+    "kyoshoku_c22"
+  ],
+  "fieldId": "thunderstorm",
+  "backgroundId": "kyoshoku-boss"
+}

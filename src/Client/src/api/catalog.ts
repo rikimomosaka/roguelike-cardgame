@@ -48,7 +48,7 @@ export type PotionCatalogEntry = {
   description: string
   usesPerTurn?: number
   /** 対象を選んで使うポーションの側。対象を取らなければ null。 */
-  targetSide?: 'Enemy' | 'Ally' | null
+  targetSide?: 'Enemy' | 'Ally' | 'Either' | null
   /** 戦技・奥義の「試薬」として作られる専用薬だけ、その並び（1 から）。それ以外・古いサーバーでは無い（components/reagents.ts）。 */
   reagentOrder?: number | null
 }

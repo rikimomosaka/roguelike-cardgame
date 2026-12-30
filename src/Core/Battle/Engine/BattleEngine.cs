@@ -90,6 +90,8 @@ public static partial class BattleEngine
                 // 戦闘中の敵だけに適用。予告・探索・実行が同じAを見る。味方召喚の元定義は変えない。
                 AttackPower = PartyScaling.Apply(def.Attack, catalog.PartyScaling.EnemyAttackPercentFor(members.Length)),
                 DefensePower = def.Defense,
+                StrengthOnOtherDeath = def.StrengthOnOtherDeath,
+                HealHeroesOnDeath = def.HealHeroesOnDeath,
             });
         }
 

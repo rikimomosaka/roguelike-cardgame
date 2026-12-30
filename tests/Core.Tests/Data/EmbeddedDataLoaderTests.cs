@@ -161,7 +161,7 @@ public class EmbeddedDataLoaderTests
     public void All_enemy_JSONs_load_with_new_format()
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
-        Assert.Equal(59, catalog.Enemies.Count); // 第1層の候補25、同層の旧定義26、ほかの層8
+        Assert.Equal(81, catalog.Enemies.Count); // 第1層の候補25、同層の旧定義26、ほかの層8、廃都22
         foreach (var (id, def) in catalog.Enemies)
         {
             Assert.NotNull(def);
@@ -176,7 +176,7 @@ public class EmbeddedDataLoaderTests
     public void All_potion_JSONs_load_with_new_format()
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
-        Assert.Equal(27, catalog.Potions.Count);
+        Assert.Equal(28, catalog.Potions.Count);
         Assert.Equal(19, catalog.Potions.Values.Count(p => p.IsPotion));
         foreach (var (id, def) in catalog.Potions)
         {
@@ -228,12 +228,12 @@ public class EmbeddedDataLoaderTests
     public void All_relic_JSONs_load_with_implemented_field()
     {
         var catalog = EmbeddedDataLoader.LoadCatalog();
-        Assert.Equal(65, catalog.Relics.Count);
+        Assert.Equal(66, catalog.Relics.Count);
         // Every embedded relic is now usable; placeholders are rejected by the
         // production-data validator before the catalog reaches reward pools.
         var trueCount = catalog.Relics.Values.Count(r => r.Implemented);
         var falseCount = catalog.Relics.Values.Count(r => !r.Implemented);
-        Assert.Equal(65, trueCount);
+        Assert.Equal(66, trueCount);
         Assert.Equal(0, falseCount);
     }
 

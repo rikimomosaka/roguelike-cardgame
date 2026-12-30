@@ -105,6 +105,7 @@ public sealed class CatalogController : ControllerBase
         public IReadOnlyList<string> Patterns { get; init; } = [];
         // この敵が出る遭遇（編成）の ID。結果の画面で、倒れた遭遇から相手の名前を引くのに使う（2026-12-30〜）。
         public IReadOnlyList<string> Encounters { get; init; } = [];
+        public bool UsesCharge { get; init; }
         public string? AllyDifference { get; init; }
         public EnemySkillDto? TacticalSkill { get; init; }
         public EnemySkillDto? UltimateSkill { get; init; }
@@ -270,7 +271,7 @@ public sealed class CatalogController : ControllerBase
                     entry.IsUsableOutsideBattle,
                     entry.Describe(_textContext),
                     entry.UsesPerTurn,
-                    entry.TargetSide?.ToString(), entry.Shape, entry.IsPotion,
+                    entry.Effects.Any(e => e.Action == "clearCharge") ? "Either" : entry.TargetSide?.ToString(), entry.Shape, entry.IsPotion,
                     ReagentOrder: _data.Medicines.ContainsKey(id) && reagentOrder.TryGetValue(id, out var order) ? order : null);
             }
         }
@@ -306,6 +307,7 @@ public sealed class CatalogController : ControllerBase
             {
                 Layers = encounters.Select(e => e.Pool.Act).Distinct().Order().ToArray(),
                 Encounters = encounters.Select(e => e.Id).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray(),
+                UsesCharge = def.UsesCharge,
                 AllyDifference = def.AllyDifference,
                 TacticalSkill = EnemySkillDto.From(def.TacticalSkill, _textContext),
                 UltimateSkill = EnemySkillDto.From(def.UltimateSkill, _textContext),

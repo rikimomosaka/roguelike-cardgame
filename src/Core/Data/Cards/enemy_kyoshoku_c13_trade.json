@@ -1,0 +1,37 @@
+{
+  "id": "enemy_kyoshoku_c13_trade",
+  "code": "M2ZXS06",
+  "name": "買い取り",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Enemy",
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "label": "虚飾の廃都",
+      "createdAt": "2026-12-30T18:18:00Z",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "dispelBuff",
+            "scope": "single",
+            "side": "enemy",
+            "amount": 1,
+            "aim": "front"
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 0,
+            "amountSource": "selfDefense",
+            "amountScalePercent": 100
+          }
+        ]
+      }
+    }
+  ]
+}

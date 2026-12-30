@@ -1,0 +1,33 @@
+{
+  "id": "kyoshoku_c08",
+  "name": "改札の番人",
+  "imageId": "kyoshoku_c08",
+  "hp": 63,
+  "act": 2,
+  "heightTier": 5,
+  "tier": "Normal",
+  "attack": 5,
+  "defense": 8,
+  "initialEnergy": 0,
+  "energyPerTurn": 1,
+  "drawPerTurn": 1,
+  "handLimit": 5,
+  "aiProfileId": "low_cost_combo",
+  "description": "反射で守り、最前列の強化を封じる。",
+  "summonRole": "反射で守り、最前列の強化を封じる。",
+  "usesCharge": false,
+  "deck": [
+    {
+      "cardId": "enemy_kyoshoku_c08_close",
+      "count": 2
+    },
+    {
+      "cardId": "enemy_kyoshoku_c08_gate",
+      "count": 3
+    },
+    {
+      "cardId": "enemy_common_attack",
+      "count": 5
+    }
+  ]
+}

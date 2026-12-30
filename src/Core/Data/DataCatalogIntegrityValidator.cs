@@ -152,6 +152,9 @@ public static class DataCatalogIntegrityValidator
         }
         ValidateSkill("tacticalSkill", enemy.TacticalSkill);
         ValidateSkill("ultimateSkill", enemy.UltimateSkill);
+        ValidateSkill("allyTacticalSkill", enemy.AllyTacticalSkill);
+        ValidateSkill("allyUltimateSkill", enemy.AllyUltimateSkill);
+        if (enemy.AllyDeck != null) ValidateEnemy(catalog, enemy with { Deck = enemy.AllyDeck, AllyDeck = null });
         if (enemy.Attack < 0 || enemy.Defense < 0)
             Fail(location, "attack and defense must be non-negative.");
         foreach (var openingCardId in enemy.EffectiveOpeningActions)

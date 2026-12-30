@@ -1,0 +1,12 @@
+{
+  "id": "enc_city_late_1",
+  "act": 2,
+  "tier": "Late",
+  "enemyIds": [
+    "kyoshoku_c09",
+    "kyoshoku_c09",
+    "kyoshoku_c09"
+  ],
+  "fieldId": "thunderstorm",
+  "backgroundId": "kyoshoku-street"
+}

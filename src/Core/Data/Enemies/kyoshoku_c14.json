@@ -1,0 +1,56 @@
+{
+  "id": "kyoshoku_c14",
+  "name": "狂運スロット",
+  "imageId": "kyoshoku_c14",
+  "hp": 53,
+  "act": 2,
+  "heightTier": 5,
+  "tier": "Normal",
+  "attack": 5,
+  "defense": 4,
+  "initialEnergy": 0,
+  "energyPerTurn": 1,
+  "drawPerTurn": 1,
+  "handLimit": 5,
+  "aiProfileId": "low_cost_combo",
+  "description": "小打と元気で仲間を支援し、3ターンに1度大当たり。",
+  "summonRole": "小打と元気で仲間を支援し、3ターンに1度大当たり。",
+  "usesCharge": false,
+  "deck": [
+    {
+      "cardId": "enemy_kyoshoku_c14_spin",
+      "count": 3
+    },
+    {
+      "cardId": "enemy_kyoshoku_c14_coin",
+      "count": 5
+    },
+    {
+      "cardId": "enemy_common_defend",
+      "count": 2
+    }
+  ],
+  "tacticalSkill": {
+    "name": "大当たり",
+    "periodTurns": 3,
+    "firstTurn": 3,
+    "effects": [
+      {
+        "action": "attack",
+        "scope": "all",
+        "side": "enemy",
+        "amount": 0,
+        "amountSource": "selfAttack",
+        "amountScalePercent": 150
+      },
+      {
+        "action": "buff",
+        "scope": "single",
+        "name": "vigor",
+        "amount": 1,
+        "side": "ally",
+        "aim": "other"
+      }
+    ]
+  }
+}

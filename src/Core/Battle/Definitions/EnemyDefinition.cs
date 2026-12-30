@@ -32,6 +32,9 @@ public sealed record EnemyDefinition(
     EnemySkillDefinition? UltimateSkill = null)
     : CombatActorDefinition(Id, Name, ImageId, Hp, HeightTier, InitialMoveId, Moves)
 {
+    public bool UsesCharge { get; init; }
+    public int StrengthOnOtherDeath { get; init; }
+    public int HealHeroesOnDeath { get; init; }
     /// <summary>通常行動デッキ（共通カード＋固有カード）。登場時行動はここに含めない。</summary>
     public IReadOnlyList<UnitDeckEntry> EffectiveDeck =>
         Deck ?? System.Array.Empty<UnitDeckEntry>();

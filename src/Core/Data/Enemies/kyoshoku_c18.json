@@ -1,0 +1,76 @@
+{
+  "id": "kyoshoku_c18",
+  "name": "廃モールの警備隊長",
+  "imageId": "kyoshoku_c18",
+  "hp": 182,
+  "act": 2,
+  "heightTier": 8,
+  "tier": "Elite",
+  "attack": 7,
+  "defense": 9,
+  "initialEnergy": 0,
+  "energyPerTurn": 2,
+  "drawPerTurn": 2,
+  "handLimit": 5,
+  "aiProfileId": "low_cost_combo",
+  "description": "仲間に耐性と盾を配り、自身に弱体無効を得る。",
+  "summonRole": "仲間に耐性と盾を配り、自身に弱体無効を得る。",
+  "usesCharge": false,
+  "deck": [
+    {
+      "cardId": "enemy_kyoshoku_c18_secure",
+      "count": 4
+    },
+    {
+      "cardId": "enemy_common_attack",
+      "count": 4
+    },
+    {
+      "cardId": "enemy_common_defend",
+      "count": 2
+    }
+  ],
+  "tacticalSkill": {
+    "name": "警戒線",
+    "periodTurns": 3,
+    "firstTurn": 3,
+    "effects": [
+      {
+        "action": "buff",
+        "scope": "all",
+        "name": "resistance",
+        "amount": 1,
+        "side": "ally"
+      },
+      {
+        "action": "block",
+        "scope": "all",
+        "amount": 0,
+        "amountSource": "selfDefense",
+        "amountScalePercent": 50,
+        "side": "ally"
+      }
+    ]
+  },
+  "ultimateSkill": {
+    "name": "強制排除",
+    "gaugeCost": 6,
+    "effects": [
+      {
+        "action": "buff",
+        "scope": "self",
+        "name": "debuffWard",
+        "amount": 2
+      },
+      {
+        "action": "attack",
+        "scope": "all",
+        "side": "enemy",
+        "amount": 0,
+        "amountSource": "selfAttack",
+        "amountScalePercent": 85,
+        "repeat": 3
+      }
+    ]
+  }
+}

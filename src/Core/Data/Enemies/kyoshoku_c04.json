@@ -1,0 +1,37 @@
+{
+  "id": "kyoshoku_c04",
+  "name": "巡回する鉄猟犬",
+  "imageId": "kyoshoku_c04",
+  "hp": 53,
+  "act": 2,
+  "heightTier": 5,
+  "tier": "Normal",
+  "attack": 5,
+  "defense": 4,
+  "initialEnergy": 0,
+  "energyPerTurn": 1,
+  "drawPerTurn": 1,
+  "handLimit": 5,
+  "aiProfileId": "low_cost_combo",
+  "description": "蓄電して二撃を三撃に変える。",
+  "summonRole": "蓄電して二撃を三撃に変える。",
+  "usesCharge": true,
+  "deck": [
+    {
+      "cardId": "enemy_kyoshoku_c04_bite",
+      "count": 5
+    },
+    {
+      "cardId": "enemy_kyoshoku_c04_hunt",
+      "count": 2
+    },
+    {
+      "cardId": "enemy_common_attack",
+      "count": 2
+    },
+    {
+      "cardId": "enemy_common_defend",
+      "count": 1
+    }
+  ]
+}

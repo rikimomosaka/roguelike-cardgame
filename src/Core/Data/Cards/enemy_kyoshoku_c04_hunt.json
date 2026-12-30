@@ -1,0 +1,39 @@
+{
+  "id": "enemy_kyoshoku_c04_hunt",
+  "code": "M2ZXA07",
+  "name": "追跡",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Enemy",
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "label": "虚飾の廃都",
+      "createdAt": "2026-12-30T18:18:00Z",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "single",
+            "name": "vulnerable",
+            "amount": 1,
+            "side": "enemy",
+            "aim": "front"
+          },
+          {
+            "action": "attack",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 0,
+            "amountSource": "selfAttack",
+            "amountScalePercent": 60
+          }
+        ]
+      }
+    }
+  ]
+}

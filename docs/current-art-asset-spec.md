@@ -427,3 +427,7 @@ node tools/art-pipeline/build-assets.mjs icons/relics   # 種類を指定
 ### ミレイユの顔絵（2026-12-26）
 
 ロング髪の立ち絵と同じ `art/source/_prototypes/2026-12-26-mireille-standing/01-concept02/keyed.png` から `tools/art-pipeline/portrait-hd.mjs` の専用範囲で切り出す。通常の PNG と高精細 WebP を一緒に更新する。差し替え前の原本と配布画像は `art/source/_archive/mireille-portrait-20261226/` に保存。
+
+## 虚飾の廃都（2026-12-31）
+
+[22体の素材表](current-kyoshoku-spec.md)に沿い、採用済みの128角原本と native 指定から stand.png を生成。静止画のみ。広告姿の暫定原本は art/source/backgrounds/kyoshoku/rouge-ad.png、配信用は src/Client/public/assets/backgrounds/kyoshoku/rouge-ad.png。kyoshoku-street（通常・強敵）で使用し、kyoshoku-boss（ルージュを含む）では非表示。

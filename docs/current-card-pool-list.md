@@ -79,13 +79,13 @@
 | `M1B` | 階層 1 のボスの固有行動 | 19 | – | – |
 | `M1F` | 階層 1 の強敵の固有行動 | 19 | – | – |
 | `M1Z` | 階層 1 の雑魚・ユニットの固有行動 | 38 | – | – |
-| `M2B` | 階層 2 のボスの固有行動 | 3 | – | – |
-| `M2F` | 階層 2 の強敵の固有行動 | 2 | – | – |
-| `M2Z` | 階層 2 の雑魚・ユニットの固有行動 | 2 | – | – |
+| `M2B` | 階層 2 のボスの固有行動 | 10 | – | – |
+| `M2F` | 階層 2 の強敵の固有行動 | 7 | – | – |
+| `M2Z` | 階層 2 の雑魚・ユニットの固有行動 | 22 | – | – |
 | `M3B` | 階層 3 のボスの固有行動 | 3 | – | – |
 | `M3F` | 階層 3 の強敵の固有行動 | 3 | – | – |
 | `M3Z` | 階層 3 の雑魚・ユニットの固有行動 | 2 | – | – |
-| `MXW` | 全ての敵が共通で使う行動 | 8 | – | – |
+| `MXW` | 全ての敵が共通で使う行動 | 9 | – | – |
 | `MXZ` | 雑魚・ユニットの固有行動 | 4 | – | – |
 
 ## `S1D` 残光剣士セラ 初期デッキ（5）
@@ -825,27 +825,59 @@
 | `M1ZXS20` | 関銭取り | 1 | `enemy_tithe_hook_tithe` |
 | `M1ZXS21` | 目くら印 | 1 | `enemy_wax_moth_stamp` |
 
-## `M2B` 階層 2 のボスの固有行動（3）
+## `M2B` 階層 2 のボスの固有行動（10）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
 | `M2BXA01` | 突撃 | 1 | `enemy_act2_boss_charge` |
 | `M2BXA02` | 一斉射撃 | 1 | `enemy_act2_boss_volley` |
+| `M2BXA03` | 視線独占 | 1 | `enemy_kyoshoku_c20_rouge` |
+| `M2BXA04` | 幻影 | 1 | `enemy_kyoshoku_c20_screen` |
+| `M2BXA05` | 経路変更 | 1 | `enemy_kyoshoku_c21_route` |
+| `M2BXA06` | 電池 | 1 | `enemy_kyoshoku_c22_cell` |
+| `M2BXA07` | 電弧 | 1 | `enemy_kyoshoku_c22_spark` |
 | `M2BXS01` | 要塞化 | 1 | `enemy_act2_boss_fortify` |
+| `M2BXS02` | 始動 | 1 | `enemy_kyoshoku_c22_boot` |
+| `M2BXS03` | 発電 | 1 | `enemy_kyoshoku_c22_plant` |
 
-## `M2F` 階層 2 の強敵の固有行動（2）
+## `M2F` 階層 2 の強敵の固有行動（7）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
 | `M2FXA01` | 重撃 | 1 | `enemy_act2_elite_heavy` |
+| `M2FXA02` | 急発進 | 1 | `enemy_kyoshoku_c16_drive` |
+| `M2FXA03` | 増幅 | 1 | `enemy_kyoshoku_c17_amp` |
+| `M2FXA04` | 音圧 | 1 | `enemy_kyoshoku_c17_wave` |
+| `M2FXA05` | 制圧 | 1 | `enemy_kyoshoku_c18_secure` |
+| `M2FXA06` | 汚泥 | 1 | `enemy_kyoshoku_c19_sludge` |
 | `M2FXS01` | 構え | 1 | `enemy_act2_elite_stance` |
 
-## `M2Z` 階層 2 の雑魚・ユニットの固有行動（2）
+## `M2Z` 階層 2 の雑魚・ユニットの固有行動（22）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
 | `M2ZXA01` | 叩きつけ | 1 | `enemy_act2_brute_smash` |
 | `M2ZXA02` | 斬撃 | 1 | `enemy_act2_grunt_slash` |
+| `M2ZXA03` | 追尾光 | 1 | `enemy_kyoshoku_c01_lock` |
+| `M2ZXA04` | 缶弾 | 1 | `enemy_kyoshoku_c02_can` |
+| `M2ZXA05` | 黄 | 1 | `enemy_kyoshoku_c03_yellow` |
+| `M2ZXA06` | 電牙 | 1 | `enemy_kyoshoku_c04_bite` |
+| `M2ZXA07` | 追跡 | 1 | `enemy_kyoshoku_c04_hunt` |
+| `M2ZXA08` | 漏電 | 1 | `enemy_kyoshoku_c05_bolt` |
+| `M2ZXA09` | 通行止め | 1 | `enemy_kyoshoku_c08_close` |
+| `M2ZXA10` | 三連着信 | 1 | `enemy_kyoshoku_c09_ring` |
+| `M2ZXA11` | 死角狙い | 1 | `enemy_kyoshoku_c10_eye` |
+| `M2ZXA12` | 検札 | 1 | `enemy_kyoshoku_c11_ticket` |
+| `M2ZXA13` | 誘蛾灯 | 1 | `enemy_kyoshoku_c12_flame` |
+| `M2ZXA14` | コイン弾 | 1 | `enemy_kyoshoku_c14_coin` |
+| `M2ZXA15` | リール回転 | 1 | `enemy_kyoshoku_c14_spin` |
+| `M2ZXA16` | 盾剥がし | 1 | `enemy_kyoshoku_c15_crush` |
+| `M2ZXS01` | 青 | 1 | `enemy_kyoshoku_c03_blue` |
+| `M2ZXS02` | 投影 | 1 | `enemy_kyoshoku_c06_holo` |
+| `M2ZXS03` | 応援 | 1 | `enemy_kyoshoku_c06_idol` |
+| `M2ZXS04` | 洗浄 | 1 | `enemy_kyoshoku_c07_clean` |
+| `M2ZXS05` | 遮断板 | 1 | `enemy_kyoshoku_c08_gate` |
+| `M2ZXS06` | 買い取り | 1 | `enemy_kyoshoku_c13_trade` |
 
 ## `M3B` 階層 3 のボスの固有行動（3）
 
@@ -870,13 +902,14 @@
 | `M3ZXA01` | 粉砕 | 1 | `enemy_act3_brute_crush` |
 | `M3ZXA02` | 刺突 | 1 | `enemy_act3_grunt_pierce` |
 
-## `MXW` 全ての敵が共通で使う行動（8）
+## `MXW` 全ての敵が共通で使う行動（9）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
 | `MXWXA01` | 通常攻撃 | 1 | `enemy_common_attack` |
 | `MXWXA02` | 連続攻撃 | 1 | `enemy_common_double_attack` |
 | `MXWXA03` | 強攻撃 | 1 | `enemy_common_heavy_attack` |
+| `MXWXA04` | 黄・味方 | 1 | `enemy_kyoshoku_c03_yellow_ally` |
 | `MXWXS01` | 臨戦態勢 | 0 | `enemy_common_prepare` |
 | `MXWXS02` | 通常防御 | 1 | `enemy_common_defend` |
 | `MXWXS03` | 強防御 | 1 | `enemy_common_heavy_defend` |

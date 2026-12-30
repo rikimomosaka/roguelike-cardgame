@@ -302,8 +302,9 @@ internal static class RelicTriggerProcessor
                  effectIndex++)
             {
                 var effect = definition.Effects[effectIndex];
-                if (string.IsNullOrEmpty(effect.Trigger) || effect.Trigger != trigger)
-                    continue;
+            var timing = effect is { Action: "electricalDamage", Trigger: "OnTurnEnd" }
+                    ? "BeforeLightning" : effect.Trigger;
+                    if (string.IsNullOrEmpty(timing) || timing != trigger) continue;
                 var resolving = current.ResolvingRelicEffects;
                 var key = (caster.InstanceId, relicId, effectIndex);
                 bool nested = trigger is "OnCardDiscarded" or "OnCardExhausted";

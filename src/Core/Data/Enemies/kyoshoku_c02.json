@@ -1,0 +1,34 @@
+{
+  "id": "kyoshoku_c02",
+  "name": "自動犯罪機",
+  "imageId": "kyoshoku_c02",
+  "hp": 78,
+  "act": 2,
+  "heightTier": 5,
+  "tier": "Normal",
+  "attack": 8,
+  "defense": 9,
+  "initialEnergy": 0,
+  "energyPerTurn": 1,
+  "drawPerTurn": 1,
+  "handLimit": 5,
+  "aiProfileId": "low_cost_combo",
+  "description": "倒れると生存中の主人公全員のHPを3回復する。",
+  "summonRole": "倒れると生存中の主人公全員のHPを3回復する。",
+  "usesCharge": false,
+  "deck": [
+    {
+      "cardId": "enemy_kyoshoku_c02_can",
+      "count": 4
+    },
+    {
+      "cardId": "enemy_common_defend",
+      "count": 2
+    },
+    {
+      "cardId": "enemy_common_attack",
+      "count": 4
+    }
+  ],
+  "healHeroesOnDeath": 3
+}

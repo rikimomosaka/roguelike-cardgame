@@ -27,6 +27,8 @@ public sealed record CombatActor(
     int? RemainingLifetimeTurns,                   // 10.2.D
     string? AssociatedSummonHeldInstanceId)        // 10.2.D
 {
+    public int StrengthOnOtherDeath { get; init; }
+    public int HealHeroesOnDeath { get; init; }
     /// <summary>
     /// Logical player ownership for heroes and summons. Legacy battle snapshots omit
     /// these fields; resolvers retain a solo-safe fallback for those snapshots.

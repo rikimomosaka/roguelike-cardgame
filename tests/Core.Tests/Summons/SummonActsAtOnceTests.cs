@@ -55,6 +55,16 @@ public class SummonActsAtOnceTests
     private static BattleParticipantState PartOf(BattleState state, CombatActor actor) =>
         state.Participants.Single(participant => participant.ActorInstanceId == actor.InstanceId);
 
+    [Fact]
+    public void Dynamo_inscribes_its_own_pile_on_arrival()
+    {
+        var (before, after) = Summon("summon.kyoshoku_c22.r1.c1.hf");
+        var state = Answer(before, after).State;
+        var id = UnitOf(state).InstanceId;
+        Assert.Contains(state.ChargeEvents, e => e.Kind == "inscribe" && e.ActorId == id && e.Amount == 3);
+        Assert.DoesNotContain(state.DrawPile, c => c.KeywordCount("storeCharge") > 0);
+    }
+
     [Theory]
     [MemberData(nameof(EnemyIds))]
     public void A_summoned_enemy_arrives_with_the_energy_of_one_turn(string enemyId)

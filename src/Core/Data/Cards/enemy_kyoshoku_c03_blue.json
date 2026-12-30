@@ -1,0 +1,30 @@
+{
+  "id": "enemy_kyoshoku_c03_blue",
+  "code": "M2ZXS01",
+  "name": "青",
+  "displayName": null,
+  "poolKinds": [],
+  "poolClass": "Enemy",
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "label": "虚飾の廃都",
+      "createdAt": "2026-12-30T18:18:00Z",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "all",
+            "name": "strength",
+            "amount": 1,
+            "side": "ally"
+          }
+        ]
+      }
+    }
+  ]
+}

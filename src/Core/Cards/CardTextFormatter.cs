@@ -509,6 +509,9 @@ public static class CardTextFormatter
         "drawWithWild" => "自分の山札の[N:1]番上のカードに[K:wild]を刻印する。[N:1]枚引く",
         "clearBlock" => "自身のブロックを[N:0]にする",
         "attackPerStrength" => $"{TargetPrefix(e.Scope, e.Side)}{AmountToken(e, context)}アタック×[V:X|自身の攻勢の数]",
+        "clearCharge" => "味方か敵1人の帯電を全て失わせる",
+        "gainCharge" => $"自身の帯電+{e.Amount}",
+        "electricalDamage" => $"敵全体に{e.Amount}ダメージ",
         "inscribeCharge" => $"自身の山札のランダムな{e.Amount}枚に刻印【蓄電】" +
             (e.Pile == "drawThenDiscard" ? "（不足分は捨札）" : ""),
         "gatherMarks" => "敵全体の[S:marked]を選択中の敵へ集める",

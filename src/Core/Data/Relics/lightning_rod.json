@@ -1,0 +1,34 @@
+{
+  "id": "lightning_rod",
+  "name": "避雷針",
+  "displayName": null,
+  "activeVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "label": "虚飾の廃都",
+      "createdAt": "2026-12-30T18:18:00Z",
+      "spec": {
+        "rarity": 2,
+        "implemented": true,
+        "description": "青白い火花が先端に集まる。",
+        "effects": [
+          {
+            "action": "gainCharge",
+            "scope": "self",
+            "amount": 1,
+            "trigger": "OnTurnStart"
+          },
+          {
+            "action": "electricalDamage",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 10,
+            "discharge": 5,
+            "trigger": "OnTurnEnd"
+          }
+        ]
+      }
+    }
+  ]
+}

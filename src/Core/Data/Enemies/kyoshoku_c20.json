@@ -1,0 +1,65 @@
+{
+  "id": "kyoshoku_c20",
+  "name": "広告塔の女王ルージュ",
+  "imageId": "kyoshoku_c20",
+  "hp": 302,
+  "act": 2,
+  "heightTier": 10,
+  "tier": "Boss",
+  "attack": 7,
+  "defense": 10,
+  "initialEnergy": 0,
+  "energyPerTurn": 2,
+  "drawPerTurn": 2,
+  "handLimit": 5,
+  "aiProfileId": "low_cost_combo",
+  "description": "HPが最も少ない者に標的を付けて連撃し、相手のバフを全て解除する。",
+  "summonRole": "HPが最も少ない者に標的を付けて連撃し、相手のバフを全て解除する。",
+  "usesCharge": false,
+  "deck": [
+    {
+      "cardId": "enemy_kyoshoku_c20_rouge",
+      "count": 2
+    },
+    {
+      "cardId": "enemy_kyoshoku_c20_screen",
+      "count": 3
+    },
+    {
+      "cardId": "enemy_common_attack",
+      "count": 2
+    },
+    {
+      "cardId": "enemy_common_defend",
+      "count": 3
+    }
+  ],
+  "tacticalSkill": {
+    "name": "放送終了",
+    "periodTurns": 4,
+    "firstTurn": 4,
+    "effects": [
+      {
+        "action": "dispelBuff",
+        "scope": "all",
+        "side": "enemy",
+        "amount": 1
+      }
+    ]
+  },
+  "ultimateSkill": {
+    "name": "大放映",
+    "gaugeCost": 7,
+    "effects": [
+      {
+        "action": "attack",
+        "scope": "all",
+        "side": "enemy",
+        "amount": 0,
+        "amountSource": "selfAttack",
+        "amountScalePercent": 200,
+        "repeat": 2
+      }
+    ]
+  }
+}
