@@ -1,0 +1,13 @@
+{
+  "name": "The Karmic Summoner",
+  "short_name": "Karmic Summoner",
+  "description": "ソロ・協力の両方で遊べるローグライクカードゲーム",
+  "lang": "ja",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#070a1c",
+  "theme_color": "#070a1c",
+  "icons": []
+}

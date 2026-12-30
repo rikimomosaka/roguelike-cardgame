@@ -46,7 +46,7 @@ describe('staticCacheControl', () => {
       for (const url of ['/assets/boot-CXwDWhNp.js', '/assets/boot-Ba9yxGP3.css', '/assets/dotgothic16-japanese-400-normal-DqORjlTR.woff2']) {
         expect(staticCacheControl(host, url), url).toBe(STATIC_CACHE_CONTROL)
       }
-      for (const url of ['/assets/v2/events/shrine.png', '/assets/standing_hd/default.webp', '/audio/crystal-b.js', '/assets/cards/art/strike-original.png', '/index.html', '/']) {
+      for (const url of ['/assets/v2/events/shrine.png', '/assets/standing_hd/default.webp', '/audio/crystal-b.js', '/assets/cards/art/strike-original.png', '/index.html', '/', '/manifest.webmanifest']) {
         expect(staticCacheControl(host, url), url).toBeNull()
       }
     }

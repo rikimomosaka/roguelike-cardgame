@@ -335,6 +335,9 @@ button.kv-bandslot:is(:hover, :focus-visible) { outline: none; box-shadow: 0 0 0
 
 /* 特性・クラス特性・戦技・奥義は、1 つずつ別の欄に分ける。一番上の段が、種類の色の見出しになる。 */
 .kv-select__abilities { --kv-kindrow: 25px; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 8px 10px; padding: 1px 4px 1px 0; }
+/* 窓の頁が低い時だけ、特性・戦技・奥義を「特性」「戦技・奥義」の 2 つのタブに分ける（screens/HeroPick.tsx の AbilityTabs。字は小さくしない）。 */
+.kv-select__split { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 6px; }
+.kv-select__tabs { justify-self: start; }
 .kv-ability {
   --kv-kind: 255, 205, 110;
   display: grid;
@@ -607,5 +610,5 @@ button.kv-bandslot:is(:hover, :focus-visible) { outline: none; box-shadow: 0 0 0
 .kv-result__deck h2 { margin: 8px 0 2px; font-size: var(--kv-fs-md); font-weight: 400; color: var(--kv-gold-hi); }
 .kv-result__items { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 14px; margin-bottom: 4px; font-size: var(--kv-fs-xs); color: var(--kv-text-soft); }
 .kv-result__items:empty { display: none; }
-.kv-result__actions { display: flex; justify-content: flex-end; }
+.kv-result__actions { display: flex; justify-content: flex-end; align-items: center; gap: 14px; }
 .kv-result__listen { margin-right: auto; }

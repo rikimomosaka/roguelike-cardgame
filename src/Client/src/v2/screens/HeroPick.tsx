@@ -1,6 +1,6 @@
 // src/Client/src/v2/screens/HeroPick.tsx
 // キャラクター選択の部品: 左の棚（全員の顔）・真ん中の妖精の輪・右の窓・初期デッキ。ルームの待合（LobbyScreen.tsx）も同じ物を使う。
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { CardArtHeroProvider } from '../../components/CardArtOwner'
 import { FitText } from '../../components/FitText'
 import { GLOW } from '../fx/glow'
@@ -17,6 +17,7 @@ import { StatLine } from '../ui/StatLine'
 import { stageRect } from '../ui/stageRect'
 import { heightUnder, heightWithin } from '../ui/standing'
 import { useKit, useKitWarmup } from '../ui/useKit'
+import { useStageSize } from '../ui/useStageSize'
 import { Ground } from '../world/Ground'
 import { world } from '../world/world'
 import { playTipOf } from './playTips'
@@ -126,7 +127,7 @@ export function HeroWindow({ roster, hero, onDeck, guide, children }: { roster: 
             <p className="kv-alert" role="alert">キャラクターデータを読み込めませんでした。</p>
             <button type="button" className="kv-btn" onClick={roster.retry}>もう一度読み込む</button>
           </div>
-        ) : hero ? <HeroPage key={hero.id} hero={hero} names={roster.names} onDeck={onDeck} onGuide={tip ? () => setTipFor(hero.id) : undefined} />
+        ) : hero ? <HeroPage key={hero.id} hero={hero} names={roster.names} onDeck={onDeck} onGuide={tip ? () => setTipFor(hero.id) : undefined} fit />
           : <p className="kv-muted">キャラクターを読み込んでいます…</p>}
         {children}
       </section>
@@ -145,11 +146,26 @@ export function HeroWindow({ roster, hero, onDeck, guide, children }: { roster: 
  * 遊び方を頁の中に欄として置かないのは、特性・戦技・奥義を、だれの頁でも画面の中に収めるため（2026-12-29）。
  * 名前とクラス名は、だれの頁でも同じ場所。名前は決まった幅の枠に入れ、長い名前は字の間を詰める（ui/FitName.tsx）。
  */
-export function HeroPage({ hero, names, onDeck, onGuide }: { hero: Hero; names: Roster['names']; onDeck?: () => void; onGuide?: () => void }) {
+export function HeroPage({ hero, names, onDeck, onGuide, fit = false }: { hero: Hero; names: Roster['names']; onDeck?: () => void; onGuide?: () => void; fit?: boolean }) {
   const tactical = hero.skills?.find(skill => skill.id === 'tactical')
   const ultimate = hero.skills?.find(skill => skill.id === 'ultimate')
   const klass = classOf(hero)
   const locked = hero.playable === false
+  const traits = (
+    <>
+      {(hero.traitName || hero.traitEffects || hero.traitDescription) && (
+        <Ability kind="特性" name={hero.traitName ?? '特性'} text={hero.traitEffects ?? hero.traitDescription ?? ''} cardNames={names} />
+      )}
+      {hero.classTraitName && <Ability kind="クラス特性" name={hero.classTraitName} text={hero.classTraitEffects ?? ''} cardNames={names} />}
+    </>
+  )
+  const skills = (
+    <>
+      {tactical && <Ability kind="戦技" name={tactical.name} cost={skillCost(tactical)} text={skillText(tactical)} cardNames={names} />}
+      {ultimate && <Ability kind="奥義" name={ultimate.name} cost={skillCost(ultimate)} text={skillText(ultimate)} cardNames={names} />}
+    </>
+  )
+  const canSplit = fit && Boolean(hero.traitName || hero.traitEffects || hero.traitDescription || hero.classTraitName) && Boolean(tactical || ultimate)
   return (
     <div className="kv-select__page">
       <header className="kv-select__head kv-herohead">
@@ -168,13 +184,76 @@ export function HeroPage({ hero, names, onDeck, onGuide }: { hero: Hero; names: 
       </header>
       <p className="kv-select__desc">{hero.description?.trim() || 'キャラクター説明は未設定です。'}</p>
       <StatLine hp={hero.maxHp} attack={hero.attack} defense={hero.defense} energy={hero.energyPerTurn} draw={hero.drawPerTurn} />
-      <div className="kv-select__abilities kv-scroll">
-        {(hero.traitName || hero.traitEffects || hero.traitDescription) && (
-          <Ability kind="特性" name={hero.traitName ?? '特性'} text={hero.traitEffects ?? hero.traitDescription ?? ''} cardNames={names} />
-        )}
-        {hero.classTraitName && <Ability kind="クラス特性" name={hero.classTraitName} text={hero.classTraitEffects ?? ''} cardNames={names} />}
-        {tactical && <Ability kind="戦技" name={tactical.name} cost={skillCost(tactical)} text={skillText(tactical)} cardNames={names} />}
-        {ultimate && <Ability kind="奥義" name={ultimate.name} cost={skillCost(ultimate)} text={skillText(ultimate)} cardNames={names} />}
+      {canSplit ? <AbilityTabs traits={traits} skills={skills} />
+        : <div className="kv-select__abilities kv-scroll">{traits}{skills}</div>}
+    </div>
+  )
+}
+
+type AbilityTab = 'trait' | 'skill'
+const ABILITY_TABS: readonly { id: AbilityTab; label: string }[] = [{ id: 'trait', label: '特性' }, { id: 'skill', label: '戦技・奥義' }]
+
+/**
+ * キャラクター選択の窓の、特性・戦技・奥義（2026-12-30〜）。ふだんは 4 つの欄を全部並べる。
+ * 舞台の中で、窓の頁が低くて欄の中を巻かないと見えない時（16:9 の小さいスマホで、字を大きくした並び）だけ、
+ * 「特性」と「戦技・奥義」の 2 つのタブに分ける（字を小さくしない）。低いかどうかは、画面の幅ではなく、欄そのものの大きさで決める:
+ * 全部並べた時に、欄の中身が欄の高さを超えたら分ける。舞台の大きさが変わったら、もう一度全部並べて測り直す。
+ */
+function AbilityTabs({ traits, skills }: { traits: ReactNode; skills: ReactNode }) {
+  const stage = useStageSize()
+  const stageKey = `${stage.width}x${stage.height}${stage.compact ? ':compact' : ''}`
+  const list = useRef<HTMLDivElement>(null)
+  /** 分けると決めた時の舞台（舞台が替われば、分けない所から測り直す）。 */
+  const [shortFor, setShortFor] = useState<string | null>(null)
+  const [tab, setTab] = useState<AbilityTab>('trait')
+  const tabbed = shortFor === stageKey
+  const id = useId()
+  const tabs = useRef<Record<AbilityTab, HTMLButtonElement | null>>({ trait: null, skill: null })
+  useLayoutEffect(() => {
+    const node = list.current
+    if (tabbed || !node) return
+    const over = () => node.scrollHeight - node.clientHeight > 1
+    // 頁を開いた直後は、字幅の詰め（FitText・FitName）や下の段の中身が決まる前で、一瞬だけ高く測れることがある。
+    // 大きい画面でタブに切り替わらないよう、2 コマ待って、まだ入りきらない時だけ分ける。
+    let frame = 0
+    const check = () => {
+      if (!over()) return
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => { if (over()) setShortFor(stageKey) }) })
+    }
+    check()
+    // 字の読み込み・字幅の詰めで、後から高さが変わることがある。全部並べている間だけ見張る。
+    const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(check)
+    watch?.observe(node)
+    for (const child of node.children) watch?.observe(child)
+    return () => { cancelAnimationFrame(frame); watch?.disconnect() }
+  }, [tabbed, stageKey])
+  if (!tabbed) return <div className="kv-select__abilities kv-scroll" ref={list}>{traits}{skills}</div>
+  const choose = (next: AbilityTab) => {
+    setTab(next)
+    tabs.current[next]?.focus()
+  }
+  const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    const at = ABILITY_TABS.findIndex(each => each.id === tab)
+    const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+    if (step !== 0) choose(ABILITY_TABS[(at + step + ABILITY_TABS.length) % ABILITY_TABS.length].id)
+    else if (event.key === 'Home') choose(ABILITY_TABS[0].id)
+    else if (event.key === 'End') choose(ABILITY_TABS[ABILITY_TABS.length - 1].id)
+    else return
+    event.preventDefault()
+  }
+  return (
+    <div className="kv-select__split" data-tab={tab}>
+      <div className="kv-toggle kv-select__tabs" role="tablist" aria-label="特性・戦技・奥義" onKeyDown={onKey}>
+        {ABILITY_TABS.map(each => (
+          <button key={each.id} type="button" role="tab" id={`${id}-${each.id}`} aria-selected={each.id === tab} aria-controls={`${id}-panel`}
+            tabIndex={each.id === tab ? 0 : -1} ref={node => { tabs.current[each.id] = node }} onClick={() => setTab(each.id)}>
+            {each.label}
+          </button>
+        ))}
+      </div>
+      <div className="kv-select__abilities kv-scroll" role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${tab}`}>
+        {tab === 'trait' ? traits : skills}
       </div>
     </div>
   )

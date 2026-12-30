@@ -24,6 +24,7 @@ import type { ActorCue, LiveFloat } from './director'
 import { FloatMark } from './FloatMark'
 import { rowsUsed } from './floats'
 import { anchorsOf, SPRITE, SPRITE_FOOT } from './heads'
+import { PhaseMark } from './PhaseMark'
 import { outlookLabel, outlookMarks, outlookTip, reservedLossLabel, reservedLossTip, sameFoeOutlook, sameOutlook, trendLine, type FoeOutlook, type Outlook } from './outlook'
 import { checkDrop, checkLine, HEAD_BAR, INTENT_LINE, lifeLook, LIFE_LINE, planFit, statusFit, type Place } from './places'
 import { Ghost, Sprite, Swarmed } from './Sprite'
@@ -81,6 +82,8 @@ type Props = {
 }
 
 const KO_MS = 940
+/** 位相の印の真ん中と、影の端との間（舞台の px）。 */
+const PHASE_MARK_GAP = 4
 
 // ---------------------------------------------------------------- 頭上の予告
 
@@ -377,6 +380,7 @@ export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, sk
   const label = `${demo.charName ?? demo.name} HP ${demo.hpCur}/${demo.hpMax}${phaseName ? ` 位相: ${phaseName}` : ''}`
   const aura = !dead && !arrival ? demo.phase : undefined
   const auraHalf = Math.min(104, Math.max(52, place.bodyWidth * 0.52))
+  const shadowWidth = Math.round((demo.stage?.shadowWidth ?? 90) / 4) * 4
   const sprite = <Sprite demo={demo} side={side} slot={slot} dead={dead} resting={resting} act={act} hurt={hurt} />
   // かばわれている印は、頭上の物（予告・体力）のいちばん上に、頭の真上へ出す。
   const mark = cover ? <CoverMark badge={cover} quiet={coverQuiet === true} /> : null
@@ -396,7 +400,9 @@ export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, sk
     <Frame place={place} data-side={side} data-phase={demo.phase} data-target={targeted && !dead ? 'true' : undefined} data-aim={aim ?? undefined}
       data-dead={dead ? 'true' : undefined} data-arriving={arrival ? 'true' : undefined} data-acting={action ? 'true' : undefined} data-resting={resting ? 'true' : undefined} data-watched={watched ? 'true' : undefined} data-actor-id={id}>
       {led && !dead && !arrival && <span className="kv-actor__stand" aria-hidden="true" />}
-      {!gone && !arrival && <span className="kv-actor__shadow" style={{ width: Math.round((demo.stage?.shadowWidth ?? 90) / 4) * 4 }} aria-hidden="true" />}
+      {!gone && !arrival && <span className="kv-actor__shadow" style={{ width: shadowWidth }} aria-hidden="true" />}
+      {/* 位相は色のほかに、足元の印の形でも出す（静 = 丸い波、動 = とがった炎）。体の後ろ側（味方は左、敵は右）の、影の端。 */}
+      {aura && <PhaseMark phase={aura} left={(side === 'Enemy' ? 1 : -1) * (shadowWidth / 2 + PHASE_MARK_GAP)} />}
       {circled && !dead && !arrival && (
         <MagicCircle className="kv-actor__circle" tone={side === 'Enemy' ? 'ruby' : 'leaf'} flat={0.28} spin={aim === 'hot' ? 2.6 : 0.8}
           radius={Math.max(56, Math.round(place.bodyWidth / 2) + 22)} />

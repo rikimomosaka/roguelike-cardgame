@@ -14,9 +14,13 @@ vi.mock('../../presentation', async original => ({ ...await original<typeof impo
 vi.mock('../ui/kvHooks', async original => ({ ...await original<typeof import('../ui/kvHooks')>(), useKvSound: () => ({ se: vi.fn() }) }))
 vi.mock('../../api/catalog', async (original) => {
   const hero = (id: string, name: string, playable = true) => ({ id, name, maxHp: 70, playable, deck: ['jab'], characterClass: 'Striker' })
+  // カインだけ、特性・クラス特性・戦技・奥義を持つ（窓が低い時のタブの確かめ用）。
+  const skill = (id: string, name: string) => ({ id, name, comboGaugeCost: 2, description: `${name}の効果` })
+  const cain = { ...hero('striker_cain', 'カイン'), traitName: '断ち切る者', traitEffects: '特性の効果', classTraitName: '先駆け', classTraitEffects: 'クラス特性の効果',
+    skills: [skill('tactical', '断罪'), skill('ultimate', '葬送')] }
   return {
     ...await original<typeof import('../../api/catalog')>(), getCardCatalog: async () => ({}),
-    fetchCharacterCatalog: async () => ({ default: hero('default', 'セラ'), striker_shion: hero('striker_shion', 'シオン'), striker_cain: hero('striker_cain', 'カイン'), later: hero('later', 'だれか', false) }),
+    fetchCharacterCatalog: async () => ({ default: hero('default', 'セラ'), striker_shion: hero('striker_shion', 'シオン'), striker_cain: cain, later: hero('later', 'だれか', false) }),
   }
 })
 
@@ -291,5 +295,69 @@ describe('キャラクター選択', () => {
     await press('閉じる')
     await press('だれか（準備中）')
     expect(screen.queryByRole('button', { name: /^初期デッキ/ })).toBeNull()
+  })
+})
+
+describe('キャラクター選択: 窓の頁が低い時の、特性・戦技・奥義のタブ（2026-12-30〜）', () => {
+  const kinds = () => [...document.querySelectorAll('.kv-select__detail .kv-ability__kind')].map(each => each.textContent)
+  /** 欄の中身の高さ（content）と、欄の高さ（box）を決める。jsdom は大きさを測らないので、ここで与える。 */
+  function sizes(content: number, box: number) {
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(function (this: Element) { return this.classList.contains('kv-select__abilities') ? content : 0 })
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockImplementation(function (this: Element) { return this.classList.contains('kv-select__abilities') ? box : 0 })
+  }
+
+  it('欄に収まる時は、タブを出さずに 4 つの欄を全部並べる（大きい画面の並びは今までどおり）', async () => {
+    sizes(300, 372)
+    await open(1)
+    await press('カイン')
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 80)) })
+    expect(screen.queryByRole('tablist', { name: '特性・戦技・奥義' })).toBeNull()
+    expect(kinds()).toEqual(['特性', 'クラス特性', '戦技', '奥義'])
+  })
+
+  it('欄の中を巻かないと見えない時は、「特性」と「戦技・奥義」の 2 つのタブに分ける。押すと中身が替わる', async () => {
+    sizes(513, 372)
+    await open(1)
+    await press('カイン')
+    const list = await screen.findByRole('tablist', { name: '特性・戦技・奥義' })
+    const tabs = within(list).getAllByRole('tab')
+    expect(tabs.map(each => each.textContent)).toEqual(['特性', '戦技・奥義'])
+    expect(tabs[0]).toHaveAttribute('aria-selected', 'true')
+    const panel = screen.getByRole('tabpanel')
+    expect(panel).toHaveAttribute('aria-labelledby', tabs[0].id)
+    expect(tabs[0]).toHaveAttribute('aria-controls', panel.id)
+    expect(kinds()).toEqual(['特性', 'クラス特性'])
+    await act(async () => { fireEvent.click(tabs[1]) })
+    expect(tabs[1]).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', tabs[1].id)
+    expect(kinds()).toEqual(['戦技', '奥義'])
+    // 選択中のタブだけが、Tab キーで止まる。
+    expect(tabs.map(each => each.tabIndex)).toEqual([-1, 0])
+  })
+
+  it('タブは矢印・Home・End のキーでも替えられ、選んだタブにフォーカスが移る', async () => {
+    sizes(513, 372)
+    await open(1)
+    await press('カイン')
+    const tabs = within(await screen.findByRole('tablist', { name: '特性・戦技・奥義' })).getAllByRole('tab')
+    tabs[0].focus()
+    await act(async () => { fireEvent.keyDown(tabs[0], { key: 'ArrowRight' }) })
+    expect(tabs[1]).toHaveAttribute('aria-selected', 'true')
+    expect(document.activeElement).toBe(tabs[1])
+    await act(async () => { fireEvent.keyDown(tabs[1], { key: 'ArrowRight' }) })
+    expect(tabs[0]).toHaveAttribute('aria-selected', 'true')
+    await act(async () => { fireEvent.keyDown(tabs[0], { key: 'End' }) })
+    expect(document.activeElement).toBe(tabs[1])
+    await act(async () => { fireEvent.keyDown(tabs[1], { key: 'Home' }) })
+    expect(tabs[0]).toHaveAttribute('aria-selected', 'true')
+    expect(kinds()).toEqual(['特性', 'クラス特性'])
+  })
+
+  it('特性だけ・戦技と奥義だけの人は、低くてもタブに分けない（分ける相手が無い）', async () => {
+    sizes(513, 372)
+    await open(1)
+    await press('シオン')
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 80)) })
+    expect(screen.queryByRole('tablist', { name: '特性・戦技・奥義' })).toBeNull()
   })
 })
