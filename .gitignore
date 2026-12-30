@@ -83,3 +83,6 @@ docs/agent-log/*-sha256.tsv
 docs/agent-log/*-before-status.txt
 # 動きの確認用の GIF（1 本 0.3〜7 MB。.py と素材から作り直せる。これからは .artifacts/ に置く）
 docs/agent-log/*.gif
+
+# Tutorial voice MP3s are local-only (decision 1b, 2026-12-30); keep files on disk for the voice build
+src/Client/public/audio/tutorial/*.mp3
