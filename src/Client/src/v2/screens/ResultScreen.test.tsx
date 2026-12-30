@@ -15,6 +15,13 @@ vi.mock('../../presentation', async original => ({
 vi.mock('../ui/kvHooks', async original => ({ ...await original<typeof import('../ui/kvHooks')>(), useKvSound: () => stand.sound, useSongAudible: () => true }))
 vi.mock('../../hooks/useCharacterCatalog', () => ({ useCharacterCatalog: () => ({ names: { default: 'セラ' }, catalog: null }) }))
 vi.mock('../../hooks/useSummonCardCatalog', () => ({ useSummonCardCatalog: () => ({ sources: { jaw_worm: { id: 'jaw_worm', name: 'ジョウワーム', imageId: 'jaw_worm', hp: 40, isEnemy: true, tier: 'Normal' } } }) }))
+const enemies = vi.hoisted(() => ({ catalog: null as Record<string, { name: string; encounters?: string[] }> | null }))
+vi.mock('../../hooks/useEnemyCatalog', () => ({ useEnemyCatalog: () => ({ catalog: enemies.catalog, names: {}, loading: false }) }))
+const feedback = vi.hoisted(() => ({ link: 'hidden' as 'connected' | 'preview' | 'hidden', send: vi.fn() }))
+vi.mock('../../api/feedback', async original => ({
+  ...await original<typeof import('../../api/feedback')>(), fetchFeedbackLink: async () => feedback.link, sendFeedback: feedback.send,
+}))
+vi.mock('../../context/AccountContext', () => ({ useAccount: () => ({ accountId: 'aki' }) }))
 vi.mock('../ui/CardFace', () => ({ CardFace: ({ cardId }: { cardId: string }) => <i data-card={cardId} /> }))
 vi.mock('../run/LineUp', () => ({ LineUp: ({ figures, lying }: { figures: readonly Figure[]; lying?: boolean }) => <ul data-lying={lying}>{figures.map(({ key, id }) => <li key={key}>{id}</li>)}</ul> }))
 
@@ -38,6 +45,8 @@ beforeEach(() => {
   vi.useFakeTimers()
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
   stand.motion = 'full'
+  enemies.catalog = null
+  feedback.link = 'hidden'
 })
 afterEach(() => {
   cleanup()
@@ -74,6 +83,36 @@ describe('旅の振り返り', () => {
     expect(recap().textContent).toContain('倒れた所第2層・戦闘')
     rerender(<ResultScreen result={record({ outcome: 'Abandoned' })} onBack={onBack} />)
     expect(recap().textContent).toContain('引き返した所第2層・戦闘')
+  })
+
+  it('倒れた旅は、倒れた遭遇の相手の名前を添える（同じ名前は 1 つ。3 種以上は「ほか」）', () => {
+    enemies.catalog = {
+      slime_s: { name: 'スライム', encounters: ['enc_w_slimes', 'enc_s_mixed'] },
+      slime_m: { name: 'スライム', encounters: ['enc_w_slimes'] },
+      goblin: { name: 'ゴブリン', encounters: ['enc_s_mixed'] },
+      bat: { name: 'コウモリ', encounters: ['enc_s_mixed'] },
+      worm: { name: 'ジョウワーム' },
+    }
+    const { rerender } = render(<ResultScreen result={record({ outcome: 'GameOver', defeatedEncounterId: 'enc_w_slimes' })} onBack={onBack} />)
+    expect(recap().textContent).toContain('倒れた所第2層・戦闘（スライム）')
+    rerender(<ResultScreen result={record({ outcome: 'GameOver', defeatedEncounterId: 'enc_s_mixed' })} onBack={onBack} />)
+    expect(recap().textContent).toContain('倒れた所第2層・戦闘（スライム・ゴブリンほか）')
+  })
+
+  it('相手の名前が引けない時（古い記録・一覧に無い遭遇・一覧を読めない）は、今までどおりマスだけを出す', () => {
+    enemies.catalog = { goblin: { name: 'ゴブリン', encounters: ['enc_s_mixed'] } }
+    const { rerender } = render(<ResultScreen result={record({ outcome: 'GameOver' })} onBack={onBack} />)
+    const last = () => document.querySelector('.kv-recap__last')!.textContent
+    expect(last()).toBe('倒れた所第2層・戦闘')
+    rerender(<ResultScreen result={record({ outcome: 'GameOver', defeatedEncounterId: 'enc_gone' })} onBack={onBack} />)
+    expect(last()).toBe('倒れた所第2層・戦闘')
+    enemies.catalog = null
+    rerender(<ResultScreen result={record({ outcome: 'GameOver', defeatedEncounterId: 'enc_s_mixed' })} onBack={onBack} />)
+    expect(last()).toBe('倒れた所第2層・戦闘')
+    // あきらめた旅には、相手を書かない。
+    enemies.catalog = { goblin: { name: 'ゴブリン', encounters: ['enc_s_mixed'] } }
+    rerender(<ResultScreen result={record({ outcome: 'Abandoned', defeatedEncounterId: 'enc_s_mixed' })} onBack={onBack} />)
+    expect(last()).toBe('引き返した所第2層・戦闘')
   })
 
   it('歩いた道も、出会った敵も無い古い記録では、欄を出さない', () => {
@@ -201,6 +240,33 @@ describe('図鑑で開いた昔の旅', () => {
     fireEvent.click(listen())
     second.unmount()
     expect(stand.sound.bgm.mock.calls).toEqual([[SONG, 250], ['title', 900]])
+  })
+})
+
+describe('「感想を送る」', () => {
+  it('旅を終えたばかりの時だけ出し、窓から「旅の結果」として送る。図鑑で開いた昔の旅・受け付けないサーバーでは出さない', async () => {
+    feedback.link = 'connected'
+    feedback.send.mockResolvedValue(undefined)
+    const { unmount } = render(<ResultScreen result={record()} onBack={onBack} />)
+    await act(async () => {})
+    fireEvent.click(screen.getByRole('button', { name: '感想を送る' }))
+    const dialog = screen.getByRole('dialog')
+    expect(dialog.textContent).toContain('今の画面（旅の結果）')
+    expect(dialog.textContent).toContain('アカウントと旅の番号も一緒に記録します')
+    fireEvent.change(within(dialog).getByRole('textbox', { name: '感想' }), { target: { value: 'ボスが強い' } })
+    await act(async () => { fireEvent.click(within(dialog).getByRole('button', { name: '送る' })) })
+    expect(feedback.send).toHaveBeenCalledExactlyOnceWith('aki', { text: 'ボスが強い', screen: 'result', room: false })
+    expect(screen.getByRole('status').textContent).toContain('送りました')
+    unmount()
+
+    const past = render(<ResultScreen result={record()} past onBack={onBack} />)
+    await act(async () => {})
+    expect(screen.queryByRole('button', { name: /感想を送る/ })).toBeNull()
+    past.unmount()
+    feedback.link = 'hidden'
+    render(<ResultScreen result={record()} onBack={onBack} />)
+    await act(async () => {})
+    expect(screen.queryByRole('button', { name: /感想を送る/ })).toBeNull()
   })
 })
 

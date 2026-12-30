@@ -12,6 +12,7 @@ import { TooltipHost } from '../components/Tooltip'
 import { AudioProvider } from '../audio'
 import { PresentationProvider } from '../presentation'
 import { CrashBoundary } from '../CrashBoundary'
+import { installCrashReporter } from '../crashReport'
 import { PixelAudioEngine } from './audio/pixelAudio'
 import { voiceWith } from './audio/voice'
 import { holdWindowsForFont } from './ui/fontGate'
@@ -25,6 +26,9 @@ import { V2App } from './V2App'
 document.addEventListener('contextmenu', (e) => {
   e.preventDefault()
 })
+
+// 画面が落ちた時・処理の中で例外が出た時に、1 行だけサーバーへ知らせる（crashReport.ts。今の画面は V2App が教える）。
+installCrashReporter()
 
 // 舞台（1280×720 を基準に、窓に合わせて伸ばす）。決め方は v1 と同じ stage.ts。
 // スマホは、本体を横に倒したブラウザーの窓にそのまま出す（2026-12-29〜。前は、縦持ちの間だけ、枠に入れて 90 度回していた）。

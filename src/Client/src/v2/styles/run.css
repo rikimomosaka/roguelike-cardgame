@@ -570,16 +570,7 @@ html[data-motion='reduced'] .kv-reward__fan[data-stage='dealing'] > .kv-deal { a
 
 .kv-confirm { width: 540px; }
 .kv-confirm p { margin: 0 0 20px; line-height: 1.8; }
-/* 感想を送る窓（run/PauseMenu.tsx）。文の欄は、窓の幅いっぱい。 */
-.kv-feedback { width: 640px; }
-.kv-feedback__text { display: block; width: 100%; height: 190px; margin: 0 0 8px; padding: 6px 12px 8px; border: 4px solid transparent; border-image: var(--kv-field) 6 fill / 12px stretch; border-radius: 0; background: none; image-rendering: pixelated; font-family: var(--kv-font); font-size: var(--kv-fs-md); line-height: 1.6; color: var(--kv-text); caret-color: var(--kv-crystal); outline: none; resize: none; }
-.kv-feedback__text:focus { border-image-source: var(--kv-slot-on); }
-.kv-feedback__text:disabled { opacity: 0.6; }
-.kv-feedback__text::placeholder { color: var(--kv-text-faint); }
-.kv-feedback p.kv-feedback__with { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 12px; font-size: var(--kv-fs-xs); line-height: 1.5; color: var(--kv-text-faint); }
-.kv-feedback__with > :last-child { flex: none; white-space: nowrap; }
-.kv-feedback p.kv-feedback__hold { margin: 0 0 12px; font-size: var(--kv-fs-sm); line-height: 1.5; color: var(--kv-gold-hi); }
-.kv-feedback p.kv-alert { margin: 0 0 12px; line-height: 1.5; }
+/* 感想を送る窓は styles/feedback.css（旅の外でも出すため）。 */
 
 /* ---------------------------------------------------------- デッキから選ぶ窓・持ち物 */
 

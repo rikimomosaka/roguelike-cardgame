@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CrashBoundary } from './CrashBoundary'
+import { installCrashReporter, setCrashScreen } from './crashReport'
 
 function Broken({ message }: { message: string }): never {
   throw new TypeError(message)
@@ -61,6 +62,25 @@ describe('画面が落ちた時の受け皿', () => {
     expect(alert.style.position).toBe('fixed')
     expect(alert.style.background).not.toBe('')
     expect(screen.getByRole('button', { name: 'もう一度読み込む' }).style.minHeight).toBe('52px')
+  })
+})
+
+describe('サーバーへの 1 行の知らせ（crashReport.ts）', () => {
+  it('起動のプログラムが入れた時だけ、受け止めた例外の頭を送る。入れていなければ送らない', async () => {
+    const send = vi.fn<(accountId: string, note: { text: string; screen: string }) => Promise<void>>().mockResolvedValue(undefined)
+    const flush = () => new Promise(resolve => setTimeout(resolve, 0))
+    render(<CrashBoundary><Broken message="入れる前" /></CrashBoundary>)
+    cleanup()
+    const stop = installCrashReporter({ readAccountId: () => 'aki', send, link: async () => 'connected' })
+    try {
+      setCrashScreen('map')
+      render(<CrashBoundary><Broken message="地図で落ちた" /></CrashBoundary>)
+      await flush()
+      expect(send).toHaveBeenCalledExactlyOnceWith('aki', { text: expect.stringMatching(/^TypeError: 地図で落ちた/), screen: 'map' })
+    } finally {
+      stop()
+      setCrashScreen(null)
+    }
   })
 })
 
