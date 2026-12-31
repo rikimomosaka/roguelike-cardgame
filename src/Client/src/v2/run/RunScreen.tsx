@@ -39,7 +39,6 @@ import { useLanded } from '../ui/useLanded'
 import { PALM_BOARD, stageNow, useStageSize } from '../ui/useStageSize'
 import { WindowHostContext } from '../ui/windowHost'
 import { placeOf, type PlaceId } from '../world/places'
-import { RougeAd } from '../world/RougeAd'
 import { rougeAdOf } from '../world/rougeSpots'
 import { usePlace, world } from '../world/world'
 import { readPlace } from '../world/worldEngine'
@@ -229,8 +228,9 @@ export function RunScreen({ snapshot: initial, ended, onExitToHub, onFinished, o
   const node = currentNode(snapshot)
   const { place, dim } = scenePlace(run, node ? shownKind(node, run) : 'Enemy', peeking ? null : scene, battleOn && !peeking, snapshot.map)
   useEffect(() => { if (spot) world.from(spot) }, [place, spot])
-  usePlace(place, dim)
+  // 虚飾の廃都の塔の画面に、ルージュの広告を映すか（ボス戦と、本人が敵にいる戦いでは映さない）。
   const ad = rougeAdOf(place, run, node ? shownKind(node, run) : 'Enemy')
+  usePlace(place, dim, ad?.art)
   // 景色が組み替わる音（戦いへ入る時は、幕の音がある）。
   const seen = useRef({ place, battleOn })
   useEffect(() => {
@@ -620,7 +620,6 @@ export function RunScreen({ snapshot: initial, ended, onExitToHub, onFinished, o
       <WindowHostContext.Provider value={windowHost}>
       <main ref={setWindowHost} className="kv-screen kv-run" data-battle={battleOn ? 'true' : undefined} data-layer={scene ?? undefined} data-peek={peeking ? 'true' : undefined}
         data-veiled={veiled ? 'true' : undefined} data-party={party ? 'true' : undefined} style={{ '--kv-seats': raw.run.partyMembers?.length ?? 1 } as CSSProperties} onPointerDownCapture={pointOut}>
-        {ad && <RougeAd key={place} place={place} spot={ad} dim={dim} />}
         {(!battleOn || peeking) && (
           <WorldMap snapshot={snapshot} locked={mapLocked} travelling={travelling} losesReward={!party && hasUnclaimedReward(run.activeReward)}
             peek={peeking ? { label: battleOn ? '戦いに戻る' : '元の場面に戻る', onBack: toggleMap } : undefined} pen={pen}
