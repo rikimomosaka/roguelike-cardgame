@@ -230,6 +230,21 @@ describe('場面ごとの、世界の場所', () => {
     expect(placeOf(place).art).toBe(`/assets/v2/places/${art}.png`)
   })
 
+  it.each([
+    [1, 'wa-forest-shrine', 'camp'],
+    [1, undefined, 'camp'],
+    [2, 'kyoshoku', 'camp_kyoshoku'],
+    [2, undefined, 'camp'],
+    [2, null, 'camp'],
+    [2, 'legacy', 'camp'],
+    [2, 'unknown', 'camp'],
+    [3, undefined, 'camp'],
+    [3, 'kyoshoku', 'camp'],
+  ] as const)('第%i層 %s の休憩所は第2層の虚飾だけが無人の街の野営で、ほかは森の野営', (currentAct, patternId, place) => {
+    const { run } = snapshot({ currentAct, firstAct: { id: 'wa-forest-shrine', name: '森の祠' } })
+    expect(scenePlace(run, 'Rest', 'rest', false, { ...map, patternId })).toEqual({ place, dim: 0 })
+  })
+
   it('森の祠は第1層の地図・戦場・報酬と先読みにだけ適用する', () => {
     const firstAct = { id: 'wa-forest-shrine', name: '森の祠' }
     const snap = snapshot({ firstAct, currentNodeId: 2, visitedNodeIds: [0, 2], unknownResolutions: { 2: 'Elite' } })

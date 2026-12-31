@@ -102,6 +102,17 @@ const PLACES = {
     // 焚き火の光が地面いっぱいに黄色く飛んでいた（2026-12-25）。絵に描いてある、火のまわりの明るさに近づける。
     glare: { power: 0.5, reach: 0.72 },
   },
+  /**
+   * 虚飾の廃都の休憩所: 無人の街の道での野営。焚き火の場所は camp の絵と同じで、席と火の座標（run/company.ts）も camp の物をそのまま使う。
+   * だから focus・vanish は camp と同じ値にし、zoom も書かない（どれかを変えると、席が火からずれる）。
+   */
+  camp_kyoshoku: {
+    art: own('places', 'camp_kyoshoku'), focus: [0.5, 0.75], vanish: [0.5, 0.35], air: 'ember', light: 0.82,
+    mist: { top: 90, bottom: 180, color: VIOLET_MIST, power: 0.2 },
+    // 桃色や橙の看板も「火の色」と見分けられてしまうので、絵から見つけた灯りはどれも揺らさず（noFire）、揺れて火の粉を出す焚き火だけを書いておく。
+    noFire: true, lamps: [{ x: 179, y: 202, r: 120, color: [1, 0.62, 0.22], power: 0.25, fire: true }],
+    glare: { power: 0.4, reach: 0.6 },
+  },
   // 箱の足元は舞台の (34%, 76%)。広い画面でも板の間・敷石を残す。
   treasure_shrine: {
     art: own('places', 'treasure_shrine'), focus: [0.43, 0.73], vanish: [0.59, 0.48], air: 'firefly', light: 0.82, noFire: true,

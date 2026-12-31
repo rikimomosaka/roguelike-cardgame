@@ -266,6 +266,33 @@ describe('場所', () => {
     expect(lampsOf(placeOf('hub'), found)).toEqual(found)
   })
 
+  it('虚飾の休憩所は、どの形の画面でも、森の野営と同じ所に焚き火と席が映る（席の座標は、森の野営で決めてある）', () => {
+    expect(placeOf('camp_kyoshoku').vanish).toEqual(placeOf('camp').vanish)
+    for (const [width, height] of [[1280, 720], [2560, 1080], [1280, 1024], [844, 390], [667, 375]]) {
+      const stage = computeStageLayout(width, height)
+      // 火の足元・火の輪の左上と右下・いちばん左の席。
+      for (const dot of [[178.6, 222.1], [146, 168], [212, 231], [53.6, 212]] as const) {
+        expect(spotOn('camp_kyoshoku', stage, dot), `${width}×${height}`).toEqual(spotOn('camp', stage, dot))
+      }
+    }
+  })
+
+  it('虚飾の休憩所で火のように揺れ、火の粉が舞うのは焚き火だけ。看板は暖かい色でも揺らさず、どの灯りも地面を白く飛ばさない', () => {
+    const place = placeOf('camp_kyoshoku')
+    const sign = { x: 60, y: 80, r: 170, color: [1, 0.2, 0.6], power: 1, fire: true } as const
+    const flame = { x: 179, y: 200, r: 170, color: [1, 0.7, 0.3], power: 1, fire: true } as const
+    const lamps = lampsOf(place, [sign, flame])
+    expect(place.air).toBe('ember')
+    const fires = lamps.filter(lamp => lamp.fire)
+    expect(fires).toHaveLength(1)
+    // 火の輪（絵の (146, 168)〜(212, 231)）の中。
+    expect(fires[0].x > 146 && fires[0].x < 212 && fires[0].y > 168 && fires[0].y < 231).toBe(true)
+    for (const lamp of lamps) {
+      expect(lamp.power).toBeLessThanOrEqual(0.6)
+      expect(lamp.r).toBeLessThan(170 * 0.8)
+    }
+  })
+
   it('書き足した灯りは、どれも絵の中にある', () => {
     for (const id of [...PLACE_NAMES, ...eventArt.map(name => eventPlace(name))]) {
       const { art, lamps = [] } = placeOf(id)
