@@ -82,6 +82,10 @@ const PLACES = {
   },
   /** 商人: 香辛料の市。 */
   shop: { art: own('places', 'spice_market'), focus: [0.5, 0.6], vanish: [0.85, 0.5], air: 'dust', noFire: true },
+  shop_kyoshoku: {
+    art: own('places', 'shop_kyoshoku'), focus: [0.75, 0.25], vanish: [0.59, 0.58], air: 'none', noFire: true,
+    light: 0.88, glare: { power: 0.4, reach: 0.65 },
+  },
   /** 休憩所: 夜の野営。火の足元は (179, 222)。右は、窓を置く暗がり。 */
   camp: {
     art: own('places', 'night_camp'), focus: [0.5, 0.75], vanish: [0.5, 0.35], air: 'ember', light: 0.78,
