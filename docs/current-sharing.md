@@ -207,9 +207,7 @@ npx vite preview --host <この PC の Tailscale の番地> --port 4173 --strict
 - API は開発サーバー（5114）へ中継する。セーブもそちらに残る。
 - 通常の vite preview はローカルを含めて管理・旧開発・デバッグ API を 404 にする（`/api/v1/admin/*`、`/api/dev/*`、`/api/v1/debug/*`）。Share と Production では Server 側でも閉鎖する。
 - 自分のスマホで[層をスキップ](current-dev-guide.md)する場合だけ、ビルドと preview 起動の両方に `VITE_RCG_TUTORIAL_VOICE=1` を指定する。専用 preview は `POST /api/v1/debug/skip-act` だけを例外として Development サーバーへ中継する（共有トンネルは除く）。この変更の初回反映は preview の再起動が必要。公開時にはフラグを付けない。
-- 版を入れ替える時は、配っている `src/Client/dist` へ直接ビルドしない。別のフォルダーへビルドして確かめてから、新しいファイル、最後に `index.html` の順で写す。
-  前の版のファイルは消さない（開いたままの画面が、前の名前のファイルを取りに来る）。`vite preview` はファイルを毎回読むので、再起動は要らない。
-  `previewCache.ts`・`vite.config.ts` を変えた時だけ、再起動が要る。
+- **4173 の更新は必ず `tools/phone4173.ps1` で行う**（2026-12-31〜）。フラグなしの素の `npm run build` を `src/Client/dist` へ出すと、層をスキップのボタンとチュートリアルの声 MP3 が黙って消える（2026-12-31 に実際に起きた）。通常の更新は preview を止めずに `powershell -ExecutionPolicy Bypass -File tools\phone4173.ps1 -UpdateOnly`（別フォルダーへビルドし、ボタンと声が入っていることを確かめてから、新しいファイル、最後に `index.html` の順で写す。前の版のファイルは消さない）。引数なしで実行すると更新後に preview まで起動する。タスク `KarmicSummonerPhone4173` はこの形で起動するので、タスクを再起動すれば常に新しい版になる。`previewCache.ts`・`vite.config.ts` を変えた時だけ、再起動が要る。
 
 ## アカウントとパスワード（2026-12-05）
 
