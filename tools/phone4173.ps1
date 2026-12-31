@@ -36,6 +36,22 @@ $Stage = Join-Path $Root 'tmp\phone4173-stage'
 # non-share host only; admin/debug stay 404). NEVER set for share/public.
 $env:VITE_RCG_TUTORIAL_VOICE = '1'
 
+function Invoke-Npm([string[]]$NpmArgs) {
+  # Native stderr (vite warnings) must not terminate the script when the
+  # scheduled-task wrapper redirects all streams to a log file:
+  # PowerShell 5 turns redirected native stderr into error records, and
+  # $ErrorActionPreference='Stop' would abort the build on a warning.
+  $prev = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try {
+    & npm @NpmArgs
+    $code = $LASTEXITCODE
+  } finally {
+    $ErrorActionPreference = $prev
+  }
+  if ($code -ne 0) { throw "npm $($NpmArgs -join ' ') failed with exit code $code" }
+}
+
 function Assert-DevBuild([string]$Dir, [string]$Label) {
   $index = Join-Path $Dir 'index.html'
   if (-not (Test-Path $index)) { throw "$Label build has no index.html: $Dir" }
@@ -54,8 +70,7 @@ function Assert-DevBuild([string]$Dir, [string]$Label) {
 Write-Host '== Building development phone build (voice + layer-skip) =='
 Push-Location $Client
 try {
-  npm run build -- --outDir $Stage --emptyOutDir
-  if ($LASTEXITCODE -ne 0) { throw "npm run build failed with exit code $LASTEXITCODE" }
+  Invoke-Npm @('run','build','--','--outDir',$Stage,'--emptyOutDir')
 } finally {
   Pop-Location
 }
@@ -82,8 +97,7 @@ if ($UpdateOnly) {
 Write-Host "== Serving preview on http://${HostAddress}:${Port}/ =="
 Push-Location $Client
 try {
-  npm run preview -- --host $HostAddress --port $Port --strictPort
-  if ($LASTEXITCODE -ne 0) { throw "npm run preview failed with exit code $LASTEXITCODE" }
+  Invoke-Npm @('run','preview','--','--host',$HostAddress,'--port',"$Port",'--strictPort')
 } finally {
   Pop-Location
 }
