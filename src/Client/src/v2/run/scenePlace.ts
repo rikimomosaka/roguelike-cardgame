@@ -48,7 +48,7 @@ export function scenePlace(run: RunStateDto, kind: TileKind, layer: LayerKind | 
     case 'relic': return { place: 'relic' in concept ? concept.relic : relicPlace(run.currentAct), dim }
     case 'event': return { place: story ?? mapPlace(run, map), dim }
     case 'merchant': return { place: 'merchant' in concept ? concept.merchant : 'shop', dim }
-    case 'rest': return { place: 'camp', dim }
+    case 'rest': return { place: 'rest' in concept ? concept.rest : 'camp', dim }
     // 報酬は、それを手に入れた場所で受け取る。
     // 宝箱の光が壁まで届くように、宝物室は暗くしない（もともと暗い絵）。
     case 'reward': return kind === 'Treasure' && !story ? { place: concept.treasure, dim: 0 } : { place: story ?? field, dim }
