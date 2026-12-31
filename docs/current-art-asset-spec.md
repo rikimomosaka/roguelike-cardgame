@@ -33,13 +33,13 @@
 | 会話の立ち絵（ドット絵） | `standing/` | 200×290 | ×3 | 48 | 表情差分は `<id>_<表情>.png` |
 | 会話・奥義のきれいな立ち絵 | `standing_hd/` | 600×870 | ×1 | — | ドット絵にしない例外（§4.7）。表示用は WebP |
 | 状態アイコン（バフ・デバフ） | `icons/status/` | 30×30 | ×1（行動予告内は32px） | 24 | 原寸のまま使う。例外の3点は下記参照 |
-| 敵の行動予測アイコン | `icons/intent/` | 16×16 | ×2 | 16 | |
-| システムアイコン | `icons/system/` | 16×16 | ×2 | 16 | 設定・地図など |
+| 敵の行動予測アイコン | `icons/intent/` | 30×30 | 24・28・32px | 27 | 頭上は32px |
+| システムアイコン | `icons/system/` | 30×30 | 主に32px | 27 | デッキ・ゴールド報酬は16×16のまま |
 | 戦闘の大きいアイコン | `icons/battle/` | 32×32 | ×2 | 24 | 山札・捨札・除外（64px 表示） |
 | レリック | `icons/relics/` | 32×32 | ×1〜×2 | 24 | |
 | ポーション | `icons/potions/` | 32×32 | ×1〜×2 | 24 | |
-| マップのマス | `icons/map/` | 32×32 | ×2 | 24 | |
-| 休憩画面などの場面の絵 | `icons/scene/` | 48×48 | ×4 | 24 | コマ数は `<id>.json` の frames |
+| マップのマス | `icons/map/` | 32×32 | 32・40・64px | 24／27 | 採用5点は27色 |
+| 休憩画面などの場面の絵 | `icons/scene/` | 48×48 | 焚き火×4 | 24／31 | 回復は31色。コマ数は `<id>.json` の frames |
 | カードの背面 | `cards/back/` | 112×157 | ×1 | 32 | `default.png`。山札・墓地・デッキのアイコンはこの絵を小さく描き直したもの（§4.6） |
 | カード枠 | `cards/frames/<部位>/` | 112×157 | ×1 | 48 | カードの表示幅 112px に一致。マスクは 4 色、コスト台座は 28×28・16 色。種類の枠（`types`）とイラストの窓（`masks`）は `gen-card-type-frames.mjs` がコードで描く（[current-card-frame-system.md](current-card-frame-system.md)） |
 | カードイラスト | `cards/art/` | 106×80 | ×1 | 64 | ファイル名はカード ID。見える範囲は種類ごとの窓で変わる。いちばん広い所で x11–94・y12–68（§4.5） |
@@ -113,7 +113,7 @@
 第1層「森の祠」の25体（2026-12-28）は `art/source/actors/enemies/<imageId>.png` と同名のJSONを原本とする。128角、32色以内、二値透過。地上は下端123、浮遊する三針カワセミ・封蝋の文蛾・送り灯の空鯉は中心を72行目前後に置く。`node tools/art-pipeline/build-assets.mjs actors/enemies` で表示用と寸法表を更新する。敵は静止画のみ。
 
 「虚飾の廃都」の22体（2026-12-31）も同じ置き場所。採用した 128 角の絵を 1 ドットも変えずに使う（JSON は `mode: native`。切り取り・反転・減色なし）。番号と画像 ID の表は `tools/art-pipeline/kyoshoku-enemies.mjs`、名前は `src/Client/src/presentation/kyoshokuFoes.ts`。
-帯電・刻印の予告の印は `tools/art-pipeline/kyoshoku-icons.mjs` がコードで描く。標的・亀裂はほかの状態と同じ30×30の原本を使う。敵は静止画のみ（動きは後で作る）。
+帯電・刻印の予告・標的・亀裂は30×30の原本を使う。敵は静止画のみ（動きは後で作る）。
 
 ## 4. キャラ専用UI・敵の汎用UI
 
@@ -289,6 +289,9 @@
   `node tools/art-pipeline/build-assets.mjs icons/status` は `native` で検査し、余白を切らず、縮小・減色も行わない。旧版は [原本と表示用の控え](../art/source/_archive/2026-12-31-icons-status/) に保存。
   `block`・`on_hit`・`status_unknown` だけは規格の `files` と各JSONで従来の16×16・16色・`pixelize` を維持する。
   戦闘の状態は30px（v2では32px枠の中央）、予告に状態の絵が入るときは32pxに拡大する。両方とも `image-rendering: pixelated`。
+- [選定表](agent-log/icon-remake-20261231/manifest.md)の01〜13・15〜22・24〜27・32〜34・36・38・43を採用。
+  予告8点・システム17点・地図5点・回復1点は完成版を `native` で使う。地図と回復の例外は同名JSONに指定する。
+  `node tools/art-pipeline/build-assets.mjs icons/intent icons/system icons/map icons/scene` で再生成する。[変更前の原本と表示用](../art/source/_archive/2026-12-31-icons-ui/)
 - 同じものの別案は作業フォルダ（`art-work/`、git 管理外）に置き、採用したものだけを `art/source/` に入れる。
 
 ## 6. 変換と生成の流れ

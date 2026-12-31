@@ -11,6 +11,17 @@ function present(url: string | null) {
 }
 
 describe('採用イラストと従来版', () => {
+  it('行動予告とシステムの原寸版を再縮小せず、デッキとゴールド報酬は16角を保つ', () => {
+    for (const category of ['intent', 'system']) {
+      const dir = join(__dirname, '../../public/assets/icons', category)
+      for (const file of readdirSync(dir).filter(name => name.endsWith('.png'))) {
+        const png = readFileSync(join(dir, file))
+        const size = ['deck.png', 'reward_gold.png'].includes(file) ? 16 : 30
+        expect([png.readUInt32BE(16), png.readUInt32BE(20)], file).toEqual([size, size])
+      }
+    }
+  })
+
   it.each(['guardian_mireille', 'enhancer_lyra'])('%s の選択、図鑑と戦闘素材がある', id => {
     present(portrait(id))
     present(portraitHd(id).src)
