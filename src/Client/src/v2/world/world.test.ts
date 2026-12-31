@@ -125,7 +125,7 @@ describe('場所', () => {
     const id = 'shop_kyoshoku'
     const png = readFileSync(join('public', placeOf(id).art))
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([480, 320])
-    for (const [width, height] of [[1280, 720], [1280, 1024], [844, 390], [667, 375]]) {
+    for (const [width, height] of [[1280, 720], [1280, 1024], [844, 390], [667, 375], [800, 360]]) {
       const stage = computeStageLayout(width, height)
       const compact = isCompact(stage.scale)
       const aside = compact ? 384 : 268

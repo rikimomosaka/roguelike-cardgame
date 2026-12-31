@@ -84,7 +84,7 @@ const PLACES = {
   shop: { art: own('places', 'spice_market'), focus: [0.5, 0.6], vanish: [0.85, 0.5], air: 'dust', noFire: true },
   /** 虚飾の廃都: 路地の右手にレリックと機械部品の店。 */
   shop_kyoshoku: {
-    art: own('places', 'shop_kyoshoku_junk'), focus: [0.9, 0.35], vanish: [0.49, 0.65], air: 'none', noFire: true,
+    art: own('places', 'shop_kyoshoku_junk'), focus: [0.9, 0.19], vanish: [0.49, 0.65], air: 'none', noFire: true,
     light: 0.88, glare: { power: 0.4, reach: 0.65 },
   },
   /** 休憩所: 夜の野営。火の足元は (179, 222)。右は、窓を置く暗がり。 */
