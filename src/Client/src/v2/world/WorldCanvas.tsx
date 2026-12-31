@@ -4,8 +4,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { usePresentationSettings } from '../../presentation'
 import { computeStageLayout, stageScale, viewportBox } from '../../stage'
+import { useStageSize } from '../ui/useStageSize'
 import { PlainVision } from './PlainVision'
 import { placeOf } from './places'
+import { artRect } from './rougeSpots'
 import { world } from './world'
 import { WorldEngine } from './worldEngine'
 
@@ -16,6 +18,7 @@ export function WorldCanvas() {
   const { place: id, dim, ad } = useSyncExternalStore(world.watch, world.get)
   const [live, setLive] = useState(false)
   const place = placeOf(id)
+  const stage = useStageSize()
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -80,9 +83,16 @@ export function WorldCanvas() {
 
   return (
     <div className="kv-world" data-live={live || undefined} data-place={id} aria-hidden="true">
+      {/*
+        電線が塔の画面の手前を渡る景色は、重ねる画面（PlainVision）と切り取りをそろえる。そろえないと、画面の縁で電線が段になる。
+        光を計算できている間は、絵は canvas の下に隠れているので、舞台の大きさのまま（データ管理画面の「表示域外」の検査に掛けない）。
+      */}
       <img
         className="kv-world__plain" src={place.art} alt="" draggable={false}
-        style={{ objectPosition: `${place.focus[0] * 100}% ${place.focus[1] * 100}%`, filter: dim > 0 ? `brightness(${1 - dim})` : undefined }}
+        style={{
+          ...(!live && place.wires ? artRect(place, stage) : { objectPosition: `${place.focus[0] * 100}% ${place.focus[1] * 100}%` }),
+          filter: dim > 0 ? `brightness(${1 - dim})` : undefined,
+        }}
       />
       {!live && place.screen && <PlainVision place={place} screen={place.screen} ad={ad} dim={dim} />}
       <canvas ref={canvasRef} className="kv-world__light" />

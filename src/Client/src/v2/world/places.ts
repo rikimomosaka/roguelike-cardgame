@@ -9,6 +9,7 @@ import { background, eventIllustration } from '../../presentation/assets'
 import { CITY, type City } from './cityLights'
 import { HERO_PLACES } from './heroPlaces'
 import type { Lamp } from './lights'
+import type { Wire } from './wires'
 
 /** 空気に漂う物。traffic = 空を渡る車の灯り（道筋は city.lanes）。 */
 export type Air = 'firefly' | 'ember' | 'dust' | 'spore' | 'traffic' | 'none'
@@ -53,6 +54,8 @@ export type Place = {
    * 背景を描く tools/art-pipeline/lib/neon-city.mjs の SCREENS と同じ値にする（テストで確かめる）。
    */
   screen?: readonly [left: number, top: number, width: number, height: number]
+  /** 画面（screen）の手前を渡る電線。絵に描き込んである電線のうち、画面に掛かる物だけを書く（wires.ts。漏れはテストで分かる）。 */
+  wires?: readonly Wire[]
 }
 
 /** この画面のために描いた絵（作るのは tools/art-pipeline/v2-places.mjs）。 */
@@ -261,6 +264,8 @@ const PLACES = {
   neon_alley: {
     art: own('fields', 'curtain_avenue'), city: CITY.avenue, screen: [305, 100, 30, 40], ...FIELD, vanish: [0.5, 0.45], air: 'none', noFire: true, glare: { power: 0.4, reach: 0.6 },
     mist: { top: 150, bottom: 250, color: VIOLET_MIST, power: 0.3 },
+    // 通りを渡る 5 本のうち、電球をつるした 1 本だけが、塔の画面の上の方を横切る。
+    wires: [{ from: [195, 96], to: [446, 88], sag: 13, bulbs: true }],
   },
   /** 強敵: 大きな交差点。右端に「帳の塔」の足元と、大きな広告の画面。 */
   billboard_crossing: {

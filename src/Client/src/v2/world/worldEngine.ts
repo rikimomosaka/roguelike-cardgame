@@ -62,7 +62,7 @@ uniform vec3 uMist;
 uniform vec3 uMistTint;
 uniform vec3 uWisp;
 uniform float uBeat;
-// 組ごとに点いたり消えたりする灯り（cityLights.ts）。uMap = 画素ごとの組の番号と効き目、uLevel = 組の今の明るさ。
+// 組ごとに点いたり消えたりする灯り（cityLights.ts）。uMap = 画素ごとの組の番号・効き目・画面より手前の印、uLevel = 組の今の明るさ。
 uniform sampler2D uMap;
 uniform int uGroups;
 uniform vec4 uLevel[${GROUP_SLOTS / 4}];
@@ -162,8 +162,10 @@ void main() {
   vec4 art = texelFetch(uArt, ivec2(q), 0);
   vec4 form = texelFetch(uForm, ivec2(q), 0);
   vec3 ink = art.rgb * art.rgb;
+  bool front = false;
   if (uGroups > 0) {
     vec4 lamp = texelFetch(uMap, ivec2(q), 0);
+    front = lamp.b > 0.5;
     int group = int(lamp.r * 255.0 + 0.5);
     if (group > 0) ink *= mix(1.0, uLevel[group >> 2][group & 3], lamp.g);
   }
@@ -191,9 +193,9 @@ void main() {
   float room = max(0.0, 1.0 - max(lit.r, max(lit.g, lit.b)));
   lit += ink * form.a * (twinkle * 0.9 + room * uBeat);
 
-  // 「帳の塔」の画面は、自分で光る（まわりの灯りでは照らさない）。
+  // 「帳の塔」の画面は、自分で光る（まわりの灯りでは照らさない）。手前を渡る電線（wires.ts）の所は塗らず、絵の電線を見せる。
   vec2 at = floor(q) - uScreen.xy;
-  if (at.x >= 0.0 && at.y >= 0.0 && at.x < uScreen.z && at.y < uScreen.w) lit = screen(at, uScreen.zw);
+  if (!front && at.x >= 0.0 && at.y >= 0.0 && at.x < uScreen.z && at.y < uScreen.w) lit = screen(at, uScreen.zw);
 
   // ゆっくり振れる光の帯。
   for (int i = 0; i < ${BEAM_SLOTS}; i++) {
@@ -409,11 +411,11 @@ async function pixelsOf(art: string): Promise<ImageData> {
   return ctx.getImageData(0, 0, canvas.width, canvas.height)
 }
 
-/** 灯りの真ん中か、すぐそばにある組の番号（無ければ 0）。看板が消えれば、壁を照らしていた光も一緒に消える。 */
+/** 灯りの真ん中か、すぐそばにある組の番号（無ければ 0）。看板が消えれば、壁を照らしていた光も一緒に消える。画面の手前の電線は、後ろの画面の組を見る。 */
 function groupNear({ map }: LightMap, width: number, x: number, y: number): number {
   for (let far = 0; far <= 6; far += 2) for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
     const at = (Math.round(y + dy * far) * width + Math.round(x + dx * far)) * 4
-    if (map[at] > 0 && map[at + 1] > 120) return map[at]
+    if (map[at] > 0 && map[at + 1] > 120 && !map[at + 2]) return map[at]
   }
   return 0
 }
@@ -431,7 +433,7 @@ export function readPlace(place: Place): Promise<Painted> {
     const night = nightOf(luma)
     const glow = glowOf(pixels, luma).map(value => value * night)
     const lamps = lampsOf(place, findLamps(pixels, glow))
-    const city = place.city ? lightMap(pixels, place.city, place.screen) : null
+    const city = place.city ? lightMap(pixels, place.city, place.screen, place.wires) : null
     return {
       width, height, art: new Uint8Array(pixels.data.buffer), form: formOf(pixels, luma, glow, place.vanish), lamps, gain: gainOf(luma), night,
       city, lampGroups: lamps.map(({ x, y }) => city ? groupNear(city, width, x, y) : 0),

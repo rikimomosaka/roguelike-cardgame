@@ -5,6 +5,7 @@
 //   絵のどの画素が、どの組か … lightMap（絵 1 枚につき 1 回だけ作る。描くのは worldEngine.ts）
 // 光の刺激を避けるための決まり: 消える・点くは、必ずなめらかに。どの灯りも 1 秒に 2 回より多くは瞬かない。隣どうしは間合いをずらし、画面全体の明るさは変えない（cityLights.test.ts）。
 import { blur, type Pixels } from './lights'
+import { wiresOver, type Wire } from './wires'
 
 /**
  * 光り方。
@@ -180,7 +181,7 @@ const TUBES = 5
 /** 看板のまわりの、描いてある照り返しも、少しだけ一緒に沈ませる幅。 */
 const SPILL = 8
 
-/** 絵の画素ごとの、組の番号（R）と、効き目（G）。 */
+/** 絵の画素ごとの、組の番号（R）と、効き目（G）と、「帳の塔」の画面より手前にある印（B。電線の所だけ 255）。 */
 export type LightMap = { map: Uint8Array; groups: Group[] }
 
 /** まわりより明るい画素（窓・管・電球・立体映像）。 */
@@ -191,8 +192,8 @@ function brightOf({ width, height, data }: Pixels): Uint8Array {
   return Uint8Array.from(top, (value, i) => value > 0.42 && value > around[i] * 1.22 + 0.07 ? 1 : 0)
 }
 
-/** screen = 「帳の塔」の画面。1 番の組は、いつもこの画面の照り返し。 */
-export function lightMap(pixels: Pixels, city: City, screen?: Box): LightMap {
+/** screen = 「帳の塔」の画面。1 番の組は、いつもこの画面の照り返し。wires = その手前を渡る電線。 */
+export function lightMap(pixels: Pixels, city: City, screen?: Box, wires: readonly Wire[] = []): LightMap {
   const { width, height } = pixels
   const map = new Uint8Array(width * height * 4)
   const groups: Group[] = [{ as: 'vision', seed: 0, turn: 0 }]
@@ -280,6 +281,11 @@ export function lightMap(pixels: Pixels, city: City, screen?: Box): LightMap {
     }
   }
 
+  // 画面の手前の電線は、画面の組に入れない。つるした電球は、画面の外の電球と同じように、自分の組で光る。
+  const front = screen ? wiresOver(wires, screen).map(({ x, y }) => {
+    const i = (y * width + x) * 4
+    return { i, group: map[i], weight: map[i + 1] }
+  }) : []
   if (screen) for (let y = screen[1]; y < screen[1] + screen[3]; y++) for (let x = screen[0]; x < screen[0] + screen[2]; x++) put(x, y, 1, 1)
 
   // ③ 床の照り返し: 上の灯りを、逆さに写す（絵を描く道具の wetFloor と同じ行）。
@@ -295,6 +301,8 @@ export function lightMap(pixels: Pixels, city: City, screen?: Box): LightMap {
       if (above[at] && weight > map[i + 1]) { map[i] = above[at]; map[i + 1] = weight }
     }
   }
+  // 床の照り返しを写し終えてから戻す（床は、これまでどおり画面の色で光る）。
+  for (const { i, group, weight } of front) map.set([group, weight, 255], i)
   if (groups.length >= GROUP_SLOTS) throw new Error(`灯りの組が多すぎます（${groups.length}）`)
   return { map, groups }
 }

@@ -22,7 +22,7 @@ export const ROUGE_SPOTS: Readonly<Partial<Record<PlaceId, RougeAdSpot>>> = {
 }
 
 /** 景色の絵の大きさ（ドット）。 */
-const FIELD_ART = { width: 640, height: 360 } as const
+export const FIELD_ART = { width: 640, height: 360 } as const
 
 /** 上の帯（54px）と、その縁の下の端。 */
 const HEAD_FOOT = 58
@@ -45,6 +45,12 @@ export function adRect(place: Shown, box: Box, stage: Size) {
   const [left, top, width, height] = box
   const hidden = adTop(place, box, stage)
   return { left: (left - x) * scale, top: (top + hidden - y) * scale, width: width * scale, height: Math.max(0, height - hidden) * scale }
+}
+
+/** 景色の絵の全体が映る所（舞台の px。端は舞台の外へ出る）。光を計算できない端末で、絵と、上に重ねる画面（adRect）の切り取りをそろえる時に使う。 */
+export function artRect(place: Shown, stage: Size) {
+  const { scale, x, y } = cropOf(place, FIELD_ART, stage)
+  return { left: -x * scale, top: -y * scale, width: FIELD_ART.width * scale, height: FIELD_ART.height * scale }
 }
 
 type Run = Parameters<typeof battleTier>[0] & Pick<RunStateDto, 'activeBattle'>

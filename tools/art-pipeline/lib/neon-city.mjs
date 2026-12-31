@@ -528,6 +528,7 @@ function shop(s, x0, x1, top, tone, kind, seed, base = FLOOR) {
   }
 }
 
+/** 電線。広告の画面（SCREENS）に掛かる物は、places.ts の wires にも同じ値を書く（書かないと、画面の所だけ映像に隠れて途切れる。式を変えたら wires.ts も直す）。 */
 function wire(s, x0, y0, x1, y1, sag, { color = '#0a0716', bulbs } = {}) {
   let before = null
   for (let i = 0; i <= 60; i++) {

@@ -26,6 +26,24 @@ describe('光を計算できない端末の景色', () => {
     expect(at('.kv-vision__lace')).toBeTruthy()
   })
 
+  it('通常の戦いの景色では、電線が、広告と走査線のさらに手前を渡る。電線の掛からない景色は、これまでのまま', () => {
+    world.go('neon_alley', 0, '/assets/v2/ads/rouge_curtain_small.png')
+    render(<WorldCanvas />)
+    const wires = at('.kv-vision__wires')!
+    expect(wires).toBe(at('.kv-vision')!.lastElementChild)
+    // 画面の幅 30 ドットの線と、つるした電球 1 つ（2 ドット）。
+    expect(wires.querySelectorAll('rect')).toHaveLength(32)
+    // 絵の切り取りを、重ねる画面にそろえてある（大きさを自分で決めている）のは、この景色だけ。
+    expect(parseFloat(at('.kv-world__plain')!.style.width)).toBeGreaterThan(0)
+
+    for (const place of ['billboard_crossing', 'neon_capital'] as const) {
+      act(() => world.go(place))
+      expect(at('.kv-vision'), place).toBeTruthy()
+      expect(at('.kv-vision__wires'), place).toBeNull()
+      expect(at('.kv-world__plain')!.style.width, place).toBe('')
+    }
+  })
+
   it('塔の画面の無い景色（ボスの広場・ほかの層）には、何も重ねない', () => {
     world.go('control_plaza')
     render(<WorldCanvas />)
