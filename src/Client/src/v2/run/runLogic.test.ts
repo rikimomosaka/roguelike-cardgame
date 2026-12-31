@@ -204,6 +204,18 @@ describe('場面転換の見た目', () => {
 })
 
 describe('場面ごとの、世界の場所', () => {
+  it.each([
+    [1, 'wa-forest-shrine', 'stone_spires'],
+    [2, 'kyoshoku', 'relic_kyoshoku'],
+    [2, undefined, 'reef'],
+    [2, 'legacy', 'reef'],
+    [3, undefined, 'canyon'],
+  ] as const)('第%i層のレリック選択は地図のパターン %s に合わせる', (currentAct, patternId, art) => {
+    const { run } = snapshot({ currentAct, firstAct: { id: 'wa-forest-shrine', name: '森の祠' } })
+    const { place } = scenePlace(run, 'Start', 'relic', false, { ...map, patternId })
+    expect(placeOf(place).art).toBe(`/assets/v2/places/${art}.png`)
+  })
+
   it('森の祠は第1層の地図・戦場・報酬と先読みにだけ適用する', () => {
     const firstAct = { id: 'wa-forest-shrine', name: '森の祠' }
     const snap = snapshot({ firstAct, currentNodeId: 2, visitedNodeIds: [0, 2], unknownResolutions: { 2: 'Elite' } })

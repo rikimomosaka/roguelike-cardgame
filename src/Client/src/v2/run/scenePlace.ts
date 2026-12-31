@@ -38,14 +38,14 @@ export function fieldsAhead(snapshot: RunSnapshotDto): PlaceId[] {
 }
 
 export function scenePlace(run: RunStateDto, kind: TileKind, layer: LayerKind | null, inBattle: boolean, map?: MapDto): { place: PlaceId; dim: number } {
-  const act = run.currentAct
+  const concept = mapConcept(run, map)
   const field = fightPlace(kind, run, map)
   if (inBattle) return { place: field, dim: 0 }
   const dim = DIM[layer ?? 'map'] ?? 0
   const story = runEventPlace(run)
   switch (layer) {
     case null: return { place: mapPlace(run, map), dim }
-    case 'relic': return { place: relicPlace(act), dim }
+    case 'relic': return { place: 'relic' in concept ? concept.relic : relicPlace(run.currentAct), dim }
     case 'event': return { place: story ?? mapPlace(run, map), dim }
     case 'merchant': return { place: 'shop', dim }
     case 'rest': return { place: 'camp', dim }

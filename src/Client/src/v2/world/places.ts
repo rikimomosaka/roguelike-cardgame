@@ -116,6 +116,10 @@ const PLACES = {
     art: own('places', 'stone_spires'), focus: [0.4, 0.6], vanish: [0.35, 0.3], air: 'firefly', noFire: true,
     mist: { top: 170, bottom: 320, color: [0.42, 0.34, 0.46], power: 0.4 },
   },
+  relic_kyoshoku: {
+    art: own('places', 'relic_kyoshoku'), focus: [0.5, 0.22], vanish: [0.5, 0.4], air: 'none', noFire: true,
+    glare: { power: 0.45, reach: 0.65 },
+  },
   relic2: {
     art: own('places', 'reef'), focus: [0.5, 0.8], vanish: [0.42, 0.55], air: 'spore', noFire: true,
     water: { left: 40, top: 196, right: 420, bottom: 320, sway: 1.2 },

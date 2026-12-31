@@ -1,5 +1,6 @@
 import { eventVariants } from './eventScenery'
-import type { RunStateDto, TileKind } from '../api/types'
+import { KYOSHOKU_PATTERN } from './kyoshokuFoes'
+import type { MapDto, RunStateDto, TileKind } from '../api/types'
 
 // 両画面で共有する地名と背景 ID。従来の層別の景色は各画面に残す。
 const shrine = {
@@ -18,13 +19,17 @@ type Act = Pick<RunStateDto, 'currentAct' | 'firstAct'>
 const concepts = [
   { act: 1, first: 'wa-forest-shrine', chest: 'shrine', treasure: 'treasure_shrine', scenery: shrine, events: eventVariants.shrine },
   { act: 1, first: 'legacy', chest: 'forest', treasure: 'treasure_forest', events: eventVariants.forest },
+  // 第2層は保存された地図で区別する。パターンの無い旧セーブは洞窟。
+  { act: 2, pattern: KYOSHOKU_PATTERN, relic: 'relic_kyoshoku', chest: 'cave', treasure: 'treasure_cave', events: eventVariants.cave },
   { act: 2, chest: 'cave', treasure: 'treasure_cave', events: eventVariants.cave },
   { act: 3, chest: 'hell', treasure: 'treasure_hell', events: eventVariants.hell },
 ] as const
 const basic = { chest: 'basic', treasure: 'treasure', events: eventVariants.basic } as const
 
-export function mapConcept({ currentAct, firstAct }: Act) {
-  return concepts.find(entry => entry.act === currentAct && (!('first' in entry) || entry.first === (firstAct?.id ?? 'legacy'))) ?? basic
+export function mapConcept({ currentAct, firstAct }: Act, map?: Pick<MapDto, 'patternId'>) {
+  return concepts.find(entry => entry.act === currentAct
+    && (!('first' in entry) || entry.first === (firstAct?.id ?? 'legacy'))
+    && (!('pattern' in entry) || entry.pattern === map?.patternId)) ?? basic
 }
 export type ChestDesign = ReturnType<typeof mapConcept>['chest']
 
