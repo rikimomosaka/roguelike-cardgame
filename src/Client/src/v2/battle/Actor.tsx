@@ -56,6 +56,8 @@ type Props = {
   tint?: string
   /** 主人公が何人もいる時に、今動かしている人（足元が光る）。 */
   led: boolean
+  /** 標的が付いていて、サーチライトに照らされている（光は Searchlights.tsx。姿も少し明るくなる）。 */
+  marked?: boolean
   /** 使っているカードの名前（頭上の小さな窓）。 */
   action: string | null
   /** 頭上の予告の上に積まれる字（起きた効果の名前）。 */
@@ -178,14 +180,13 @@ function BlockBadge({ value, base, phase, raised, order }: { value: number; base
 
 /**
  * 帯電の札（稲妻と数。青緑）。体力の棒の右の端 = 左の端のブロックの盾と対。奥の列の人は、棒の上の段で、盾の隣（spot = null）。
- * 状態の印ではないので、印の列・状態の一覧には入れない。雷雨の間は、0 でも薄く出し、上に「落雷N」を添える（N は今の帯電）。
+ * 状態の印ではないので、印の列・状態の一覧には入れない。雷雨の間は、0 でも薄く出す。
  */
 function ChargeBadge({ tag, spot, cut = false }: { tag: ChargeTag; spot: ChargeSpot | null; cut?: boolean }) {
   const tip = useTooltipTarget(useMemo(() => ({ ...chargeTip(tag), selfReference: { kind: 'keyword' as const, id: 'electricity' } }), [tag]))
   return (
     <span className="kv-charge" data-empty={tag.value === 0 ? 'true' : undefined} data-inline={spot ? undefined : 'true'} data-cut={cut ? 'true' : undefined} data-raised={spot?.raised ? 'true' : undefined} data-lethal={tag.lethal ? 'true' : undefined}
       {...tip} role="img" aria-label={chargeLabel(tag)} style={spot ? { right: spot.raised ? -4 : -spot.out } : undefined}>
-      {tag.storm && <small className="kv-charge__strike">落雷{tag.value}</small>}
       <span className="kv-charge__box"><i className="kv-bolt" /><PixelNumber key={tag.value} value={tag.value} tone="charge" /></span>
     </span>
   )
@@ -244,8 +245,8 @@ function Life({ demo, side, full, shield, charge = null, spot = null, incoming, 
   const tone = demo.blockValue > 0 ? 'crystal' : low ? 'ruby' : 'white'
   const strike = charge && strikeSpan(charge, demo.hpCur, demo.hpMax)
   return (
-    // 帯電の札が棒の上まで届く時（「落雷N」・上げた札）は、右の端の上の見立て（⚔・HP-N）を、札の幅だけ左へよける。
-    <div className="kv-actor__life" style={charge && spot && (charge.storm || spot.raised) ? { '--kv-tag-room': `${Math.max(spot.width, charge.storm ? 48 : 0) - (spot.raised ? 0 : spot.out - 4)}px` } as CSSProperties : undefined}>
+    // 帯電の札を棒の上へ上げた時は、右の端の上の見立て（⚔・HP-N）を、札の幅だけ左へよける。
+    <div className="kv-actor__life" style={charge && spot?.raised ? { '--kv-tag-room': `${spot.width}px` } as CSSProperties : undefined}>
       <div className="kv-hp" role="meter" aria-label="HP" aria-valuemin={0} aria-valuemax={demo.hpMax} aria-valuenow={demo.hpCur}
         data-low={low ? 'true' : undefined} data-foe={side === 'Enemy' ? 'true' : undefined} style={{ '--kv-hp-ratio': ratio } as CSSProperties}>
         {/* 落雷で減る見込みの所（青緑の縞）。 */}
@@ -358,7 +359,7 @@ const sameWords = (a: readonly LiveFloat[], b: readonly LiveFloat[]) => a.length
 const same = (before: Props, after: Props) => sameWords(before.words, after.words) && sameBadge(before.cover, after.cover) && sameOutlook(before.outlook, after.outlook) && sameFoeOutlook(before.foe, after.foe) && sameCharge(before.charge, after.charge)
   && (Object.keys(after) as (keyof Props)[]).every(key => key === 'words' || key === 'cover' || key === 'outlook' || key === 'foe' || key === 'charge' || Object.is(before[key], after[key]))
 
-export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, skipped, targeted, circled, aim, act, hit, dashTo, resting, plate, tint, led, action, words, cover, coverQuiet, outlook, charge = null, foe, onPick, onTrace, onCheck, ceiling, watched = false, onStatuses }: Props) {
+export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, skipped, targeted, circled, aim, act, hit, dashTo, resting, plate, tint, led, marked = false, action, words, cover, coverQuiet, outlook, charge = null, foe, onPick, onTrace, onCheck, ceiling, watched = false, onStatuses }: Props) {
   const { catalog: cards } = useCardCatalog()
   const { effectiveMotionLevel: level } = usePresentationSettings()
   // 出てきた時から倒れている（途中から続けた）キャラと、演出を省略した間に倒れたキャラは、崩れる動きを見せない（後からも）。
@@ -430,7 +431,7 @@ export const Actor = memo(function Actor({ id, demo, side, slot, place, dead, sk
 
   return (
     <Frame place={place} data-side={side} data-phase={demo.phase} data-target={targeted && !dead ? 'true' : undefined} data-aim={aim ?? undefined}
-      data-dead={dead ? 'true' : undefined} data-arriving={arrival ? 'true' : undefined} data-acting={action ? 'true' : undefined} data-resting={resting ? 'true' : undefined} data-watched={watched ? 'true' : undefined} data-actor-id={id}>
+      data-dead={dead ? 'true' : undefined} data-arriving={arrival ? 'true' : undefined} data-acting={action ? 'true' : undefined} data-resting={resting ? 'true' : undefined} data-watched={watched ? 'true' : undefined} data-marked={marked ? 'true' : undefined} data-actor-id={id}>
       {led && !dead && !arrival && <span className="kv-actor__stand" aria-hidden="true" />}
       {!gone && !arrival && <span className="kv-actor__shadow" style={{ width: shadowWidth }} aria-hidden="true" />}
       {/* 位相は色のほかに、足元の印の形でも出す（静 = 丸い波、動 = とがった炎）。体の後ろ側（味方は左、敵は右）の、影の端。 */}

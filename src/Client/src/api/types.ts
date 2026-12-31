@@ -293,8 +293,6 @@ export type RestHealPreviewDto = {
 export type RestSummonHealDto = { deckIndex: number; hpBefore: number; hpAfter: number; maxHp: number }
 
 export type MapNodeDto = {
-  /** そのマスの戦いの場（'thunderstorm' / 'searchlight'）。未確定の？マスでは隠れる。無ければ、地図に何も出さない。 */
-  fieldId?: string | null
   /** 虚飾の廃都のマスの場所の名前（無人改札・自販機通りなど）。 */
   placeName?: string | null
   /** そのマスの背景 ID（'kyoshoku-street' / 'kyoshoku-boss'）。 */
@@ -738,9 +736,6 @@ export type BattleStateDto = {
   fieldDescription?: string | null
   /** 背景 ID（'kyoshoku-street' = 通常・強敵 / 'kyoshoku-boss' = ボス）。 */
   backgroundId?: string | null
-  /** サーチライト: 次のターンに照らす側と、今の生存者で現在HP最多の全員の instanceId（次の開始時に再判定）。 */
-  nextLightSide?: 'enemy' | 'ally' | null
-  nextLightTargets?: string[] | null
   /** 帯電の履歴（戦闘中の累積。sequence は 0 始まりで単調増加。読むのは v2/battle/chargeEvents.ts）。 */
   chargeEvents?: ChargeEventDto[] | null
   /**

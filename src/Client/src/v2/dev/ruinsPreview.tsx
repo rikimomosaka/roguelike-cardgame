@@ -25,8 +25,8 @@ const API = '/api/v1'
 const asJson = (body: unknown, status = 200) => new Response(body === undefined ? null : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 
 /** このページの中だけ、API の答えを作り物に替える。 */
-function serve(scene: RuinsScene) {
-  const server = new RuinsServer(scene)
+function serve(scene: RuinsScene, fresh: boolean) {
+  const server = new RuinsServer(scene, fresh)
   const real = window.fetch.bind(window)
   window.fetch = async (input, init) => {
     const url = new URL(input instanceof Request ? input.url : String(input), window.location.href)
@@ -48,9 +48,11 @@ function serve(scene: RuinsScene) {
 }
 
 const root = createRoot(document.getElementById('root')!)
-const chosen = new URLSearchParams(window.location.search).get('scene')
+const query = new URLSearchParams(window.location.search)
+const chosen = query.get('scene')
 if (isRuinsScene(chosen)) {
-  serve(chosen)
+  // &opening=1 = 戦闘の始まりから見る。付けなければ、続きの戦闘として開く。
+  serve(chosen, query.get('opening') === '1')
   installStageFit()
   installPixelKit()
   holdWindowsForFont()
@@ -78,7 +80,7 @@ if (isRuinsScene(chosen)) {
     <main style={{ padding: 32, color: '#eee', font: '16px/2 sans-serif' }}>
       <h1>虚飾の廃都の見え方（開発専用）</h1>
       <p>作り物の戦闘です。数・カード・敵の技は、見え方を確かめるための仮の値です。</p>
-      <ul>{Object.entries(RUINS_SCENES).map(([id, name]) => <li key={id}><a style={{ color: '#7cf' }} href={`?dev=ruins&scene=${id}`}>{name}</a></li>)}</ul>
+      <ul>{Object.entries(RUINS_SCENES).map(([id, name]) => <li key={id}><a style={{ color: '#7cf' }} href={`?dev=ruins&scene=${id}`}>{name}</a>{id !== 'map' && <> <a style={{ color: '#7cf' }} href={`?dev=ruins&scene=${id}&opening=1`}>始まりから</a></>}</li>)}</ul>
     </main>,
   )
 }

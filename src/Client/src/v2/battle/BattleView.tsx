@@ -33,7 +33,7 @@ import { LIGHTS, world } from '../world/world'
 import { ActionLog } from './ActionLog'
 import { Actor } from './Actor'
 import type { Face } from './ActorFace'
-import { fieldView, nextLine, spotlightOf } from './battleField'
+import { fieldView, markedIds } from './battleField'
 import { comboView, hasPlayableCard, heroOf, skillViews, ultimateNews, type BattleTurn, type SkillId } from './battleModel'
 import { checkBoardOf } from './checkBoard'
 import { chargeTags, strikeWarning } from './charge'
@@ -65,6 +65,7 @@ import { actorAt, bodyOf, checkCeiling, comboRoom, numberY, oddLineup, placeActo
 import { findActor } from './playback'
 import { Projector } from './projector'
 import { RecordWindow } from './RecordWindow'
+import { Searchlights } from './Searchlights'
 import { battleSeats, characterOf, heroNameOf, waitingFor, type BattleCompany } from './seats'
 import { createStageFx } from './stageEffects'
 import { StatusList } from './StatusList'
@@ -352,7 +353,9 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   // 帯電の札と、落雷の見込み（charge.ts）。場（雷雨・サーチライト）は battleField.ts。どれも、見せている状態から読む。無いサーバーでは、何も出さない。
   const charges = useMemo(() => scene ? chargeTags(scene, reserving) : null, [reserving, scene])
   const field = useMemo(() => fieldView(scene?.fieldId, scene?.fieldDescription), [scene?.fieldId, scene?.fieldDescription])
-  const spotlight = useMemo(() => scene ? spotlightOf(scene) : null, [scene])
+  // 標的の付いた人は、場・ターンに関わらず照らす（Searchlights.tsx）。光のドットが集まって現れる間は、まだ照らさない。
+  const marked = useMemo(() => scene ? markedIds(scene) : [], [scene])
+  const lit = useMemo(() => new Set(marked.filter(id => shown.cues[id]?.hit?.kind !== 'arrive')), [marked, shown.cues])
   // 行動確認で見ている人（戦場に映している状態の中の、その人）と、その人が主人公なら、そのキャラ。
   const watchedActor = watch && scene ? findActor(scene, watch.actorId) : undefined
   const watchedHero = watch && board ? characterOf(board, watch.actorId) : null
@@ -713,7 +716,8 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
         }}>
         {/* 人と、その足元や体に掛かる光・数字は、景色と一緒に動く（world/drift.ts）。操作の道具は、画面に固定する。 */}
         <div className="kv-arena" ref={standOnGround}>
-          {field && <FieldWeather field={field} light={spotlight} places={places} stage={stage} sky={behind} />}
+          {field && <FieldWeather field={field} stage={stage} sky={behind} />}
+          <Searchlights lit={lit} places={places} stage={stage} />
           <FxCanvas engineRef={behind} />
           <div className="kv-arena__actors" data-kv-sound="off">
             {views.map(view => {
@@ -729,7 +733,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
                   targeted={view.side === 'Enemy' ? view.id === targetEnemy : alliesAlive > 1 && view.id === targetAlly} circled={circled(view)}
                   aim={view.dead || !selectable ? null : aim?.hot === view.id ? 'hot' : 'valid'}
                   plate={view.side === 'Enemy' || member ? view.demo.name : null} tint={member && room ? room.colorOf(member) : undefined}
-                  led={watch ? view.id === watch.actorId : seats.length > 0 && view.id === hero?.instanceId}
+                  led={watch ? view.id === watch.actorId : seats.length > 0 && view.id === hero?.instanceId} marked={lit.has(view.id)}
                   act={resting ? null : cue?.act ?? null} hit={cue?.hit ?? null} resting={resting}
                   dashTo={!resting && cue?.act?.echo && cue.act.aimId ? places.get(cue.act.aimId)?.bodyX ?? null : null}
                   action={shown.action?.actorId === view.id ? actionText : null} words={floatsOf(view.id, 'head')}
@@ -766,7 +770,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
           })}
         </div>
 
-        {field && <FieldCard field={field} next={spotlight && nextLine(spotlight, nameOf)} />}
+        {field && <FieldCard field={field} call={snap.fieldCall} stage={stage} />}
         {/* ここから下の手元の道具は、行動確認の間、見ている人の物を映す（table）。読めるが、使えない（lockedReason・各操作の入口）。 */}
         <ComboBadge state={table} combo={comboView(table, taking ? watchedActor : undefined)} room={comboSpace} stage={stage} />
         <PowerConsole state={table} skills={deskSkills} stage={stage} theme={deskTheme} onSkill={castSkill} onTrace={traceable ? () => setTopic('gauge') : null} owner={taking ? watchedActor : undefined}

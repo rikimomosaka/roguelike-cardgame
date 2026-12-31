@@ -12,20 +12,15 @@
 /* 雷雨の間は、帯電 0 でも、薄い枠の「0」を出す。 */
 .kv-charge[data-empty] .kv-charge__box { background: rgba(6, 26, 34, 0.55); box-shadow: inset 0 0 0 2px rgba(63, 125, 126, 0.6); }
 .kv-charge[data-empty] .kv-charge__box > * { opacity: 0.5; }
-/* 雷雨の間: 札の上に、落ちる落雷の数。 */
-.kv-charge__strike { position: absolute; right: 0; bottom: calc(100% + 1px); font-size: 14px; line-height: 1; white-space: nowrap; color: var(--kv-charge-hi); text-shadow: var(--kv-outline); }
-.kv-charge[data-empty] .kv-charge__strike { color: #8fb4b4; }
-.kv-charge[data-lethal] .kv-charge__strike { color: #ff8e94; }
 .kv-charge[data-lethal] .kv-charge__box { box-shadow: inset 0 0 0 2px #e0284f, 0 0 0 2px var(--kv-night); }
 /* 大勢が並んで棒が短い時は、棒の上（右の端）へ上げる。 */
 .kv-charge[data-raised] { top: auto; bottom: calc(100% - 3px); translate: none; }
 /* 奥の列の人: 棒の上の段で、盾の隣。状態の印との間は、縦の線で区切る（状態ではない）。 */
-.kv-charge[data-inline] { position: relative; flex: none; top: auto; translate: none; display: grid; justify-items: center; gap: 1px; margin: 0 2px 2px; }
-.kv-charge[data-inline] .kv-charge__strike { position: static; }
+.kv-charge[data-inline] { position: relative; flex: none; top: auto; translate: none; margin: 0 2px 2px; }
 .kv-actor__buffs > .kv-block + .kv-charge { margin-left: calc(40px - var(--kv-step, 34px)); }
 .kv-charge[data-cut] { margin-right: 5px; padding-right: 6px; border-right: 2px solid rgba(197, 211, 255, 0.55); }
 .kv-actor[data-aim] .kv-charge { pointer-events: none; }
-/* 札が棒の上まで届く時は、右の端の上の見立て（⚔・HP-N）を、札の分だけ左へよける。 */
+/* 札を棒の上へ上げた時は、右の端の上の見立て（⚔・HP-N）を、札の分だけ左へよける。 */
 .kv-actor__life[style*='--kv-tag-room'] > :is(.kv-incoming, .kv-reserved) { right: var(--kv-tag-room); }
 
 /* 棒の中の、落雷で減る見込みの所（青緑の縞）。棒の数の下に敷く（棒の中だけで重ねる）。 */
@@ -58,23 +53,31 @@
 .kv-weather__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4, 12, 26, 0.5) 0 18%, rgba(4, 12, 26, 0.34) 18% 40%, rgba(4, 12, 26, 0.2) 40%); }
 .kv-weather[data-field='searchlight'] .kv-weather__shade { background: rgba(3, 5, 18, 0.42); }
 .kv-weather__rain { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
-/* 照らされている人へ、上から落ちる光の柱（上が細く、足元が広い）と、足元の丸い光。揺らさない・回さない。 */
-.kv-beam { position: absolute; top: 0; translate: -50% 0; background: linear-gradient(180deg, rgba(255, 250, 222, 0.34) 0, rgba(255, 250, 222, 0.2) 55%, rgba(255, 250, 222, 0.12)); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); animation: kv-fade 260ms steps(4) both; }
-.kv-beam > i { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: radial-gradient(closest-side, rgba(255, 252, 232, 0.72) 0 60%, rgba(255, 250, 222, 0.34) 62% 98%, transparent 99%); }
-/* 次に標的が付く相手の足元: 点線の輪（まだ照らされていない）。 */
-.kv-beamnext { position: absolute; height: 30px; translate: -50% -50%; border: 2px dashed rgba(255, 244, 190, 0.85); border-radius: 50%; animation: kv-fade 260ms steps(4) both; }
-/* 小さい画面は、光の柱を出さず、足元の丸い光だけにする（人と数字が読みにくくなるため）。 */
-html[data-compact] .kv-beam { background: none; clip-path: none; }
+
+/* 標的の付いた人を照らすサーチライト（battle/Searchlights.tsx）。場がなくても出る。人・数字・予告より奥で、押せない。揺らさない・回さない・点滅させない。 */
+.kv-lights { position: absolute; z-index: -5; inset: 0; pointer-events: none; }
+.kv-light { position: absolute; image-rendering: pixelated; animation: kv-fade 240ms steps(4) both; }
+.kv-light[data-on='false'] { visibility: hidden; opacity: 0; animation: kv-light-off 200ms steps(4) both; }
+@keyframes kv-light-off { from { visibility: visible; opacity: 1; } to { visibility: hidden; opacity: 0; } }
+/* 照らされている人の姿も、少し明るくする（位相・狙いの輪郭は残す）。 */
+.kv-actor[data-marked] .kv-actor__sprite { filter: brightness(1.16); }
+.kv-actor[data-marked]:is([data-phase], [data-aim='hot']) .kv-actor__sprite { filter: brightness(1.16) drop-shadow(2px 0 0 var(--kv-rim)) drop-shadow(-2px 0 0 var(--kv-rim)) drop-shadow(0 2px 0 var(--kv-rim)) drop-shadow(0 -2px 0 var(--kv-rim)); }
 
 /* ---------------------------------------------------------- 場の札 */
 
 .kv-field { position: absolute; z-index: 10; left: 12px; top: 62px; width: max-content; max-width: 292px; padding: 3px 10px 6px; color: var(--kv-text); text-shadow: var(--kv-shade); animation: kv-open 180ms steps(4) both; }
+/* 戦闘の始まり: 真ん中に大きく出して（center）、読む間を置いてから、左上のいつもの所へ動く（settle）。動く長さは director.ts の FIELD_MOVE_MS と同じ。
+   kv-open は、どの段でも同じ並びに残す（外すと、左上に着いた時にもう一度開いて見える）。出ている間も、押す邪魔をしない。 */
+.kv-field[data-call] { z-index: 46; pointer-events: none; }
+.kv-field[data-call='center'] { translate: calc(var(--kv-call-x) - 12px - 50%) calc(var(--kv-call-y) - 62px - 50%); scale: var(--kv-call-size); transition: scale 220ms cubic-bezier(0.3, 1.4, 0.6, 1); }
+/* 出た瞬間だけ小さく始める（少し行き過ぎてから止まる）。動き（@keyframes）で大きさを上書きすると、止めた大きさとずれるので使わない。 */
+@starting-style { .kv-field[data-call='center'] { scale: 0.8; } }
+.kv-field[data-call='settle'] { transition: translate 500ms cubic-bezier(0.5, 0, 0.2, 1), scale 500ms cubic-bezier(0.5, 0, 0.2, 1); }
 .kv-field:focus-visible { outline: 2px solid var(--kv-crystal); outline-offset: 2px; }
 .kv-field__name { display: flex; align-items: center; gap: 5px; margin: 0; font-size: 16px; font-weight: 400; line-height: 1.4; color: var(--kv-charge-hi); }
 .kv-field[data-field='searchlight'] .kv-field__name { color: #fff4be; }
 .kv-field__name > img { image-rendering: pixelated; }
 .kv-field__desc { margin: 0; font-size: 13px; line-height: 1.4; white-space: pre-line; }
-.kv-field__next { margin: 3px 0 0; font-size: 14px; line-height: 1.35; color: #fff4be; }
 .kv-battle[data-reading] .kv-field, .kv-battle[data-over] .kv-field { visibility: hidden; }
 
 /* ---------------------------------------------------------- 動きを控えめに・なし */
@@ -82,4 +85,4 @@ html[data-compact] .kv-beam { background: none; clip-path: none; }
 html:is([data-motion='reduced'], [data-motion='off']) .kv-stage .kv-hand__spark { display: none; }
 /* 小さい画面: 右の端の敵の名前に掛からないように、AUTO のすぐ上へ詰める。 */
 html[data-compact] .kv-turnbox__warn { bottom: -2px; padding-block: 0 1px; line-height: 1.2; }
-html:is([data-motion='reduced'], [data-motion='off']) .kv-stage :is(.kv-beam, .kv-beamnext, .kv-field, .kv-turnbox__warn, .kv-charge__box) { animation: none; }
+html:is([data-motion='reduced'], [data-motion='off']) .kv-stage :is(.kv-light, .kv-field, .kv-turnbox__warn, .kv-charge__box) { animation: none; transition: none; }

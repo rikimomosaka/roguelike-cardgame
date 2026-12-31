@@ -1,8 +1,8 @@
 // 戦いの場（雷雨・サーチライト）と、帯電の札を、本物の戦闘の画面に流し込む。場も帯電も届かない間は、今までの画面のまま。
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as api from '../../api/battle'
-import type { BattleStateDto, RunSnapshotDto } from '../../api/types'
+import type { BattleStateDto, CombatActorDto, RunSnapshotDto } from '../../api/types'
 import { TooltipHost } from '../../components/Tooltip'
 import { BattleView } from './BattleView'
 import { actor, card, intent, participant, state } from './testBattle'
@@ -74,7 +74,7 @@ describe('帯電の札', () => {
     const chips = all('.kv-actor__buffs > .kv-status', body('hero'))
     expect(chips).toHaveLength(1)
     expect(chips[0].textContent).not.toContain('帯電')
-    expect(all('.kv-charge__strike, .kv-hp__strike, .kv-field, .kv-weather, .kv-turnbox__warn')).toHaveLength(0)
+    expect(all('.kv-hp__strike, .kv-field, .kv-weather, .kv-lights, .kv-turnbox__warn')).toHaveLength(0)
   })
 
   it('放電するターンの予告だけに、稲妻が付く', async () => {
@@ -83,10 +83,11 @@ describe('帯電の札', () => {
     expect(all('.kv-intent__bolt', body('e2'))).toHaveLength(0)
   })
 
-  it('雷雨の間は、全員に「落雷N」と棒の縞。場の札も出る', async () => {
+  it('雷雨の間は、全員に帯電の数だけの札（落雷の予告は添えない）と、棒の縞。場の札も出る', async () => {
     await open(battle({ fieldId: 'thunderstorm' }))
     expect(all('.kv-charge')).toHaveLength(3)
-    expect(all('.kv-charge__strike', body('hero'))[0].textContent).toBe('落雷2')
+    expect(all('.kv-charge').map(node => node.textContent).join('')).not.toContain('落雷')
+    expect(all('.kv-charge', body('hero'))[0].children).toHaveLength(1)
     expect(all('.kv-charge', body('e2'))[0].dataset.empty).toBe('true')
     expect(all('.kv-hp__strike', body('hero'))).toHaveLength(1)
     expect(screen.getByLabelText('場: 雷雨').textContent).toContain('落雷ダメージを受ける')
@@ -100,13 +101,73 @@ describe('帯電の札', () => {
 })
 
 describe('サーチライト', () => {
-  it('今照らされている敵に光、次に標的が付く味方に輪、場の札に次の相手', async () => {
-    await open(battle({ fieldId: 'searchlight', nextLightSide: 'ally', nextLightTargets: ['hero'], enemies: [actor('e1', { definitionId: 'viper', statuses: { marked: 1 } }), actor('e2', { definitionId: 'viper', slotIndex: 1, currentHp: 9 })] }))
-    expect(all('.kv-beam')).toHaveLength(1)
-    expect(all('.kv-beamnext')).toHaveLength(1)
-    expect(all('.kv-field__next')[0].textContent).toBe('次は味方: セラ')
-    // 落雷は、雷雨だけの決まり。
-    expect(all('.kv-charge__strike')).toHaveLength(0)
+  const MARKED = { marked: 1 }
+  const foes = (first: Partial<CombatActorDto> = {}) => [actor('e1', { definitionId: 'viper', ...first }), actor('e2', { definitionId: 'viper', slotIndex: 1, currentHp: 9, statuses: MARKED })]
+  const lit = () => all('.kv-light[data-on="true"]').map(node => node.dataset.lightId).sort()
+
+  it('場の札は、名前と決まりだけ。次に標的が付く相手は、サーバーが送ってきても、どこにも書かない', async () => {
+    const sent = { nextLightSide: 'ally', nextLightTargets: ['hero'] }
+    await open(battle({ fieldId: 'searchlight', enemies: foes({ statuses: MARKED }), ...sent }))
+    const field = screen.getByLabelText('場: サーチライト')
+    expect(field.children).toHaveLength(2)
+    expect(document.body.textContent).not.toMatch(/次は(敵|味方)/)
+    expect(field.textContent).not.toContain('セラ')
+  })
+
+  it('標的の付いた全員を、味方も敵も、場が無くても照らす。光は、押せる所より奥の、読み上げない層', async () => {
+    await open(battle({ allies: [actor('hero', { definitionId: 'hero', statuses: MARKED })], enemies: foes() }))
+    expect(lit()).toEqual(['e2', 'hero'])
+    expect(all('.kv-actor[data-marked]').map(node => node.dataset.actorId).sort()).toEqual(['e2', 'hero'])
+    expect(all('.kv-lights')[0].getAttribute('aria-hidden')).toBe('true')
+    expect(all('.kv-field, .kv-weather')).toHaveLength(0)
+  })
+
+  it('標的が消える・倒れると消え、付くとすぐ照らす', async () => {
+    const first = battle({ actionRevision: 1, enemies: foes({ statuses: MARKED }) })
+    await open(first)
+    expect(lit()).toEqual(['e1', 'e2'])
+    // e1 は標的が消えて、e2 は倒れて、主人公に付いた。
+    const next = battle({ actionRevision: 2, allies: [actor('hero', { definitionId: 'hero', statuses: MARKED })], enemies: [actor('e1', { definitionId: 'viper' }), actor('e2', { definitionId: 'viper', slotIndex: 1, currentHp: 0, statuses: MARKED })] })
+    mocked.setBattleReady.mockResolvedValue({ state: next, steps: [] })
+    fireEvent.click(screen.getByRole('button', { name: /READY/ }))
+    await pass(3000)
+    expect(lit()).toEqual(['hero'])
+    expect(all('.kv-actor[data-marked]').map(node => node.dataset.actorId)).toEqual(['hero'])
+  })
+})
+
+describe('戦闘の始まりの、場の札', () => {
+  const card = () => all('.kv-field')
+  async function start(over: Partial<BattleStateDto>) {
+    mocked.getBattle.mockResolvedValue(null)
+    mocked.startBattle.mockResolvedValue({ state: battle(over), steps: [] })
+    render(
+      <TooltipHost>
+        <div className="kv-stage kv-app"><BattleView accountId="player" snapshot={SNAPSHOT} kind="Enemy" onReady={vi.fn()} onHp={vi.fn()} onResolved={vi.fn()} /></div>
+      </TooltipHost>,
+    )
+    await pass(0)
+  }
+
+  it.each(['thunderstorm', 'searchlight'] as const)('%s: 名乗りの間は出さず、同じ 1 枚が、真ん中 → 左上', async (fieldId) => {
+    await start({ fieldId })
+    expect(card()).toHaveLength(0)
+    const seen: (string | undefined)[] = []
+    for (let i = 0; i < 40; i++) {
+      await pass(100)
+      expect(card().length).toBeLessThanOrEqual(1)
+      const call = card().length ? card()[0].dataset.call ?? 'home' : 'none'
+      if (seen.at(-1) !== call) seen.push(call)
+    }
+    expect(seen).toEqual(['none', 'center', 'settle', 'home'])
+  })
+
+  it('場の無い戦いでは、何も出ない', async () => {
+    await start({})
+    for (let i = 0; i < 40; i++) {
+      await pass(100)
+      expect(card()).toHaveLength(0)
+    }
   })
 })
 

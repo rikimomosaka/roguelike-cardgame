@@ -98,7 +98,10 @@ describe('棒の縞・説明・警告', () => {
     expect(chargeTip({ ...tag, storm: false, loss: 0 }).desc).toContain('害の無い数')
     expect(chargeTip({ ...tag, storm: false, loss: 0 }).desc).not.toContain('落雷')
     expect(chargeTip(tag).desc).toContain('放電すると落雷が軽くなる')
-    expect(chargeLabel(tag)).toBe('帯電 5、ターン終了時に落雷5、落雷でHPが5減る見込み')
+    // 落雷の数の予告は書かない（決まりだけ。2026-12-31〜）。
+    expect(chargeTip(tag).desc).toContain('帯電の数だけ落雷ダメージを受ける')
+    expect(chargeTip(tag).desc).not.toMatch(/\[N:5\]の落雷|落雷5/)
+    expect(chargeLabel(tag)).toBe('帯電 5、落雷でHPが5減る見込み')
   })
 
   it('READY の上の警告は、味方が落雷でダウンする見込みの時だけ', () => {

@@ -17,7 +17,8 @@ export const RUINS_SCENES = {
   rouge: 'ボス・ルージュ（広告なし・標的と亀裂）',
   ordox: 'ボス・オルドクス・サーチライト（広告なし）',
   dynamo: 'ボス・ダイナモ・雷雨（帯電が多い時）',
-  map: '地図（場の予報）',
+  marked: '通常・場なし（標的が味方・敵・味方にした敵に付いている）',
+  map: '地図',
 } as const
 export type RuinsScene = keyof typeof RUINS_SCENES
 export const isRuinsScene = (id: string | null): id is RuinsScene => id !== null && Object.hasOwn(RUINS_SCENES, id)
@@ -153,6 +154,14 @@ const SETUPS: Readonly<Record<Exclude<RuinsScene, 'map'>, () => Setup>> = {
       foe('e4', 'kyoshoku_c03', 40, { slotIndex: 3, intent: intent({ hasBuff: true }) }),
     ],
   }),
+  marked: () => ({
+    kind: 'Enemy', tier: 'Normal',
+    allies: [hero(58, { charge: undefined, phase: 'motion', statuses: { marked: 2 } }), ally('a1', 'kyoshoku_c08', 58, { slotIndex: 1, statuses: { marked: 1 } })],
+    enemies: [
+      foe('e1', 'kyoshoku_c03', 9, { statuses: { marked: 3 }, intent: blow(6) }), foe('e2', 'kyoshoku_c14', 52, { slotIndex: 1, intent: intent({ block: 8 }) }),
+      foe('e3', 'kyoshoku_c09', 18, { slotIndex: 2, statuses: { marked: 1, weak: 1 }, intent: blow(3) }),
+    ],
+  }),
   rouge: () => ({
     kind: 'Boss', tier: 'Boss', turn: 2,
     allies: [hero(58, { statuses: { marked: 2, crack: 3 } })],
@@ -205,15 +214,13 @@ export function openingState(scene: Exclude<RuinsScene, 'map'>): BattleStateDto 
     fieldDescription: field === 'thunderstorm' ? 'ターン開始時、全員に帯電1。ターン終了時、帯電の数だけ落雷を受ける（帯電は減らない）。'
       : field === 'searchlight' ? 'ターン開始時、現在HPが最も多い側の全員に標的1。' : null,
     backgroundId: enemies.some(enemy => enemy.definitionId >= 'kyoshoku_c20') ? 'kyoshoku-boss' : 'kyoshoku-street',
-    nextLightSide: field === 'searchlight' ? 'enemy' : null,
-    nextLightTargets: field === 'searchlight' ? enemies.filter(enemy => enemy.currentHp === Math.max(...enemies.map(one => one.currentHp))).map(enemy => enemy.instanceId) : [],
     chargeEvents: [],
   })
 }
 
 // ------------------------------------------------------------ 旅（地図と、今のマス）
 
-/** 地図 1 枚（本物の層と同じ 15 段 + ボス。背景の上で、印・道・場の予報が読めるかを確かめる）。1 行 = 1 段、字の位置 = 列。 */
+/** 地図 1 枚（本物の層と同じ 15 段 + ボス。背景の上で、印と道が読めるかを確かめる）。1 行 = 1 段、字の位置 = 列。 */
 const CITY_ROWS = ['e.e.e', '.eu.v', 'e.e.r', 'u.*.e', '.lm.e', 'eu.l.', '.r.eu', 't.t.t', 'e.ul.', '.e.ve', 'l.r.u', '.ue.l', 'e.m.e', '.le.u', 'r.r.r']
 const CITY_KIND: Readonly<Record<string, TileKind>> = { e: 'Enemy', l: 'Elite', r: 'Rest', m: 'Merchant', t: 'Treasure', v: 'Event', u: 'Unknown' }
 /** 今いるマス（* の所）と、そこまで真ん中の列を歩いて来た道。 */
@@ -223,11 +230,8 @@ function cityMap(here: TileKind) {
   spots.push({ row: CITY_ROWS.length + 1, column: 2, kind: 'Boss' })
   const ends = (row: number) => row === 0 || row > CITY_ROWS.length
   const nodes = spots.map((spot, index): MapNodeDto => {
-    const id = index + 1
-    const fights = spot.kind === 'Enemy' || spot.kind === 'Elite'
-    const fieldId = spot.kind === 'Boss' || (fights && id % 4 === 0) ? 'thunderstorm' : fights && id % 4 === 2 ? 'searchlight' : null
     return {
-      ...spot, id, ...fieldId && { fieldId },
+      ...spot, id: index + 1,
       outgoingNodeIds: spots.flatMap((next, at) => next.row === spot.row + 1 && (ends(spot.row) || ends(next.row) || Math.abs(next.column - spot.column) <= 1) ? [at + 1] : []),
     }
   })
@@ -261,13 +265,18 @@ const sourceOf = (kind: string, definitionId: string, actorInstanceId: string | 
   kind, definitionId, actorInstanceId, instanceId, ownerSlot: null, ownerInstanceId: actorInstanceId, moveId: null, effectIndex: 0, scope: null,
 })
 
-/** 札を使う・READY を押す・相手を選ぶ、だけができる。ほかは 404。決まりは、見え方を確かめるのに足りる分だけ。 */
+/**
+ * 札を使う・READY を押す・相手を選ぶ、だけができる。ほかは 404。決まりは、見え方を確かめるのに足りる分だけ。
+ * fresh = 戦闘の始まり（「敵が現れた」→ 場の札）から見せる。ふだんは、続きの戦闘として開く。
+ */
 export class RuinsServer {
   private state: BattleStateDto | null
   private steps: BattleEventStepDto[] = []
+  private fresh: boolean
 
-  constructor(scene: RuinsScene) {
+  constructor(scene: RuinsScene, fresh = false) {
     this.state = scene === 'map' ? null : openingState(scene)
+    this.fresh = fresh
   }
 
   /** path は /api/v1 の後ろ（? より前）。null は「この作り物では答えない」= 本物のサーバーへ。 */
@@ -275,11 +284,29 @@ export class RuinsServer {
     if (path.startsWith('/catalog/')) return null
     if (!path.startsWith('/runs/current/battle') || !this.state) return { status: 404 }
     const command = path.slice('/runs/current/battle'.length)
+    if (this.fresh) {
+      if (command !== '/start') return { status: 404 }
+      this.fresh = false
+      return { status: 200, body: this.start(this.state) }
+    }
     if (method === 'GET') return command === '' ? { status: 200, body: this.state } : command === '/replay' ? { status: 200, body: NO_RECORD } : { status: 404 }
     if (command === '/set-target') return { status: 200, body: this.aim(body) }
     if (command === '/play-card') return { status: 200, body: this.act(state => this.play(state, String(body.cardInstanceId))) }
     if (command === '/set-ready') return { status: 200, body: this.act(state => this.resolve(state)) }
     return { status: 404 }
+  }
+
+  /** 戦闘の始まり: 場の効果（帯電・標的）は、本物と同じく、始まりの状態にもう入っていて、出来事にも載る。 */
+  private start(state: BattleStateDto): BattleActionResponseDto {
+    this.steps = []
+    const all = [...state.enemies, ...state.allies]
+    if (state.fieldId === 'thunderstorm') {
+      for (const target of all) this.say(state, 'ChargeGained', { targetInstanceId: target.instanceId, amount: 1, source: sourceOf('Field', 'thunderstorm', null) })
+    }
+    for (const target of all.filter(actor => state.fieldId === 'searchlight' && actor.statuses.marked)) {
+      this.say(state, 'ApplyStatus', { targetInstanceId: target.instanceId, amount: 1, note: 'marked', source: sourceOf('Field', 'searchlight', null) })
+    }
+    return { state, steps: this.steps, initialState: state }
   }
 
   private aim(body: Record<string, unknown>): BattleStateDto {
@@ -331,6 +358,9 @@ export class RuinsServer {
     const shared = { casterInstanceId: caster.instanceId, targetInstanceId: target.instanceId, hitIndex: 0 }
     this.say(state, 'AttackFire', { ...shared, amount })
     this.hurt(state, target, amount, { ...shared, damageType: 'Attack' })
+    // 標的は、アタックを受けると無くなる（本物では、受けた後にまとめて外れる）。
+    const { marked, ...rest } = target.statuses
+    if (marked) target.statuses = rest
   }
 
   /** アタックは、本物と同じく予約だけして、ターンの終わりに当てる。 */

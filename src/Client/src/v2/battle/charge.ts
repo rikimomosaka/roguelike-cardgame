@@ -9,7 +9,7 @@ import type { BattleStateDto, CombatActorDto } from '../../api/types'
 import { stormy } from './battleField'
 
 /**
- * value = 今の帯電。storm = 雷雨の間（帯電 0 でも札を薄く出し、「落雷N」を添える）。
+ * value = 今の帯電（札に出すのは、この数だけ。落雷の予告は添えない。2026-12-31〜）。storm = 雷雨の間（帯電 0 でも札を薄く出す）。
  * loss = 落雷で減る HP の見込み（0 = 減らない・出さない）。before = その前に、アタックで減る HP の見込み。
  * lethal = アタックは耐えるが、落雷でダウンする見込み。
  */
@@ -72,14 +72,14 @@ export function chargeTip(tag: ChargeTag): { name: string; statusLine?: string; 
     name: '帯電',
     desc: [
       `今の帯電は[N:${tag.value}]。帯電そのものは、体に害の無い数。[K:storeCharge]で増え、[K:discharge]で払う。ターンが終わっても減らない。`,
-      tag.storm && `雷雨の間は、ターン終了時に、帯電と同じ[N:${tag.value}]の落雷ダメージを受ける。落雷はブロックで防げて、受けても帯電は減らない。放電すると落雷が軽くなる。`,
+      tag.storm && '雷雨の間は、ターン終了時に、帯電の数だけ落雷ダメージを受ける。落雷はブロックで防げて、受けても帯電は減らない。放電すると落雷が軽くなる。',
       tag.loss > 0 && (tag.lethal ? '今のままだと、落雷でダウンする見込み。' : `今のままだと、落雷でHPが[N:${tag.loss}]減る見込み。`),
     ].filter(Boolean).join('\n'),
   }
 }
 
 export const chargeLabel = (tag: ChargeTag): string => [
-  `帯電 ${tag.value}`, tag.storm && `ターン終了時に落雷${tag.value}`, tag.lethal ? '落雷でダウンする見込み' : tag.loss > 0 && `落雷でHPが${tag.loss}減る見込み`,
+  `帯電 ${tag.value}`, tag.lethal ? '落雷でダウンする見込み' : tag.loss > 0 && `落雷でHPが${tag.loss}減る見込み`,
 ].filter(Boolean).join('、')
 
 /** READY の上に出す警告。落雷でダウンする見込みの味方がいる時だけ（いなければ null）。 */
