@@ -8,12 +8,14 @@ export type WorldState = {
   place: PlaceId
   /** 絵の暗さ（0〜1）。窓を重ねて読ませる画面で使う。 */
   dim: number
+  /** 「帳の塔」の画面に映す広告の絵（虚飾の廃都だけ。無ければ、画面には乱れた映像だけが流れる）。 */
+  ad?: string
 }
 
 type Point = { x: number; y: number }
 /** 画面 1 枚の頼み。place が null の間は、下に重なっている画面の場所を見せる。 */
 export type Claim = {
-  show: (place: PlaceId | null, dim?: number) => void
+  show: (place: PlaceId | null, dim?: number, ad?: string) => void
   leave: () => void
 }
 /** 一瞬の出来事。 */
@@ -38,10 +40,10 @@ const watchers = new Set<() => void>()
 const listeners = new Set<(beat: WorldBeat) => void>()
 const send = (beat: WorldBeat) => listeners.forEach(listener => listener(beat))
 /** 今出ている画面の頼み。後から重なった画面ほど後ろ。いちばん後ろの、場所を決めている物が効く。 */
-const claims: { place: PlaceId | null; dim: number }[] = []
+const claims: { place: PlaceId | null; dim: number; ad?: string }[] = []
 function settle() {
   const top = claims.findLast(claim => claim.place !== null)
-  if (top?.place) world.go(top.place, top.dim)
+  if (top?.place) world.go(top.place, top.dim, top.ad)
 }
 
 export const world = {
@@ -56,9 +58,9 @@ export const world = {
     listeners.add(listener)
     return () => { listeners.delete(listener) }
   },
-  go(place: PlaceId, dim = 0) {
-    if (state.place === place && state.dim === dim) return
-    state = { place, dim }
+  go(place: PlaceId, dim = 0, ad?: string) {
+    if (state.place === place && state.dim === dim && state.ad === ad) return
+    state = { place, dim, ad }
     watchers.forEach(watcher => watcher())
   },
   /**
@@ -69,8 +71,8 @@ export const world = {
     const mine: (typeof claims)[number] = { place: null, dim: 0 }
     claims.push(mine)
     return {
-      show(place, dim = 0) {
-        Object.assign(mine, { place, dim })
+      show(place, dim = 0, ad) {
+        Object.assign(mine, { place, dim, ad })
         settle()
       },
       leave() {
@@ -116,13 +118,13 @@ export const world = {
   },
 }
 
-/** この画面が出ている間、世界のどこにいるか。null = 下に重なっている画面の場所のまま。 */
-export function usePlace(place: PlaceId | null, dim = 0) {
+/** この画面が出ている間、世界のどこにいるか。null = 下に重なっている画面の場所のまま。ad = その場所の画面に映す広告（rougeSpots.ts）。 */
+export function usePlace(place: PlaceId | null, dim = 0, ad?: string) {
   const claim = useRef<Claim | null>(null)
   useEffect(() => {
     const mine = world.claim()
     claim.current = mine
     return mine.leave
   }, [])
-  useEffect(() => { claim.current?.show(place, dim) }, [place, dim])
+  useEffect(() => { claim.current?.show(place, dim, ad) }, [place, dim, ad])
 }

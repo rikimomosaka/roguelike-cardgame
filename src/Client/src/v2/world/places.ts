@@ -6,11 +6,12 @@
 import { mapConcept } from '../../presentation/actScenery'
 import { dedicatedEventArt, variantByName } from '../../presentation/eventScenery'
 import { background, eventIllustration } from '../../presentation/assets'
+import { CITY, type City } from './cityLights'
 import { HERO_PLACES } from './heroPlaces'
 import type { Lamp } from './lights'
 
-/** 空気に漂う物。 */
-export type Air = 'firefly' | 'ember' | 'dust' | 'spore' | 'none'
+/** 空気に漂う物。traffic = 空を渡る車の灯り（道筋は city.lanes）。 */
+export type Air = 'firefly' | 'ember' | 'dust' | 'spore' | 'traffic' | 'none'
 
 type Size = { readonly width: number; readonly height: number }
 type Tint = readonly [r: number, g: number, b: number]
@@ -45,6 +46,13 @@ export type Place = {
   still?: boolean
   /** カーソルに付いていかない景色（戦場: 狙いを付けて動かし続けるので、景色も灯りも動くと酔う）。大技の揺れは受ける。 */
   steady?: boolean
+  /** 点いたり消えたりする、街の灯り（虚飾の廃都だけ。cityLights.ts）。 */
+  city?: City
+  /**
+   * 「帳の塔」の画面（絵のドットで、左・上・幅・高さ）。いつも乱れた映像が流れ、その上にルージュの広告をはめ込む（vision.ts・rougeSpots.ts）。
+   * 背景を描く tools/art-pipeline/lib/neon-city.mjs の SCREENS と同じ値にする（テストで確かめる）。
+   */
+  screen?: readonly [left: number, top: number, width: number, height: number]
 }
 
 /** この画面のために描いた絵（作るのは tools/art-pipeline/v2-places.mjs）。 */
@@ -229,29 +237,29 @@ const PLACES = {
   },
   /**
    * 虚飾の廃都（描くのは tools/art-pipeline/kyoshoku-fields.mjs）。雨と光の帯は、場がある戦いだけ、上に重ねる（battle/FieldWeather.tsx）。
-   * 地図と、通常・強敵の戦場には、同じ「帳の塔」（冠と緞帳の、街の象徴）が、違う距離で立っている。画面に映る広告は、上に重ねる（rougeSpots.ts）。
-   * 灯りはネオンとして描き込んであるので、絵から見つけた灯りは控えめにする（重ねると、看板のまわりが白く飛ぶ）。
+   * 地図と、通常・強敵の戦場には、同じ「帳の塔」（冠と緞帳の、街の象徴）が、違う距離で立っている。画面（screen）には、乱れた映像と、ルージュの広告が映る。
+   * 看板・店・窓・電球は、組ごとに点いたり消えたりする（city）。灯りはネオンとして描き込んであるので、絵から見つけた灯りは控えめにする（重ねると、看板のまわりが白く飛ぶ）。
    */
   /** 地図: 水に沈んだ大通りと、街の全景。右寄りに「帳の塔」の全身。 */
   neon_capital: {
     // 上端から映す（塔の冠が、上の帯のすぐ下に出る。切れるのは、水面の下の方だけ）。
-    art: own('fields', 'neon_capital'), focus: [0.5, 0], vanish: [0.64, 0.46], air: 'none', still: true, noFire: true, glare: { power: 0.4, reach: 0.6 },
+    art: own('fields', 'neon_capital'), city: CITY.capital, screen: [382, 105, 52, 68], focus: [0.5, 0], vanish: [0.64, 0.46], air: 'traffic', still: true, noFire: true, glare: { power: 0.4, reach: 0.6 },
     water: { left: 0, top: 221, right: 640, bottom: 360, sway: 0.8 },
   },
   /** 通常: 看板の並ぶ通り。突き当たりに、小さく「帳の塔」。 */
   neon_alley: {
-    art: own('fields', 'curtain_avenue'), ...FIELD, vanish: [0.5, 0.45], air: 'none', noFire: true, glare: { power: 0.4, reach: 0.6 },
+    art: own('fields', 'curtain_avenue'), city: CITY.avenue, screen: [305, 100, 30, 40], ...FIELD, vanish: [0.5, 0.45], air: 'none', noFire: true, glare: { power: 0.4, reach: 0.6 },
     mist: { top: 150, bottom: 250, color: VIOLET_MIST, power: 0.3 },
   },
   /** 強敵: 大きな交差点。右端に「帳の塔」の足元と、大きな広告の画面。 */
   billboard_crossing: {
     // 縦に長い画面でも、右端の広告の画面が切れない所を残す。
-    art: own('fields', 'curtain_crossing'), ...FIELD, focus: [0.94, 0.6], vanish: [0.42, 0.45], air: 'none', noFire: true, glare: { power: 0.4, reach: 0.6 },
+    art: own('fields', 'curtain_crossing'), city: CITY.crossing, screen: [514, 22, 104, 136], ...FIELD, focus: [0.94, 0.6], vanish: [0.42, 0.45], air: 'traffic', noFire: true, glare: { power: 0.4, reach: 0.6 },
     mist: { top: 150, bottom: 250, color: BLUE_MIST, power: 0.26 },
   },
   /** ボス: 中枢塔の前の広場（広告も「帳の塔」も無い）。 */
   control_plaza: {
-    art: own('fields', 'hub_plaza'), ...FIELD, vanish: [0.5, 0.42], air: 'dust', noFire: true, glare: { power: 0.45, reach: 0.65 },
+    art: own('fields', 'hub_plaza'), city: CITY.plaza, ...FIELD, vanish: [0.5, 0.42], air: 'dust', noFire: true, glare: { power: 0.45, reach: 0.65 },
     mist: { top: 150, bottom: 260, color: BLUE_MIST, power: 0.28 },
   },
 } as const satisfies Record<string, Place>

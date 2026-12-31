@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { usePresentationSettings } from '../../presentation'
 import { computeStageLayout, stageScale, viewportBox } from '../../stage'
+import { PlainVision } from './PlainVision'
 import { placeOf } from './places'
 import { world } from './world'
 import { WorldEngine } from './worldEngine'
@@ -12,7 +13,7 @@ export function WorldCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const engineRef = useRef<WorldEngine | null>(null)
   const { effectiveMotionLevel: motion, flashesEnabled: flash, screenShakeEnabled: shake } = usePresentationSettings()
-  const { place: id, dim } = useSyncExternalStore(world.watch, world.get)
+  const { place: id, dim, ad } = useSyncExternalStore(world.watch, world.get)
   const [live, setLive] = useState(false)
   const place = placeOf(id)
 
@@ -64,17 +65,18 @@ export function WorldCanvas() {
   useEffect(() => {
     world.allow({ flash, shake })
     engineRef.current?.setSway(shake)
+    engineRef.current?.setBlink(flash)
   }, [flash, shake])
   useEffect(() => { engineRef.current?.shade(dim) }, [dim])
   useEffect(() => {
     const engine = engineRef.current
     if (!engine) return
     let current = true
-    engine.go(placeOf(id), { from: world.takeOrigin() })
+    engine.go(placeOf(id), { from: world.takeOrigin(), ad })
       .then(() => { if (current) setLive(true) })
       .catch(() => { if (current) setLive(false) })
     return () => { current = false }
-  }, [id])
+  }, [id, ad])
 
   return (
     <div className="kv-world" data-live={live || undefined} data-place={id} aria-hidden="true">
@@ -82,6 +84,7 @@ export function WorldCanvas() {
         className="kv-world__plain" src={place.art} alt="" draggable={false}
         style={{ objectPosition: `${place.focus[0] * 100}% ${place.focus[1] * 100}%`, filter: dim > 0 ? `brightness(${1 - dim})` : undefined }}
       />
+      {!live && place.screen && <PlainVision place={place} screen={place.screen} ad={ad} dim={dim} />}
       <canvas ref={canvasRef} className="kv-world__light" />
     </div>
   )

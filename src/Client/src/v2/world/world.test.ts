@@ -180,20 +180,26 @@ describe('場所', () => {
     }
   })
 
-  it('ルージュの広告の枠は、背景を描く道具の空き枠と同じ場所・同じ大きさ。強敵の広告は、どの形の画面でも見える', () => {
+  it('「帳の塔」の画面は、背景を描く道具の空き枠と同じ場所で、広告の絵と同じ大きさ。強敵の広告は、どの形の画面でも見える', () => {
     const tool = readFileSync(join('..', '..', 'tools', 'art-pipeline', 'lib', 'neon-city.mjs'), 'utf8')
-    for (const [place, spot] of Object.entries(ROUGE_SPOTS)) {
-      const { art, box } = spot!
+    // 画面のある景色（乱れた映像が流れる所）と、広告の映る景色は、同じ。ボスの広場には、どちらも無い。
+    const screens = PLACE_NAMES.filter(id => placeOf(id).screen)
+    expect([...screens].sort()).toEqual(Object.keys(ROUGE_SPOTS).sort())
+    expect(screens).not.toContain('control_plaza')
+    for (const place of screens) {
+      const box = placeOf(place).screen!
       // 道具の側は、絵の名前で書いてある。
-      const city = placeOf(place as PlaceId).art.split('/').at(-1)!.replace('.png', '')
+      const city = placeOf(place).art.split('/').at(-1)!.replace('.png', '')
       expect(tool, place).toContain(`${city}: [${box.join(', ')}]`)
+      const { art } = ROUGE_SPOTS[place]!
       const png = readFileSync(join('public', art))
       expect([png.readUInt32BE(16), png.readUInt32BE(20)], art).toEqual([box[2], box[3]])
     }
     for (const [width, height] of [[1280, 720], [2560, 1080], [1280, 1024], [932, 430], [844, 390], [667, 375]]) {
       const stage = computeStageLayout(width, height)
-      const { box } = ROUGE_SPOTS.billboard_crossing!
-      const rect = adRect('billboard_crossing', box, stage)
+      const near = placeOf('billboard_crossing')
+      const box = near.screen!
+      const rect = adRect(near, box, stage)
       const seen = Math.min(stage.width, rect.left + rect.width) - Math.max(0, rect.left)
       expect(seen / rect.width, `${width}×${height}`).toBeGreaterThan(0.95)
       // 上の帯の下に隠れない。絵の上の半分（顔まで）は、いつも見える。
@@ -201,8 +207,8 @@ describe('場所', () => {
       const whole = rect.width * box[3] / box[2]
       expect(rect.height / whole, `${width}×${height}`).toBeGreaterThan(0.5)
       // 地図の「帳の塔」の画面は、どの形の画面でも、上の帯に掛からず全部見える。
-      const far = ROUGE_SPOTS.neon_capital!.box
-      const map = adRect('neon_capital', far, stage)
+      const far = placeOf('neon_capital').screen!
+      const map = adRect(placeOf('neon_capital'), far, stage)
       expect(map.height / map.width, `地図 ${width}×${height}`).toBeCloseTo(far[3] / far[2])
       expect(map.left + map.width, `地図 ${width}×${height}`).toBeLessThan(stage.width)
     }
@@ -292,6 +298,19 @@ describe('世界への合図', () => {
     expect(seen).toHaveBeenCalledTimes(2)
   })
 
+  it('塔の画面に映す広告は、場所といっしょに伝わる。同じ場所のまま、出したり消したりできる', () => {
+    const seen = vi.fn()
+    const stop = world.watch(seen)
+    world.go('billboard_crossing', 0, 'rouge.png')
+    expect(world.get().ad).toBe('rouge.png')
+    world.go('billboard_crossing', 0, 'rouge.png')
+    expect(seen).toHaveBeenCalledTimes(1)
+    world.go('billboard_crossing')
+    expect(seen).toHaveBeenCalledTimes(2)
+    expect(world.get().ad).toBeUndefined()
+    stop()
+  })
+
   it('組み替わる元の場所は、1 度だけ使う', () => {
     world.from({ x: 10, y: 20 })
     expect(world.takeOrigin()).toEqual({ x: 10, y: 20 })
@@ -370,6 +389,14 @@ describe('画面が頼む場所', () => {
     expect(world.get()).toEqual({ place: 'settings', dim: 0 })
     settings.unmount()
     expect(world.get()).toEqual({ place: 'act2', dim: 0.4 })
+  })
+
+  it('上に重ねた画面を閉じると、塔の画面の広告も、下の画面の物に戻る', () => {
+    renderHook(() => usePlace('neon_capital', 0.2, 'rouge.png'))
+    const settings = open('settings')
+    expect(world.get().ad).toBeUndefined()
+    settings.unmount()
+    expect(world.get()).toEqual({ place: 'neon_capital', dim: 0.2, ad: 'rouge.png' })
   })
 
   it('場所を決めていない画面は、下の画面の場所を見せたままにする', () => {

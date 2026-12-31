@@ -448,5 +448,6 @@ node tools/art-pipeline/build-assets.mjs icons/relics   # 種類を指定
 ### 街の背景（2026-12-31 描き直し）
 
 - 地図・通常・強敵・ボスの 4 枚と広告 3 枚を `node tools/art-pipeline/kyoshoku-fields.mjs` で描く（原画 `art/source/v2/` と表示用 `src/Client/public/assets/v2/` へ同じ物を書く）。物の色と光を分けて塗り、光をぼかして壁・霧・濡れた路面を照らしてから、96 色へ落とす。同じ入力なら、いつも同じ絵になる。
+- 灯りの動きと、塔の画面の乱れた映像は、絵ではなく画面の側の計算で付ける（[UI v2 の仕様](current-ui-v2-spec.md) §6.2）。看板・店の場所を変えたら `src/Client/src/v2/world/cityLights.ts` の `CITY` も直す。広告の後ろの幕は 4 色（`#c81a86`・`#5e1284`・`#94106e`・`#3e0c66`）だけで塗る（この色を目印に、光の筋を回している。変える時は `worldEngine.ts` の `advert` も直す）。
 - 看板の字は光紋だけ。光紋を足す時は、粒・弧・雫・棘で組み、まっすぐな縦横の画の組み合わせ（かな・漢字・ハングル・ローマ字・キリル文字・数字に見える形）を避ける。輪は 3 か所で切る（1 か所だけだと C や G に見える）。
 - 前の 3 枚と、名前の字が入っていた広告は `art/source/_archive/2026-12-31-kyoshoku-city/` に残してある。
