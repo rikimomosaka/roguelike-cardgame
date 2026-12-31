@@ -1,6 +1,6 @@
 # パーティラン基盤・キャラクターピック仕様
 
-最終更新: 2026-12-28
+最終更新: 2026-12-31
 
 この文書は、キャラクターピックと最大4人パーティのランについて、今実装してある決まり（Core・サーバーの API・画面）を定義する。
 マルチプレイ全体の設計と作る順番は [proposed-multiplayer.md](proposed-multiplayer.md)。
@@ -29,8 +29,12 @@
 
 - `RunState.FirstActPatternId`（保存時 `firstActPatternId`）をパーティで共有する。スナップショットの `run.firstAct` は `id` と `name`。再開時はサーバーの設定を使って決め直さない。
 - v12 に任意項目を追加。項目のない旧セーブは移行処理後も `legacy`。ID の読み替えも、保存済みの4列や進行中の戦闘・イベントの再抽選もしない。未知のパターン ID は検証エラー。
-- [遭遇](current-enemy-card-ai-spec.md)はラン開始時、[イベント](current-events.md)は入場時に出現先を照合する。第2層は[虚飾の廃都](current-kyoshoku-spec.md)と従来の層別抽選を分ける。第3層は従来どおり。チュートリアルは固定のまま。
+- [遭遇](current-enemy-card-ai-spec.md)はラン開始時、[イベント](current-events.md)は入場時に出現先を照合する。チュートリアルは固定のまま。
 - パターン追加時は Core の `FirstActPattern.All`、編成・イベントの `firstActPool`、管理画面の選択肢、Client の `presentation/actScenery.ts` と各画面の景色をそろえる。
+
+### 第2層への遷移（2026-12-31）
+
+ソロ・パーティ・ルームとも、第1層から進むときはシードを問わず[虚飾の廃都](current-kyoshoku-spec.md)に入る。通常進行と開発用スキップは共通の `ActTransition.AdvanceAct` で `RunState.SecondActPatternId` を `kyoshoku` に設定し、地図の場と遭遇列を作る。すでに第2層にいる旧セーブはこの値が空でも再抽選しない。第3層に進むとパターンと場を解除する。
 
 ## 2. 保存モデル
 
