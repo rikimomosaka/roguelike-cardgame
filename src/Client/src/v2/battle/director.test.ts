@@ -101,6 +101,69 @@ describe('戦闘を開く', () => {
     expect(Object.values(director.getSnapshot().cues).every(({ act, hit }) => !act && !hit)).toBe(true)
   })
 
+  describe('場の札', () => {
+    const storm: Partial<BattleStateDto> = { fieldId: 'thunderstorm', allies: [actor('hero', { definitionId: 'hero', charge: 1 })] }
+    const charged = step('ChargeGained', { targetInstanceId: 'hero', amount: 1 })
+    /** 段が替わった時刻（戦闘を開いてから。0.05 秒きざみ）。 */
+    async function calls(director: BattleDirector, ms = 5000) {
+      const seen: [string | null, number][] = []
+      for (let at = 0; at <= ms; at += 50) {
+        const { fieldCall } = director.getSnapshot()
+        if (seen.length === 0 || seen.at(-1)![0] !== fieldCall) seen.push([fieldCall, at])
+        await wait(50)
+      }
+      return seen
+    }
+    function begin(over: Partial<BattleStateDto>, steps: Parameters<typeof response>[1] = []) {
+      mocked.getBattle.mockResolvedValue(null)
+      mocked.startBattle.mockResolvedValue({ ...response(battle(over), steps), initialState: battle(over) })
+      const made = make()
+      made.director.attach()
+      return made
+    }
+
+    it('「敵が現れた」の幕が下りてから真ん中に出て、2 秒以内に左上へ収まる', async () => {
+      const { director } = begin(storm)
+      await wait(0)
+      const seen = await calls(director)
+      expect(seen.map(([call]) => call)).toEqual(['wait', 'center', 'settle', null])
+      const [, center, , home] = seen.map(([, at]) => at)
+      // 幕は 460ms に出て、1350ms で下りる。
+      expect(center).toBeGreaterThanOrEqual(460 + 1350)
+      expect(home - center).toBeLessThanOrEqual(2000)
+    })
+
+    it('後に見せる物が無ければ、待たずに操作できる。あれば、読む間だけ待って、動いている間に見せる', async () => {
+      const quiet = begin(storm)
+      await wait(1900)
+      expect(quiet.director.getSnapshot()).toMatchObject({ fieldCall: 'center', busy: false, playing: null })
+      expect(quiet.director.canAct()).toBe(true)
+
+      const { director } = begin(storm, [charged])
+      await wait(1900)
+      expect(director.getSnapshot()).toMatchObject({ fieldCall: 'center', busy: true, floats: [] })
+      await wait(1400)
+      expect(director.getSnapshot().fieldCall).toBe('settle')
+      expect(director.getSnapshot().floats).toHaveLength(1)
+    })
+
+    it('場の無い戦い・続きの戦闘では出さない。演出を省略したら、すぐ左上', async () => {
+      const { director } = begin({})
+      await wait(0)
+      expect(await calls(director)).toEqual([[null, 0]])
+
+      const again = await opened(battle(storm))
+      expect(again.director.getSnapshot().fieldCall).toBeNull()
+
+      const skipped = begin(storm, [charged])
+      await wait(1900)
+      expect(skipped.director.getSnapshot().fieldCall).toBe('center')
+      skipped.director.skip()
+      expect(await calls(skipped.director)).toEqual([[null, 0]])
+      expect(skipped.director.canAct()).toBe(true)
+    })
+  })
+
   it('読み込めない時は知らせて、やり直せる', async () => {
     mocked.getBattle.mockRejectedValueOnce(new ApiError(500, ''))
     const { director } = make()

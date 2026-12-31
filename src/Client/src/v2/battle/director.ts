@@ -25,6 +25,7 @@ import {
 } from '../../screens/battleScreen/roomBattle'
 import type { KvSound } from '../ui/kvHooks'
 import { stageNow } from '../ui/useStageSize'
+import { fieldView } from './battleField'
 import { heroOf } from './battleModel'
 import { STOW, brewedSince, castsSkill, stowLead, stowTimes } from './brew'
 import { Diary, eventsOf, type NoRecord, type TurnRecord } from './chronicle'
@@ -93,6 +94,8 @@ export type ActionNote = { actorId: string; cardId?: string; skill?: 'tactical' 
 /** 手札に加わった時の、来た所。solid = 中央に出ていた札が、そのまま滑り込む（薄れて現れない）。 */
 export type Arrival = { from: Pose; delay: number; solid?: boolean }
 export type Banner = { key: number; kind: 'start' | 'player' | 'enemy' | 'victory' | 'defeat' }
+/** 戦闘の始まりに、場の札を見せる段: wait = まだ出さない（「敵が現れた」の幕が先）、center = 真ん中に大きく出している、settle = 左上のいつもの所へ動いている。 */
+export type FieldCall = 'wait' | 'center' | 'settle'
 /** own = 自分の命令、turn = ターンの解決、auto = AUTO の札、start = 戦闘の始まり、remote = ルームのほかの人の行動（操作は止めない）。 */
 export type Playing = 'own' | 'turn' | 'auto' | 'start' | 'remote'
 
@@ -119,6 +122,8 @@ export type BattleSnapshot = {
   /** 仕掛けて待っている伏策。流している間は、発動した物も、裏返って消えるまで残す。 */
   traps: readonly Trap[]
   banner: Banner | null
+  /** 場の札（雷雨・サーチライト）を見せる段。null = 左上のいつもの所（続けて入った戦闘は、はじめから null）。 */
+  fieldCall: FieldCall | null
   notice: { key: number; text: string } | null
   autoReserved: boolean
   /** 「演出を省略」を押した命令の、残りの間（次の命令が始まるまで）。もう何も見せずに、確定した状態だけを出す。 */
@@ -196,6 +201,9 @@ const POSE_MS = { brandish: 460, cast: 640, guard: 640, tactical: 820, ultimate:
 /** 戦闘の始まりに、光のドットが集まり始めるまで（場面転換のブロックが引くのを待つ）と、次の 1 人までの間。 */
 const GATHER_AT = 480
 const GATHER_STEP = 110
+/** 場の札を、真ん中で読ませる間（読む時間なので、動きの量では縮めない）と、左上へ動く長さ（field.css の [data-call='settle'] と同じ）。 */
+const FIELD_HOLD_MS = 1300
+const FIELD_MOVE_MS = 500
 /** 奥義の名乗り（画面いっぱいの絵）が引いて、技を放つまで。 */
 export const ULTIMATE_RELEASE_AT = 1420
 /** 戦技の、体が動き始めるまで（目元の帯が走った後）。 */
@@ -222,10 +230,10 @@ const RECEIVED_MAX = 3
 
 const EMPTY: BattleSnapshot = {
   state: null, busy: false, playing: null, beat: null, cues: {}, action: null, floats: [], flights: [], arrivals: {}, sparks: NO_SPARKS, held: NO_CARDS, echo: null, clone: null, step: null, traps: [],
-  banner: null, notice: null, autoReserved: false, skipped: false, trouble: null, record: 'first', received: [], called: false,
+  banner: null, fieldCall: null, notice: null, autoReserved: false, skipped: false, trouble: null, record: 'first', received: [], called: false,
 }
 /** 見せている途中の物が、何も無い（演出を省略した時）。 */
-const NOTHING = { beat: null, cues: {}, action: null, floats: [], flights: [], arrivals: {}, sparks: NO_SPARKS, echo: null, clone: null, banner: null, received: [] } satisfies Partial<BattleSnapshot>
+const NOTHING = { beat: null, cues: {}, action: null, floats: [], flights: [], arrivals: {}, sparks: NO_SPARKS, echo: null, clone: null, banner: null, fieldCall: null, received: [] } satisfies Partial<BattleSnapshot>
 
 /** ターンの解決（か決着）を含む返事か。含む時は、手札なども拍の中で変えていく。 */
 export function isResolving(shown: BattleStateDto, response: BattleActionResponseDto): boolean {
@@ -903,7 +911,7 @@ export class BattleDirector {
   private async begin() {
     this.locked = true
     this.renew()
-    this.patch({ busy: true, trouble: null })
+    this.patch({ busy: true, trouble: null, fieldCall: null })
     const { accountId, room } = this.deps
     try {
       // ルーム: ここまでの行動の番号を覚える（これより後に届いた分だけを流す）。
@@ -962,7 +970,8 @@ export class BattleDirector {
     const first = response.initialState ?? response.state
     this.server = answer.state
     this.jotStart(response)
-    this.patch({ playing: 'start' })
+    const field = fieldView(first.fieldId, first.fieldDescription)
+    this.patch({ playing: 'start', fieldCall: field && 'wait' })
     // 何も無い所に光のドットが集まって、1 人ずつ姿になる（最初の描画から隠しておくため、状態より先に決める）。
     ;[...first.allies, ...first.enemies].filter(actor => actor.currentHp > 0).forEach((actor, order) => {
       const contactMs = (GATHER_AT + order * GATHER_STEP) * this.pace
@@ -980,15 +989,26 @@ export class BattleDirector {
     this.show(first)
     await this.wait(420)
     const at = response.initialState ? response.steps.findIndex(step => step.event.kind === 'OpeningAction') : -1
-    const known = at < 0 ? response.steps : response.steps.slice(0, at)
-    await this.roll(shownOnly(buildBeats(known, { before: first, after: first })), first, 'start')
-    if (at >= 0) {
-      const opening = buildBeats(response.steps.slice(at), { before: first, after: response.state, cardInfo: this.deps.cardInfo })
-      await this.roll(opening.filter(beat => beat.kind !== 'banner'), response.state, 'start')
-    }
+    const known = shownOnly(buildBeats(at < 0 ? response.steps : response.steps.slice(0, at), { before: first, after: first }))
+    const opening = at < 0 ? [] : buildBeats(response.steps.slice(at), { before: first, after: response.state, cardInfo: this.deps.cardInfo }).filter(beat => beat.kind !== 'banner')
+    if (field) await this.callField(known.length + opening.length > 0)
+    await this.roll(known, first, 'start')
+    if (at >= 0) await this.roll(opening, response.state, 'start')
     if (this.disposed) return
     this.show(response.state)
     if (response.state.outcome !== 'Pending') await this.finish(response.state)
+  }
+
+  /**
+   * 場の名前と効果を、真ん中に大きく出してから、左上のいつもの所へ動かす（出すのは同じ 1 枚の札。FieldWeather.tsx の FieldCard）。
+   * 待つのは、すぐ後に見せる物（帯電・標的・登場時行動）がある時に、読む間だけ。左上へ動いている間と、見せる物が無い時は、操作も演出も止めない。
+   */
+  private async callField(more: boolean) {
+    if (this.disposed || this.snap.skipped) return
+    this.patch({ fieldCall: 'center' })
+    this.later(FIELD_HOLD_MS, () => this.patch({ fieldCall: 'settle' }))
+    this.later(FIELD_HOLD_MS + FIELD_MOVE_MS, () => this.patch({ fieldCall: null }))
+    if (more) await sleepUntilAborted(FIELD_HOLD_MS, this.abort.signal)
   }
 
   /** given = 結果を、もう受け取っている（ルームで、ほかの人が先に決着を受け取っていた時の、その後のラン）。 */
