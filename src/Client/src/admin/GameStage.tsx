@@ -36,7 +36,7 @@ export default function GameStage({state,next,pack}:{state:FrameState,next:()=>v
   const event=run?.activeEvent
   const place = !run ? state.inventory || (state.actor && state.book) ? 'codex' : state.actor ? 'select' : fieldPlace(1)
     : trial?.battle ? fightPlace(trial.tileKind ?? 'Enemy', run, trial.snapshot.map)
-    : trial?.mapTarget != null ? mapPlace(run, trial.snapshot.map) : runEventPlace(run) ?? fightPlace('Enemy', run, trial?.snapshot.map)
+    : trial?.mapTarget != null ? mapPlace(run, trial.snapshot.map) : runEventPlace(run, trial?.snapshot.map) ?? fightPlace('Enemy', run, trial?.snapshot.map)
   usePlace(place)
   // 虚飾の廃都の塔の画面（ゲームの画面と同じ物を重ねる。無いと、消えた画面のまま見える）。
   const ad = run && (trial?.battle || trial?.mapTarget != null) ? rougeAdOf(place, run, trial.tileKind ?? 'Enemy') : null
@@ -51,7 +51,7 @@ export default function GameStage({state,next,pack}:{state:FrameState,next:()=>v
         onMove={id=>{if(id===trial.mapTarget)next()}} onEnterStart={noop} onReopen={noop}
         say={{text:'戦闘マス '+trial.mapTarget+' へ進む'}}/>
       :event && run && raw ? <EventLayer key={member} event={event} leadsToReward={!!run.activeReward} onClose={run.activeReward ? ()=>window.parent.postMessage({type:'reward'},location.origin) : next}
-        tools={{accountId:'trial',busy:false,run,me:member,votes:eventVotes(raw,member,{}),
+        tools={{accountId:'trial',busy:false,run,map:trial?.snapshot.map,me:member,votes:eventVotes(raw,member,{}),
           perform:async (_,cmd)=>{try {await cmd();return true} catch {return false}}}}/>
       :item && item.kind==='backpacks' ? <BackpackWindow bag={{width:Number(item.document.width),height:Number(item.document.height),items:[]}} onEdit={async()=>{}} onClose={noop}/>
       :item && item.kind==='recipes' ? <main className="kv-screen kv-codex"><h1 className="kv-ribbon kv-codex__title">{String(item.document.name)}</h1>

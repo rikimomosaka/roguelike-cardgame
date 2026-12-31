@@ -5,12 +5,13 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import type { ChestDesign } from '../../presentation/actScenery'
 import { usePresentationSettings } from '../../presentation'
-import { relicIcon } from '../../presentation/assets'
+import { kyoshokuChest, relicIcon } from '../../presentation/assets'
 import { CHEST, chestBeats, chestIdle, chestPose, paintChest, type ChestPose } from '../fx/chestPaint'
 import { Cry } from '../fx/Cry'
 import { GLOW } from '../fx/glow'
 import { cheer, LUCK_CUE, LUCK_TONE, type Luck } from '../fx/luck'
 import type { PixelFx } from '../fx/pixelFx'
+import { readPicture } from '../fx/pixels'
 import { Rays } from '../fx/Rays'
 import { useKvSound } from '../ui/kvHooks'
 import { stageRect } from '../ui/stageRect'
@@ -53,15 +54,23 @@ export function Chest({ design, luck, gold, relicId, opened, fxRef, onOpened }: 
   /** 中にレリックが無い（受け取った後も）。金貨の照り返しだけが、弱く残る。 */
   const spent = relicId === null
 
+  // 虚飾の箱だけは外装を一枚絵から読む。読めなければ共通の基本形で開けられる。
+  const [shell, setShell] = useState<Uint32Array | null>()
+  useEffect(() => {
+    if (design !== 'kyoshoku') return
+    void readPicture(kyoshokuChest, CHEST.width, CHEST.height).then(pic => setShell(pic.pixels), () => setShell(null))
+  }, [design])
+
   // 箱の絵。
   useEffect(() => {
+    if (design === 'kyoshoku' && shell === undefined) return
     const ctx = canvasRef.current?.getContext('2d')
     if (!ctx) return
     const image = ctx.createImageData(CHEST.width, CHEST.height)
     const field = { width: CHEST.width, height: CHEST.height, out: new Uint32Array(image.data.buffer) }
     const show = (pose: ChestPose) => {
       field.out.fill(0)
-      paintChest(field, pose, design)
+      paintChest(field, pose, design, shell)
       ctx.putImageData(image, 0, 0)
     }
     const wide: ChestPose = { ...chestPose(Number.MAX_SAFE_INTEGER, luck), ...(spent ? { tone: 'gold', leak: 0.36 } : {}) }
@@ -85,7 +94,7 @@ export function Chest({ design, luck, gold, relicId, opened, fxRef, onOpened }: 
     }
     frame = window.requestAnimationFrame(step)
     return () => window.cancelAnimationFrame(frame)
-  }, [design, luck, motion, phase, spent])
+  }, [design, shell, luck, motion, phase, spent])
 
   /** 箱の口と床の、舞台の上での位置。 */
   const mouth = useCallback(() => {

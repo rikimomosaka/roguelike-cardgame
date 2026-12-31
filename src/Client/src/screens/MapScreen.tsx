@@ -1197,7 +1197,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onRunFinished }: 
         {eventVisible && activeEvent && (
           <EventScreen
             event={activeEvent}
-            variant={mapConcept(snap.run).events.get(activeEvent.eventId)?.name}
+            variant={mapConcept(snap.run, snap.map).events.get(activeEvent.eventId)?.name}
             bottleSpace={canFitBottle(snap.run.backpack)}
             votes={roomRun
               ? Object.fromEntries(Object.entries(roomEventPicksByChoice(rawSnap.run))

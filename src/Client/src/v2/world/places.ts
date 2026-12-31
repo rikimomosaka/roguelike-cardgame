@@ -82,6 +82,10 @@ const PLACES = {
   },
   /** 商人: 香辛料の市。 */
   shop: { art: own('places', 'spice_market'), focus: [0.5, 0.6], vanish: [0.85, 0.5], air: 'dust', noFire: true },
+  shop_kyoshoku: {
+    art: own('places', 'shop_kyoshoku'), focus: [0.75, 0.25], vanish: [0.59, 0.58], air: 'none', noFire: true,
+    light: 0.88, glare: { power: 0.4, reach: 0.65 },
+  },
   /** 休憩所: 夜の野営。火の足元は (179, 222)。右は、窓を置く暗がり。 */
   camp: {
     art: own('places', 'night_camp'), focus: [0.5, 0.75], vanish: [0.5, 0.35], air: 'ember', light: 0.78,
@@ -97,6 +101,10 @@ const PLACES = {
   treasure_forest: {
     art: own('places', 'treasure_forest'), focus: [0.48, 0.64], vanish: [0.51, 0.46], air: 'dust', light: 0.87, noFire: true,
     shaft: { x: 463, y: 0, turn: 38, spread: 21, color: [0.95, 0.8, 0.48], power: 0.21 },
+  },
+  treasure_kyoshoku: {
+    art: own('places', 'treasure_kyoshoku'), focus: [0.46, 0.62], vanish: [0.54, 0.47], air: 'none', noFire: true,
+    light: 0.87, glare: { power: 0.48, reach: 0.6 },
   },
   treasure_cave: {
     art: own('places', 'treasure_cave'), focus: [0.46, 0.7], vanish: [0.54, 0.51], air: 'spore', light: 0.93, noFire: true,
@@ -115,6 +123,10 @@ const PLACES = {
   relic1: {
     art: own('places', 'stone_spires'), focus: [0.4, 0.6], vanish: [0.35, 0.3], air: 'firefly', noFire: true,
     mist: { top: 170, bottom: 320, color: [0.42, 0.34, 0.46], power: 0.4 },
+  },
+  relic_kyoshoku: {
+    art: own('places', 'relic_kyoshoku'), focus: [0.5, 0.22], vanish: [0.5, 0.4], air: 'none', noFire: true,
+    glare: { power: 0.45, reach: 0.65 },
   },
   relic2: {
     art: own('places', 'reef'), focus: [0.5, 0.8], vanish: [0.42, 0.55], air: 'spore', noFire: true,
@@ -262,10 +274,11 @@ export const relicPlace = (act: number): PlaceId => `relic${clampAct(act)}`
  * ほかの 7 つは、元のデータでは別のイベントの絵を借りているので、自分の絵を持たせた。
  */
 type Act = Parameters<typeof mapConcept>[0]
+type FloorMap = Parameters<typeof mapConcept>[1]
 
-export function eventPlace(eventId: string, backgroundId?: string | null, run?: Act): PlaceId {
+export function eventPlace(eventId: string, backgroundId?: string | null, run?: Act, map?: FloorMap): PlaceId {
   if (import.meta.env.DEV && typeof window !== 'undefined' && window.developmentArt?.['events/' + eventId]) return `event:${eventId}`
-  const concept = run && mapConcept(run)
+  const concept = run && mapConcept(run, map)
   const variant = concept?.events.get(eventId)
   if (variant) return `event:${variant.name}`
   if (eventId === 'forest_shrine' && concept?.chest === 'shrine') return 'originalEvent:forest_shrine'
@@ -275,8 +288,8 @@ export function eventPlace(eventId: string, backgroundId?: string | null, run?: 
 /** 主役が左に描いてあるイベントの絵。ほかの絵は、主役が右にある（左は暗く空けてある）。 */
 const SUBJECT_ON_LEFT: ReadonlySet<string> = new Set(['blessing_fountain', 'training_ground', 'travelers_camp'])
 /** 行動を選ぶ窓を置く側。絵の主役を隠さないよう、反対の側に置く。 */
-export function choicesSide(eventId: string, backgroundId?: string | null, run?: Act): 'left' | 'right' {
-  const place = eventPlace(eventId, backgroundId, run)
+export function choicesSide(eventId: string, backgroundId?: string | null, run?: Act, map?: FloorMap): 'left' | 'right' {
+  const place = eventPlace(eventId, backgroundId, run, map)
   const name = place.slice(place.indexOf(':') + 1)
   return variantByName.get(name)?.choices ?? (SUBJECT_ON_LEFT.has(name) ? 'right' : 'left')
 }

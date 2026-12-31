@@ -6,7 +6,7 @@ import {
 } from './runLogic'
 import { roadAt, roadStones } from './roads'
 import { fieldsAhead, scenePlace } from './scenePlace'
-import { placeOf } from '../world/places'
+import { choicesSide, placeOf } from '../world/places'
 import { rougeAdOf } from '../world/rougeSpots'
 import { actWipe, battleWipe, paintWipe } from './wipes'
 
@@ -204,6 +204,27 @@ describe('場面転換の見た目', () => {
 })
 
 describe('場面ごとの、世界の場所', () => {
+  it.each([
+    [1, 'wa-forest-shrine', 'stone_spires'],
+    [2, 'kyoshoku', 'relic_kyoshoku'],
+    [2, undefined, 'reef'],
+    [2, 'legacy', 'reef'],
+    [3, undefined, 'canyon'],
+  ] as const)('第%i層のレリック選択は地図のパターン %s に合わせる', (currentAct, patternId, art) => {
+    const { run } = snapshot({ currentAct, firstAct: { id: 'wa-forest-shrine', name: '森の祠' } })
+    const { place } = scenePlace(run, 'Start', 'relic', false, { ...map, patternId })
+    expect(placeOf(place).art).toBe(`/assets/v2/places/${art}.png`)
+  })
+
+  it.each([
+    [1, 'wa-forest-shrine', 'spice_market'], [2, 'kyoshoku', 'shop_kyoshoku'],
+    [2, undefined, 'spice_market'], [2, 'legacy', 'spice_market'], [3, undefined, 'spice_market'],
+  ] as const)('第%i層 %s の商人は虚飾だけ無人屋台', (currentAct, patternId, art) => {
+    const { run } = snapshot({ currentAct, firstAct: { id: 'wa-forest-shrine', name: '森の祠' } })
+    const { place } = scenePlace(run, 'Merchant', 'merchant', false, { ...map, patternId })
+    expect(placeOf(place).art).toBe(`/assets/v2/places/${art}.png`)
+  })
+
   it('森の祠は第1層の地図・戦場・報酬と先読みにだけ適用する', () => {
     const firstAct = { id: 'wa-forest-shrine', name: '森の祠' }
     const snap = snapshot({ firstAct, currentNodeId: 2, visitedNodeIds: [0, 2], unknownResolutions: { 2: 'Elite' } })
@@ -268,6 +289,22 @@ describe('場面ごとの、世界の場所', () => {
     expect(fight(['jaw_worm'])).toEqual(['field1', null])
   })
 
+  it.each([
+    ['blessing_fountain', 'right'], ['crossroads_signpost', 'left'], ['forgotten_forge', 'left'],
+    ['moonlit_garden', 'left'], ['sealed_vault', 'right'], ['star_loom', 'left'],
+  ])('虚飾の %s は先読み、出会い、報酬で同じ絵を使い、選択肢は %s', (eventId, side) => {
+    const activeEvent = { ...event, eventId, backgroundId: eventId === 'crossroads_signpost' ? 'lost_caravan' : null }
+    const { run } = snapshot({ currentAct: 2, activeEvent })
+    const floor = { ...map, patternId: 'kyoshoku' }
+    const place = `event:${eventId}_kyoshoku`
+    expect(fieldsAhead({ run, map: floor })).toContain(place)
+    expect(choicesSide(eventId, activeEvent.backgroundId, run, floor)).toBe(side)
+    for (const layer of ['event', 'reward'] as const) {
+      expect(scenePlace(run, 'Event', layer, false, floor).place).toBe(place)
+      expect(scenePlace(run, 'Event', layer, false, map).place).not.toBe(place)
+    }
+  })
+
   it('戦闘は戦場、地図は層の景色、イベントはその絵', () => {
     const { run } = snapshot({ activeEvent: { ...event, backgroundId: 'catacombs' } })
     expect(scenePlace(run, 'Event', 'event', true).place).toBe('field1')
@@ -292,6 +329,16 @@ describe('場面ごとの、世界の場所', () => {
     // 着いてみたら強敵だった、分からないマス。先のマスは、分かるまで読まない。
     expect(at(2, { unknownResolutions: { 2: 'Elite' }, visitedNodeIds: [0, 2] })).toEqual(['elite2', 'field2'])
     expect(at(0, { unknownResolutions: { 2: 'Elite' } })).toEqual(['field2'])
+  })
+
+  it.each([
+    [1, 'wa-forest-shrine', 'treasure_shrine'], [2, 'kyoshoku', 'treasure_kyoshoku'],
+    [2, null, 'treasure_cave'], [2, 'legacy', 'treasure_cave'], [3, null, 'treasure_hell'],
+  ] as const)('第%i層 %s の宝箱は先読みと開封で同じ床を使う', (currentAct, patternId, place) => {
+    const { run } = snapshot({ currentAct, firstAct: { id: 'wa-forest-shrine', name: '森の祠' } })
+    const floor = { ...map, patternId, nodes: [{ ...map.nodes[0], kind: 'Treasure' as const }] }
+    expect(fieldsAhead({ run, map: floor })).toEqual([place])
+    expect(scenePlace(run, 'Treasure', 'reward', false, floor)).toEqual({ place, dim: 0 })
   })
 
   it('報酬は、手に入れた場所で受け取る', () => {
