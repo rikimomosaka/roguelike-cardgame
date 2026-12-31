@@ -25,6 +25,8 @@ const concepts = [
     chest: 'kyoshoku', treasure: 'treasure_kyoshoku',
     // 専用絵のない出会いは、そのイベントの従来の第2層の絵を保つ。
     events: new Map([...eventVariants.cave, ...eventVariants.kyoshoku]),
+    // 商人の店員は機械（言葉は merchantLines.ts）。
+    clerk: 'machine',
   },
   { act: 2, chest: 'cave', treasure: 'treasure_cave', events: eventVariants.cave },
   { act: 3, chest: 'hell', treasure: 'treasure_hell', events: eventVariants.hell },

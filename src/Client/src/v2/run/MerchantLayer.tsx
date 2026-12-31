@@ -14,6 +14,7 @@ import { useCardCatalog, usePotionCatalog } from '../../hooks/useCardCatalog'
 import { useRelicCatalog } from '../../hooks/useRelicCatalog'
 import { usePresentationSettings } from '../../presentation'
 import { potionIcon, relicIcon, systemIcon } from '../../presentation/assets'
+import { merchantLines } from '../../presentation/merchantLines'
 import { CardPick, CardTerms } from '../ui/CardFace'
 import { HOLD_MS } from '../ui/cardNote'
 import { CompareButton } from '../ui/CompareButton'
@@ -55,6 +56,7 @@ function Terms({ name, text }: { name: string; text: string }) {
 
 export function MerchantLayer({ tools, inventory, onClose }: { tools: RunTools; inventory: MerchantInventoryDto; onClose: () => void }) {
   const { accountId, busy, perform, run } = tools
+  const lines = merchantLines(run, tools.map)
   const { names: cardNames, catalog: cards } = useCardCatalog()
   const { catalog: relics } = useRelicCatalog()
   const { catalog: potions, loading: loadingPotions } = usePotionCatalog()
@@ -196,14 +198,13 @@ export function MerchantLayer({ tools, inventory, onClose }: { tools: RunTools; 
       <img className="kv-icon" src={systemIcon('discard')} alt="" draggable={false} />
       <b>カードを1枚<wbr />削除する</b>
       {inventory.discardSlotUsed
-        ? <small>この店では、もう頼みました</small>
+        ? <small>{lines.discardUsed}</small>
         : <PriceTag price={inventory.discardPrice} poor={discardLack > 0} />}
     </button>
   )
 
   const thanks = bought === 'discard' || (bought !== null && offers[bought.kind].some(item => item.id === bought.id && item.sold))
-  const words = refused ? `「カードの削除には、あと${discardLack}ゴールド足りないね。」`
-    : thanks ? '「まいどあり！ ほかにも見ていくかい？」' : '「いらっしゃい！ 気になる品を手に取ってみな。」'
+  const words = refused ? lines.refused(discardLack) : thanks ? lines.thanks : lines.greeting
   return (
     <Scene title="商人" kind="merchant">
       <div ref={shopRef} className="kv-shop">

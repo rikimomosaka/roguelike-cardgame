@@ -17,6 +17,7 @@ import { useCardCatalog, usePotionCatalog } from '../hooks/useCardCatalog'
 import { useRelicCatalog } from '../hooks/useRelicCatalog'
 import { getRelicTooltipContent } from '../components/relicTooltip'
 import { potionIcon, relicIcon, systemIcon } from '../presentation/assets'
+import { MERCHANT_LINES, type MerchantLines } from '../presentation/merchantLines'
 import './MerchantScreen.css'
 
 type Props = {
@@ -25,6 +26,8 @@ type Props = {
   deck: CardInstanceDto[]
   inventory: MerchantInventoryDto
   backpack?: BackpackDto
+  /** 店員の言葉。渡さなければ、今までの商人。 */
+  lines?: MerchantLines['classic']
   onBuy: (kind: 'card' | 'relic' | 'potion', id: string, confirmFull?: boolean) => void | Promise<void>
   onDiscard: (deckIndex: number) => void | Promise<void>
   onLeave: () => void | Promise<void>
@@ -38,6 +41,7 @@ type SelectedOffer = {
 }
 
 export function MerchantScreen(p: Props) {
+  const lines = p.lines ?? MERCHANT_LINES.human.classic
   const { names: cardNames, catalog: cardCatalog } = useCardCatalog()
   const { names: relicNames, catalog: relicCatalog } = useRelicCatalog()
   const { names: potionNames, catalog: potionCatalog, loading: loadingPotions } = usePotionCatalog()
@@ -302,10 +306,10 @@ export function MerchantScreen(p: Props) {
               aria-atomic="true"
             >
               {selectedOffer
-                ? 'こちらをお買い上げになりますか？'
+                ? lines.confirm
                 : purchased
-                  ? 'ありがとうございます。'
-                  : 'いらっしゃいませ。'}
+                  ? lines.thanks
+                  : lines.greeting}
             </span>
           </div>
           {selectedOffer && (

@@ -44,6 +44,7 @@ import {
 } from '../party/partyView'
 import { AmbientScene } from '../components/ambient/AmbientScene'
 import { mapConcept, actScenery } from '../presentation/actScenery'
+import { merchantLines } from '../presentation/merchantLines'
 import type { ReactNode, SetStateAction } from 'react'
 import { getCurrentRun, heartbeat, moveToNode, returnHome } from '../api/runs'
 import {
@@ -1176,6 +1177,7 @@ export function MapScreen({ snapshot, onExitToMenu, onAbandon, onRunFinished }: 
             gold={snap.run.gold}
             deck={snap.run.deck}
             inventory={activeMerchant}
+            lines={merchantLines(snap.run, snap.map).classic}
             trade={isParty && accountId ? {
               run: snap.run, busy: false, memberId: viewedMemberId,
               submit: async command => {

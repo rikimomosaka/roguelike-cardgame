@@ -30,7 +30,7 @@ export function InventoryStage({state,run}:{state:FrameState,run?:RunStateDto}) 
     </div>
   </main>
   const close=()=>open(null)
-  const tools:RunTools={accountId:'trial',busy,run,me:run.partyMembers?.[state.member]?.memberId,
+  const tools:RunTools={accountId:'trial',busy,run,map:state.trial?.snapshot.map,me:run.partyMembers?.[state.member]?.memberId,
     perform:async(_,command)=>{
       wait(true)
       try {await command();return true} catch {return false} finally {wait(false)}

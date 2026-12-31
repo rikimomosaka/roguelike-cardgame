@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AccountProvider } from '../context/AccountContext'
 import type { BattlePlaceholderStateDto, CardInstanceDto, EventInstanceDto, RewardStateDto, RunSnapshotDto } from '../api/types'
+import { MERCHANT_LINES } from '../presentation/merchantLines'
 import { MapScreen } from './MapScreen'
 
 // BattleScreen は本番 API (Catalog 等) を叩くので、MapScreen 単体テストでは
@@ -374,6 +375,20 @@ describe('MapScreen', () => {
       </AccountProvider>,
     )
     expect(screen.getByText(/商人/)).toBeInTheDocument()
+  })
+
+  it.each([
+    ['虚飾の廃都', 2, 'kyoshoku', MERCHANT_LINES.machine.classic.greeting],
+    ['パターンの無い旧セーブの第2層', 2, null, MERCHANT_LINES.human.classic.greeting],
+    ['第1層', 1, null, MERCHANT_LINES.human.classic.greeting],
+  ] as const)('商人の言葉は、今いる層の地図で決まる: %s', (_where, currentAct, patternId, greeting) => {
+    const { run, map } = sampleSnapshot({ currentAct, activeMerchant: { cards: [], relics: [], potions: [], discardSlotUsed: false, discardPrice: 500 } })
+    render(
+      <AccountProvider>
+        <MapScreen snapshot={{ run, map: { ...map, patternId } }} onExitToMenu={() => {}} onAbandon={() => {}} />
+      </AccountProvider>,
+    )
+    expect(screen.getByText(greeting)).toBeInTheDocument()
   })
 
   it('renders EventScreen when snapshot has activeEvent', () => {

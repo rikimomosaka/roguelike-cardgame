@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MerchantInventoryDto, RunStateDto } from '../../api/types'
+import { MERCHANT_LINES } from '../../presentation/merchantLines'
 import { HOLD_MS } from '../ui/cardNote'
 import { REST_MS } from '../ui/useRest'
 import { MerchantLayer } from './MerchantLayer'
@@ -297,6 +298,46 @@ describe('買う', () => {
     wait(HOLD_MS + 50)
     await release()
     expect(buy).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('虚飾の廃都の店員', () => {
+  const { human, machine } = MERCHANT_LINES
+  const visit = (gold: number, patternId: string | null = 'kyoshoku'): Partial<RunTools> => ({
+    map: { patternId }, run: { currentAct: 2, gold, deck: [], backpack: { width: 3, height: 3, items: [] } } as unknown as RunStateDto,
+  })
+  const discard = () => document.querySelector<HTMLElement>('.kv-discard')!
+
+  it('入った時・買った後・削除の額が足りない時・もう削除した時の全部で、機械の言葉だけを話す', async () => {
+    const onlyMachine = () => expect(document.body.textContent).not.toMatch(/いらっしゃい|まいどあり|足りないね|頼みました/)
+    again(visit(600))
+    expect(words()).toContain(machine.greeting)
+    onlyMachine()
+
+    fireEvent.click(good('残り火'))
+    await act(async () => { fireEvent.click(buying()!) })
+    const sold = { ...inventory, relics: [{ ...inventory.relics[0], sold: true }, inventory.relics[1]] }
+    again(visit(100), sold)
+    expect(words()).toContain(machine.thanks)
+    onlyMachine()
+
+    // 足りない額は、今の手持ちから出す（500 − 100）。
+    fireEvent.click(discard())
+    expect(words()).toContain(machine.refused(400))
+    onlyMachine()
+
+    again(visit(100), { ...sold, discardSlotUsed: true })
+    expect(discard()).toHaveTextContent(machine.discardUsed)
+    onlyMachine()
+  })
+
+  it('同じ第2層でも、地図のパターンが無い旧セーブでは、今までの商人が話す', () => {
+    again(visit(100, null))
+    expect(words()).toContain(human.greeting)
+    fireEvent.click(discard())
+    expect(words()).toContain(human.refused(400))
+    again(visit(100, null), { ...inventory, discardSlotUsed: true })
+    expect(discard()).toHaveTextContent(human.discardUsed)
   })
 })
 

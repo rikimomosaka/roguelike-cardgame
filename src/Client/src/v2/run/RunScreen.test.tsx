@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../api/client'
 import type { EventInstanceDto, MerchantInventoryDto, PackItem, RunSnapshotDto, RunStateDto, TileKind } from '../../api/types'
 import { TooltipHost } from '../../components/Tooltip'
+import { MERCHANT_LINES } from '../../presentation/merchantLines'
 import { forgetPen } from './penLines'
 import { RunScreen } from './RunScreen'
 
@@ -348,6 +349,35 @@ describe('商人', () => {
     open(shop({ discardSlotUsed: true }))
     expect(button(/カードを1枚削除する/)).toBeDisabled()
     expect(button(/カードを1枚削除する/)).not.toHaveAttribute('data-poor')
+  })
+
+  describe('店員の言葉は、今いる層の地図で決まる', () => {
+    const { human, machine } = MERCHANT_LINES
+    const secondFloor = (patternId: string | null, over: Partial<MerchantInventoryDto> = {}, gold = 600): RunSnapshotDto => {
+      const { run, map } = shop(over, gold)
+      return { run: { ...run, currentAct: 2 }, map: { ...map, patternId } }
+    }
+
+    it('虚飾の廃都では機械の店員。カードを削除した後の言葉も替わる', async () => {
+      server.discardAtMerchant.mockResolvedValue(secondFloor('kyoshoku', { discardSlotUsed: true }, 100))
+      open(secondFloor('kyoshoku'))
+      expect(words()).toHaveTextContent(machine.greeting)
+      await press(button(/カードを1枚削除する/))
+      const sheet = within(screen.getByRole('dialog', { name: 'カードを削除する' }))
+      await press(sheet.getByRole('button', { name: '小突き' }))
+      await press(sheet.getByRole('button', { name: '削除する' }))
+      expect(server.discardAtMerchant).toHaveBeenCalledExactlyOnceWith('alice', 0)
+      expect(words()).toHaveTextContent(machine.thanks)
+      expect(document.querySelector('.kv-discard')).toHaveTextContent(machine.discardUsed)
+    })
+
+    it('第1層と、パターンの無い旧セーブの第2層では、今までの商人', () => {
+      open(shop())
+      expect(words()).toHaveTextContent(human.greeting)
+      cleanup()
+      open(secondFloor(null))
+      expect(words()).toHaveTextContent(human.greeting)
+    })
   })
 })
 

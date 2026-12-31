@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../api/client'
 import type { MerchantInventoryDto, RunStateDto } from '../api/types'
+import { MERCHANT_LINES } from '../presentation/merchantLines'
 import { MerchantScreen } from './MerchantScreen'
 
 vi.mock('../hooks/useCardCatalog', () => ({
@@ -160,6 +161,16 @@ describe('MerchantScreen', () => {
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('ありがとうございます。'))
     expect(screen.queryByText('お買い上げありがとうございます。')).not.toBeInTheDocument()
     expect(screen.queryByText('取引が完了しました。')).not.toBeInTheDocument()
+  })
+
+  it('渡された店員の言葉だけで、迎える・確かめる・買った後を伝える', async () => {
+    const lines = MERCHANT_LINES.machine.classic
+    render(<MerchantScreen gold={5000} deck={[]} inventory={baseInventory} lines={lines} {...baseHandlers()} />)
+    expect(screen.getByRole('status')).toHaveTextContent(lines.greeting)
+    fireEvent.click(screen.getByRole('button', { name: /select strike/i }))
+    expect(screen.getByRole('status')).toHaveTextContent(lines.confirm)
+    fireEvent.click(screen.getByRole('button', { name: /buy strike/i }))
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(lines.thanks))
   })
 
   it('詳細トレイの購入処理中は二重送信を防ぐ', async () => {
