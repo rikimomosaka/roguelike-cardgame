@@ -9,6 +9,7 @@ const relicIds = [
   'bloodstone_ring',
   'storm_drum',
   'golden_sprout',
+  'lightning_rod',
 ]
 
 const potionIds = [
@@ -20,6 +21,8 @@ const potionIds = [
   'insight_potion',
   'mastery_potion',
   'revival_potion',
+  'purifying_salt',
+  'insulating_tape',
 ]
 
 const eventIds = [
