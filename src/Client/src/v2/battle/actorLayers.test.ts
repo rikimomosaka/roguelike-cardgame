@@ -11,6 +11,13 @@ const zOf = (selector: string): number | null => {
 }
 
 describe('キャラの重なり', () => {
+  it('状態の絵は32px枠の中央で30px。予告に使う共通アイコンは32pxを保つ', () => {
+    const pixels = readFileSync('src/v2/styles/pixel.css', 'utf8').replaceAll('\r\n', '\n')
+    expect(css).toMatch(/^\.kv-status \{[^}]*width: 32px; height: 32px;/m)
+    expect(css).toMatch(/^\.kv-status > \.kv-icon \{[^}]*inset: 1px; width: 30px; height: 30px;/m)
+    expect(pixels).toMatch(/^\.kv-icon \{[^}]*width: 32px; height: 32px; image-rendering: pixelated;/m)
+  })
+
   it('地面に置く物（足元の光・影・魔法陣）は、どのキャラの体よりも奥。倒れた人よりも奥で、光 → 影 → 魔法陣の順に重ねる', () => {
     // キャラの枠は重なりの層を作らない（作ると、足元の物はその人の中でしか奥へ行けず、後に描く人の魔法陣が、隣の人の体の手前に出る）。
     expect(zOf('.kv-actor')).toBeNull()

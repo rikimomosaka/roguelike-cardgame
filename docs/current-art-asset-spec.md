@@ -32,7 +32,7 @@
 | 立ち絵（カットイン等） | `portraits/` | 120×160 | ×2 以上 | 48 | 3:4 |
 | 会話の立ち絵（ドット絵） | `standing/` | 200×290 | ×3 | 48 | 表情差分は `<id>_<表情>.png` |
 | 会話・奥義のきれいな立ち絵 | `standing_hd/` | 600×870 | ×1 | — | ドット絵にしない例外（§4.7）。表示用は WebP |
-| 状態アイコン（バフ・デバフ） | `icons/status/` | 16×16 | ×1（拡大表示 ×2） | 16 | |
+| 状態アイコン（バフ・デバフ） | `icons/status/` | 30×30 | ×1（行動予告内は32px） | 24 | 原寸のまま使う。例外の3点は下記参照 |
 | 敵の行動予測アイコン | `icons/intent/` | 16×16 | ×2 | 16 | |
 | システムアイコン | `icons/system/` | 16×16 | ×2 | 16 | 設定・地図など |
 | 戦闘の大きいアイコン | `icons/battle/` | 32×32 | ×2 | 24 | 山札・捨札・除外（64px 表示） |
@@ -113,7 +113,7 @@
 第1層「森の祠」の25体（2026-12-28）は `art/source/actors/enemies/<imageId>.png` と同名のJSONを原本とする。128角、32色以内、二値透過。地上は下端123、浮遊する三針カワセミ・封蝋の文蛾・送り灯の空鯉は中心を72行目前後に置く。`node tools/art-pipeline/build-assets.mjs actors/enemies` で表示用と寸法表を更新する。敵は静止画のみ。
 
 「虚飾の廃都」の22体（2026-12-31）も同じ置き場所。採用した 128 角の絵を 1 ドットも変えずに使う（JSON は `mode: native`。切り取り・反転・減色なし）。番号と画像 ID の表は `tools/art-pipeline/kyoshoku-enemies.mjs`、名前は `src/Client/src/presentation/kyoshokuFoes.ts`。
-標的・亀裂・帯電・刻印の予告の印は `tools/art-pipeline/kyoshoku-icons.mjs` がコードで描く。敵は静止画のみ（動きは後で作る）。
+帯電・刻印の予告の印は `tools/art-pipeline/kyoshoku-icons.mjs` がコードで描く。標的・亀裂はほかの状態と同じ30×30の原本を使う。敵は静止画のみ（動きは後で作る）。
 
 ## 4. キャラ専用UI・敵の汎用UI
 
@@ -285,6 +285,10 @@
 - ファイル名・フォルダ名は **英小文字・数字・アンダースコア**（`a-z0-9_`）。ハイフン・大文字・日本語は使わない。
 - `<id>` はゲームデータの ID と同じにする（レリック ID、ポーション ID、敵の imageId、キャラ ID など）。
 - 状態アイコンは状態の ID（`strength`, `weak` など）。行動予測は `attack`, `attack_all`, `attack_random`, `block`, `buff`, `debuff`, `heal` など。
+- 状態49点は `art/source/icons/status/` に30×30・二値透過の完成版を置く（2026-12-31）。攻勢減少・守勢減少は攻勢・守勢と同じ形の色違い。
+  `node tools/art-pipeline/build-assets.mjs icons/status` は `native` で検査し、余白を切らず、縮小・減色も行わない。旧版は [原本と表示用の控え](../art/source/_archive/2026-12-31-icons-status/) に保存。
+  `block`・`on_hit`・`status_unknown` だけは規格の `files` と各JSONで従来の16×16・16色・`pixelize` を維持する。
+  戦闘の状態は30px（v2では32px枠の中央）、予告に状態の絵が入るときは32pxに拡大する。両方とも `image-rendering: pixelated`。
 - 同じものの別案は作業フォルダ（`art-work/`、git 管理外）に置き、採用したものだけを `art/source/` に入れる。
 
 ## 6. 変換と生成の流れ

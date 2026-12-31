@@ -127,6 +127,8 @@
 .kv-actor__buffs { display: flex; align-items: flex-end; width: max-content; }
 .kv-actor__name + .kv-actor__buffs { margin-top: -3px; }
 .kv-status { position: relative; flex: none; width: 32px; height: 32px; }
+/* 枠と右下の数値を動かさず、状態の絵だけ原寸で中央に置く。行動予告は32pxのまま。 */
+.kv-status > .kv-icon { position: absolute; inset: 1px; width: 30px; height: 30px; }
 .kv-status:not(:last-child) { margin-right: calc(var(--kv-step, 34px) - 32px); }
 .kv-status b { position: absolute; right: -1px; bottom: -2px; font-size: 16px; font-weight: 400; line-height: 1; color: #fff; text-shadow: var(--kv-outline); animation: kv-stamp 180ms steps(4) both; }
 .kv-status[data-kind='debuff'] b { color: #ffb3c0; }
