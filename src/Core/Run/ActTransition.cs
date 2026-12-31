@@ -38,8 +38,8 @@ public static class ActTransition
         }
 
         int nextAct = state.CurrentAct + 1;
-        // 従来の第2層と抽選列を分離。戦闘用の乱数は消費しない。
-        bool city = nextAct == 2 && (state.RngSeed & 1) == 1
+        // 第2層へ進むときは常に虚飾の廃都。廃都の編成がないカタログだけ従来の列を使う。
+        bool city = nextAct == 2
             && catalog.Encounters.Values.Any(e => e.Pool.Act == 2 && e.FieldId != null);
         var fields = city ? newMap.Nodes.Where(n =>
                 n.Kind is TileKind.Enemy or TileKind.Elite or TileKind.Boss or TileKind.Unknown)

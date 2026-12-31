@@ -71,7 +71,7 @@ public sealed record RunState(
     public int? LastNormalNodeId { get; init; }
     public string? LastNormalEncounterId { get; init; }
 
-    // 旧セーブは項目がないため従来のまま。新規ランだけファクトリで既定を設定する。
+    // 第2層への遷移時に決める。従来の第2層のセーブは null のまま保存済みの遭遇列を使う。
     public string? SecondActPatternId { get; init; }
     public ImmutableDictionary<int, string> NodeFields { get; init; } = ImmutableDictionary<int, string>.Empty;
     public ImmutableArray<string> RecentFields { get; init; } = [];
@@ -84,6 +84,7 @@ public sealed record RunState(
         return field == "thunderstorm" ? "searchlight" : "thunderstorm";
     }
 
+    // 旧セーブは項目がないため従来のまま。新規ランだけファクトリで既定を設定する。
     public string FirstActPatternId { get; init; } = FirstActPattern.Legacy.Id;
 
     /// <summary>The representative member used by the legacy root projection.</summary>

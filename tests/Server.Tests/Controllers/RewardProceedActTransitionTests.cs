@@ -125,6 +125,7 @@ public class RewardProceedActTransitionTests : IClassFixture<TempDataFactory>
 
         // CurrentAct が 2 に進んでいる
         Assert.Equal(2, afterRun.GetProperty("currentAct").GetInt32());
+        Assert.Equal("kyoshoku", afterDoc.RootElement.GetProperty("map").GetProperty("patternId").GetString());
 
         // HP がフル回復している
         int maxHp = afterRun.GetProperty("maxHp").GetInt32();

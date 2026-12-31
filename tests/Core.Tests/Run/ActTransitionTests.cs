@@ -33,16 +33,44 @@ public class ActTransitionTests
     }
 
     [Theory]
-    [InlineData(1, true)]
-    [InlineData(2, false)]
-    public void Act_two_keeps_the_city_separate_from_the_legacy_pool(int seed, bool city)
+    [InlineData(0UL, "thunderstorm")]
+    [InlineData(1UL, "thunderstorm")]
+    [InlineData(2UL, "searchlight")]
+    [InlineData(ulong.MaxValue - 1, "searchlight")]
+    [InlineData(ulong.MaxValue, "searchlight")]
+    public void Act_two_always_enters_the_city_but_fields_still_vary_by_seed(ulong seed, string field)
     {
         var data = EmbeddedDataLoader.LoadCatalog();
-        var run = TestRunStates.FreshDefault(data) with { RngSeed = (ulong)seed };
+        var run = TestRunStates.FreshDefault(data) with { RngSeed = seed };
         var next = ActTransition.AdvanceAct(run, FakeMap(0), FakeMapWithNodes(8), data, new SystemRng(1));
-        Assert.Equal(city, next.SecondActPatternId == "kyoshoku");
-        var battle = NodeEffectResolver.Resolve(next, TileKind.Enemy, 1, data, new SystemRng(2));
-        Assert.Equal(city, battle.ActiveBattle!.EncounterId.StartsWith("enc_city_"));
+        Assert.Equal("kyoshoku", next.SecondActPatternId);
+        Assert.Equal(field, next.FieldAt(1));
+        var battle = NodeEffectResolver.Resolve(next with { CurrentNodeId = 1 }, TileKind.Enemy, 0, data, new SystemRng(2));
+        Assert.StartsWith("enc_city_", battle.ActiveBattle!.EncounterId);
+        Assert.Equal(field, data.Encounters[battle.ActiveBattle.EncounterId].FieldId);
+    }
+
+    [Fact]
+    public void Act_two_without_city_encounters_keeps_its_saved_queues_when_the_city_becomes_available()
+    {
+        var data = EmbeddedDataLoader.LoadCatalog();
+        var legacy = data with { Encounters = data.Encounters.Where(e => e.Value.FieldId is null).ToDictionary() };
+        var old = ActTransition.AdvanceAct(TestRunStates.FreshDefault(legacy),
+            FakeMap(0), FakeMapWithNodes(8), legacy, new SystemRng(1));
+        Assert.Null(old.SecondActPatternId);
+        Assert.Empty(old.NodeFields);
+        Assert.Equal("enc_b_act2_boss", Assert.Single(old.EncounterQueueBoss));
+
+        var resumed = RunStateSerializer.Deserialize(RunStateSerializer.Serialize(old));
+        Assert.Null(resumed.SecondActPatternId);
+        Assert.Empty(resumed.NodeFields);
+        Assert.Equal(old.EncounterQueueEarly.AsEnumerable(), resumed.EncounterQueueEarly);
+        Assert.Equal(old.EncounterQueueLate.AsEnumerable(), resumed.EncounterQueueLate);
+        Assert.Equal(old.EncounterQueueElite.AsEnumerable(), resumed.EncounterQueueElite);
+        Assert.Equal(old.EncounterQueueBoss.AsEnumerable(), resumed.EncounterQueueBoss);
+        var battle = NodeEffectResolver.Resolve(resumed with { CurrentNodeId = 1 }, TileKind.Enemy, 0, data, new SystemRng(2));
+        Assert.Equal(old.EncounterQueueEarly[0], battle.ActiveBattle!.EncounterId);
+        Assert.Null(data.Encounters[battle.ActiveBattle.EncounterId].FieldId);
     }
 
     [Fact]
@@ -108,12 +136,20 @@ public class ActTransitionTests
         var s = TestRunStates.FreshDefault(cat);
         var next = ActTransition.AdvanceAct(s, FakeMap(0), FakeMap(999), cat, new SystemRng(1));
 
-        // After AdvanceAct from act 1 to act 2, the boss queue must contain only act 2 bosses,
-        // and must not contain any act 1 boss encounter ids.
-        Assert.Contains("enc_b_act2_boss", next.EncounterQueueBoss);
-        Assert.DoesNotContain("enc_b_guardian", next.EncounterQueueBoss);
-        Assert.DoesNotContain("enc_b_six_ghost", next.EncounterQueueBoss);
-        Assert.DoesNotContain("enc_b_slime_king", next.EncounterQueueBoss);
+        AssertCityQueue(next.EncounterQueueEarly, EncounterGroup.Early);
+        AssertCityQueue(next.EncounterQueueLate, EncounterGroup.Late);
+        AssertCityQueue(next.EncounterQueueElite, EncounterGroup.Elite);
+        AssertCityQueue(next.EncounterQueueBoss, EncounterGroup.Boss);
+
+        void AssertCityQueue(ImmutableArray<string> queue, EncounterGroup group)
+        {
+            Assert.NotEmpty(queue);
+            Assert.All(queue, id =>
+            {
+                Assert.StartsWith("enc_city_", id);
+                Assert.Equal(new EncounterPool(2, group), cat.Encounters[id].Pool);
+            });
+        }
     }
 
     [Fact]
