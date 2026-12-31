@@ -217,9 +217,14 @@ describe('場面ごとの、世界の場所', () => {
   })
 
   it.each([
-    [1, 'wa-forest-shrine', 'spice_market'], [2, 'kyoshoku', 'shop_kyoshoku'],
-    [2, undefined, 'spice_market'], [2, 'legacy', 'spice_market'], [3, undefined, 'spice_market'],
-  ] as const)('第%i層 %s の商人は虚飾だけ無人屋台', (currentAct, patternId, art) => {
+    [1, 'wa-forest-shrine', 'spice_market'],
+    [2, 'kyoshoku', 'shop_kyoshoku_junk'],
+    [2, undefined, 'spice_market'],
+    [2, 'legacy', 'spice_market'],
+    [2, 'unknown', 'spice_market'],
+    [3, undefined, 'spice_market'],
+    [3, 'kyoshoku', 'spice_market'],
+  ] as const)('第%i層 %s の商人は第2層の虚飾だけが機械部品とレリックの店', (currentAct, patternId, art) => {
     const { run } = snapshot({ currentAct, firstAct: { id: 'wa-forest-shrine', name: '森の祠' } })
     const { place } = scenePlace(run, 'Merchant', 'merchant', false, { ...map, patternId })
     expect(placeOf(place).art).toBe(`/assets/v2/places/${art}.png`)

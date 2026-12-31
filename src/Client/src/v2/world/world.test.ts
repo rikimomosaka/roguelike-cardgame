@@ -121,6 +121,28 @@ describe('場所', () => {
     for (const id of [...PLACE_NAMES, ...events]) expect(existsSync(join('public', placeOf(id).art)), id).toBe(true)
   })
 
+  it('虚飾の商店は480×320で、看板と機械店員の顔が商品札の右、会話欄の上に残る', () => {
+    const id = 'shop_kyoshoku'
+    const png = readFileSync(join('public', placeOf(id).art))
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([480, 320])
+    for (const [width, height] of [[1280, 720], [1280, 1024], [844, 390], [667, 375], [800, 360]]) {
+      const stage = computeStageLayout(width, height)
+      const compact = isCompact(stage.scale)
+      const aside = compact ? 384 : 268
+      // run.css・compact.css では用語欄を除いた幅の中央に5枚並べる。
+      const cardsWidth = compact ? 5 * 161 + 4 * (stage.width * 0.05 - 54) : 5 * 153 + 4 * 26
+      const cardsRight = (stage.width - aside + cardsWidth) / 2
+      const counterTop = stage.height - (compact ? 176 : 150)
+      // 看板の左上と店員の顔の右下。
+      const sign = spotOn(id, stage, [380, 66])
+      const face = spotOn(id, stage, [466, 176])
+      expect(sign.x).toBeGreaterThan(cardsRight)
+      expect(sign.y).toBeGreaterThan(54)
+      expect(face.x).toBeLessThan(stage.width)
+      expect(face.y).toBeLessThan(counterTop)
+    }
+  })
+
   it('1 枚の絵は、1 つの場面だけで使う（イベントの絵を、ほかの画面や別のイベントへ使い回さない）', () => {
     const arts = [...PLACE_NAMES, ...events].map(id => placeOf(id).art)
     expect(arts.filter((art, index) => arts.indexOf(art) !== index)).toEqual([])
