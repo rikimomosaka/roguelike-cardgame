@@ -12,7 +12,7 @@ const times = (seconds: number, step = STEP) => Array.from({ length: Math.round(
 const cities = PLACE_NAMES.filter(id => placeOf(id).city).map(id => {
   const place: Place = placeOf(id)
   const pixels = readPng(`public${place.art}`)
-  const { map, groups } = lightMap({ ...pixels, data: new Uint8ClampedArray(pixels.data) }, place.city!, place.screen)
+  const { map, groups } = lightMap({ ...pixels, data: new Uint8ClampedArray(pixels.data) }, place.city!, place.screen, place.wires)
   return { id, place, city: place.city as City, ...pixels, map, groups }
 })
 /** 光の強さ（シェーダーと同じく、2 乗した色で足す）。 */
