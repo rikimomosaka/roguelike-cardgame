@@ -114,7 +114,7 @@ public class EnemySkillTests
         var skill = enemy.TacticalSkill!;
         Assert.Equal(2, skill.FirstTurn);
         Assert.Contains("ブロック", CharacterAbilityTextFormatter.FormatEnemySkill(skill));
-        Assert.Contains("2ターン目", skill.TriggerText);
+        Assert.Equal("3ターンに1度だけ使用可能。", skill.TriggerText);
         Assert.Equal("ゲージ10で使用", Parse(",\"gaugeCost\":10").TacticalSkill!.TriggerText);
     }
 }

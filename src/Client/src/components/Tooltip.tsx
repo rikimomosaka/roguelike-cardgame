@@ -136,7 +136,7 @@ export function TooltipPanel({ content, pos, id }: { content: TooltipContent; po
     ? cardCatalog?.[content.card]?.description ?? ''
     : typeof content.desc === 'string' && !content.suppressRefs ? content.desc : null
   const refs = refSource !== null
-    ? extractCardDescRefs(refSource, cardNames, cardDetails).filter(
+    ? extractCardDescRefs(refSource, cardNames, cardDetails, content.conditions?.charge).filter(
         ref => (ref.kind !== content.selfReference?.kind || ref.id !== content.selfReference.id)
           && !(ref.kind === 'card' && ref.id === content.card),
       )

@@ -19,8 +19,7 @@ public sealed record UseLimit(int EveryTurns = 1, int FirstTurn = 1, int Uses = 
 
     public string Text(bool passive = false) =>
         (EveryTurns == 1 ? $"ターン中{Uses}度" : $"{EveryTurns}ターンに1度")
-        + (passive ? "だけ発動する。" : "だけ使用可能。")
-        + (FirstTurn > 1 ? $"初回は{FirstTurn}ターン目。" : "");
+        + (passive ? "だけ発動する。" : "だけ使用可能。");
 
     public int Remaining(BattleState state, CombatActor actor, string key)
     {

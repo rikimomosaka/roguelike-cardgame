@@ -100,13 +100,12 @@ export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
   },
   discharge: {
     name: '放電',
-    // X は放電の数（放電2 なら 2）。
-    desc: '自身の[K:electricity]が[N:X]以上なら、[N:X]減らして効果を実行する。足りない時は効果が起きず、[K:electricity]も減らない。',
+    desc: '自身の[K:electricity]がX以上なら発動する効果。効果を実行後、[K:electricity]をX減少する。',
   },
   // 帯電はバフでもデバフでもない数。状態（STATUS_DEFS）には入れない（状態の印の列・状態の一覧に出さない）。
   electricity: {
     name: '帯電',
-    desc: 'キャラクターに溜まる電気の数。バフでもデバフでもなく、それだけでは何も起きない。自然には減らず、ダウンすると0になる。',
+    desc: electricityDescription(1),
   },
   purge: {
     name: '全解除',
@@ -114,20 +113,24 @@ export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
   },
 }
 
-/** 場（戦闘の間ずっと続く、その場所の決まり）の名前と文。desc = 場の札に出す文、detail = 長押しなどで出す詳しい説明。 */
+/** 図鑑など持ち主がいない場面では帯電1を例にする。戦闘中は0もそのまま表示する。 */
+// eslint-disable-next-line react-refresh/only-export-components
+export function electricityDescription(charge: number): string {
+  return `現在の帯電は[N:${charge}]。[K:storeCharge]で増加し、[K:discharge]で減少する。`
+}
+
+/** 場の札・用語・記録で共通の説明。 */
 // eslint-disable-next-line react-refresh/only-export-components
 export const FIELD_DEFS = {
   thunderstorm: {
     name: '雷雨',
-    desc: 'ターン開始時、全キャラに[K:electricity]+1。\nターン終了時、全キャラは自身の[K:electricity]の数だけ落雷ダメージを受ける。',
-    detail: '落雷を受けても[K:electricity]は減らない。[K:discharge]すると落雷が軽くなる。落雷はブロックで防げる。敵、味方の順に落ち、敵が全滅すると味方には落ちない。',
+    desc: 'ターン開始時、全体に[K:electricity]+1。ターン終了時、全体にXダメージ(Xはそれぞれの[K:electricity]の数)。',
   },
   searchlight: {
     name: 'サーチライト',
-    desc: '奇数ターンの開始時、現在HPが最も多い敵に[S:marked]+1。\n偶数ターンの開始時、現在HPが最も多い味方に[S:marked]+1。',
-    detail: '現在HPが同じなら、その全員に付く。召喚されたユニットも含む。',
+    desc: '奇数ターンの開始時、HPが最も多い敵全てに[S:marked]+1。偶数ターンの開始時、HPが最も多い味方全てに[S:marked]+1。',
   },
-} as const satisfies Record<string, { name: string; desc: string; detail: string }>
+} as const satisfies Record<string, { name: string; desc: string }>
 
 // Why: status ID → 日本語名 + 効果説明。tooltip 二段目で定義 popup 表示用。
 //   Core 側 (CardTextFormatter.JpStatusName / Server meta endpoint) と同期。
@@ -135,7 +138,7 @@ export const FIELD_DEFS = {
 export const STATUS_DEFS: Record<string, { name: string; desc: string }> = {
   strength: { name: '攻勢', desc: 'アタックで与えるダメージが[N:X]増加する。' },
   dexterity: { name: '守勢', desc: '得るブロックが[N:X]増加する。' },
-  marked: { name: '標的', desc: 'アタックで受けるダメージが、[S:marked]1つにつき50%増加する。増加したアタックを受けたターンの終了時に、[S:marked]が全て消滅する。' },
+  marked: { name: '標的', desc: 'アタックによって受けるダメージがX%増加する(Xは[S:marked]×50)。アタックを受けたターン終了時、[S:marked]が全て消滅する。' },
   crack: { name: '亀裂', desc: '得るブロックが、[S:crack]1つにつき10%減少する。付与された時、今のブロックも同じ割合で減少する。最大5。ターン終了時に[S:crack]が1減少する。' },
   weak: { name: '萎縮', desc: 'アタックで与えるダメージが0.75倍になる。ターン終了時に[S:weak]が1減少する。' },
   vulnerable: { name: '手薄', desc: 'アタックで受けるダメージが1.5倍になる。ターン終了時に[S:vulnerable]が1減少する。' },
@@ -162,8 +165,8 @@ export const STATUS_DEFS: Record<string, { name: string; desc: string }> = {
   pursuit: { name: '追撃', desc: '攻撃直前に、「敵全体に[N:X]アタック。」を得て、[S:pursuit]が1減少する。' },
   regeneration: { name: '再生', desc: 'ターン開始時にHPを[N:X]回復し、[S:regeneration]が1減少する。' },
   fortify: { name: '堅牢', desc: 'ブロックを最大[N:X]まで次のターンに持ち越す。' },
-  buffLock: { name: '強化封じ', desc: '新たに受けるバフをすべて無効化する。自陣のターン終了時に1減る。' },
-  debuffWard: { name: '弱体無効', desc: '新たに受けるデバフを耐性より先にすべて無効化する。自陣のターン終了時に1減る。' },
+  buffLock: { name: '強化封じ', desc: '新たに受けるバフをすべて無効化する。ターン終了時に1減る。' },
+  debuffWard: { name: '弱体無効', desc: '新たに受けるデバフを耐性より先にすべて無効化する。ターン終了時に1減る。' },
   resistance: { name: '耐性', desc: 'デバフを無効化し、[S:resistance]が1減少する。' },
   revive: { name: '復活', desc: '死亡時に1度だけHPを[N:X]回復し、[S:revive]が消滅する。' },
   growth: { name: '成長', desc: 'ターン開始時に[S:strength][N:X]を得る。' },
@@ -279,11 +282,13 @@ export function extractCardDescRefs(
   text: string,
   cardNames: Record<string, string> = {},
   cardDetails: Record<string, CardDescCardDetail> = {},
+  charge?: number | null,
 ): CardDescRef[] {
   const seen = new Set<string>()
   const refs: CardDescRef[] = []
   // 補足説明の中に出てくる用語（静の説明の刻印・双究など）も、本文の後ろに続けて補足する。
-  const pending = [text]
+  // 放電の行頭は数値と一緒に解析するため、本文ではキーワードの印を使わない。
+  const pending = [text.replace(/放電(?=\d+：|X\()/g, '[K:discharge]')]
   while (pending.length > 0) {
   const source = pending.shift()!
   const before = refs.length
@@ -296,7 +301,8 @@ export function extractCardDescRefs(
       const def = KEYWORD_DEFS[value]
       if (def) {
         const { count } = parseKeywordExtra(extra)
-        refs.push({ kind: 'keyword', id: value, name: def.name, desc: keywordDesc(def.desc, count) })
+        const desc = value === 'electricity' && charge != null ? electricityDescription(charge) : keywordDesc(def.desc, count)
+        refs.push({ kind: 'keyword', id: value, name: def.name, desc })
       }
     } else if (kind === 'P') {
       const def = value === 'calm' || value === 'motion' ? PHASE_DEFS[value] : undefined

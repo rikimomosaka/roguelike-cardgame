@@ -59,8 +59,12 @@ public class EnemySkillDtoTests
         Assert.True(enemy.InscribedThisTurn >= 3);
         Assert.DoesNotContain("charge", enemy.Statuses.Keys);
         Assert.True(enemy.UltimateSkill!.Effects[0].DrainAll);
+        Assert.Equal("全能放電", enemy.UltimateSkill.Name);
+        Assert.Equal("放電X(Xは自身の帯電):敵全体に(X×自身のA)ダメージ。\n自身に[S:strength][N:2]を付与。", enemy.UltimateSkill.Description);
+        Assert.Equal("ターン開始時、全体に帯電+1。ターン終了時、全体にXダメージ(Xはそれぞれの帯電の数)。", dto.FieldDescription);
         Assert.Equal(Enumerable.Range(0, dto.ChargeEvents!.Count), dto.ChargeEvents.Select(e => e.Sequence));
         var light = BattleStateDtoMapper.ToDto(Start(Data, "enc_city_boss_1"), Data);
+        Assert.Equal("奇数ターンの開始時、HPが最も多い敵全てに標的+1。偶数ターンの開始時、HPが最も多い味方全てに標的+1。", light.FieldDescription);
         Assert.Equal("ally", light.NextLightSide);
         Assert.Equal(light.Allies[0].InstanceId, Assert.Single(light.NextLightTargets!));
         Assert.Equal(2, light.Enemies[0].UltimateSkill!.Effects[0].Repeat);
@@ -112,7 +116,7 @@ public class EnemySkillDtoTests
         Assert.Equal(10, entry.GetProperty("firstTurn").GetInt32());
         Assert.Contains("999", entry.GetProperty("description").GetString());
         Assert.Contains("[N:9]", entry.GetProperty("description").GetString());
-        Assert.Equal("10ターンに1度だけ使用可能。初回は10ターン目。", entry.GetProperty("triggerText").GetString());
+        Assert.Equal("10ターンに1度だけ使用可能。", entry.GetProperty("triggerText").GetString());
         for (int turn = 1; turn <= 10; turn++)
         {
             var enemy = Assert.Single(BattleStateDtoMapper.ToDto(state, Data).Enemies);

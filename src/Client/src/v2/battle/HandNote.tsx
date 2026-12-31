@@ -31,7 +31,7 @@ export function CardWords({ demo, charge = null }: { demo: HandCardDemo; charge?
   const { names } = useCardCatalog()
   const { names: units } = useUnitCatalog()
   const text = (demo.upgraded && demo.upgradedDescription ? demo.upgradedDescription : demo.description) ?? demo.desc
-  const refs = useMemo(() => extractCardDescRefs(text, names), [names, text])
+  const refs = useMemo(() => extractCardDescRefs(text, names, undefined, charge), [names, text, charge])
   const reason = demo.playable === false ? demo.unavailableReason : undefined
   const view = useMemo(() => ({ charge, unmet: !!demo.unmetReason }), [charge, demo.unmetReason])
   // 足りない放電がある札は、全文を出して、その行に「帯電があとN足りない」を添える。

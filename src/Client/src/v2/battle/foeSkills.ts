@@ -4,7 +4,7 @@
 // 出す所は、行動確認の右下の一覧（checkBoard.ts・FoeSkillBoard.tsx）と、左下の札（takeover.ts の watchedSkills）、図鑑（FoePage.tsx）。戦場の頭上には出さない。
 // 「nターンごとに使用」は、2026-12-31 から「nターンに1度だけ使用可能」と書く（カード・主人公と同じ書き方。文は components/skillUsage.ts）。
 import type { CombatActorDto, EnemySkillDto } from '../../api/types'
-import { periodNow, periodRule } from '../../components/skillUsage'
+import { periodLine, periodNow, periodRule } from '../../components/skillUsage'
 
 /** ゲージ型: 今のゲージ（計画後の残量）／要るゲージ（gaugeCost）。周期型: 何ターンに1度か・次に使えるターン・あと何ターンか（0 = このターン）。 */
 export type FoeSkillMeter =
@@ -20,7 +20,7 @@ export type FoeSkill = {
   kind: string
   name: string
   description: string
-  /** 「ゲージ4で使用」（ゲージ型の、サーバーの文）。周期型は「3ターンに1度だけ使用可能。初回は3ターン目。」。 */
+  /** 「ゲージ4で使用」（ゲージ型の、サーバーの文）。周期型は「3ターンに1度だけ使用可能。」。 */
   triggerText: string
   /** 周期型（nターンに1度）か。 */
   cyclic: boolean
@@ -57,14 +57,14 @@ function meterOf(skill: EnemySkillDto, gauge: number | null | undefined, turn: n
 }
 
 /**
- * いつ使うかの文。サーバーの triggerText がそのまま正（「ゲージ4で使用」「3ターンに1度だけ使用可能。初回は3ターン目。」
+ * いつ使うかの文。サーバーの triggerText がそのまま正（「ゲージ4で使用」「3ターンに1度だけ使用可能。」
  * と、条件があれば「条件：〇〇。」の行）。周期の分からない古い文だけ、数から組み立てる。
  */
-export function foeTrigger(skill: Pick<EnemySkillDto, 'triggerKind' | 'triggerText' | 'periodTurns' | 'firstTurn'>): string {
+export function foeTrigger(skill: Pick<EnemySkillDto, 'triggerKind' | 'triggerText' | 'periodTurns'>): string {
   // 古いサーバーの「nターンごとに使用」は、今の書き方に直す（条件の行は、そのまま残す）。
   if (skill.triggerText && !/^\d+ターンごとに使用/.test(skill.triggerText)) return skill.triggerText
   return skill.triggerKind === 'turnCycle' && skill.periodTurns
-    ? `${skill.periodTurns}ターンに1度だけ使用可能。${(skill.firstTurn ?? skill.periodTurns) > 1 ? `初回は${skill.firstTurn ?? skill.periodTurns}ターン目。` : ''}`
+    ? [periodLine(skill.periodTurns), ...(skill.triggerText ?? '').split('\n').slice(1)].join('\n')
     : ''
 }
 

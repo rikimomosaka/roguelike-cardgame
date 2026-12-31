@@ -7,7 +7,7 @@ import { deskOf, watchedSkills } from './takeover'
 import { actor, card, participant, state } from './testBattle'
 
 const skill = (over: Partial<EnemySkillDto> = {}): EnemySkillDto => ({
-  name: '大当たり', description: '敵全体に[N:12]アタック。', triggerKind: 'turnCycle', triggerText: '3ターンに1度だけ使用可能。初回は3ターン目。', gaugeCost: null, periodTurns: 3, firstTurn: 3, effects: [],
+  name: '大当たり', description: '敵全体に[N:12]アタック。', triggerKind: 'turnCycle', triggerText: '3ターンに1度だけ使用可能。', gaugeCost: null, periodTurns: 3, firstTurn: 3, effects: [],
   planned: false, ready: false, nextTurn: 3, turnsRemaining: 2, ...over,
 })
 const gauge = (over: Partial<EnemySkillDto> = {}) => skill({ name: '汚泥', triggerKind: 'gauge', triggerText: 'ゲージ6で使用', gaugeCost: 6, periodTurns: null, firstTurn: null, nextTurn: null, turnsRemaining: null, ...over })
@@ -15,7 +15,7 @@ const entry = (name: string, description: string) => ({ name, description, upgra
 const CARDS: CardCatalog = {
   sip: entry('漏電', '放電3：[S:regeneration]を[N:2]付与。'),
   dash: entry('一気呵成', '条件：自身のエナジーが[N:2]以上。\n敵に[N:20]アタック。'),
-  slow: entry('充填', '3ターンに1度だけ使用可能。初回は2ターン目。\nエナジーを[N:2]得る。'),
+  slow: entry('充填', '3ターンに1度だけ使用可能。\nエナジーを[N:2]得る。'),
   plain: entry('斬撃', '敵に[N:6]アタック。'),
 }
 const view = (who: CombatActorDto, over: Partial<BattleStateDto> = {}, more: { defs?: CharacterSkillCatalogEntryDto[]; deck?: { cardId: string }[] } = {}) => {
@@ -76,7 +76,7 @@ describe('味方にした敵', () => {
 describe('主人公・呼んだ仲間', () => {
   const defs = [
     { id: 'tactical', name: '瞬歩', energyCost: 0, comboGaugeCost: 3, oncePerTurn: true, description: '1枚引く。', requiresCardsInHand: false },
-    { id: 'ultimate', name: '残光乱舞', energyCost: 0, comboGaugeCost: 0, oncePerTurn: false, description: '3ターンに1度だけ使用可能。初回は2ターン目。\n敵全体に[N:9]アタック。', requiresCardsInHand: false },
+    { id: 'ultimate', name: '残光乱舞', energyCost: 0, comboGaugeCost: 0, oncePerTurn: false, description: '3ターンに1度だけ使用可能。\n敵全体に[N:9]アタック。', requiresCardsInHand: false },
   ] as CharacterSkillCatalogEntryDto[]
   const mine = (over: Partial<BattleStateDto>) => view(actor('hero', { definitionId: 'hero' }), { enemies: [actor('e1')], ...over }, { defs })
 

@@ -1,6 +1,7 @@
 using RoguelikeCardGame.Core.Battle.Engine;
 using RoguelikeCardGame.Core.Battle.State;
 using RoguelikeCardGame.Core.Cards;
+using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Random;
 using static RoguelikeCardGame.Core.Tests.Battle.Fixtures.BattleFixtures;
 
@@ -8,6 +9,28 @@ namespace RoguelikeCardGame.Core.Tests.Battle.Engine;
 
 public class ChargeTests
 {
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(6)]
+    [InlineData(99)]
+    public void Dynamo_uses_all_charge_for_one_area_attack_then_gains_strength(int charge)
+    {
+        var data = EmbeddedDataLoader.LoadCatalog();
+        var dynamo = data.Enemies["kyoshoku_c22"];
+        var caster = Hero() with { AttackPower = dynamo.Attack, Charge = charge };
+        var costs = ChargeRules.Preview(dynamo.UltimateSkill!.Effects, charge);
+        Assert.Equal(charge, costs.Sum(p => p.Cost));
+        var state = MinimalState(allies: [caster]);
+        foreach (var effect in dynamo.UltimateSkill!.Effects)
+            state = EffectApplier.Apply(state, state.Allies[0], effect, new FakeRng([], []), data).Item1;
+        var after = state.Allies[0];
+        Assert.Equal(0, after.Charge);
+        Assert.Equal(charge == 0 ? 0 : 1, after.AttackAll.AddCount);
+        Assert.Equal(8 * charge, after.AttackAll.Sum);
+        Assert.Equal(2, after.GetStatus("strength"));
+    }
+
     [Fact]
     public void Draw_counts_base_and_each_inscription_but_not_overflow()
     {

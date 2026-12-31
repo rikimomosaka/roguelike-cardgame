@@ -6,6 +6,7 @@
 //   落雷 = 今の帯電。ブロックは、先にアタックを受けて残った分だけが防ぎ、その後にバリアが HP の減りを止める。
 //   敵がこれから得るブロックは数えない。敵が全滅する時は、味方に落ちない。
 import type { BattleStateDto, CombatActorDto } from '../../api/types'
+import { electricityDescription } from '../../components/CardDesc'
 import { stormy } from './battleField'
 
 /**
@@ -66,16 +67,9 @@ export function strikeSpan(tag: ChargeTag, hp: number, maxHp: number): { from: n
   return end > start ? { from: start / maxHp, width: (end - start) / maxHp } : null
 }
 
-/** 札の説明のポップ。帯電そのもの（無害な数）と、落雷（雷雨の決まり）を、分けて書く。 */
-export function chargeTip(tag: ChargeTag): { name: string; statusLine?: string; desc: string } {
-  return {
-    name: '帯電',
-    desc: [
-      `今の帯電は[N:${tag.value}]。帯電そのものは、体に害の無い数。[K:storeCharge]で増え、[K:discharge]で払う。ターンが終わっても減らない。`,
-      tag.storm && '雷雨の間は、ターン終了時に、帯電の数だけ落雷ダメージを受ける。落雷はブロックで防げて、受けても帯電は減らない。放電すると落雷が軽くなる。',
-      tag.loss > 0 && (tag.lethal ? '今のままだと、落雷でダウンする見込み。' : `今のままだと、落雷でHPが[N:${tag.loss}]減る見込み。`),
-    ].filter(Boolean).join('\n'),
-  }
+/** 帯電の説明は場にかかわらず、カードの用語と同じ。 */
+export function chargeTip(tag: ChargeTag) {
+  return { name: '帯電', desc: electricityDescription(tag.value) }
 }
 
 export const chargeLabel = (tag: ChargeTag): string => [

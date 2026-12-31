@@ -13,8 +13,8 @@
   "drawPerTurn": 2,
   "handLimit": 5,
   "aiProfileId": "low_cost_combo",
-  "description": "蓄電を刻み、奥義で帯電を全て失って最大5倍の一撃を放つ。",
-  "summonRole": "蓄電を刻み、奥義で帯電を全て失って最大5倍の一撃を放つ。",
+  "description": "蓄電を刻み、奥義で帯電を全て消費して、その数に応じた全体攻撃を放つ。",
+  "summonRole": "蓄電を刻み、奥義で帯電を全て消費して、その数に応じた全体攻撃を放つ。",
   "usesCharge": true,
   "deck": [
     {
@@ -52,7 +52,7 @@
     ]
   },
   "ultimateSkill": {
-    "name": "全脳放電",
+    "name": "全能放電",
     "gaugeCost": 7,
     "effects": [
       {
