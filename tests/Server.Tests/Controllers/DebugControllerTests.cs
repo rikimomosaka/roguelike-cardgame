@@ -89,9 +89,9 @@ public class DebugControllerTests : IClassFixture<TempDataFactory>
     }
 
     [Theory]
-    [InlineData(58, null)]
-    [InlineData(59, "kyoshoku")]
-    public async Task SkipAct_HealsAndSavesNextStart_WithoutBossOrClear(int seed, string? pattern)
+    [InlineData(58)]
+    [InlineData(59)]
+    public async Task SkipAct_HealsAndSavesNextStart_WithoutBossOrClear(int seed)
     {
         const string id = "skip-start";
         _fx.ResetData();
@@ -106,7 +106,7 @@ public class DebugControllerTests : IClassFixture<TempDataFactory>
         var snapshot = (await response.Content.ReadFromJsonAsync<RunSnapshotDto>(JsonOpts))!;
         var run = snapshot.Run;
         Assert.Equal(2, run.CurrentAct);
-        Assert.Equal(pattern, snapshot.Map.PatternId);
+        Assert.Equal("kyoshoku", snapshot.Map.PatternId);
         Assert.Equal(snapshot.Map.StartNodeId, run.CurrentNodeId);
         Assert.Empty(run.VisitedNodeIds);
         Assert.Empty(run.UnknownResolutions);
@@ -121,11 +121,13 @@ public class DebugControllerTests : IClassFixture<TempDataFactory>
 
         var saved = (await saves.TryLoadAsync(id, CancellationToken.None))!;
         Assert.Equal(2, saved.CurrentAct);
+        Assert.Equal("kyoshoku", saved.SecondActPatternId);
         Assert.Equal(RunProgress.InProgress, saved.Progress);
         Assert.Empty(saved.JourneyLog);
         Assert.Empty(saved.RewardLog);
         Assert.Empty(saved.BattleLog);
         Assert.NotEmpty(saved.EncounterQueueEarly);
+        Assert.All(saved.EncounterQueueEarly, encounter => Assert.StartsWith("enc_city_", encounter));
         Assert.Empty(await _fx.Services.GetRequiredService<IHistoryRepository>().ListAsync(id, CancellationToken.None));
         (await client.PostAsync("/api/v1/act-start/enter", null)).EnsureSuccessStatusCode();
         Assert.NotNull((await GetCurrentAsync(client))!.Run.ActiveActStartRelicChoice);
@@ -147,6 +149,8 @@ public class DebugControllerTests : IClassFixture<TempDataFactory>
         var saves = _fx.Services.GetRequiredService<ISaveRepository>();
         var final = (await saves.TryLoadAsync(id, CancellationToken.None))!;
         Assert.Equal(3, final.CurrentAct);
+        Assert.Null(final.SecondActPatternId);
+        Assert.Empty(final.NodeFields);
         Assert.Equal(visited, final.JourneyLog.Select(e => e.NodeId));
         Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsync(SkipAct, null)).StatusCode);
         Assert.Equal(RunStateSerializer.Serialize(final),
@@ -202,7 +206,9 @@ public class DebugControllerTests : IClassFixture<TempDataFactory>
 
         await room.ChangeAsync(run => RoomRun.ForAll(run, m => m with { ActiveRestPending = false, CurrentHp = 1 }));
         (await room.Host.PostAsync(SkipAct, null)).EnsureSuccessStatusCode();
-        var guest = (await GetCurrentAsync(room.Guest))!.Run;
+        var snapshot = (await GetCurrentAsync(room.Guest))!;
+        Assert.Equal("kyoshoku", snapshot.Map.PatternId);
+        var guest = snapshot.Run;
         Assert.Equal(2, guest.CurrentAct);
         Assert.Empty(guest.Room!.DestinationVotes);
         Assert.All(guest.PartyMembers, member => Assert.Equal(member.MaxHp, member.CurrentHp));
