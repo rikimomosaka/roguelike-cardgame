@@ -3,11 +3,11 @@
 // ゲームの計算はしない。サーバーの見立て（BattleStateDto.outlook。Core が、本番の解決と同じ計算で求めた値）を、読んで並べるだけ。
 //
 //   ・solved  … サーバーの見立てがある時。単体の相手・かばう・護衛の肩代わりを解決した後の合計、ランダムの分（分けて出す）、
-//                防いだ後の HP の減り、ジャストガードまでの不足、確定ではない印。
+//                防いだ後の HP の減り、ジャストガードまでの不足。
 //                敵には、自分が予約しているアタックで減る HP（「HP-N」。HP を 0 にできそうなら色を変える）と、予告の増減（▲／▼）。
 //   ・intents … 見立てが無い時（古いサーバー）と、見立てが見せている状態と食い違う時（ターンの解決を 1 拍ずつ流している間）。
 //                敵の頭上の予告（Core が、見ている人に合わせて解決した値 = CombatActorDto.intent）を、そのまま足すだけ。
-//                だれに当たるか・防いだ後の減りは分からないので、出さない（説明のポップに、そう書く）。
+//                だれに当たるか・防いだ後の減りは分からないので、出さない（説明のポップも、合計と回数だけにする）。
 import type { BattleOutlookDto, BattleStateDto, CombatActorDto } from '../../api/types'
 import { heroOf } from './battleModel'
 
@@ -17,20 +17,14 @@ export type Outlook = {
   source: 'solved' | 'intents'
   /** 札の数。solved = この人に当たると決まっている分（ランダムは含まない）。intents = 単体・ランダム・全体の予告の合計。 */
   total: number
-  /** solved = だれに当たるか決まっていないランダムの分（total とは別に「+?N」で出す）。intents = ランダムの予告（total に入っている）。 */
+  /** だれに当たるか決まっていないランダムの分（total とは別に「+?N」で出す）。intents では、total に入れているので 0。 */
   random: number
   /** アタックの回数の合計。 */
   hits: number
-  /** intents の内訳と、アタックを予告している敵の数（solved では 0）。 */
-  single: number
-  all: number
-  foes: number
-  /** 今のブロック・バリアで防いだ後の、HP の減りの見込み（solved だけ。分からない時は null）。 */
+  /** 今のブロックなどで防いだ後の、HP の減りの見込み（今の HP まで。solved だけ。分からない時は null）。 */
   hpLoss: number | null
-  /** ジャストガードまでに足りないブロック（0 = 今のブロックでジャストガード。solved だけ。出さない時は null）。 */
+  /** 次のジャストガードまでに足りないブロック（0 = 今のブロックでジャストガード。solved だけ。足しても届かない時は null）。 */
   guardShort: number | null
-  /** 見立てに入っていない物がある（確定ではない）。 */
-  uncertain: boolean
 }
 
 /**
@@ -59,17 +53,13 @@ function solvedOf(state: BattleStateDto): BattleOutlookDto | null {
 
 /** 敵の頭上の予告を足しただけの値。だれもアタックを予告していなければ null。 */
 function fromIntents(state: BattleStateDto, heroId: string): Outlook | null {
-  let [single, random, all, hits, foes] = [0, 0, 0, 0, 0]
-  for (const actor of state.enemies) {
-    if (!plansAttack(actor)) continue
-    const intent = actor.intent!
-    foes += 1
-    single += intent.attackSingle ?? 0
-    random += intent.attackRandom ?? 0
-    all += intent.attackAll ?? 0
-    hits += intent.attackHits ?? 0
+  const intents = state.enemies.filter(plansAttack).map(actor => actor.intent!)
+  if (intents.length === 0) return null
+  const sum = (pick: (intent: NonNullable<CombatActorDto['intent']>) => number | null | undefined) => intents.reduce((all, intent) => all + (pick(intent) ?? 0), 0)
+  return {
+    heroId, source: 'intents', total: sum(one => one.attackSingle) + sum(one => one.attackRandom) + sum(one => one.attackAll), random: 0,
+    hits: sum(one => one.attackHits), hpLoss: null, guardShort: null,
   }
-  return foes === 0 ? null : { heroId, source: 'intents', total: single + random + all, random, hits, single, all, foes, hpLoss: null, guardShort: null, uncertain: false }
 }
 
 /** 操作している主人公が受けるアタックの見立て。戦いが終わった後・主人公が倒れている時・受けるアタックが無い時は null（何も出さない）。 */
@@ -78,11 +68,11 @@ export function outlookOf(state: BattleStateDto): Outlook | null {
   if (!hero || hero.currentHp <= 0 || state.outcome !== 'Pending') return null
   const mine = solvedOf(state)?.allies.find(ally => ally.instanceId === hero.instanceId)
   if (!mine) return fromIntents(state, hero.instanceId)
-  if (mine.incomingTotal <= 0 && mine.incomingRandomTotal <= 0 && mine.hits <= 0) return null
+  if (mine.incomingTotal <= 0 && mine.incomingRandomTotal <= 0 && mine.hits.length === 0) return null
   const short = mine.justGuardShortfall
   return {
-    heroId: hero.instanceId, source: 'solved', total: mine.incomingTotal, random: Math.max(0, mine.incomingRandomTotal), hits: mine.hits, single: 0, all: 0, foes: 0,
-    hpLoss: Math.max(0, mine.hpLossAfterBlock), guardShort: typeof short === 'number' && short >= 0 ? short : null, uncertain: mine.hasUncertain,
+    heroId: hero.instanceId, source: 'solved', total: mine.incomingTotal, random: Math.max(0, mine.incomingRandomTotal), hits: mine.hits.length,
+    hpLoss: Math.max(0, mine.hpLossAfterBlock), guardShort: typeof short === 'number' && short >= 0 ? short : null,
   }
 }
 
@@ -125,7 +115,7 @@ export function outlookMarks(outlook: Outlook): OutlookMarks {
   const loss = outlook.hpLoss ?? 0
   return {
     tone: outlook.hpLoss === 0 ? 'crystal' : 'ruby',
-    extra: outlook.source === 'solved' ? outlook.random : 0,
+    extra: outlook.random,
     note: loss > 0 ? { kind: 'loss', value: loss } : outlook.guardShort === 0 ? { kind: 'just' } : null,
   }
 }
@@ -134,42 +124,29 @@ export function outlookMarks(outlook: Outlook): OutlookMarks {
 export function outlookLabel(outlook: Outlook): string {
   const { extra, note } = outlookMarks(outlook)
   return [
-    `受けるアタックの予告 合計${outlook.total}`,
+    `ダメージ予告 合計${outlook.total}`,
     extra > 0 && `ランダム${extra}`,
     note?.kind === 'loss' && `HPが${note.value}減る見込み`,
     note?.kind === 'just' && 'ジャストガード可能',
   ].filter(Boolean).join('、')
 }
 
-/** 説明のポップ。何を足した数で、何が入っていないかを言い切る。 */
-export function outlookTip(outlook: Outlook, block: number): { name: string; desc: string } {
-  const name = '受けるアタックの予告'
-  if (outlook.source === 'intents') {
-    const parts = [
-      outlook.single > 0 && `単体 ${outlook.single}`,
-      outlook.random > 0 && `ランダム ${outlook.random}`,
-      outlook.all > 0 && `全体 ${outlook.all}`,
-    ].filter(Boolean)
-    return {
-      name,
-      desc: [
-        `敵の頭上の予告を足した数（${parts.length > 0 ? parts.join('・') : '0'}${outlook.hits > 1 ? `、合わせて${outlook.hits}回` : ''}）。今のブロックは ${block}。`,
-        'ブロックやバリアで防ぐ前の値。単体とランダムのアタックは、全部この人に向かうものとして数えている。',
-        '敵がこれから引くカード、ランダムな効果、かばう・護衛による肩代わりは含まない。',
-      ].join('\n'),
-    }
-  }
-  const short = outlook.guardShort
+/**
+ * 説明のポップ。文面と改行はオーナーの指定（2026-12-31）なので、言い換えない。値が分からない行だけを省く:
+ * ジャストガードまでの行は、ブロックを足しても届かない時（ブロックの方が多い・決まったアタックが無い）に出さない。
+ * keepLines = 狭い枠で折り返さず、書いた 4 行のまま見せる。
+ * intents では、だれに当たるかも防いだ後の減りも分からないので、「確定」と言わず、合計と回数だけを出す。
+ */
+export function outlookTip(outlook: Outlook, block: number): { name: string; desc: string; keepLines: true } {
+  const head = { name: 'ダメージ予告', keepLines: true } as const
+  const total = `このターン合計${outlook.total}アタック（${outlook.hits}回）`
+  if (outlook.source === 'intents') return { ...head, desc: `${total}の予告。` }
   return {
-    name,
+    ...head,
     desc: [
-      `このターンに、この人が受けるアタックの合計は ${outlook.total}${outlook.hits > 1 ? `（${outlook.hits}回）` : ''}。単体の相手と、かばう・護衛による肩代わりを入れた後の値で、ブロックやバリアで防ぐ前。`,
-      outlook.random > 0 && `ランダムなアタックの分（+?${outlook.random}）は、だれに当たるか決まっていないので、合計に入れずに分けて出している。`,
-      outlook.hpLoss !== null && (outlook.hpLoss > 0
-        ? `今のブロック（${block}）とバリアで防いだ後、HPは ${outlook.hpLoss} 減る見込み。`
-        : `今のブロック（${block}）とバリアで防げて、HPは減らない見込み。`),
-      short === 0 ? 'ジャストガード可能（今のブロックで、ちょうど防げる）。' : short !== null && `あと${short}でジャストガード（ブロックをあと ${short} 足すと、ちょうど防げる）。`,
-      outlook.uncertain && 'この値は確定ではない。敵がこれから引くカードや、ランダムな効果などは含まない。',
+      `${total}が確定。`,
+      `現在の${block}ブロック等を差引いて、アタック後のHPは合計${outlook.hpLoss ?? 0}減少予定。`,
+      outlook.guardShort !== null && `次のジャストガードまで${outlook.guardShort}ブロック必要。`,
     ].filter(Boolean).join('\n'),
   }
 }

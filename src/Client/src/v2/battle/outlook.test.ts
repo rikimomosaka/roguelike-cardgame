@@ -7,12 +7,12 @@ import { foeOutlooksOf, outlookLabel, outlookMarks, outlookOf, outlookTip, reser
 import { actor, crew, intent, state } from './testBattle'
 
 const ally = (instanceId: string, over: Partial<BattleOutlookAllyDto> = {}): BattleOutlookAllyDto =>
-  ({ instanceId, incomingTotal: 0, incomingRandomTotal: 0, hits: 0, hpLossAfterBlock: 0, justGuardShortfall: null, hasUncertain: false, ...over })
+  ({ instanceId, incomingTotal: 0, incomingRandomTotal: 0, hits: [], hpLossAfterBlock: 0, justGuardShortfall: null, hasUncertain: false, ...over })
 const foe = (instanceId: string, over: Partial<BattleOutlookEnemyDto> = {}): BattleOutlookEnemyDto =>
   ({ instanceId, killableByReserved: false, attackTotal: 0, attackBaseTotal: 0, ...over })
 /** 敵の頭上の数を足しただけの値（古いサーバー）。 */
 const summed = (over: Partial<Outlook> = {}): Outlook =>
-  ({ heroId: 'hero', source: 'intents', total: 0, random: 0, hits: 0, single: 0, all: 0, foes: 0, hpLoss: null, guardShort: null, uncertain: false, ...over })
+  ({ heroId: 'hero', source: 'intents', total: 0, random: 0, hits: 0, hpLoss: null, guardShort: null, ...over })
 /** サーバーの見立て。 */
 const solved = (over: Partial<Outlook> = {}): Outlook => summed({ source: 'solved', hpLoss: 0, ...over })
 
@@ -25,7 +25,7 @@ describe('見立ての無いサーバー: 敵の頭上の予告の合計', () =>
         actor('e2', { slotIndex: 1, intent: { ...intent(0), attackSingle: null, attackSingleHits: null, attackRandom: 9, attackRandomHits: 3, attackAll: 4, attackAllHits: 1, attackHits: 4 } }),
       ],
     })
-    expect(outlookOf(battle)).toEqual(summed({ total: 24, single: 11, random: 9, all: 4, hits: 6, foes: 2 }))
+    expect(outlookOf(battle)).toEqual(summed({ total: 24, hits: 6 }))
     expect(foeOutlooksOf(battle).size).toBe(0)
   })
 
@@ -33,7 +33,7 @@ describe('見立ての無いサーバー: 敵の頭上の予告の合計', () =>
     const quiet = { ...intent(0), attackSingle: null, attackSingleHits: null, attackHits: null, block: 8, hasBuff: true }
     const battle = state({ enemies: [actor('e1', { currentHp: 0, intent: intent(30) }), actor('e2', { slotIndex: 1, intent: quiet })] })
     expect(outlookOf(battle)).toBeNull()
-    expect(outlookOf({ ...battle, enemies: [...battle.enemies, actor('e3', { slotIndex: 2, intent: intent(0) })] })).toMatchObject({ total: 0, foes: 1 })
+    expect(outlookOf({ ...battle, enemies: [...battle.enemies, actor('e3', { slotIndex: 2, intent: intent(0) })] })).toMatchObject({ total: 0, hits: 1 })
   })
 
   it('戦いが終わった後と、操作している主人公が倒れている間は出さない', () => {
@@ -50,16 +50,11 @@ describe('見立ての無いサーバー: 敵の頭上の予告の合計', () =>
     expect(outlookOf(projectStateForParticipant(battle, 'b'))).toMatchObject({ heroId: 'h-b', total: 19 })
   })
 
-  it('説明には、内訳と今のブロック、入っていない物（これから引くカード・ランダムな効果・かばう・護衛）を書く。札は、赤い合計だけ', () => {
-    const one = summed({ total: 24, single: 11, random: 9, all: 4, hits: 6, foes: 2 })
-    const tip = outlookTip(one, 6)
-    expect(tip.name).toBe('受けるアタックの予告')
-    expect(tip.desc).toContain('単体 11・ランダム 9・全体 4、合わせて6回')
-    expect(tip.desc).toContain('今のブロックは 6')
-    for (const word of ['ブロックやバリアで防ぐ前', '全部この人に向かうもの', 'これから引くカード', 'ランダムな効果', 'かばう・護衛']) expect(tip.desc).toContain(word)
-    // 予告のランダムは、もう合計に入っているので、分けて出さない。防いだ後の減りは、分からないので出さない。
+  it('説明は、合計と回数だけ（だれに当たるかも、防いだ後の減りも分からないので、確定とは書かない）。札は、赤い合計だけ', () => {
+    const one = summed({ total: 24, hits: 6 })
+    expect(outlookTip(one, 6)).toEqual({ name: 'ダメージ予告', keepLines: true, desc: 'このターン合計24アタック（6回）の予告。' })
     expect(outlookMarks(one)).toEqual({ tone: 'ruby', extra: 0, note: null })
-    expect(outlookLabel(one)).toBe('受けるアタックの予告 合計24')
+    expect(outlookLabel(one)).toBe('ダメージ予告 合計24')
   })
 })
 
@@ -68,7 +63,7 @@ describe('サーバーの見立て（state.outlook）', () => {
   const battle = (mine: Partial<BattleOutlookAllyDto> = {}, foes: BattleOutlookEnemyDto[] = [foe('e1', { attackTotal: 18, attackBaseTotal: 18 }), foe('e2', { attackTotal: 9, attackBaseTotal: 9 })]): BattleStateDto => state({
     allies: [actor('hero', { definitionId: 'hero', blockDisplay: 8 }), actor('pet', { slotIndex: 1 })],
     enemies: [actor('e1', { intent: intent(18) }), actor('e2', { slotIndex: 1, intent: { ...intent(0), attackSingle: null, attackRandom: 9 } })],
-    outlook: { allies: [ally('pet', { incomingTotal: 6, hits: 1, hpLossAfterBlock: 6 }), ally('hero', { incomingTotal: 12, incomingRandomTotal: 9, hits: 2, hpLossAfterBlock: 4, justGuardShortfall: 4, ...mine })], enemies: foes },
+    outlook: { allies: [ally('pet', { incomingTotal: 6, hits: [6], hpLossAfterBlock: 6 }), ally('hero', { incomingTotal: 12, incomingRandomTotal: 9, hits: [8, 4], hpLossAfterBlock: 4, justGuardShortfall: 4, ...mine })], enemies: foes },
   })
 
   it('操作している主人公の値を、そのまま使う（敵の頭上の数を足し直さない。かばう・護衛の肩代わりは、もう入っている）', () => {
@@ -76,9 +71,9 @@ describe('サーバーの見立て（state.outlook）', () => {
   })
 
   it('受けるアタックが無ければ、何も出さない。見立てに自分がいなければ、敵の頭上の数で代わりにする', () => {
-    expect(outlookOf(battle({ incomingTotal: 0, incomingRandomTotal: 0, hits: 0, hpLossAfterBlock: 0 }))).toBeNull()
+    expect(outlookOf(battle({ incomingTotal: 0, incomingRandomTotal: 0, hits: [], hpLossAfterBlock: 0 }))).toBeNull()
     // ランダムの分だけでも、出す。
-    expect(outlookOf(battle({ incomingTotal: 0, hits: 0, hpLossAfterBlock: 0, justGuardShortfall: null }))).toEqual(solved({ random: 9 }))
+    expect(outlookOf(battle({ incomingTotal: 0, hits: [], hpLossAfterBlock: 0, justGuardShortfall: null }))).toEqual(solved({ random: 9 }))
     const lone = battle()
     expect(outlookOf({ ...lone, outlook: { allies: [], enemies: lone.outlook!.enemies } })).toMatchObject({ source: 'intents', total: 27 })
     expect(outlookOf({ ...lone, outlook: null })).toMatchObject({ source: 'intents', total: 27 })
@@ -86,7 +81,7 @@ describe('サーバーの見立て（state.outlook）', () => {
 
   it('何人かで戦う時は、動かしている人の値', () => {
     const base = crew({ a: {}, b: {} })
-    const party = { ...base, enemies: [actor('e1', { intent: intent(10) })], outlook: { allies: [ally('h-a', { incomingTotal: 10, hits: 1, hpLossAfterBlock: 10 }), ally('h-b', { incomingTotal: 3, hits: 1 })], enemies: [foe('e1', { attackTotal: 10, attackBaseTotal: 10 })] } }
+    const party = { ...base, enemies: [actor('e1', { intent: intent(10) })], outlook: { allies: [ally('h-a', { incomingTotal: 10, hits: [10], hpLossAfterBlock: 10 }), ally('h-b', { incomingTotal: 3, hits: [3] })], enemies: [foe('e1', { attackTotal: 10, attackBaseTotal: 10 })] } }
     expect(outlookOf(projectStateForParticipant(party, 'a'))).toMatchObject({ heroId: 'h-a', source: 'solved', total: 10, hpLoss: 10 })
     expect(outlookOf(projectStateForParticipant(party, 'b'))).toMatchObject({ heroId: 'h-b', source: 'solved', total: 3, hpLoss: 0 })
   })
@@ -104,23 +99,33 @@ describe('サーバーの見立て（state.outlook）', () => {
     expect(outlookMarks(solved({ total: 12, hits: 1, hpLoss: 0, guardShort: null }))).toEqual({ tone: 'crystal', extra: 0, note: null })
     // HP が減る時は、そちらを先に出す。
     expect(outlookMarks(solved({ total: 12, hits: 2, hpLoss: 5, guardShort: 0 })).note).toEqual({ kind: 'loss', value: 5 })
-    expect(outlookLabel(solved({ total: 12, random: 9, hits: 2, hpLoss: 4 }))).toBe('受けるアタックの予告 合計12、ランダム9、HPが4減る見込み')
-    expect(outlookLabel(solved({ total: 12, hits: 1, guardShort: 0 }))).toBe('受けるアタックの予告 合計12、ジャストガード可能')
+    expect(outlookLabel(solved({ total: 12, random: 9, hits: 2, hpLoss: 4 }))).toBe('ダメージ予告 合計12、ランダム9、HPが4減る見込み')
+    expect(outlookLabel(solved({ total: 12, hits: 1, guardShort: 0 }))).toBe('ダメージ予告 合計12、ジャストガード可能')
   })
 
-  it('説明: かばう・護衛を入れた後の値である事、分けたランダム、防いだ後の減り、ジャストガードまでの差、確定ではない事を書く', () => {
-    const tip = outlookTip(solved({ total: 12, random: 9, hits: 2, hpLoss: 4, guardShort: 4, uncertain: true }), 8)
-    expect(tip.name).toBe('受けるアタックの予告')
-    for (const word of ['合計は 12（2回）', 'かばう・護衛による肩代わりを入れた後', '防ぐ前', 'ランダムなアタックの分（+?9）', '合計に入れずに分けて',
-      '今のブロック（8）とバリアで防いだ後、HPは 4 減る見込み', 'あと4でジャストガード', '確定ではない', 'これから引くカード', 'ランダムな効果']) expect(tip.desc).toContain(word)
-    // 足した数ではないので、「全部この人に向かうもの」とは書かない。
-    expect(tip.desc).not.toContain('全部この人に向かう')
+  describe('説明（文面と改行は、オーナーの指定のまま）', () => {
+    const tip = (over: Partial<BattleOutlookAllyDto>, block: number) => outlookTip(outlookOf(battle(over))!, block)
 
-    const safe = outlookTip(solved({ total: 8, hits: 1, hpLoss: 0, guardShort: 0 }), 8).desc
-    expect(safe).toContain('HPは減らない見込み')
-    expect(safe).toContain('ジャストガード可能')
-    for (const word of ['ランダムなアタックの分', '確定ではない', 'でジャストガード（']) expect(safe).not.toContain(word)
-    expect(outlookTip(solved({ total: 8, hits: 1, hpLoss: 0 }), 20).desc).not.toContain('ジャストガード')
+    it('合計・回数・今のブロック・HP の減り・ジャストガードまでの不足を、4 行で言う。回数は、1 撃ずつの値の数', () => {
+      expect(tip({ incomingTotal: 17, hits: [11, 6], hpLossAfterBlock: 13, justGuardShortfall: 7 }, 4)).toEqual({
+        name: 'ダメージ予告', keepLines: true,
+        desc: 'このターン合計17アタック（2回）が確定。\n現在の4ブロック等を差引いて、アタック後のHPは合計13減少予定。\n次のジャストガードまで7ブロック必要。',
+      })
+      // 1 回だけの時も、「7（7回）」にならない。
+      expect(tip({ incomingTotal: 7, hits: [7], hpLossAfterBlock: 7, justGuardShortfall: 7 }, 0).desc).toContain('このターン合計7アタック（1回）が確定。')
+    })
+
+    it('もうジャストガードになる時は 0、HP が減らない時も 0 と出す（行は省かない）', () => {
+      expect(tip({ incomingTotal: 8, hits: [8], hpLossAfterBlock: 0, justGuardShortfall: 0 }, 8).desc)
+        .toBe('このターン合計8アタック（1回）が確定。\n現在の8ブロック等を差引いて、アタック後のHPは合計0減少予定。\n次のジャストガードまで0ブロック必要。')
+    })
+
+    it('ブロックを足しても届かない時（余っている・ランダムだけ）は、ジャストガードの行だけを省く', () => {
+      expect(tip({ incomingTotal: 8, hits: [8], hpLossAfterBlock: 0, justGuardShortfall: null }, 20).desc)
+        .toBe('このターン合計8アタック（1回）が確定。\n現在の20ブロック等を差引いて、アタック後のHPは合計0減少予定。')
+      expect(tip({ incomingTotal: 0, hits: [], hpLossAfterBlock: 0, justGuardShortfall: null }, 0).desc)
+        .toBe('このターン合計0アタック（0回）が確定。\n現在の0ブロック等を差引いて、アタック後のHPは合計0減少予定。')
+    })
   })
 
   it('敵: 予告が補正で増えている（▲）・減っている（▼）印。印の無い敵は入れない', () => {
@@ -207,7 +212,7 @@ describe('サーバーの見立て（state.outlook）', () => {
     expect(foeOutlooksOf(before).get('e1')).toMatchObject({ loss: 5, trend: 'up' })
     expect(outlookOf(before)?.source).toBe('solved')
     const midway = applyChange(before, { kind: 'clearIntent', actorId: 'e1' }, before)
-    expect(outlookOf(midway)).toEqual(summed({ total: 9, random: 9, hits: 1, foes: 1 }))
+    expect(outlookOf(midway)).toEqual(summed({ total: 9, hits: 1 }))
     expect(foeOutlooksOf(midway).size).toBe(0)
     // 見立てがアタックを数えた敵が倒れた後も、同じ。
     const fallen = { ...before, enemies: before.enemies.map(one => one.instanceId === 'e1' ? { ...one, currentHp: 0 } : one) }
@@ -221,9 +226,9 @@ describe('サーバーの見立て（state.outlook）', () => {
 
 describe('描き直しを減らす', () => {
   it('中身が同じなら、同じ物として扱う', () => {
-    const one = summed({ total: 7, single: 7, hits: 1, foes: 1 })
+    const one = summed({ total: 7, hits: 1 })
     expect(sameOutlook(one, { ...one })).toBe(true)
-    expect(sameOutlook(one, { ...one, total: 8, single: 8 })).toBe(false)
+    expect(sameOutlook(one, { ...one, total: 8 })).toBe(false)
     expect(sameOutlook(one, { ...one, source: 'solved', hpLoss: 0 })).toBe(false)
     expect(sameOutlook(null, undefined)).toBe(false)
     expect(sameOutlook(null, null)).toBe(true)

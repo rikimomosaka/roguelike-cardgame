@@ -35,7 +35,7 @@ const battle = (outlook?: BattleOutlookDto): BattleStateDto => state({
   enemies: [actor('e1', { intent: intent(18) }), actor('e2', { slotIndex: 1, intent: { ...intent(0), attackSingle: null, attackSingleHits: null, attackRandom: 9, attackRandomHits: 1 } })],
   outlook,
 })
-const mine = { instanceId: 'hero', incomingTotal: 12, incomingRandomTotal: 9, hits: 2, hpLossAfterBlock: 4, justGuardShortfall: 4, hasUncertain: true }
+const mine = { instanceId: 'hero', incomingTotal: 12, incomingRandomTotal: 9, hits: [8, 4], hpLossAfterBlock: 4, justGuardShortfall: 4, hasUncertain: true }
 const foes = [
   { instanceId: 'e1', killableByReserved: true, attackTotal: 18, attackBaseTotal: 12 },
   { instanceId: 'e2', killableByReserved: false, attackTotal: 9, attackBaseTotal: 13 },
@@ -73,7 +73,7 @@ afterEach(() => {
 describe('受けるアタックの見立て', () => {
   it('見立ての無いサーバーでは、敵の頭上の数の合計だけを出す（今までどおり）。敵に印は出ない', async () => {
     await open(battle())
-    expect(tag()!.getAttribute('aria-label')).toBe('受けるアタックの予告 合計27')
+    expect(tag()!.getAttribute('aria-label')).toBe('ダメージ予告 合計27')
     expect(digits(tag(), '.kv-incoming__sum .kv-digits')).toEqual(['27'])
     expect(tag()!.querySelector('.kv-incoming__note')).toBeNull()
     expect(document.querySelector('.kv-kill')).toBeNull()
@@ -82,15 +82,15 @@ describe('受けるアタックの見立て', () => {
 
   it('見立てがあれば、主人公の札に 合計・分けたランダム（+?N）・HP の減り（HP-N）を出す', async () => {
     await open(battle({ allies: [mine], enemies: foes }))
-    expect(tag()!.getAttribute('aria-label')).toBe('受けるアタックの予告 合計12、ランダム9、HPが4減る見込み')
+    expect(tag()!.getAttribute('aria-label')).toBe('ダメージ予告 合計12、ランダム9、HPが4減る見込み')
     expect(digits(tag(), '.kv-incoming__sum .kv-digits')).toEqual(['12', '+?9'])
     expect(tag()!.querySelector('.kv-incoming__note')!.textContent).toBe('HP')
     expect(digits(tag(), '.kv-incoming__note .kv-digits')).toEqual(['-4'])
   })
 
   it('今のブロックで防ぎきれる時は、HP の減りを出さない。ちょうど防げる時は「JG」', async () => {
-    await open(battle({ allies: [{ ...mine, incomingTotal: 8, incomingRandomTotal: 0, hits: 1, hpLossAfterBlock: 0, justGuardShortfall: 0, hasUncertain: false }], enemies: foes }))
-    expect(tag()!.getAttribute('aria-label')).toBe('受けるアタックの予告 合計8、ジャストガード可能')
+    await open(battle({ allies: [{ ...mine, incomingTotal: 8, incomingRandomTotal: 0, hits: [8], hpLossAfterBlock: 0, justGuardShortfall: 0, hasUncertain: false }], enemies: foes }))
+    expect(tag()!.getAttribute('aria-label')).toBe('ダメージ予告 合計8、ジャストガード可能')
     expect(digits(tag(), '.kv-incoming__sum .kv-digits')).toEqual(['8'])
     expect(tag()!.querySelector('.kv-incoming__note')!.getAttribute('data-kind')).toBe('just')
     expect(digits(tag(), '.kv-incoming__note .kv-digits')).toEqual(['JG'])
@@ -123,7 +123,7 @@ describe('受けるアタックの見立て', () => {
       expect(loss('e1')!.getAttribute('aria-label')).toBe('予約したアタックでHPが5減る見込み')
       expect(digits(loss('e2'), '.kv-digits')).toEqual(['-12'])
       expect(loss('hero')).toBeNull()
-      // 主人公の札（受けるアタックの予告）は、今までどおり。
+      // 主人公の札（ダメージ予告）は、今までどおり。
       expect(digits(tag(), '.kv-incoming__note .kv-digits')).toEqual(['-4'])
     })
 
@@ -157,7 +157,7 @@ describe('受けるアタックの見立て', () => {
   })
 
   it('受けるアタックが無い時（見立てが 0）は、札を出さない', async () => {
-    await open(battle({ allies: [{ ...mine, incomingTotal: 0, incomingRandomTotal: 0, hits: 0, hpLossAfterBlock: 0, justGuardShortfall: null }], enemies: foes }))
+    await open(battle({ allies: [{ ...mine, incomingTotal: 0, incomingRandomTotal: 0, hits: [], hpLossAfterBlock: 0, justGuardShortfall: null }], enemies: foes }))
     expect(tag()).toBeNull()
   })
 })

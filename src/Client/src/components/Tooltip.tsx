@@ -58,6 +58,8 @@ export type TooltipContent = {
   costBreakdown?: TooltipCostBreakdown
   /** 中身の大きさが、出した後で変わる説明（中の文が後から組まれる物）。変わるたびに、画面からはみ出さないよう置き直す。 */
   resettle?: boolean
+  /** 本文を、書いた行のまま見せる（折り返さず、枠を中身の幅まで広げる）。長い文には使わない。 */
+  keepLines?: boolean
 }
 
 export type TooltipCostChange = {
@@ -216,7 +218,7 @@ export function TooltipPanel({ content, pos, id }: { content: TooltipContent; po
       <div
         id={id}
         ref={tipRef}
-        className={`tip is-on${content.card ? ' tip--card' : ''}${pos ? '' : ' tip--inline'}`}
+        className={`tip is-on${content.card ? ' tip--card' : ''}${content.keepLines ? ' tip--lines' : ''}${pos ? '' : ' tip--inline'}`}
         role={pos ? 'tooltip' : 'status'}
         data-side={pos ? preferredCostPanelSide(pos, hasSide, TIP_W, COST_PANEL_W, stageScale()) ?? undefined : undefined}
       >

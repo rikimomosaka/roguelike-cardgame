@@ -35,6 +35,10 @@
   transform: translateY(0) scale(var(--tip-scale));
 }
 
+/* 本文を、書いた行のまま見せる説明（折り返さない。枠は、画面に入る所まで広がる）。 */
+.tip.tip--lines { width: max-content; max-width: calc((100vw - 16px) / var(--tip-scale)); }
+.tip--lines .tip__desc { white-space: nowrap; }
+
 .tip.tip--inline { position: relative; left: auto; top: auto; transform: none; }
 .tip--inline .tip__side { top: auto; bottom: 0; }
 .tip--inline .tip__name strong { display: block; color: var(--kv-leaf, #a7ffde); font-size: 0.9em; font-weight: normal; }

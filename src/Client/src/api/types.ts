@@ -812,11 +812,11 @@ export type BattleOutlookAllyDto = {
   incomingTotal: number
   /** だれに当たるかが決まっていない、ランダムなアタックの分（incomingTotal には含まない）。 */
   incomingRandomTotal: number
-  /** アタックの回数。 */
-  hits: number
+  /** この味方に当たる 1 撃ずつの値（当たる順。回数は、この数）。 */
+  hits: readonly number[]
   /** 今のブロック・バリアで防いだ後の、HP の減りの見込み。 */
   hpLossAfterBlock: number
-  /** ジャストガードまでに足りないブロックの量（0 = 今のブロックでジャストガードになる）。出せない時は null。 */
+  /** 次のジャストガードまでに足りないブロックの量（先の一撃で減る分も数える。0 = 今のブロックでジャストガードになる）。足しても届かない時は null。 */
   justGuardShortfall?: number | null
   /** 見立てに入っていない物がある（敵がこれから引くカード・ランダムな効果など）。値は確定ではない。 */
   hasUncertain: boolean
