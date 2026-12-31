@@ -1,6 +1,6 @@
 // src/Client/src/v2/battle/FieldWeather.tsx
-// 戦いの場（雷雨・サーチライト）の見せ方: 基本の背景に重ねる光と雨（人の後ろ）と、場の札（名前と説明）。どの場かは battleField.ts が決める。
-// 酔う動きは作らない: 雨は細い線が落ちるだけ、サーチライトは照らす人が替わる時に切り替わるだけ（左右に振らない）。
+// 戦いの場（雷雨・サーチライト）の見せ方: 基本の背景に重ねる暗さと雨（人の後ろ）と、場の札（名前と説明）。どの場かは battleField.ts が決める。
+// 標的の付いた人を照らす光は、場とは別に出す（Searchlights.tsx）。酔う動きは作らない: 雨は細い線が落ちるだけ。
 // 動きの量が「標準」でない時は、雨は止まった絵、稲光は無し。遠い稲光のまぶしさは、閃光の設定に従う。
 import { useEffect, useMemo, useRef, type CSSProperties, type RefObject } from 'react'
 import { CardDesc } from '../../components/CardDesc'
@@ -8,9 +8,9 @@ import { useTooltipTarget } from '../../components/Tooltip'
 import { usePresentationSettings } from '../../presentation'
 import type { PixelFx } from '../fx/pixelFx'
 import { LIGHTS, world } from '../world/world'
-import { fieldIcon, type FieldView, type Spotlight } from './battleField'
+import { fieldIcon, type FieldView } from './battleField'
+import type { FieldCall } from './director'
 import type { Size } from './layout'
-import type { Place } from './places'
 
 // ---------------------------------------------------------------- 雨
 
@@ -82,19 +82,17 @@ function useFarLightning(on: boolean, stage: Size, sky: RefObject<PixelFx | null
   }, [on, sky, stage])
 }
 
-// ---------------------------------------------------------------- 重ねる光
+// ---------------------------------------------------------------- 景色に重ねる物
 
 type WeatherProps = {
   field: FieldView
-  light: Spotlight | null
-  places: ReadonlyMap<string, Place>
   stage: Size
   /** 遠くの稲光を打つ canvas（人の後ろ）。 */
   sky: RefObject<PixelFx | null>
 }
 
 /** 人の後ろに重ねる。操作の邪魔にならないように、どれも押せない。 */
-export function FieldWeather({ field, light, places, stage, sky }: WeatherProps) {
+export function FieldWeather({ field, stage, sky }: WeatherProps) {
   const { effectiveMotionLevel: motion } = usePresentationSettings()
   const storm = field.known === 'thunderstorm'
   useFarLightning(storm && motion === 'full', stage, sky)
@@ -103,31 +101,29 @@ export function FieldWeather({ field, light, places, stage, sky }: WeatherProps)
     <div className="kv-weather" data-field={field.known} aria-hidden="true">
       <span className="kv-weather__shade" />
       {storm && <Rain stage={stage} moving={motion === 'full'} />}
-      {light?.lit.map(id => {
-        const place = places.get(id)
-        if (!place) return null
-        const width = Math.max(110, Math.round(place.bodyWidth * 1.15))
-        return <span key={`lit:${id}`} className="kv-beam" style={{ left: place.x, width, height: place.ground + 12 }}><i /></span>
-      })}
-      {light?.next.map(id => {
-        const place = places.get(id)
-        return place && <span key={`next:${id}`} className="kv-beamnext" style={{ left: place.x, top: place.ground, width: Math.max(120, Math.round(place.bodyWidth * 1.2)) }} />
-      })}
     </div>
   )
 }
 
 // ---------------------------------------------------------------- 場の札
 
-/** 場の札: 名前と説明。カーソルを合わせる・長く押すと、詳しい説明（落雷の順番・放電で軽くなる事など）も出る。next = 次に標的が付く相手の 1 行。 */
-export function FieldCard({ field, next }: { field: FieldView; next: string | null }) {
+/** 戦闘の始まりに真ん中へ出す時の、札の真ん中の高さ（舞台の高さの割合。手札に掛からない所）と、大きさの倍率（小さい画面は、読めるように、もう少し大きく）。 */
+const CALL_AT = 0.42
+const CALL_SIZE = { wide: 2, compact: 2.2 } as const
+
+/**
+ * 場の札: 名前と説明。カーソルを合わせる・長く押すと、詳しい説明（落雷の順番・放電で軽くなる事など）も出る。
+ * 戦闘の始まりは、同じ札が真ん中に大きく出てから、左上へ動く（call。段を進めるのは director.ts の callField）。2 枚に見える瞬間は作らない。
+ */
+export function FieldCard({ field, call, stage }: { field: FieldView; call: FieldCall | null; stage: Size }) {
   const tip = useTooltipTarget(useMemo(() => ({ name: field.name, statusLine: '(場)', desc: [field.desc, field.detail].filter(Boolean).join('\n') }), [field]))
   const icon = fieldIcon(field.known)
+  if (call === 'wait') return null
+  const spot = call ? { '--kv-call-x': `${Math.round(stage.width / 2)}px`, '--kv-call-y': `${Math.round(stage.height * CALL_AT)}px`, '--kv-call-size': stage.compact ? CALL_SIZE.compact : CALL_SIZE.wide } as CSSProperties : undefined
   return (
-    <aside className="kv-field kv-thin" data-field={field.known ?? 'other'} {...tip} tabIndex={0} aria-label={`場: ${field.name}`}>
+    <aside className="kv-field kv-thin" data-field={field.known ?? 'other'} data-call={call ?? undefined} style={spot} {...tip} tabIndex={0} aria-label={`場: ${field.name}`}>
       <h3 className="kv-field__name">{icon && <img src={icon} alt="" draggable={false} width={16} height={16} style={{ '--kv-n': 1 } as CSSProperties} />}{field.name}</h3>
       {field.desc && <p className="kv-field__desc"><CardDesc text={field.desc} compress={false} /></p>}
-      {next && <p className="kv-field__next">{next}</p>}
     </aside>
   )
 }
