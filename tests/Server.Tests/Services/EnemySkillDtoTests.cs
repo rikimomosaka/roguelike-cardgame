@@ -48,7 +48,7 @@ public class EnemySkillDtoTests
     }
 
     [Fact]
-    public void City_contract_separates_charge_and_exposes_field_and_summon_variants()
+    public void City_contract_separates_charge_and_exposes_field_and_shared_skills()
     {
         var dto = BattleStateDtoMapper.ToDto(Start(Data, "enc_city_boss_3"), Data);
         Assert.Equal("thunderstorm", dto.FieldId);
@@ -59,15 +59,33 @@ public class EnemySkillDtoTests
         Assert.True(enemy.InscribedThisTurn >= 3);
         Assert.DoesNotContain("charge", enemy.Statuses.Keys);
         Assert.True(enemy.UltimateSkill!.Effects[0].DrainAll);
+        Assert.Equal("全能放電", enemy.UltimateSkill.Name);
+        Assert.Equal("放電X(Xは自身の帯電):敵全体に(X×自身のA)ダメージ。\n自身に[S:strength][N:2]を付与。", enemy.UltimateSkill.Description);
+        Assert.Equal("ターン開始時、全体に帯電+1。ターン終了時、全体にXダメージ(Xはそれぞれの帯電の数)。", dto.FieldDescription);
         Assert.Equal(Enumerable.Range(0, dto.ChargeEvents!.Count), dto.ChargeEvents.Select(e => e.Sequence));
         var light = BattleStateDtoMapper.ToDto(Start(Data, "enc_city_boss_1"), Data);
+        Assert.Equal("奇数ターンの開始時、HPが最も多い敵全てに標的+1。偶数ターンの開始時、HPが最も多い味方全てに標的+1。", light.FieldDescription);
         Assert.Equal("ally", light.NextLightSide);
         Assert.Equal(light.Allies[0].InstanceId, Assert.Single(light.NextLightTargets!));
         Assert.Equal(2, light.Enemies[0].UltimateSkill!.Effects[0].Repeat);
         var result = Assert.IsType<OkObjectResult>(new CatalogController(Data).GetSummonCards());
         var sources = JsonSerializer.SerializeToElement(result.Value, JsonSerializerOptions.Web).GetProperty("sources");
-        Assert.Equal(Data.Enemies["kyoshoku_c13"].AllyDifference,
-            sources.GetProperty("kyoshoku_c13").GetProperty("allyDifference").GetString());
+        Assert.All(sources.EnumerateObject(), s => Assert.False(s.Value.TryGetProperty("allyDifference", out _)));
+        Assert.False(CatalogEnemy(Data, "kyoshoku_c13").TryGetProperty("allyDifference", out _));
+    }
+
+    [Fact]
+    public void Conductor_has_the_same_departure_on_both_sides()
+    {
+        var state = Start(Data, "enc_city_late_3");
+        var enemy = state.Enemies.Single(a => a.DefinitionId == "kyoshoku_c11");
+        var copy = enemy with { Side = ActorSide.Ally, InstanceId = "ally-c11", SlotIndex = 1, PlannedEffects = [] };
+        var dto = BattleStateDtoMapper.ToDto(state with { Allies = state.Allies.Add(copy) }, Data);
+        var original = dto.Enemies.Single(a => a.InstanceId == enemy.InstanceId).TacticalSkill!;
+        var summoned = dto.Allies.Single(a => a.InstanceId == copy.InstanceId).TacticalSkill!;
+        Assert.Equal("発車", summoned.Name);
+        Assert.Equal(original.Description, summoned.Description);
+        Assert.Equal(1, summoned.Effects.Last().Amount);
     }
 
     [Fact]
@@ -112,7 +130,7 @@ public class EnemySkillDtoTests
         Assert.Equal(10, entry.GetProperty("firstTurn").GetInt32());
         Assert.Contains("999", entry.GetProperty("description").GetString());
         Assert.Contains("[N:9]", entry.GetProperty("description").GetString());
-        Assert.Equal("10ターンに1度だけ使用可能。初回は10ターン目。", entry.GetProperty("triggerText").GetString());
+        Assert.Equal("10ターンに1度だけ使用可能。", entry.GetProperty("triggerText").GetString());
         for (int turn = 1; turn <= 10; turn++)
         {
             var enemy = Assert.Single(BattleStateDtoMapper.ToDto(state, Data).Enemies);

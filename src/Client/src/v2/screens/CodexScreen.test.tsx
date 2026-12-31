@@ -223,7 +223,7 @@ describe('棚のある頁', () => {
       expect(slotCards('登場時行動')).toEqual(['jab', 'cut'])
       expect(slot('登場時行動')).not.toHaveTextContent('なし')
       // 説明の [N:8] は、カードの文と同じく、数だけを出す。
-      expect(words('戦技')).toEqual({ name: '護りの輪', when: null, text: '4ターンに1度だけ使用可能。初回は4ターン目。\n自身に8ブロック。' })
+      expect(words('戦技')).toEqual({ name: '護りの輪', when: null, text: '4ターンに1度だけ使用可能。\n自身に8ブロック。' })
       expect(words('奥義')).toEqual({ name: '三重の誓約', when: 'ゲージ8で使用', text: '敵全体に5アタック。' })
       expect(acts().querySelectorAll('.kv-foe__slots [data-empty]')).toHaveLength(0)
       // 行動デッキは、今までどおり、枠の下。
@@ -234,7 +234,7 @@ describe('棚のある頁', () => {
       await open('エネミー')
       foePick('鬼')
       expect(slot('登場時行動')).toHaveTextContent(/^登場時行動なし$/)
-      expect(words('戦技')).toEqual({ name: '金棒の構え', when: null, text: '3ターンに1度だけ使用可能。初回は3ターン目。\n自身に6ブロック。' })
+      expect(words('戦技')).toEqual({ name: '金棒の構え', when: null, text: '3ターンに1度だけ使用可能。\n自身に6ブロック。' })
       expect(words('奥義')).toEqual(NONE)
       foePick('獅子')
       expect(words('奥義').name).toBe('三重の誓約')

@@ -112,14 +112,9 @@ public static class EnemyJsonLoader
                     UltimateSkill: ParseSkill(root, "ultimateSkill", id, hasDeck))
                 {
                     UsesCharge = root.TryGetProperty("usesCharge", out var charge) && charge.GetBoolean(),
-                StrengthOnOtherDeath = ParseOptionalIntInRange(root, "strengthOnOtherDeath", 0, 0, 99, id),
-                HealHeroesOnDeath = ParseOptionalIntInRange(root, "healHeroesOnDeath", 0, 0, 99, id),
-                AllyDifference = ParseOptionalDescription(root, id, "allyDifference"),
-                AllyDeck = root.TryGetProperty("allyDeck", out var allyDeck)
-                    ? UnitJsonLoader.ParseDeck(allyDeck, id) : null,
-                AllyTacticalSkill = ParseSkill(root, "allyTacticalSkill", id, hasDeck),
-                AllyUltimateSkill = ParseSkill(root, "allyUltimateSkill", id, hasDeck),
-                SummonDropPercent = root.TryGetProperty("summonDropPercent", out var dropEl)
+                    StrengthOnOtherDeath = ParseOptionalIntInRange(root, "strengthOnOtherDeath", 0, 0, 99, id),
+                    HealHeroesOnDeath = ParseOptionalIntInRange(root, "healHeroesOnDeath", 0, 0, 99, id),
+                    SummonDropPercent = root.TryGetProperty("summonDropPercent", out var dropEl)
                         && dropEl.ValueKind == JsonValueKind.Number
                             ? Math.Clamp(dropEl.GetDouble(), 0, 100)
                             : null,

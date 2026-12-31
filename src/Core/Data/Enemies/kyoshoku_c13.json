@@ -29,22 +29,5 @@
       "cardId": "enemy_common_defend",
       "count": 2
     }
-  ],
-  "allyDeck": {
-    "deck": [
-      {
-        "cardId": "enemy_kyoshoku_c13_trade",
-        "count": 1
-      },
-      {
-        "cardId": "enemy_common_attack",
-        "count": 7
-      },
-      {
-        "cardId": "enemy_common_defend",
-        "count": 2
-      }
-    ]
-  },
-  "allyDifference": "買い取り2枚→1枚、通常攻撃6枚→7枚"
+  ]
 }

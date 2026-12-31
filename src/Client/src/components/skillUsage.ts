@@ -4,6 +4,8 @@
 // キャラ選択・戦闘・記録・図鑑の画面は、使用制限の行をここだけで足す（画面ごとに書かない）。文の並びは、使用制限 → 条件 → キーワード → 効果。
 // 自動で発動する特性の「このターン初めて、」はサーバーが効果のデータから書く（ここでは足さない）。
 
+import { withWait } from './cardLines'
+
 type SkillUsage = {
   usesPerTurn?: number
   oncePerTurn?: boolean
@@ -21,9 +23,8 @@ export const skillUsageLine = (limit: number, used = 0): string => `ターン中
 
 /** 「3ターンに1度」（行動確認の一覧に出す、短い形）。 */
 export const periodRule = (every: number): string => `${every}ターンに1度`
-/** 図鑑・キャラ選択の行。初めて使えるターンは、2 ターン目からの時だけ書く。 */
-export const periodLine = (every: number, first: number | null | undefined): string =>
-  `${every}ターンに1度だけ使用可能。${first && first > 1 ? `初回は${first}ターン目。` : ''}`
+/** 図鑑・キャラ選択の行。 */
+export const periodLine = (every: number): string => `${periodRule(every)}だけ使用可能。`
 /** 戦闘中の行。left = 使えるまで、あと何ターンか（0 = 使える）。 */
 export const periodNow = (every: number, left: number): string => `${every}ターンに1度だけ使用可能(${left > 0 ? `あと${left}ターン` : '0/1'})。`
 
@@ -31,9 +32,7 @@ export const periodNow = (every: number, left: number): string => `${every}タ�
 export function skillText(skill: SkillUsage & { description: string }, used = 0, left?: number): string {
   const limit = skillLimit(skill)
   // 使用制限（nターンに1度）と条件の行は、カタログの文の先頭に入っている。戦闘中は待ちの数だけ書き直す。
-  const body = left === undefined ? skill.description
-    : skill.description.replace(/(\d+ターンに1度だけ使用可能)(?:\(\d+\/\d+\))?。(?:初回は\d+ターン目。)?/,
-      `$1(${left > 0 ? `あと${left}ターン` : '0/1'})。`)
+  const body = withWait(skill.description, left)
   return [
     limit > 0 ? skillUsageLine(limit, used) : '',
     body,

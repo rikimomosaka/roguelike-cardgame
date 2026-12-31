@@ -65,7 +65,7 @@ describe('周期型（nターンに1度）', () => {
 
   it('詳しい文は、カードと同じ「3ターンに1度だけ使用可能(あとNターン)。」で始まる。古い「ごとに使用」は出さない', () => {
     const [skill] = foeSkillsOf(actor('e1', { ultimateSkill: cycle() }), 4)
-    expect(skill).toMatchObject({ id: 'ultimate', kind: '奥義', description: '敵全体に12アタック。', triggerText: '3ターンに1度だけ使用可能。初回は3ターン目。' })
+    expect(skill).toMatchObject({ id: 'ultimate', kind: '奥義', description: '敵全体に12アタック。', triggerText: '3ターンに1度だけ使用可能。' })
     expect(foeSkillText(skill)).toBe('3ターンに1度だけ使用可能(あと2ターン)。\n敵全体に12アタック。\n次に使用できるのは、ターン6。')
     expect(foeSkillRule(skill)).toBe('3ターンに1度')
   })
@@ -79,17 +79,17 @@ describe('周期型（nターンに1度）', () => {
   it('次のターンが届いていなければ、名前だけ（文には、使用制限を書く）', () => {
     const [skill] = foeSkillsOf(actor('e1', { ultimateSkill: cycle({ nextTurn: null, turnsRemaining: null }) }), 4)
     expect([skill.meter, foeSkillState(skill)]).toEqual([null, null])
-    expect(foeSkillText(skill)).toBe('3ターンに1度だけ使用可能。初回は3ターン目。\n敵全体に12アタック。')
+    expect(foeSkillText(skill)).toBe('3ターンに1度だけ使用可能。\n敵全体に12アタック。')
   })
 })
 
 describe('図鑑の文', () => {
   const page = (skill: EnemySkillDto) => foeSkillPage(foeSkillsOf(actor('e1', { tacticalSkill: skill }), 0)[0])
 
-  it('周期型は、文の先頭に使用制限。初回が 1 ターン目なら、後ろの文は出さない。初回が書いていなければ、周期と同じ', () => {
-    expect(page(cycle())).toEqual({ cost: undefined, text: '3ターンに1度だけ使用可能。初回は3ターン目。\n敵全体に12アタック。' })
+  it('周期型は初回の指定によらず周期だけを書く', () => {
+    expect(page(cycle())).toEqual({ cost: undefined, text: '3ターンに1度だけ使用可能。\n敵全体に12アタック。' })
     expect(page(cycle({ periodTurns: 4, firstTurn: 1 })).text).toBe('4ターンに1度だけ使用可能。\n敵全体に12アタック。')
-    expect(page(cycle({ firstTurn: null })).text).toContain('初回は3ターン目。')
+    expect(page(cycle({ firstTurn: null })).text).toBe(page(cycle()).text)
   })
 
   it('ゲージ型は、見出しの横に「ゲージ5で使用」のまま', () => {

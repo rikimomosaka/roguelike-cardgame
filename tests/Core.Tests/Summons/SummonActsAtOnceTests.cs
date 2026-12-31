@@ -16,7 +16,7 @@ namespace RoguelikeCardGame.Core.Tests.Summons;
 
 /// <summary>
 /// 呼んだユニットは、呼んだターンから行動する（2026-12-24〜）。
-/// 敵のデータの初期エナジーは「最初の回復の前」の値で、34 体とも 0。敵はターン開始時の回復を受けてから動くが、
+/// 敵のデータの初期エナジーは「最初の回復の前」の値で、全員 0。敵はターン開始時の回復を受けてから動くが、
 /// 呼んだ時はその回復が無いので、同じ値をそのまま写すと 1 コストの行動が 1 つも使えなかった。
 /// </summary>
 public class SummonActsAtOnceTests
@@ -56,6 +56,15 @@ public class SummonActsAtOnceTests
         state.Participants.Single(participant => participant.ActorInstanceId == actor.InstanceId);
 
     [Fact]
+    public void Bandit_inserts_avarice_into_enemy_draw_piles_on_arrival()
+    {
+        var (before, after) = Summon("summon.bandit.r1.c1.hf");
+        Assert.NotEmpty(after.EnemyParticipants);
+        Assert.All(after.EnemyParticipants, p => Assert.Equal("curse_avarice", p.DrawPile[0].CardDefinitionId));
+        Assert.Equal(before.DrawPile, after.DrawPile);
+    }
+
+    [Fact]
     public void Dynamo_inscribes_its_own_pile_on_arrival()
     {
         var (before, after) = Summon("summon.kyoshoku_c22.r1.c1.hf");
@@ -67,13 +76,28 @@ public class SummonActsAtOnceTests
 
     [Theory]
     [MemberData(nameof(EnemyIds))]
-    public void A_summoned_enemy_arrives_with_the_energy_of_one_turn(string enemyId)
+    public void Summoned_enemy_keeps_stats_deck_opening_skills_and_first_turn_energy(string enemyId)
     {
         var enemy = Catalog.Enemies[enemyId];
 
         Assert.True(Catalog.TryGetUnit(enemyId, out var unit));
 
-        Assert.Equal(new[] { enemy.TacticalSkill, enemy.UltimateSkill }.Count(s => s != null), unit.EffectiveSkills.Count);
+        Assert.Equal((enemy.Hp, enemy.Attack, enemy.Defense, enemy.HandLimit, enemy.DrawPerTurn, enemy.EnergyPerTurn, enemy.AiProfileId),
+            (unit.Hp, unit.Attack, unit.Defense, unit.HandLimit, unit.DrawPerTurn, unit.EnergyPerTurn, unit.AiProfileId));
+        Assert.Equal(enemy.EffectiveDeck, unit.EffectiveDeck);
+        Assert.Equal(enemy.EffectiveOpeningActions, unit.EffectiveOpeningActions);
+        var skills = new[] { ("tactical", enemy.TacticalSkill), ("ultimate", enemy.UltimateSkill) };
+        Assert.Equal(skills.Count(s => s.Item2 != null), unit.EffectiveSkills.Count);
+        foreach (var (id, skill) in skills)
+        {
+            if (skill == null) continue;
+            var actual = Assert.Single(unit.EffectiveSkills, s => s.Id == id);
+            Assert.Equal(skill.Name, actual.Name);
+            Assert.Equal(skill.Effects, actual.Effects);
+            Assert.Equal(skill.Limit, actual.UseLimit);
+            Assert.Equal(skill.UseCondition, actual.UseCondition);
+            Assert.Equal(skill.GaugeCost ?? 0, actual.Cost.ComboGauge);
+        }
         Assert.Equal(Math.Max(enemy.InitialEnergy, enemy.EnergyPerTurn), unit.InitialEnergy);
         Assert.True(unit.InitialEnergy > 0);
     }

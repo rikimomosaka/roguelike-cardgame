@@ -13,13 +13,13 @@ const GROUPS: readonly { id: TermGroupId; label: string; note: string }[] = [
   { id: 'field', label: '場', note: '戦闘の間、その場所でずっと続く決まり。' },
 ]
 
-/** 用語の全部（表に書いてある順）。位相の ID は、説明のポップと同じ「phase:calm」の形。場は「field:<ID>」で、札に出す文の後ろに、詳しい説明を続ける。 */
+/** 用語の全部（表に書いてある順）。位相の ID は、説明のポップと同じ「phase:calm」の形。場は「field:<ID>」で、札に出す文を使う。 */
 export function glossary(): TermGroup[] {
   const terms: Record<TermGroupId, CardDescTerm[]> = {
     keyword: Object.entries(KEYWORD_DEFS).map(([id, { name, desc }]) => ({ kind: 'keyword', id, name, desc })),
     phase: Object.entries(PHASE_DEFS).map(([id, { name, desc }]) => ({ kind: 'keyword', id: `phase:${id}`, name, desc })),
     status: Object.entries(STATUS_DEFS).map(([id, { name, desc }]) => ({ kind: 'status', id, name, desc })),
-    field: Object.entries(FIELD_DEFS).map(([id, { name, desc, detail }]) => ({ kind: 'keyword', id: `field:${id}`, name, desc: `${desc}\n${detail}` })),
+    field: Object.entries(FIELD_DEFS).map(([id, { name, desc }]) => ({ kind: 'keyword', id: `field:${id}`, name, desc })),
   }
   return GROUPS.map(group => ({ ...group, terms: terms[group.id] }))
 }

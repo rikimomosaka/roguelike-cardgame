@@ -1,7 +1,7 @@
 // 帯電の札と、落雷の見込み（純粋関数）。帯電が状態に混ざらないことも、ここで確かめる。
 import { describe, expect, it } from 'vitest'
 import type { BattleOutlookDto, BattleStateDto, CombatActorDto } from '../../api/types'
-import { STATUS_DEFS } from '../../components/CardDesc'
+import { cardDescPlainText, extractCardDescRefs, FIELD_DEFS, STATUS_DEFS } from '../../components/CardDesc'
 import { toBuffs } from '../../screens/battleScreen/dtoAdapter'
 import { chargeLabel, chargeTags, chargeTip, sameCharge, strikeSpan, strikeWarning } from './charge'
 import { chargeSpot } from './places'
@@ -94,13 +94,21 @@ describe('棒の縞・説明・警告', () => {
     expect(strikeSpan({ ...tag, loss: 0 }, 40, 40)).toBeNull()
   })
 
-  it('説明は、帯電そのもの（無害な数）と、落雷（雷雨の決まり）を分ける', () => {
-    expect(chargeTip({ ...tag, storm: false, loss: 0 }).desc).toContain('害の無い数')
-    expect(chargeTip({ ...tag, storm: false, loss: 0 }).desc).not.toContain('落雷')
-    expect(chargeTip(tag).desc).toContain('放電すると落雷が軽くなる')
-    // 落雷の数の予告は書かない（決まりだけ。2026-12-31〜）。
-    expect(chargeTip(tag).desc).toContain('帯電の数だけ落雷ダメージを受ける')
-    expect(chargeTip(tag).desc).not.toMatch(/\[N:5\]の落雷|落雷5/)
+  it.each([0, 1, 5, 99])('帯電%dを札・場・カードの用語で同じ文にする', value => {
+    const desc = chargeTip({ ...tag, value }).desc
+    expect(cardDescPlainText(desc)).toBe(`現在の帯電は${value}。蓄電で増加し、放電で減少する。`)
+    for (const text of [FIELD_DEFS.thunderstorm.desc, '[K:storeCharge]', '放電3：敵全体にアタック。', '放電X(Xは自身の帯電):敵全体に(X×自身のA)ダメージ。']) {
+      const refs = extractCardDescRefs(text, {}, {}, value)
+      expect(refs.find(ref => ref.id === 'electricity')).toMatchObject({ desc })
+    }
+  })
+
+  it('標的のダメージ増加率には個数の50倍を出す', () => {
+    const [mark] = toBuffs(hero({ statuses: { marked: 3 } }))
+    expect(cardDescPlainText(mark.desc)).toBe('アタックによって受けるダメージが150%増加する(Xは標的×50)。アタックを受けたターン終了時、標的が全て消滅する。')
+  })
+
+  it('読み上げには落雷の見込みを残す', () => {
     expect(chargeLabel(tag)).toBe('帯電 5、落雷でHPが5減る見込み')
   })
 

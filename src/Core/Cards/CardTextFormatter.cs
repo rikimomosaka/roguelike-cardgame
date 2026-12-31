@@ -324,7 +324,7 @@ public static class CardTextFormatter
         var conditionPrefix = e.Condition is { } condition ? EffectConditions.Describe(condition) : "";
         var prefix = triggerPrefix + chancePrefix + momentumPrefix + conditionPrefix;
         if (e.Discharge > 0) prefix += $"放電{e.Discharge}：";
-        if (e.DrainAll) return prefix + "自身の帯電を全て失い、敵全体に攻撃力×失った数（最大5）アタック。";
+        if (e.DrainAll) return prefix + "放電X(Xは自身の帯電):敵全体に(X×自身のA)ダメージ。";
         count *= e.Repeat;
         if (count <= 1 || combineVirulentPoison)
             return prefix + head + "。";

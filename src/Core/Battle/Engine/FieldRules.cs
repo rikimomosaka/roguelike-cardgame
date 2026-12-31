@@ -14,8 +14,8 @@ public static class FieldRules
     public const string City = "kyoshoku";
     public static string? Description(string? id) => id switch
     {
-        Rain => "ターン開始時、全キャラに帯電+1。ターン終了時、全キャラは自身の帯電の数だけ落雷ダメージを受ける。",
-        Light => "ターン開始時、奇数ターンは敵、偶数ターンは味方の現在HPが最も多い全員に標的+1。",
+        Rain => "ターン開始時、全体に帯電+1。ターン終了時、全体にXダメージ(Xはそれぞれの帯電の数)。",
+        Light => "奇数ターンの開始時、HPが最も多い敵全てに標的+1。偶数ターンの開始時、HPが最も多い味方全てに標的+1。",
         _ => null,
     };
 

@@ -433,6 +433,7 @@ function formatStatusDescription(id: string, amount: number, fallback: string): 
     return `アタックで与えるダメージが[N:${-amount}]減少する。`
   if (id === 'dexterity' && amount < 0)
     return `得るブロックが[N:${-amount}]減少する。`
+  if (id === 'marked') return STATUS_DEFS.marked.desc.replace('X%', `[N:${amount * 50}]%`)
   // 攪乱: キャラに付いている時は、一般説明の「X％…(Xは…)」を実際の失敗率（数×10%、最大50%）にする。
   if (id === 'disruption' && amount > 0)
     return (STATUS_DEFS.disruption?.desc ?? fallback)
@@ -515,9 +516,9 @@ function statusMeta(id: string, amount: number): {
       return { kind: 'buff', icon: statusIcon('fortify'), name: '堅牢',
                desc: `ブロックを最大${amount}まで次のターンに持ち越す。` }
     case 'buffLock':
-      return { kind: 'debuff', icon: statusIcon('buffLock'), name: '強化封じ', desc: '新たに受けるバフをすべて無効化する。自陣のターン終了時に1減る。' }
+      return { kind: 'debuff', icon: statusIcon('buffLock'), name: '強化封じ', desc: STATUS_DEFS.buffLock.desc }
     case 'debuffWard':
-      return { kind: 'buff', icon: statusIcon('debuffWard'), name: '弱体無効', desc: '新たに受けるデバフを耐性より先にすべて無効化する。自陣のターン終了時に1減る。' }
+      return { kind: 'buff', icon: statusIcon('debuffWard'), name: '弱体無効', desc: STATUS_DEFS.debuffWard.desc }
     case 'resistance':
       return { kind: 'buff', icon: statusIcon('resistance'), name: '耐性',
                desc: `デバフを無効化し、${amount}が1減少する。` }

@@ -51,28 +51,5 @@
         "side": "enemy"
       }
     ]
-  },
-  "allyTacticalSkill": {
-    "name": "発車",
-    "periodTurns": 4,
-    "firstTurn": 4,
-    "effects": [
-      {
-        "action": "attack",
-        "scope": "all",
-        "side": "enemy",
-        "amount": 0,
-        "amountSource": "selfAttack",
-        "amountScalePercent": 250
-      },
-      {
-        "action": "debuff",
-        "scope": "all",
-        "name": "stagnation",
-        "amount": 2,
-        "side": "enemy"
-      }
-    ]
-  },
-  "allyDifference": "発車の停滞1→2"
+  }
 }

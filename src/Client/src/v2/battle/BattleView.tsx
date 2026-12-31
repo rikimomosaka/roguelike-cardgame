@@ -770,7 +770,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
           })}
         </div>
 
-        {field && <FieldCard field={field} call={snap.fieldCall} stage={stage} />}
+        {field && <FieldCard field={field} call={snap.fieldCall} stage={stage} charge={(taking ? watchedActor : hero)?.charge ?? null} />}
         {/* ここから下の手元の道具は、行動確認の間、見ている人の物を映す（table）。読めるが、使えない（lockedReason・各操作の入口）。 */}
         <ComboBadge state={table} combo={comboView(table, taking ? watchedActor : undefined)} room={comboSpace} stage={stage} />
         <PowerConsole state={table} skills={deskSkills} stage={stage} theme={deskTheme} onSkill={castSkill} onTrace={traceable ? () => setTopic('gauge') : null} owner={taking ? watchedActor : undefined}

@@ -112,11 +112,11 @@ const CALL_AT = 0.42
 const CALL_SIZE = { wide: 2, compact: 2.2 } as const
 
 /**
- * 場の札: 名前と説明。カーソルを合わせる・長く押すと、詳しい説明（落雷の順番・放電で軽くなる事など）も出る。
+ * 場の札: 名前と説明。カーソルを合わせる・長く押すと、用語の説明も出る。
  * 戦闘の始まりは、同じ札が真ん中に大きく出てから、左上へ動く（call。段を進めるのは director.ts の callField）。2 枚に見える瞬間は作らない。
  */
-export function FieldCard({ field, call, stage }: { field: FieldView; call: FieldCall | null; stage: Size }) {
-  const tip = useTooltipTarget(useMemo(() => ({ name: field.name, statusLine: '(場)', desc: [field.desc, field.detail].filter(Boolean).join('\n') }), [field]))
+export function FieldCard({ field, call, stage, charge }: { field: FieldView; call: FieldCall | null; stage: Size; charge: number | null }) {
+  const tip = useTooltipTarget(useMemo(() => ({ name: field.name, statusLine: '(場)', desc: field.desc, conditions: { charge, unmet: false } }), [field, charge]))
   const icon = fieldIcon(field.known)
   if (call === 'wait') return null
   const spot = call ? { '--kv-call-x': `${Math.round(stage.width / 2)}px`, '--kv-call-y': `${Math.round(stage.height * CALL_AT)}px`, '--kv-call-size': stage.compact ? CALL_SIZE.compact : CALL_SIZE.wide } as CSSProperties : undefined

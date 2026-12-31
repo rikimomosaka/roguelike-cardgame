@@ -3,6 +3,13 @@ import { render } from '@testing-library/react'
 import { CardDesc, KEYWORD_DEFS, STATUS_DEFS, cardDescPlainText, extractCardDescRefs } from './CardDesc'
 
 // 2026-12-27: キーワードの表示名は「調合品」（ID は brewed のまま）。「調合する」は、効果で薬を手に入れる動作を指す。
+it('図鑑の蓄電・放電・帯電・標的には共通の説明を使う', () => {
+  expect(cardDescPlainText(KEYWORD_DEFS.storeCharge.desc)).toBe('このカードが手札に加わるたび、自身の帯電+1。')
+  expect(cardDescPlainText(KEYWORD_DEFS.discharge.desc)).toBe('自身の帯電がX以上なら発動する効果。効果を実行後、帯電をX減少する。')
+  expect(cardDescPlainText(KEYWORD_DEFS.electricity.desc)).toBe('現在の帯電は1。蓄電で増加し、放電で減少する。')
+  expect(cardDescPlainText(STATUS_DEFS.marked.desc)).toBe('アタックによって受けるダメージがX%増加する(Xは標的×50)。アタックを受けたターン終了時、標的が全て消滅する。')
+})
+
 it('蓄電の刻印だけに強調と個数を付ける', () => {
   const text = '[K:storeCharge]/[K:storeCharge|+2]'
   const { container } = render(<CardDesc text={text} />)

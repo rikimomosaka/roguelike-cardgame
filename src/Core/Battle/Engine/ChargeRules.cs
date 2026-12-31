@@ -16,9 +16,10 @@ public static class ChargeRules
         var result = new List<DischargePreview>();
         foreach (var effect in effects)
         {
-            if (effect.Discharge <= 0) continue;
-            result.Add(new(effect.Discharge, Math.Max(0, effect.Discharge - charge)));
-            if (effect.Discharge <= charge) charge -= effect.Discharge;
+            int cost = effect.DrainAll ? charge : effect.Discharge;
+            if (cost <= 0) continue;
+            result.Add(new(cost, Math.Max(0, cost - charge)));
+            if (cost <= charge) charge -= cost;
         }
         return result;
     }
@@ -68,7 +69,7 @@ public static class ChargeRules
         if (effect.DrainAll)
         {
             if (cost == 0) return false;
-            effect = effect with { DrainAll = false, AmountScalePercent = Math.Min(5, cost) * 100 };
+            effect = effect with { DrainAll = false, AmountScalePercent = cost * 100 };
         }
         effect = effect with { Discharge = 0 };
         return true;

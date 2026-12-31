@@ -90,7 +90,7 @@ describe('帯電の札', () => {
     expect(all('.kv-charge', body('hero'))[0].children).toHaveLength(1)
     expect(all('.kv-charge', body('e2'))[0].dataset.empty).toBe('true')
     expect(all('.kv-hp__strike', body('hero'))).toHaveLength(1)
-    expect(screen.getByLabelText('場: 雷雨').textContent).toContain('落雷ダメージを受ける')
+    expect(screen.getByLabelText('場: 雷雨').textContent).toContain('ターン開始時、全体に帯電+1。ターン終了時、全体にXダメージ(Xはそれぞれの帯電の数)。')
     expect(all('.kv-turnbox__warn')).toHaveLength(0)
   })
 

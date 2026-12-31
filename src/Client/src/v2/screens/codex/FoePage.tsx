@@ -105,7 +105,6 @@ export function FoePage({ bestiary }: { bestiary: BestiaryDto }) {
               {usesCharge(enemy) && <span className="kv-chip kv-foe__charge" role="img" aria-label="帯電を使う" title="帯電を使う"><i className="kv-bolt" aria-hidden="true" />帯電</span>}
             </header>
             <p className="kv-select__desc">{enemy.description?.trim() || '説明はまだありません。'}</p>
-            {enemy.allyDifference && <p className="kv-select__desc kv-foe__ally">味方の時：{enemy.allyDifference}</p>}
             <StatLine hp={enemy.hp > 0 ? enemy.hp : undefined} attack={enemy.attack} defense={enemy.defense} energy={enemy.energyPerTurn} draw={enemy.drawPerTurn} />
             <CardArtOwnerProvider owner={enemy.imageId ? { kind: 'enemies', imageId: enemy.imageId } : null}>
               <div className="kv-foe__acts kv-scroll" key={enemy.id}>

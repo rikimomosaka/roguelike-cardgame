@@ -512,8 +512,6 @@ export type CombatActorDto = {
   statusForecasts?: { targetId: string; status: string; count: number; attackPercent: number; block: number }[]
   /** 帯電を使う敵か（図鑑・戦場の稲妻印）。 */
   usesCharge?: boolean
-  /** 味方にした時の差分（「味方の時」に続ける文。無ければ null）。 */
-  allyDifference?: string | null
   /** 敵（と味方化した敵）の戦技・奥義（持たない敵は null/省略。読むのは v2/battle/foeSkills.ts）。 */
   tacticalSkill?: EnemySkillDto | null
   ultimateSkill?: EnemySkillDto | null
@@ -1113,8 +1111,6 @@ export type EnemyCatalogEntryDto = {
   tier?: EnemyTier
   /** 図鑑用のキャラクター説明。 */
   description?: string | null
-  /** 味方にした時の差分（「味方の時」に続ける文。無ければ null）。 */
-  allyDifference?: string | null
   /** 敵の戦技・奥義（未設定は null）。 */
   tacticalSkill?: EnemySkillDto | null
   ultimateSkill?: EnemySkillDto | null

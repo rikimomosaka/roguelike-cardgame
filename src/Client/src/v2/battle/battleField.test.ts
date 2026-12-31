@@ -13,16 +13,16 @@ describe('場の札', () => {
     expect(stormy(state())).toBe(false)
   })
 
-  it('雷雨は、決まった文と、放電の話の入った詳しい文', () => {
+  it('雷雨・サーチライトの本文は図鑑と共通', () => {
     const view = fieldView('thunderstorm')
     expect(view).toMatchObject({ known: 'thunderstorm', name: '雷雨' })
-    expect(view?.desc).toContain('ターン開始時、全キャラに')
-    expect(cardDescPlainText(view?.detail ?? '')).toContain('放電すると落雷が軽くなる')
+    expect(cardDescPlainText(view!.desc)).toBe('ターン開始時、全体に帯電+1。ターン終了時、全体にXダメージ(Xはそれぞれの帯電の数)。')
+    expect(cardDescPlainText(fieldView('searchlight')!.desc)).toBe('奇数ターンの開始時、HPが最も多い敵全てに標的+1。偶数ターンの開始時、HPが最も多い味方全てに標的+1。')
     expect(stormy(state({ fieldId: 'thunderstorm' }))).toBe(true)
   })
 
   it('知らない場は、サーバーの文をそのまま出す。文も無ければ出さない', () => {
-    expect(fieldView('fog', '見えない。')).toEqual({ id: 'fog', known: null, name: '場', desc: '見えない。', detail: null })
+    expect(fieldView('fog', '見えない。')).toEqual({ id: 'fog', known: null, name: '場', desc: '見えない。' })
     expect(fieldView('fog')).toBeNull()
     // もともと JavaScript にある名前を、知っている場と間違えない。
     expect(fieldView('constructor')).toBeNull()

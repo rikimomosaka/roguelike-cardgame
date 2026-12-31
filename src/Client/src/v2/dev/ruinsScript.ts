@@ -6,6 +6,8 @@ import type {
   BattleActionResponseDto, BattleCardInstanceDto, BattleEventDto, BattleEventStepDto, BattleParticipantDto, BattleReplayDto, BattleStateDto, CombatActorDto, CombatSourceDto,
   EnemyCatalogEntryDto, EnemySkillDto, EnemyTier, IntentDto, MapNodeDto, RunSnapshotDto, TileKind,
 } from '../../api/types'
+import { cardDescPlainText, FIELD_DEFS } from '../../components/CardDesc'
+import { periodLine } from '../../components/skillUsage'
 import { KYOSHOKU_PATTERN, withKyoshokuFoes } from '../../presentation/kyoshokuFoes'
 
 export const RUINS_SCENES = {
@@ -33,13 +35,13 @@ const DEMO: Readonly<Record<string, DemoCard>> = {
   universal_common_polish: { name: '充電', cost: 0, cardType: 'Skill', description: '[K:storeCharge]/[K:storeCharge]\n[N:3]ブロック。' },
   universal_common_heavy_strike: { name: '過電流', cost: 1, cardType: 'Attack', description: '敵に[N:5]アタック。\n放電2：敵に[N:8]アタック。\n放電6：全ての敵に[N:12]アタック。' },
   universal_common_full_force: { name: '一気呵成', cost: 2, cardType: 'Attack', description: '条件：自身のエナジーが[N:4]以上。\n敵に[N:20]アタック。' },
-  universal_rare_readiness: { name: '充電完了', cost: 1, cardType: 'Skill', description: '3ターンに1度だけ使用可能。初回は3ターン目。\nエナジー+[N:2]。\n[N:2]枚引く。' },
+  universal_rare_readiness: { name: '充電完了', cost: 1, cardType: 'Skill', description: '3ターンに1度だけ使用可能。\nエナジー+[N:2]。\n[N:2]枚引く。' },
   universal_common_brace: { name: '絶縁体', cost: 1, cardType: 'Skill', description: '[N:8]ブロック。' },
 }
 
 const FOE_CARDS: Readonly<Record<string, DemoCard>> = {
   ruins_arc_fang: { name: '放電の牙', cost: 1, cardType: 'Attack', description: '放電4：相手に[N:18]アタック。' },
-  ruins_engrave: { name: '通電の刻印', cost: 1, cardType: 'Skill', description: '3ターンに1度だけ使用可能。初回は3ターン目。\n自身の山札のカード[N:3]枚に[K:storeCharge]を刻印する。' },
+  ruins_engrave: { name: '通電の刻印', cost: 1, cardType: 'Skill', description: '3ターンに1度だけ使用可能。\n自身の山札のカード[N:3]枚に[K:storeCharge]を刻印する。' },
   ruins_howl: { name: '孤高の一撃', cost: 1, cardType: 'Attack', description: '条件：ほかの敵がいない。\n相手に[N:24]アタック。' },
 }
 
@@ -63,7 +65,7 @@ const skill = (over: Partial<EnemySkillDto> & Pick<EnemySkillDto, 'name' | 'desc
 const byGauge = (name: string, gaugeCost: number, description: string, over: Partial<EnemySkillDto> = {}) =>
   skill({ name, description, gaugeCost, triggerText: `ゲージ${gaugeCost}で使用`, planned: false, ready: false, ...over })
 const byTurn = (name: string, periodTurns: number, description: string, over: Partial<EnemySkillDto> = {}) =>
-  skill({ name, description, triggerKind: 'turnCycle', periodTurns, firstTurn: periodTurns, triggerText: `${periodTurns}ターンに1度だけ使用可能。初回は${periodTurns}ターン目。`, planned: false, ...over })
+  skill({ name, description, triggerKind: 'turnCycle', periodTurns, firstTurn: periodTurns, triggerText: periodLine(periodTurns), planned: false, ...over })
 
 const VIPER = byGauge('感電の檻', 4, '放電3：全ての相手に[N:9]アタック。')
 const KISS = byTurn('女王の口づけ', 3, '相手に[S:marked]を[N:2]付与する。')
@@ -211,8 +213,7 @@ export function openingState(scene: Exclude<RuinsScene, 'map'>): BattleStateDto 
     turn, phase: 'PlayerInput', outcome: 'Pending', allies, enemies, targetAllyIndex: 0, targetEnemyIndex: 0, energy: 3, energyPerTurn: 3, drawPile: pile(), hand: hand(), discardPile: [],
     exhaustPile: [], summonHeld: [], powerCards: [], comboCount: 0, maxComboThisTurn: 0, comboGauge: 1, usedCharacterSkillIdsThisTurn: [], skillRestrictions: { ultimate: '位相が無い', tactical: 'あと1ターン' }, lastPlayedOrigCost: null, nextCardComboFreePass: false, ownedRelicIds: [], backpack: { width: 3, height: 3, items: [] },
     encounterId: `enc_city_${scene}`, pendingCardPlay: null, actionRevision: 1, fieldId: field ?? null,
-    fieldDescription: field === 'thunderstorm' ? 'ターン開始時、全員に帯電1。ターン終了時、帯電の数だけ落雷を受ける（帯電は減らない）。'
-      : field === 'searchlight' ? 'ターン開始時、現在HPが最も多い側の全員に標的1。' : null,
+    fieldDescription: field ? cardDescPlainText(FIELD_DEFS[field].desc) : null,
     backgroundId: enemies.some(enemy => enemy.definitionId >= 'kyoshoku_c20') ? 'kyoshoku-boss' : 'kyoshoku-street',
     chargeEvents: [],
   })

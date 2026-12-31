@@ -12,9 +12,7 @@ export type FieldView = {
   /** 景色に重ねる光が用意してある場か。 */
   known: FieldId | null
   name: string
-  /** 場の札の文と、長押し・カーソルを合わせた時に足す、詳しい文。 */
   desc: string
-  detail: string | null
 }
 
 const isKnown = (id: string): id is FieldId => Object.hasOwn(FIELD_DEFS, id)
@@ -24,7 +22,7 @@ export function fieldView(id: string | null | undefined, description?: string | 
   const known = isKnown(id) ? id : null
   if (known) return { id, known, ...FIELD_DEFS[known] }
   // 文も届いていない、知らない場は、出しても読めないので出さない。
-  return description ? { id, known, name: '場', desc: description, detail: null } : null
+  return description ? { id, known, name: '場', desc: description } : null
 }
 
 /** 場の印（場の札と、前のターンの記録に出す）。印の無い場は null。 */

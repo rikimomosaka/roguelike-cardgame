@@ -47,22 +47,5 @@
         "amountScalePercent": 200
       }
     ]
-  },
-  "allyDeck": {
-    "deck": [
-      {
-        "cardId": "enemy_kyoshoku_c03_yellow_ally",
-        "count": 3
-      },
-      {
-        "cardId": "enemy_common_attack",
-        "count": 5
-      },
-      {
-        "cardId": "enemy_common_defend",
-        "count": 2
-      }
-    ]
-  },
-  "allyDifference": "黄の停滞1→2"
+  }
 }
