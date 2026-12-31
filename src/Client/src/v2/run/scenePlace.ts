@@ -18,10 +18,10 @@ export const fightPlace = (kind: TileKind, run: RunStateDto, map?: MapDto): Plac
 
 export const mapPlace = (run: RunStateDto, map?: MapDto): PlaceId => inKyoshoku(run, map) ? 'neon_capital' : actScenery(run)?.map ?? actPlace(run.currentAct)
 
-export function runEventPlace(run: RunStateDto): PlaceId | null {
+export function runEventPlace(run: RunStateDto, map?: MapDto): PlaceId | null {
   if (!run.activeEvent) return null
   const { eventId, backgroundId } = run.activeEvent
-  return eventPlace(eventId, backgroundId, run)
+  return eventPlace(eventId, backgroundId, run, map)
 }
 
 /** 着く前に、絵を読んでおく戦場: 今いるマスと、次に行けるマスの物。 */
@@ -32,7 +32,7 @@ export function fieldsAhead(snapshot: RunSnapshotDto): PlaceId[] {
     ? [here, ...map.nodes.filter(node => here.outgoingNodeIds.includes(node.id))].map(node => shownKind(node, run))
     : ['Enemy']
   const ahead = kinds.map(kind => kind === 'Treasure' ? mapConcept(run, map).treasure : fightPlace(kind, run, map))
-  const event = runEventPlace(run)
+  const event = runEventPlace(run, map)
   if (event) ahead.push(event)
   return [...new Set(ahead)]
 }
@@ -42,7 +42,7 @@ export function scenePlace(run: RunStateDto, kind: TileKind, layer: LayerKind | 
   const field = fightPlace(kind, run, map)
   if (inBattle) return { place: field, dim: 0 }
   const dim = DIM[layer ?? 'map'] ?? 0
-  const story = runEventPlace(run)
+  const story = runEventPlace(run, map)
   switch (layer) {
     case null: return { place: mapPlace(run, map), dim }
     case 'relic': return { place: 'relic' in concept ? concept.relic : relicPlace(run.currentAct), dim }

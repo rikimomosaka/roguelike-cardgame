@@ -116,7 +116,18 @@
 
 表の金額は基準額。工房の薬・拡張・強化、占い師の有料2択、隊商の封印箱、宝物庫の解除装置、怪しい商人の購入2択、瑠璃の窯の瓶、星紡ぎの機織り台の金糸は、イベント生成時に各代金を±20%の範囲で10G刻みに抽選する。表示、必要額、引き落としは同じ値。パーティでは全員同じ提示額で、支払いは各自。寄付・供え物・賭け金・売却・謝礼は固定。盗賊の割合は50%のまま。[金額と保存の規則](current-gold-spec.md)も参照。
 
-絵はイベントをまたいで共用しない。表の「背景」は定義の backgroundId。7件の旧借用先より専用絵を優先する。複数の地形に出るイベントは地形ごとに別の絵を使う。両画面が `presentation/actScenery.ts` の mapConcept と `eventScenery.ts` を参照する。新規の地形別背景は `v2/events/<ID>_<shrine|cave|hell>.png`。旧版の原画とイベントの出現条件はそのまま。対応表は[制作記録](agent-log/2026-12-29-codex-chest-enemy-tier-result.md)を参照。
+絵はイベントをまたいで共用しない。表の「背景」は定義の backgroundId。7件の旧借用先より専用絵を優先する。複数の地形に出るイベントは地形ごとに別の絵を使う。両画面が `presentation/actScenery.ts` の mapConcept と `eventScenery.ts` を参照する。新規の地形別背景は `v2/events/<ID>_<shrine|cave|hell|kyoshoku>.png`。旧版の原画とイベントの出現条件はそのまま。対応表は[制作記録](agent-log/2026-12-29-codex-chest-enemy-tier-result.md)を参照。
+
+第2層の地図が `kyoshoku` の時は、次の6件だけを専用絵に替える。ほかの24件はそのイベントの従来の第2層の絵。旧第2層のセーブは全30件とも従来どおり。選択肢を置く側は v2 用。
+
+| イベント ID | 廃都の背景（末尾 `_kyoshoku.png`） | 選択肢 |
+|---|---|---|
+| crossroads_signpost | 高架下の三叉路と錆びた道標 | 左 |
+| blessing_fountain | 給水施設の段々の泉 | 右 |
+| forgotten_forge | 機械腕の残る赤い炉 | 左 |
+| moonlit_garden | 屋上温室の銀の果実と黄金の根 | 左 |
+| sealed_vault | 地下配管の奥で鎖に封じられた金庫扉 | 右 |
+| star_loom | 電波塔で星の糸を織る機織り台 | 左 |
 
 | ID | 名前 | 幕 | 分類 | 出やすさ | 背景 | 選択肢 |
 |---|---|---|---|---|---|---|

@@ -274,10 +274,11 @@ export const relicPlace = (act: number): PlaceId => `relic${clampAct(act)}`
  * ほかの 7 つは、元のデータでは別のイベントの絵を借りているので、自分の絵を持たせた。
  */
 type Act = Parameters<typeof mapConcept>[0]
+type FloorMap = Parameters<typeof mapConcept>[1]
 
-export function eventPlace(eventId: string, backgroundId?: string | null, run?: Act): PlaceId {
+export function eventPlace(eventId: string, backgroundId?: string | null, run?: Act, map?: FloorMap): PlaceId {
   if (import.meta.env.DEV && typeof window !== 'undefined' && window.developmentArt?.['events/' + eventId]) return `event:${eventId}`
-  const concept = run && mapConcept(run)
+  const concept = run && mapConcept(run, map)
   const variant = concept?.events.get(eventId)
   if (variant) return `event:${variant.name}`
   if (eventId === 'forest_shrine' && concept?.chest === 'shrine') return 'originalEvent:forest_shrine'
@@ -287,8 +288,8 @@ export function eventPlace(eventId: string, backgroundId?: string | null, run?: 
 /** 主役が左に描いてあるイベントの絵。ほかの絵は、主役が右にある（左は暗く空けてある）。 */
 const SUBJECT_ON_LEFT: ReadonlySet<string> = new Set(['blessing_fountain', 'training_ground', 'travelers_camp'])
 /** 行動を選ぶ窓を置く側。絵の主役を隠さないよう、反対の側に置く。 */
-export function choicesSide(eventId: string, backgroundId?: string | null, run?: Act): 'left' | 'right' {
-  const place = eventPlace(eventId, backgroundId, run)
+export function choicesSide(eventId: string, backgroundId?: string | null, run?: Act, map?: FloorMap): 'left' | 'right' {
+  const place = eventPlace(eventId, backgroundId, run, map)
   const name = place.slice(place.indexOf(':') + 1)
   return variantByName.get(name)?.choices ?? (SUBJECT_ON_LEFT.has(name) ? 'right' : 'left')
 }

@@ -59,6 +59,14 @@ export const eventVariants = {
     windmill_hill: [[0.81, 0.49], [0.49, 0.45], 'dust', 0.94],
     woodcutter_hut: [[0.81, 0.62], [0.44, 0.46], 'firefly', 0.99],
   }),
+  kyoshoku: variants('kyoshoku', {
+    crossroads_signpost: [[0.76, 0.22], [0.6, 0.52], 'dust', 0.96],
+    blessing_fountain: [[0.23, 0.54], [0.72, 0.53], 'spore', 0.9],
+    forgotten_forge: [[0.78, 0.57], [0.33, 0.55], 'ember', 0.9],
+    moonlit_garden: [[0.77, 0.19], [0.32, 0.49], 'firefly', 0.94],
+    sealed_vault: [[0.25, 0.4], [0.9, 0.49], 'dust', 0.96],
+    star_loom: [[0.76, 0.27], [0.4, 0.43], 'spore', 0.94],
+  }),
   hell: variants('hell', {
     alchemist_workshop: [[0.78, 0.64], [0.49, 0.46], 'ember', 0.95],
     blessing_fountain: [[0.18, 0.67], [0.44, 0.42], 'dust', 0.91],

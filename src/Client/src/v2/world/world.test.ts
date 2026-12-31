@@ -96,6 +96,21 @@ describe('場所', () => {
         expect(used.has(art), art).toBe(false)
         used.add(art)
         variants.delete(place.split(':')[1])
+        // 虚飾の専用絵がない場合も、元の第2層で同じイベントに使っていた絵を守る。
+        if (currentAct === 2) {
+          const city = eventPlace(id, backgroundId, { currentAct }, { patternId: 'kyoshoku' })
+          const name = `${id}_kyoshoku`
+          if (!variantByName.has(name)) {
+            expect(city, id).toBe(place)
+            continue
+          }
+          expect(city).toBe(`event:${name}`)
+          const file = placeOf(city).art
+          expect(existsSync(join('public', file)), file).toBe(true)
+          expect(used.has(file), file).toBe(false)
+          used.add(file)
+          variants.delete(name)
+        }
       }
     }
     expect([...variants]).toEqual([])

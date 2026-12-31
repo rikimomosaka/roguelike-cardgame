@@ -6,7 +6,7 @@ import {
 } from './runLogic'
 import { roadAt, roadStones } from './roads'
 import { fieldsAhead, scenePlace } from './scenePlace'
-import { placeOf } from '../world/places'
+import { choicesSide, placeOf } from '../world/places'
 import { rougeAdOf } from '../world/rougeSpots'
 import { actWipe, battleWipe, paintWipe } from './wipes'
 
@@ -287,6 +287,22 @@ describe('場面ごとの、世界の場所', () => {
     expect(fight(['kyoshoku_c20'], {}, 'enc_city_elite_a')).toEqual(['billboard_crossing', null])
     // ほかの層の戦いには、背景も広告も出ない。
     expect(fight(['jaw_worm'])).toEqual(['field1', null])
+  })
+
+  it.each([
+    ['blessing_fountain', 'right'], ['crossroads_signpost', 'left'], ['forgotten_forge', 'left'],
+    ['moonlit_garden', 'left'], ['sealed_vault', 'right'], ['star_loom', 'left'],
+  ])('虚飾の %s は先読み、出会い、報酬で同じ絵を使い、選択肢は %s', (eventId, side) => {
+    const activeEvent = { ...event, eventId, backgroundId: eventId === 'crossroads_signpost' ? 'lost_caravan' : null }
+    const { run } = snapshot({ currentAct: 2, activeEvent })
+    const floor = { ...map, patternId: 'kyoshoku' }
+    const place = `event:${eventId}_kyoshoku`
+    expect(fieldsAhead({ run, map: floor })).toContain(place)
+    expect(choicesSide(eventId, activeEvent.backgroundId, run, floor)).toBe(side)
+    for (const layer of ['event', 'reward'] as const) {
+      expect(scenePlace(run, 'Event', layer, false, floor).place).toBe(place)
+      expect(scenePlace(run, 'Event', layer, false, map).place).not.toBe(place)
+    }
   })
 
   it('戦闘は戦場、地図は層の景色、イベントはその絵', () => {

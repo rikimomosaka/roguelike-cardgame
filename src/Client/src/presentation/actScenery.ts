@@ -22,7 +22,9 @@ const concepts = [
   // 第2層は保存された地図で区別する。パターンの無い旧セーブは洞窟。
   {
     act: 2, pattern: KYOSHOKU_PATTERN, relic: 'relic_kyoshoku', merchant: 'shop_kyoshoku',
-    chest: 'kyoshoku', treasure: 'treasure_kyoshoku', events: eventVariants.cave,
+    chest: 'kyoshoku', treasure: 'treasure_kyoshoku',
+    // 専用絵のない出会いは、そのイベントの従来の第2層の絵を保つ。
+    events: new Map([...eventVariants.cave, ...eventVariants.kyoshoku]),
   },
   { act: 2, chest: 'cave', treasure: 'treasure_cave', events: eventVariants.cave },
   { act: 3, chest: 'hell', treasure: 'treasure_hell', events: eventVariants.hell },

@@ -80,7 +80,7 @@ export function EventLayer({ tools, event, leadsToReward, onClose }: Props) {
     <Scene title={event.name} kind="event">
       {!resolved && (
         // 段が替わったら作り直す（前の段の選択肢を押し始めて、次の段の選択肢の上で離しても、何も選ばれない）。
-        <ul key={message} className="kv-event__choices kv-win" data-side={choicesSide(event.eventId, event.backgroundId, run)} aria-label="どうする？">
+        <ul key={message} className="kv-event__choices kv-win" data-side={choicesSide(event.eventId, event.backgroundId, run, tools.map)} aria-label="どうする？">
           {event.choices.map((choice, i) => {
             const index = choice.index ?? i
             return (
