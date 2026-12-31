@@ -44,6 +44,7 @@ html[data-ui='v2'][data-compact] .kv-cardnote > .kv-note:not(:has(> :not(.kv-not
 
 /* 長押しで出る説明（v1 の部品）。 */
 html[data-ui='v2'][data-compact] .tip { width: 430px; max-width: 430px; padding: 13px 16px 14px; }
+html[data-ui='v2'][data-compact] .tip.tip--lines { width: max-content; max-width: none; }
 html[data-ui='v2'][data-compact] .tip__name { font-size: 24px; }
 html[data-ui='v2'][data-compact] :is(.tip__desc, .tip-actor-stats, .tip__cost-title, .tip__cost-result) { font-size: 21px; line-height: 1.5; }
 html[data-ui='v2'][data-compact] :is(.tip__status, .tip__rare, .tip__ref, .tip__ref-desc, .tip__cost-panel, .tip__flavor) { font-size: 19px; }
@@ -258,7 +259,7 @@ html[data-ui='v2'][data-compact] .kv-result__name { left: calc((100% - 792px) / 
 
 html[data-ui='v2'][data-compact] .kv-talk__tools { top: -42px; }
 html[data-ui='v2'][data-compact] .kv-talk__choices { width: 300px; }
-html[data-ui='v2'][data-compact] .kv-band:not([data-shout]) .kv-band__text { top: 18px; font-size: calc(23px * var(--ui-scale-factor, 1)); line-height: 1.4; }
+html[data-ui='v2'][data-compact] .kv-band:not([data-shout]) :is(.kv-band__text, .kv-band__probe) { top: 18px; font-size: calc(23px * var(--ui-scale-factor, 1)); line-height: 1.4; }
 html[data-ui='v2'][data-compact] .kv-band__tools { top: -44px; }
 /* 下に出た帯のボタンが、札の下の段にかかる。開け方は帯が話すので、同じ事を書いた字は隠し、ボタンどうしも離す。 */
 html[data-ui='v2'][data-compact] .kv-lesson .kv-reward__guide { visibility: hidden; }

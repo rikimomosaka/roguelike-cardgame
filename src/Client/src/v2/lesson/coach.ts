@@ -125,5 +125,5 @@ export class BattleCoach implements BattleGuide {
   }
 }
 
-const POTION_HINT = 'その前に「ヘルスポーション」！ 左下の瓶を、わたしの所まで引っぱってきて。'
+const POTION_HINT = 'その前に「ヘルスポーション」！\n左下の瓶を、わたしの所まで引っぱってきて。'
 const POTION_VOICE = 'react-potion-hint'

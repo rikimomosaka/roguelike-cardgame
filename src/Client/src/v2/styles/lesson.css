@@ -134,7 +134,9 @@ html[data-shake='off'] .kv-talk__win[data-shout] { animation: kv-say 200ms steps
 /* 帯では、顔だけ。帯（高さ 109）の左の内側に置き、上は帯から 20px はみ出す。 */
 .kv-band__face { left: 6px; bottom: 5px; width: 124px; height: 124px; }
 .kv-band__name { position: absolute; left: 134px; top: -28px; font-size: var(--kv-fs-md); }
-.kv-band__text { position: absolute; left: 146px; right: 24px; top: 20px; margin: 0; font-size: calc(20px * var(--ui-scale-factor, 1)); line-height: 1.45; white-space: pre-line; text-shadow: var(--kv-shade); animation: kv-fade 120ms steps(3) both; }
+.kv-band :is(.kv-band__text, .kv-band__probe) { position: absolute; left: 146px; right: 24px; top: 20px; margin: 0; font-size: calc(20px * var(--ui-scale-factor, 1)); line-height: 1.45; white-space: pre-line; text-shadow: var(--kv-shade); }
+.kv-band .kv-band__text { animation: kv-fade 120ms steps(3) both; }
+.kv-band .kv-band__probe { visibility: hidden; word-break: auto-phrase; }
 .kv-band[data-shout] .kv-band__text { left: 138px; right: 10px; top: 0; height: 92px; display: grid; place-items: center; line-height: 1; animation: kv-quake-in 360ms steps(8) both; }
 .kv-band__tools { position: absolute; right: 16px; top: -32px; display: flex; gap: 8px; pointer-events: auto; }
 html[data-shake='off'] .kv-band[data-shout] .kv-band__text { animation: kv-fade 120ms steps(3) both; }
