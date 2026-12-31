@@ -19,8 +19,8 @@ import { Exhibit } from './Exhibit'
 import { FOE_LAYERS, layerNames, type FoeLayer } from './foeLayers'
 import { Finder, NoneFound, Shelf } from './Shelf'
 
-/** これより幅のある体は、2 倍で出す（隣の窓に掛からないように）。 */
-const WIDE = 104
+/** 姿の 1 ドットの大きさ（px）。どの敵も同じにして、戦闘と同じ背丈の比で見せる（とても幅のある体は、端が隣の窓の後ろに少し入る）。 */
+const FOE_DOT = 3
 
 /** 行動のカードの大きさの上限（頁の幅に 5 枚が並ぶので、ふだんはこれより小さい。押すと大きく出る）。 */
 const ACT_SCALE = [1.04, 1.5] as const
@@ -95,7 +95,7 @@ export function FoePage({ bestiary }: { bestiary: BestiaryDto }) {
       {enemy ? (
         <>
           <Exhibit id={enemy.id}>
-            <PixelHero kind="enemies" id={enemy.imageId ?? enemy.id} scale={(actorMetrics('enemies', enemy.imageId ?? enemy.id)?.footprint ?? 70) > WIDE ? 2 : 3} rim={WINDOWLIGHT} summon />
+            <PixelHero kind="enemies" id={enemy.imageId ?? enemy.id} scale={FOE_DOT} rim={WINDOWLIGHT} summon />
           </Exhibit>
           <section className="kv-win kv-codexpage kv-foe" aria-live="polite">
             <header className="kv-select__head">

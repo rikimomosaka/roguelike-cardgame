@@ -4,7 +4,7 @@ import type { SummonSource } from '../../api/summonCards'
 import type { RunStateDto } from '../../api/types'
 import type { StageSize } from '../ui/useStageSize'
 import { spotOn } from '../world/places'
-import { bodyOf, campBand, campLine, companionsOf, COMPANIONS_MAX, fallenLine, homeLine, homeWidth, type Companion, type Figure } from './company'
+import { bodyBox, bodyOf, campBand, campLine, companionsOf, COMPANIONS_MAX, fallenLine, headBox, hiddenBy, homeLine, homeWidth, type Box, type Companion, type Figure } from './company'
 
 const source = (id: string, imageId = id, isEnemy = true): SummonSource => ({ id, name: id, imageId, hp: 30, isEnemy, descriptionTemplate: '' })
 const SOURCES: Record<string, SummonSource> = {
@@ -63,17 +63,21 @@ describe('だれが来るか', () => {
   })
 })
 
-type Box = { left: number; top: number; right: number; bottom: number }
-const bodyBox = ({ x, y, scale, ...one }: Figure): Box => {
-  const { wide, tall } = bodyOf(one)
-  return { left: x - wide * scale / 2, right: x + wide * scale / 2, top: y - tall * scale, bottom: y }
+/** 前に立つ体（奥から順に描くので、あとから描かれる物）。 */
+const inFront = (line: readonly Figure[], one: Figure) => {
+  const drawn = [...line].sort((a, b) => a.y - b.y)
+  return drawn.slice(drawn.indexOf(one) + 1)
 }
-/** 主人公の顔（頭の上から 36 ドット、横は真ん中の 36 ドット）。 */
-const faceBox = (hero: Figure): Box => {
-  const { top } = bodyBox(hero)
-  return { left: hero.x - 18 * hero.scale, right: hero.x + 18 * hero.scale, top, bottom: top + 36 * hero.scale }
+/** どの仲間も、頭がどこかの体にすっかり隠れてはいない・主人公の顔には、だれも掛からない。 */
+function seen(line: readonly Figure[]) {
+  for (const one of line) for (const other of inFront(line, one)) {
+    expect(hiddenBy(headBox(one), bodyBox(other)), `${other.id} が ${one.id} の頭に掛かる`).toBeLessThanOrEqual(one.kind === 'heroes' && other.kind !== 'heroes' ? 0 : 0.85)
+  }
 }
-const crosses = (a: Box, b: Box) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+/** 仲間の 1 ドットは、いっしょに並ぶ主人公と同じ大きさ（戦闘の画面と同じ背丈の比）。 */
+const sameDots = (line: readonly Figure[]) => expect(new Set(line.map(one => one.scale)).size).toBe(1)
+/** 舞台の端・窓の縁の外へ出るのは、体の幅の 1/4 まで。 */
+const cut = (box: Box, left: number, right: number) => Math.max(left - box.left, box.right - right) / (box.right - box.left)
 
 const STAGES: Record<string, StageSize> = {
   '16:9': { width: 1280, height: 720, compact: false }, '横長': { width: 1584, height: 720, compact: false }, '16:10': { width: 1280, height: 800, compact: false },
@@ -82,34 +86,33 @@ const STAGES: Record<string, StageSize> = {
 const CASTS: Record<string, readonly string[]> = {
   '小さい 4 体': ['goblin_a', 'slime_spike_s', 'louse_red', 'cave_bat_a'], 'ふつうの 4 体': ['jaw_worm', 'goblin_a', 'wolf_dire', 'goblin_a'],
   '大きい 4 体': ['ogre', 'orc_blue', 'act3_brute', 'hobgoblin'], 'ボスばかり 4 体': ['act2_boss', 'act3_boss', 'slime_king', 'guardian_golem'],
-  'ボス 1 体': ['guardian_golem'], '1 体': ['jaw_worm'], 'いない': [],
+  'とても大きい 4 体': ['root_gate', 'kyoshoku_c20', 'six_ghost', 'act2_boss'], '女王と小さい 3 体': ['kyoshoku_c20', 'goblin_a', 'slime_spike_s', 'louse_red'],
+  'ボス 1 体': ['guardian_golem'], '女王 1 体': ['kyoshoku_c20'], '1 体': ['jaw_worm'], 'いない': [],
 }
 const HEROES = ['striker_cain', 'default', 'striker_shion', 'guardian_mireille']
 const everyCase = Object.entries(STAGES).flatMap(([stageName, stage]) => Object.entries(CASTS).flatMap(([castName, cast]) =>
   [1, 2, 3, 4].map(count => ({ name: `${stageName}・主人公 ${count} 人・${castName}`, stage, heroes: HEROES.slice(0, count), companions: cast.map(enemy) }))))
 
 describe('野営の並び', () => {
-  it.each(everyCase)('$name: 全員が舞台に入り、火・主人公の顔・右の窓を隠さない', ({ stage, heroes, companions }) => {
+  it.each(everyCase)('$name: 全員が主人公と同じドットの大きさで立ち、火・主人公の顔・右の窓を隠さない', ({ stage, heroes, companions }) => {
     const line = campLine(stage, heroes, companions)
     expect(line).toHaveLength(heroes.length + companions.length)
+    sameDots(line)
+    seen(line)
     const [left, right] = [spotOn('camp', stage, [146, 168]), spotOn('camp', stage, [212, 231])]
     const fire: Box = { left: left.x + 12, top: left.y, right: right.x - 12, bottom: right.y }
     const menu: Box = {
       left: stage.width - (stage.compact ? 540 : 456), right: stage.width - (stage.compact ? 40 : 56),
       top: 0, bottom: (54 + stage.height) / 2 + (stage.compact ? 90 : 92),
     }
-    for (const [index, one] of line.entries()) {
+    for (const one of line) {
       const box = bodyBox(one)
-      expect(box.left).toBeGreaterThanOrEqual(0)
-      expect(box.right).toBeLessThanOrEqual(stage.width)
+      expect(cut(box, 0, stage.width)).toBeLessThanOrEqual(0.25)
       expect(box.top).toBeGreaterThan(54)
       expect(box.bottom).toBeLessThanOrEqual(stage.height)
-      expect(crosses(box, fire)).toBe(false)
-      // 窓の下にもぐって、頭（主人公は顔）が見えなくなる体が無い。
-      expect(crosses(one.kind === 'heroes' ? faceBox(one) : { ...box, bottom: box.top + 30 }, menu)).toBe(false)
-      for (const hero of line.slice(0, heroes.length)) {
-        if (hero !== one && one.y > hero.y) expect(crosses(bodyBox(one), faceBox(hero)), `${index}: ${one.id} が顔に掛かる`).toBe(false)
-      }
+      expect(hiddenBy(fire, box)).toBe(0)
+      // 窓の下にもぐって、頭が見えなくなる体が無い。
+      expect(hiddenBy(headBox(one), menu), `${one.id} の頭が窓に隠れる`).toBeLessThanOrEqual(0.1)
     }
   })
 
@@ -129,12 +132,12 @@ describe('野営の並び', () => {
         for (const hero of line) expect(bodyOf(hero).tall * hero.scale).toBeGreaterThan(ring * 0.9)
       }
     }
-    expect(campLine(STAGES['16:9'], ['default'], CASTS['ふつうの 4 体'].map(enemy)).every(one => one.scale === 3)).toBe(true)
   })
 
-  it('大きな体（ボス）も、主人公より背が高いままで立つ', () => {
-    const [hero, boss] = campLine(STAGES['16:9'], ['default'], [enemy('act2_boss', 0)])
-    expect(bodyOf(boss).tall * boss.scale).toBeGreaterThan(bodyOf(hero).tall * hero.scale * 1.1)
+  it('大きな体（ボス）は、主人公より、原画のドット数の比のまま大きい', () => {
+    const [hero, queen] = campLine(STAGES['16:9'], ['default'], [enemy('kyoshoku_c20', 0)]).map(one => ({ dots: bodyOf(one).tall, box: bodyBox(one) }))
+    expect((queen.box.bottom - queen.box.top) / (hero.box.bottom - hero.box.top)).toBeCloseTo(queen.dots / hero.dots, 5)
+    expect(queen.dots / hero.dots).toBeGreaterThan(1.3)
   })
 
   it('仲間は、火の方を向く', () => {
@@ -154,18 +157,23 @@ describe('野営の並び', () => {
 })
 
 describe('旅から帰った並び', () => {
-  it.each(everyCase)('$name: 全員が記録の窓の左に立ち、主人公の顔を隠さない', ({ stage, heroes, companions }) => {
+  it.each(everyCase)('$name: 全員が主人公と同じドットの大きさで記録の窓の左に立ち、主人公の顔を隠さない', ({ stage, heroes, companions }) => {
     const line = homeLine(stage, heroes, companions)
     expect(line).toHaveLength(heroes.length + companions.length)
+    sameDots(line)
+    seen(line)
     for (const one of line) {
       const box = bodyBox(one)
-      expect(box.left).toBeGreaterThanOrEqual(0)
-      expect(box.right).toBeLessThanOrEqual(homeWidth(stage) + 16)
+      expect(cut(box, 0, homeWidth(stage) + 16)).toBeLessThanOrEqual(0.25)
       expect(box.top).toBeGreaterThan(54)
       expect(box.bottom).toBeLessThanOrEqual(stage.height)
-      for (const hero of line.slice(0, heroes.length)) {
-        if (hero !== one && one.y > hero.y) expect(crosses(box, faceBox(hero))).toBe(false)
-      }
+    }
+  })
+
+  it('1 人の旅で連れ帰った仲間が 2 体までなら、大きな体も端が切れない', () => {
+    for (const stage of Object.values(STAGES)) for (const cast of [['kyoshoku_c20'], ['kyoshoku_c20', 'root_gate']]) {
+      const line = homeLine(stage, ['default'], cast.map(enemy))
+      for (const one of line) expect(cut(bodyBox(one), 0, homeWidth(stage) + 16)).toBeLessThanOrEqual(0)
     }
   })
 
