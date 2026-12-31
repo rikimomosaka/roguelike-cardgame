@@ -1,6 +1,6 @@
 // src/Client/src/v2/run/runTools.ts
 // ランの画面が、各場面（報酬・イベント・休憩・商人…）へ渡す道具。命令は必ず perform を通す（二重に押されない・失敗は知らせる）。
-import type { RunResultDto, RunSnapshotDto, RunStateDto } from '../../api/types'
+import type { MapDto, RunResultDto, RunSnapshotDto, RunStateDto } from '../../api/types'
 import type { CardChangeKind } from '../../components/cardChanges'
 import type { EventVotes } from './party'
 
@@ -14,6 +14,7 @@ export type PerformOptions = {
 export type RunTools = {
   accountId: string
   run: RunStateDto
+  map?: Pick<MapDto, 'patternId'>
   busy: boolean
   /** 何人かの旅で、手を出している人（1 人の旅には無い）。 */
   me?: string

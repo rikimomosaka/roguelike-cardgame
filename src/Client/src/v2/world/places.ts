@@ -98,6 +98,10 @@ const PLACES = {
     art: own('places', 'treasure_forest'), focus: [0.48, 0.64], vanish: [0.51, 0.46], air: 'dust', light: 0.87, noFire: true,
     shaft: { x: 463, y: 0, turn: 38, spread: 21, color: [0.95, 0.8, 0.48], power: 0.21 },
   },
+  treasure_kyoshoku: {
+    art: own('places', 'treasure_kyoshoku'), focus: [0.46, 0.62], vanish: [0.54, 0.47], air: 'none', noFire: true,
+    light: 0.87, glare: { power: 0.48, reach: 0.6 },
+  },
   treasure_cave: {
     art: own('places', 'treasure_cave'), focus: [0.46, 0.7], vanish: [0.54, 0.51], air: 'spore', light: 0.93, noFire: true,
     shaft: { x: 38, y: 38, turn: -46, spread: 17, color: [0.28, 0.69, 1], power: 0.22 },

@@ -372,6 +372,7 @@ node tools/art-pipeline/build-assets.mjs icons/relics   # 種類を指定
 | 種類 | 規格 | 使う所 |
 |---|---|---|
 | `places/` | 480×320・96 色・不透明 | 画面ごとの背景（メニュー・キャラクター選択・休憩・宝箱・結果など） |
+| `chests/kyoshoku.png` | 104×96・64 色・二値透過 | 廃駅の宝箱の外装。足元 (52,88)、継ぎ目 y=54。ふたと錠を動かし、内側・金貨・4段階の光は `v2/fx/chestPaint.ts` で描く |
 | `showcase/` | 480×320・96 色・不透明 | 紹介の画面の、主人公ごとの背景（名前はキャラクターの ID） |
 | `events/` | 480×320・96 色・不透明 | イベントの背景（名前はイベントの ID。差し替えた絵は後ろに `_2`、地形別は `_shrine`・`_cave`・`_hell`） |
 | `fields/` | 640×360・96 色・不透明 | 戦いの背景（層ごとの、強敵の 3 枚とボスの 3 枚。壁と床の境は、上から 184〜190 行目にそろえる）。「虚飾の廃都」の 4 枚（地図 `neon_capital`、戦場 `curtain_avenue`・`curtain_crossing`・`hub_plaza`）は `tools/art-pipeline/kyoshoku-fields.mjs` がコードで描く（中身は `lib/neon-city.mjs`） |

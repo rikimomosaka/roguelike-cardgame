@@ -9,7 +9,7 @@ import { currentNode, shownKind, type LayerKind } from './runLogic'
 /** 絵の暗さ（窓や印を読ませるために、少しだけ落とす）。 */
 const DIM: Readonly<Partial<Record<LayerKind | 'map', number>>> = { map: 0.2, reward: 0.34, merchant: 0.24, relic: 0.24 }
 
-/** 虚飾の廃都の戦場（宝物室・イベントの絵はまだ無いので、層の番号の物を使う）。 */
+/** 虚飾の廃都の戦場。 */
 const KYOSHOKU_FIELD = { Normal: 'neon_alley', Elite: 'billboard_crossing', Boss: 'control_plaza' } as const satisfies Record<EnemyTier, PlaceId>
 
 /** 戦う所。強敵とボスには、層ごとの、その戦いだけの戦場がある。map = 今の層の地図（虚飾の廃都かどうかは、地図が知っている）。 */
@@ -31,7 +31,7 @@ export function fieldsAhead(snapshot: RunSnapshotDto): PlaceId[] {
   const kinds: TileKind[] = here
     ? [here, ...map.nodes.filter(node => here.outgoingNodeIds.includes(node.id))].map(node => shownKind(node, run))
     : ['Enemy']
-  const ahead = kinds.map(kind => kind === 'Treasure' ? mapConcept(run).treasure : fightPlace(kind, run, map))
+  const ahead = kinds.map(kind => kind === 'Treasure' ? mapConcept(run, map).treasure : fightPlace(kind, run, map))
   const event = runEventPlace(run)
   if (event) ahead.push(event)
   return [...new Set(ahead)]
@@ -51,6 +51,6 @@ export function scenePlace(run: RunStateDto, kind: TileKind, layer: LayerKind | 
     case 'rest': return { place: 'camp', dim }
     // 報酬は、それを手に入れた場所で受け取る。
     // 宝箱の光が壁まで届くように、宝物室は暗くしない（もともと暗い絵）。
-    case 'reward': return kind === 'Treasure' && !story ? { place: mapConcept(run).treasure, dim: 0 } : { place: story ?? field, dim }
+    case 'reward': return kind === 'Treasure' && !story ? { place: concept.treasure, dim: 0 } : { place: story ?? field, dim }
   }
 }

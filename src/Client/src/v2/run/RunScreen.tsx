@@ -589,6 +589,7 @@ export function RunScreen({ snapshot: initial, ended, onExitToHub, onFinished, o
 
   if (!accountId) return null
   const tools: RunTools = {
+    map: snapshot.map,
     accountId, run, busy: busy || unsorted || next !== null, perform, ...party && { me: viewed, votes: eventVotes(raw.run, viewed, heroes) }, ...role && { room: role },
   }
   const show = shows[0]

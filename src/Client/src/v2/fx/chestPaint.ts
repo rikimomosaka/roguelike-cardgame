@@ -82,12 +82,16 @@ function skin(design: ChestDesign, x: number, v: number, plank: number, light: n
   return at(WOOD, (row === 0 ? 4 : row === 1 ? 3 : 2.6) + side + light + (streak - 0.5) * 1.7)
 }
 
+type Plot = (x: number, y: number, color: number) => void
+
 /** 箱を 1 つ打つ。 */
-export function paintChest(field: Field, { open, leak, tone, lean, hop }: ChestPose, design: ChestDesign = 'basic') {
+export function paintChest(field: Field, pose: ChestPose, design: ChestDesign = 'basic', shell?: Uint32Array | null) {
+  const { open, leak, tone, lean, hop } = pose
+  const city = design === 'kyoshoku' ? shell : null
   const metal = design === 'forest' || design === 'cave' ? IRON : design === 'hell' ? BRONZE : GOLD
-  const lidHeight = { basic: LID_ROWS, forest: 28, cave: 24, hell: 29, shrine: 20 }[design]
+  const lidHeight = { basic: LID_ROWS, forest: 28, cave: 24, hell: 29, shrine: 20, kyoshoku: 30 }[design]
   const { footX, footY } = CHEST
-  const [shine, light, body, deep] = TONE[tone]
+  const [shine, light, body] = TONE[tone]
   const plot = (x: number, y: number, color: number) => {
     const i = footX + x + Math.round((lean * (footY - y)) / 34)
     const j = y - hop
@@ -102,7 +106,7 @@ export function paintChest(field: Field, { open, leak, tone, lean, hop }: ChestP
   }
 
   // 縁を受ける左右の鋳金の脚。床に触れる行は変えない。
-  for (const sign of [-1, 1]) {
+  if (!city) for (const sign of [-1, 1]) {
     for (let v = 0; v <= 9; v++) {
       const width = v < 5 ? 7 - Math.floor(v / 2) : 5 + Math.floor((v - 5) / 2)
       for (let x = -width; x <= width; x++) {
@@ -129,6 +133,7 @@ export function paintChest(field: Field, { open, leak, tone, lean, hop }: ChestP
         const edge = Math.min(half - Math.abs(x), rows - v)
         const paint = Math.abs(x) > half || v === rows ? NIGHT
           : edge < 1 ? at(metal, 4) : edge < 3 ? at(metal, x > 12 ? 1.6 : 2.8) : edge < 4 ? at(GOLD, 0.4)
+            : city ? at(QUARTZ, edge === 5 || Math.abs(x) === 26 ? 4 : (1 - u) * 2)
             // 菱形の刺し縫い。下から照らされるので、下ほど明るい。
             : at(VELVET, (1 - u) * 2.6 + ((x + v) % 8 === 0 || (x - v + 800) % 8 === 0 ? -0.9 : 0.3))
         plot(x, y, paint)
@@ -153,6 +158,73 @@ export function paintChest(field: Field, { open, leak, tone, lean, hop }: ChestP
     }
   }
 
+  const lid = { lidHeight, lidRows, lidBottom, inside }
+  if (city) paintCityShell(plot, city, lid, pose)
+  else paintShell(plot, design, metal, lid, pose)
+
+  // ---- もれる光
+  if (leak > 0 && open <= 0) {
+    for (let x = -HALF - 1; x <= HALF; x++) {
+      if (Math.abs(x) <= 10) continue
+      plot(x, RIM, leak > 0.3 ? shine : light)
+      veil(x, RIM - 1, light, leak * 1.4)
+      for (let k = 1; k < 16 * leak + 3; k++) {
+        const fade = leak * (1 - k / (16 * leak + 3))
+        veil(x, RIM - 1 - k, k < 4 ? light : body, fade * 0.8)
+        veil(x, RIM + k, k < 4 ? light : body, fade)
+      }
+    }
+    // 横の角から、外へ抜ける筋。
+    for (const side of [-1, 1]) {
+      for (let k = 0; k < 20 * leak; k++) {
+        const reach = Math.max(0, Math.round((20 * leak - k) * 0.16))
+        for (let j = -reach; j <= reach; j++) veil(side * (HALF + 2 + k), RIM - Math.round(k * 0.24) + j, k < 6 ? shine : light, 1 - k / (20 * leak + 1))
+      }
+    }
+  }
+  if (open > 0) {
+    // 口から立つ光。上ほど広がって薄い。
+    for (let k = 0; k < 44; k++) {
+      const y = lidBottom - 2 - k
+      const half = HALF - 6 + k * 0.4
+      for (let x = Math.ceil(-half); x < half; x++) veil(x, y, k < 10 ? shine : k < 24 ? light : body, (1 - k / 44) * 0.5 * leak * (0.6 + 0.4 * Math.cos((x / half) * 1.5)))
+    }
+  }
+}
+
+type Lid = { lidHeight: number; lidRows: number; lidBottom: number; inside: number }
+
+/** 外装は閉じた状態で足元が (52,88)、継ぎ目が y=54。錠は解錠時に前板へ下りる。 */
+function paintCityShell(plot: Plot, pixels: Uint32Array, { lidHeight, lidRows, lidBottom, inside }: Lid, { tone, open, leak }: ChestPose) {
+  const { width, footX, footY } = CHEST
+  const row = (src: number, y: number) => {
+    for (let x = 0; x < width; x++) {
+      const color = pixels[src * width + x]
+      if (color) plot(x - footX, y, color)
+    }
+  }
+  for (let y = RIM; y <= footY; y++) row(y, y)
+  if (inside <= 0) {
+    for (let v = 0; v < lidRows; v++) {
+      row(RIM - lidHeight + Math.floor(v * lidHeight / lidRows), lidBottom - lidRows + v)
+    }
+  }
+  if (open > 0) {
+    for (let y = RIM + 1; y <= RIM + 21; y++) {
+      for (let x = -10; x < 10; x++) plot(x, y, pixels[(y - 10) * width + footX + x])
+    }
+  }
+  // 錠の芯にも既存の銀・水晶・紫・金の順で光が入る。
+  if (leak > 0.3) for (let y = -5; y <= 5; y++) {
+    for (let x = -5; x <= 5; x++) {
+      if (Math.abs(x) + Math.abs(y) <= 5) plot(x, RIM + (open > 0 ? 11 : 1) + y, TONE[tone][x + y < 0 ? 0 : 2])
+    }
+  }
+}
+
+function paintShell(plot: Plot, design: ChestDesign, metal: number[], { lidHeight, lidRows, lidBottom, inside }: Lid, { tone, open, leak }: ChestPose) {
+  const { footY } = CHEST
+  const [shine, light, body, deep] = TONE[tone]
   // ---- 箱の前の面
   for (let y = RIM; y <= footY - 6; y++) {
     const v = y - RIM
@@ -252,35 +324,6 @@ export function paintChest(field: Field, { open, leak, tone, lean, hop }: ChestP
       const key = v - (closed ? 9 : 5)
       if (x * x + key * key <= 5 || (key >= 0 && key <= 5 && Math.abs(x) <= 1)) color = NIGHT
       plot(x, y, color)
-    }
-  }
-
-  // ---- もれる光
-  if (leak > 0 && open <= 0) {
-    for (let x = -HALF - 1; x <= HALF; x++) {
-      if (Math.abs(x) <= 10) continue
-      plot(x, RIM, leak > 0.3 ? shine : light)
-      veil(x, RIM - 1, light, leak * 1.4)
-      for (let k = 1; k < 16 * leak + 3; k++) {
-        const fade = leak * (1 - k / (16 * leak + 3))
-        veil(x, RIM - 1 - k, k < 4 ? light : body, fade * 0.8)
-        veil(x, RIM + k, k < 4 ? light : body, fade)
-      }
-    }
-    // 横の角から、外へ抜ける筋。
-    for (const side of [-1, 1]) {
-      for (let k = 0; k < 20 * leak; k++) {
-        const reach = Math.max(0, Math.round((20 * leak - k) * 0.16))
-        for (let j = -reach; j <= reach; j++) veil(side * (HALF + 2 + k), RIM - Math.round(k * 0.24) + j, k < 6 ? shine : light, 1 - k / (20 * leak + 1))
-      }
-    }
-  }
-  if (open > 0) {
-    // 口から立つ光。上ほど広がって薄い。
-    for (let k = 0; k < 44; k++) {
-      const y = lidBottom - 2 - k
-      const half = HALF - 6 + k * 0.4
-      for (let x = Math.ceil(-half); x < half; x++) veil(x, y, k < 10 ? shine : k < 24 ? light : body, (1 - k / 44) * 0.5 * leak * (0.6 + 0.4 * Math.cos((x / half) * 1.5)))
     }
   }
 }

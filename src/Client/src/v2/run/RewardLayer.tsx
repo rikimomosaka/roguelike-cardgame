@@ -282,7 +282,7 @@ export function RewardLayer({ tools, reward, clock, chest = false, desk, onClose
 
   return (
     <Scene title={chest ? '宝箱' : '報酬'} kind="reward" foot={foot}>
-      {chest && <Chest design={mapConcept(run).chest} luck={relicLuck(relic?.rarity)} gold={reward.gold} relicId={relicOpen ? reward.relicId : null} opened={wasOpened} fxRef={fxRef} onOpened={openChest} />}
+      {chest && <Chest design={mapConcept(run, tools.map).chest} luck={relicLuck(relic?.rarity)} gold={reward.gold} relicId={relicOpen ? reward.relicId : null} opened={wasOpened} fxRef={fxRef} onOpened={openChest} />}
       <div ref={layerRef} className="kv-reward" data-cards={reward.cardChoices.length > 0 ? 'true' : undefined} data-chest={chest ? 'true' : undefined} data-loot={hasLoot ? undefined : 'none'}>
         {!sealed && hasLoot && <section className="kv-reward__loot kv-win" aria-label="受け取る物">
           <ul>

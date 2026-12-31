@@ -306,6 +306,16 @@ describe('場面ごとの、世界の場所', () => {
     expect(at(0, { unknownResolutions: { 2: 'Elite' } })).toEqual(['field2'])
   })
 
+  it.each([
+    [1, 'wa-forest-shrine', 'treasure_shrine'], [2, 'kyoshoku', 'treasure_kyoshoku'],
+    [2, null, 'treasure_cave'], [2, 'legacy', 'treasure_cave'], [3, null, 'treasure_hell'],
+  ] as const)('第%i層 %s の宝箱は先読みと開封で同じ床を使う', (currentAct, patternId, place) => {
+    const { run } = snapshot({ currentAct, firstAct: { id: 'wa-forest-shrine', name: '森の祠' } })
+    const floor = { ...map, patternId, nodes: [{ ...map.nodes[0], kind: 'Treasure' as const }] }
+    expect(fieldsAhead({ run, map: floor })).toEqual([place])
+    expect(scenePlace(run, 'Treasure', 'reward', false, floor)).toEqual({ place, dim: 0 })
+  })
+
   it('報酬は、手に入れた場所で受け取る', () => {
     expect(scenePlace(snapshot({}).run, 'Enemy', 'reward', false).place).toBe('field1')
     expect(scenePlace(snapshot({}).run, 'Treasure', 'reward', false).place).toBe('treasure_forest')
