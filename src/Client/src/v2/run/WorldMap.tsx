@@ -10,7 +10,6 @@ import { usePresentationSettings } from '../../presentation'
 import { mapIcon } from '../../presentation/assets'
 import { actScenery } from '../../presentation/actScenery'
 import { inKyoshoku } from '../../presentation/kyoshokuScene'
-import { fieldIcon, fieldView } from '../battle/battleField'
 import { toStage } from '../battle/grip'
 import { NODE_ICON, NODE_NAME } from '../ui/labels'
 import { Pins, type Pin } from '../ui/Pins'
@@ -70,12 +69,7 @@ type NodeProps = {
 
 function MapNode({ node, kind, name, state, at, boss, start, active, voters, quiet, onPress, onHover }: NodeProps) {
   const label = start ? 'ここから出発' : STATE_LABEL[state]
-  // 戦いの場（雷雨など）が、入る前に分かるマス。もう通ったマスには出さない。
-  const field = useMemo(() => node.fieldId && (state === 'next' || state === 'ahead') ? fieldView(node.fieldId) : null, [node.fieldId, state])
-  const mark = field && fieldIcon(field.known)
-  const content = useMemo<TooltipContent>(() => ({
-    name, statusLine: label, desc: [LEGEND[kind], field && `場「${field.name}」:\n${field.desc}`].filter(Boolean).join('\n'),
-  }), [field, kind, label, name])
+  const content = useMemo<TooltipContent>(() => ({ name, statusLine: label, desc: LEGEND[kind] ?? '' }), [kind, label, name])
   const tip = useTooltipTarget(quiet ? null : content)
   const votes = voters?.length ? `・票 ${voters.map(voter => voter.name).join('、')}` : ''
   return (
@@ -89,7 +83,7 @@ function MapNode({ node, kind, name, state, at, boss, start, active, voters, qui
       data-node-id={node.id}
       aria-disabled={active ? undefined : true}
       aria-current={state === 'here' ? 'location' : undefined}
-      aria-label={`${name}（${node.row + 1}段目・${label}${field ? `・${field.name}` : ''}${votes}）`}
+      aria-label={`${name}（${node.row + 1}段目・${label}${votes}）`}
       tabIndex={active ? 0 : -1}
       style={{ left: at.x, top: at.y }}
       {...tip}
@@ -99,7 +93,6 @@ function MapNode({ node, kind, name, state, at, boss, start, active, voters, qui
     >
       <span className="kv-node__glow" aria-hidden="true" />
       <img src={mapIcon(NODE_ICON[kind] ?? 'unknown')} alt="" draggable={false} />
-      {mark && <span className="kv-node__field" data-field={field?.known} aria-hidden="true"><img src={mark} alt="" draggable={false} /></span>}
       <Voters who={voters} />
     </button>
   )

@@ -241,11 +241,6 @@
 .kv-node:is([data-state='next']:is(:hover, :focus-visible), [data-start]):not([aria-disabled])::after { opacity: 1; animation: kv-nod 350ms steps(2, jump-none) infinite alternate; }
 /* 練習では、注目の印（lesson/Spotlight.tsx）が指す。 */
 .kv-lesson .kv-node[data-start]::after { display: none; }
-/* 戦いの場（雷雨・サーチライト）が分かっているマス: 右上に、場の印を小さく重ねる。 */
-.kv-node__field { position: absolute; z-index: 1; right: -9px; top: -9px; display: grid; place-items: center; width: 22px; height: 22px; background: rgba(7, 10, 28, 0.88); box-shadow: 0 0 0 2px var(--kv-charge-dark); }
-.kv-node__field[data-field='searchlight'] { box-shadow: 0 0 0 2px #b59a4c; }
-.kv-node__field > img { width: 16px; height: 16px; image-rendering: pixelated; }
-.kv-node:is([data-state='next'], [data-boss]) > .kv-node__field { right: -4px; top: -4px; }
 .kv-node:focus-visible { outline: none; }
 
 .kv-walkers { left: 0; top: 0; z-index: 3; width: 0; height: 0; pointer-events: none; }
