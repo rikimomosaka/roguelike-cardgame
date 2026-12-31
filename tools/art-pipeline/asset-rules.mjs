@@ -11,7 +11,9 @@ export const RULES = [
   { key: 'backgrounds/map', mode: 'pixelize', w: 640, h: 360, colors: 96, fit: 'cover' },
   { key: 'backgrounds/events', mode: 'pixelize', w: 480, h: 320, colors: 96, fit: 'cover' },
 
-  { key: 'icons/status', mode: 'pixelize', w: 16, h: 16, colors: 16, fit: 'contain' },
+  // 採用済みの状態アイコンは原寸のまま。旧規格の3点だけ同名のJSONで縮小・減色を指定する。
+  { key: 'icons/status', mode: 'native', w: 30, h: 30, colors: 24,
+    files: { block: { w: 16, h: 16 }, on_hit: { w: 16, h: 16 }, status_unknown: { w: 16, h: 16 } } },
   { key: 'icons/intent', mode: 'pixelize', w: 16, h: 16, colors: 16, fit: 'contain' },
   { key: 'icons/system', mode: 'pixelize', w: 16, h: 16, colors: 16, fit: 'contain' },
   // 戦闘画面の大きいアイコン（山札・捨札・除外。64px 表示）。
