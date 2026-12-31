@@ -60,7 +60,7 @@ internal static class IntentTarget
         bool applies = effect.Scope switch
         {
             EffectScope.Single => caster.Side != ActorSide.Enemy
-                || EffectApplier.AimedTarget(state, effect.Aim)?.InstanceId == target.InstanceId,
+                || EffectApplier.AimedTarget(opponents, effect.Aim)?.InstanceId == target.InstanceId,
             EffectScope.All => !effect.ExcludeCasterClass || target.CharacterClass != caster.CharacterClass,
             EffectScope.Random => opponents.Count(a => a.IsAlive) == 1 && target.IsAlive,
             _ => false,

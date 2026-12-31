@@ -3,6 +3,7 @@ using RoguelikeCardGame.Core.Battle.State;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Random;
 using RoguelikeCardGame.Core.Run;
+using static RoguelikeCardGame.Core.Tests.Battle.Fixtures.BattleFixtures;
 
 namespace RoguelikeCardGame.Core.Tests.Battle.Engine;
 
@@ -25,7 +26,7 @@ public class KyoshokuTests
             var enemy = Data.Enemies[id];
             Assert.True(Data.TryGetUnit(id, out var unit));
             Assert.Equal(10, enemy.EffectiveDeck.Sum(c => c.Count));
-            Assert.Equal(10, (enemy.AllyDeck ?? enemy.EffectiveDeck).Sum(c => c.Count));
+            Assert.Equal(enemy.EffectiveDeck, unit.EffectiveDeck);
             Assert.Equal(enemy.DrawPerTurn, enemy.EnergyPerTurn);
         }
         foreach (var fight in fights)
@@ -34,6 +35,62 @@ public class KyoshokuTests
             Assert.True(state.FieldId is FieldRules.Light or FieldRules.Rain);
             Assert.Equal(fight.EnemyIds, state.Enemies.Select(a => a.DefinitionId));
         }
+    }
+
+    [Fact]
+    public void Summoned_trader_keeps_two_trades_and_the_three_stagnation_actions_keep_one_stack()
+    {
+        Assert.True(Data.TryGetUnit("kyoshoku_c13", out var trader));
+        Assert.Equal([("enemy_kyoshoku_c13_trade", 2), ("enemy_common_attack", 6), ("enemy_common_defend", 2)],
+            trader.EffectiveDeck.Select(card => (card.CardId, card.Count)));
+        foreach (var id in new[] { "kyoshoku_c03", "kyoshoku_c11", "kyoshoku_c17" })
+        {
+            Assert.True(Data.TryGetUnit(id, out var unit));
+            var actions = unit.EffectiveDeck.SelectMany(entry => Data.Cards[entry.CardId].Effects)
+                .Concat(unit.EffectiveSkills.SelectMany(skill => skill.Effects));
+            var effect = Assert.Single(actions, e => e.Name == "stagnation");
+            var caster = SummonActor("summoned", id, 1);
+            var state = MinimalState(allies: [Hero(), caster], enemies: [Goblin(0), Goblin(1)]);
+            var (after, _) = EffectApplier.Apply(state, caster, effect, new SystemRng(4), Data);
+            Assert.All(after.Enemies, a => Assert.Equal(1, a.GetStatus("stagnation")));
+            var (ended, _) = SideStatusCountdown.ApplyForSide(after, ActorSide.Enemy, 0);
+            Assert.All(ended.Enemies, a => Assert.Equal(0, a.GetStatus("stagnation")));
+        }
+    }
+
+    [Fact]
+    public void Summoned_foes_keep_their_aim_and_do_not_stack_marks()
+    {
+        var caster = SummonActor("drone", "kyoshoku_c01", 1);
+        var state = MinimalState(allies: [Hero(), caster], enemies: [Goblin(2), Goblin(0), Goblin(1, 5)]);
+        var mark = Data.Cards["enemy_kyoshoku_c01_lock"].Effects.First(e => e.Name == "marked");
+        foreach (var aim in new[] { null, "front", "lowestHp" })
+            state = EffectApplier.Apply(state, caster, mark with { Aim = aim }, new SystemRng(4), Data).Item1;
+        Assert.Equal([0, 1, 1], state.Enemies.Select(a => a.GetStatus("marked")));
+        Assert.Equal(0, state.TargetEnemyIndex);
+        state = EffectApplier.Apply(state, caster, mark with { Aim = "last" }, new SystemRng(4), Data).Item1;
+        Assert.All(state.Enemies, a => Assert.Equal(1, a.GetStatus("marked")));
+        state = EffectApplier.Apply(state, state.Allies[0], mark with { Aim = null }, new SystemRng(4), Data).Item1;
+        Assert.Equal(2, state.Enemies[0].GetStatus("marked"));
+    }
+
+    [Fact]
+    public void Cleaner_heals_the_same_other_ally_it_cleanses_on_both_sides()
+    {
+        var ally = SummonActor("cleaner", "kyoshoku_c07", 1);
+        var enemy = Goblin(0) with { DefinitionId = "kyoshoku_c07" };
+        var state = MinimalState(
+            allies: [WithStatus(Hero(5, 20, 0), "weak", 1), ally],
+            enemies: [enemy, WithStatus(Goblin(1) with { CurrentHp = 5 }, "weak", 1)])
+            with { TargetAllyIndex = 1 };
+        foreach (var actor in new[] { ally, enemy })
+            foreach (var effect in Data.Cards["enemy_kyoshoku_c07_clean"].Effects)
+                state = EffectApplier.Apply(state, actor, effect, new SystemRng(4), Data).Item1;
+        Assert.All(new[] { state.Allies[0], state.Enemies[1] }, a =>
+        {
+            Assert.Equal(9, a.CurrentHp);
+            Assert.Equal(0, a.GetStatus("weak"));
+        });
     }
 
     [Fact]

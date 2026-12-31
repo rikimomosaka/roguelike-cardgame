@@ -40,7 +40,6 @@ public sealed record CombatActorDto(
     public IReadOnlyDictionary<string, IntentDto>? IntentByMember { get; init; }
     public IReadOnlyList<RoguelikeCardGame.Core.Battle.Projection.StatusForecast> StatusForecasts { get; init; } = [];
     public bool UsesCharge { get; init; }
-    public string? AllyDifference { get; init; }
     public int Charge { get; init; }
     public int InscribedThisTurn { get; init; }
     public int? Gauge { get; init; }

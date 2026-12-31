@@ -85,7 +85,7 @@
 | `M3B` | 階層 3 のボスの固有行動 | 3 | – | – |
 | `M3F` | 階層 3 の強敵の固有行動 | 3 | – | – |
 | `M3Z` | 階層 3 の雑魚・ユニットの固有行動 | 2 | – | – |
-| `MXW` | 全ての敵が共通で使う行動 | 9 | – | – |
+| `MXW` | 全ての敵が共通で使う行動 | 8 | – | – |
 | `MXZ` | 雑魚・ユニットの固有行動 | 4 | – | – |
 
 ## `S1D` 残光剣士セラ 初期デッキ（5）
@@ -902,14 +902,13 @@
 | `M3ZXA01` | 粉砕 | 1 | `enemy_act3_brute_crush` |
 | `M3ZXA02` | 刺突 | 1 | `enemy_act3_grunt_pierce` |
 
-## `MXW` 全ての敵が共通で使う行動（9）
+## `MXW` 全ての敵が共通で使う行動（8）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
 | `MXWXA01` | 通常攻撃 | 1 | `enemy_common_attack` |
 | `MXWXA02` | 連続攻撃 | 1 | `enemy_common_double_attack` |
 | `MXWXA03` | 強攻撃 | 1 | `enemy_common_heavy_attack` |
-| `MXWXA04` | 黄・味方 | 1 | `enemy_kyoshoku_c03_yellow_ally` |
 | `MXWXS01` | 臨戦態勢 | 0 | `enemy_common_prepare` |
 | `MXWXS02` | 通常防御 | 1 | `enemy_common_defend` |
 | `MXWXS03` | 強防御 | 1 | `enemy_common_heavy_defend` |

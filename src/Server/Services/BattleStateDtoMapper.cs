@@ -450,11 +450,6 @@ internal static class BattleStateDtoMapper
         {
             var group = actor.Side == ActorSide.Enemy ? state.EnemyParticipants : state.Participants;
             gauge = group.IsDefaultOrEmpty ? 0 : group.FirstOrDefault(p => p.ActorInstanceId == actor.InstanceId)?.ComboGauge ?? 0;
-            if (actor.Side == ActorSide.Ally) enemy = enemy with
-            {
-                TacticalSkill = enemy.AllyTacticalSkill ?? enemy.TacticalSkill,
-                UltimateSkill = enemy.AllyUltimateSkill ?? enemy.UltimateSkill,
-            };
         }
         EnemySkillDto? Skill(EnemySkillDefinition? skill, string id) => skill is null ? null :
             EnemySkillDto.From(skill, CardActorContext.Empty with { Catalog = data },
@@ -494,7 +489,6 @@ internal static class BattleStateDtoMapper
             Gauge = gauge,
             GaugeMax = gauge.HasValue ? BattleEngine.MaxComboGauge : null,
             UsesCharge = enemy?.UsesCharge == true,
-            AllyDifference = enemy?.AllyDifference,
             Charge = actor.Charge,
             InscribedThisTurn = state.ChargeEvents.Where(e => e.Turn == state.Turn
                 && e.ActorId == actor.InstanceId && e.Kind == "inscribe").Sum(e => e.Amount),

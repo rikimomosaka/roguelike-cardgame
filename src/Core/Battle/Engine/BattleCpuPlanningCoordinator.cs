@@ -508,10 +508,10 @@ public static class BattleCpuPlanningCoordinator
                     actingActorId,
                     StringComparison.Ordinal));
             int? targetEnemyIndex = step is not null ? step.TargetEnemyIndex : decision?.TargetEnemyIndex;
-            if (catalog.TryGetEnemy(actorBefore.DefinitionId, out _) && actorBefore.OwnerActorInstanceId is { } owner
-                && BattleParticipantAccess.TryGetByActor(current, owner, out var summoner))
+            if (catalog.TryGetEnemy(actorBefore.DefinitionId, out _))
             {
-                targetEnemyIndex = CardTargetRules.LivingEnemyIndex(current, summoner.TargetEnemyIndex);
+                // 敵の単体行動の既定値は生存最前列。個別の狙いは各効果の aim に従う。
+                targetEnemyIndex = CardTargetRules.LivingEnemyIndex(current, null);
                 current = BattleParticipantAccess.Replace(current, decidingParticipant with { TargetEnemyIndex = targetEnemyIndex });
             }
             int? targetAllyIndex = step is not null ? step.TargetAllyIndex : decision?.TargetAllyIndex;

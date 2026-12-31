@@ -51,6 +51,7 @@ public static class RetiredCards
         }))
         // 旧固定召喚が残るランは、手札・召喚中を含めて同じコストの現行サモン形式に移す。
         .Add("starter_summon_3", "summon.wisp.r1.c3.hf")
+        .Add("enemy_kyoshoku_c03_yellow_ally", "enemy_kyoshoku_c03_yellow")
         .AddRange(StrikerReplacements);
 
     public const string BasicAttackId = "universal_basic_attack";

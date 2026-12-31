@@ -48,7 +48,7 @@ public class EnemySkillDtoTests
     }
 
     [Fact]
-    public void City_contract_separates_charge_and_exposes_field_and_summon_variants()
+    public void City_contract_separates_charge_and_exposes_field_and_shared_skills()
     {
         var dto = BattleStateDtoMapper.ToDto(Start(Data, "enc_city_boss_3"), Data);
         Assert.Equal("thunderstorm", dto.FieldId);
@@ -70,8 +70,22 @@ public class EnemySkillDtoTests
         Assert.Equal(2, light.Enemies[0].UltimateSkill!.Effects[0].Repeat);
         var result = Assert.IsType<OkObjectResult>(new CatalogController(Data).GetSummonCards());
         var sources = JsonSerializer.SerializeToElement(result.Value, JsonSerializerOptions.Web).GetProperty("sources");
-        Assert.Equal(Data.Enemies["kyoshoku_c13"].AllyDifference,
-            sources.GetProperty("kyoshoku_c13").GetProperty("allyDifference").GetString());
+        Assert.All(sources.EnumerateObject(), s => Assert.False(s.Value.TryGetProperty("allyDifference", out _)));
+        Assert.False(CatalogEnemy(Data, "kyoshoku_c13").TryGetProperty("allyDifference", out _));
+    }
+
+    [Fact]
+    public void Conductor_has_the_same_departure_on_both_sides()
+    {
+        var state = Start(Data, "enc_city_late_3");
+        var enemy = state.Enemies.Single(a => a.DefinitionId == "kyoshoku_c11");
+        var copy = enemy with { Side = ActorSide.Ally, InstanceId = "ally-c11", SlotIndex = 1, PlannedEffects = [] };
+        var dto = BattleStateDtoMapper.ToDto(state with { Allies = state.Allies.Add(copy) }, Data);
+        var original = dto.Enemies.Single(a => a.InstanceId == enemy.InstanceId).TacticalSkill!;
+        var summoned = dto.Allies.Single(a => a.InstanceId == copy.InstanceId).TacticalSkill!;
+        Assert.Equal("発車", summoned.Name);
+        Assert.Equal(original.Description, summoned.Description);
+        Assert.Equal(1, summoned.Effects.Last().Amount);
     }
 
     [Fact]

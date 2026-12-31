@@ -54,27 +54,6 @@
       }
     ]
   },
-  "allyTacticalSkill": {
-    "name": "騒音",
-    "gaugeCost": 3,
-    "effects": [
-      {
-        "action": "debuff",
-        "scope": "all",
-        "name": "weak",
-        "amount": 1,
-        "side": "enemy"
-      },
-      {
-        "action": "debuff",
-        "scope": "all",
-        "name": "stagnation",
-        "amount": 2,
-        "side": "enemy"
-      }
-    ]
-  },
-  "allyDifference": "騒音の停滞1→2",
   "ultimateSkill": {
     "name": "共振",
     "periodTurns": 5,

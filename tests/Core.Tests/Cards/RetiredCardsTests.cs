@@ -11,6 +11,19 @@ namespace RoguelikeCardGame.Core.Tests.Cards;
 public class RetiredCardsTests
 {
     [Fact]
+    public void Old_summon_only_yellow_is_replaced_without_changing_the_summon_card_id()
+    {
+        var run = JsonNode.Parse("""
+            {"deck":[{"id":"summon.kyoshoku_c03.r1.c1.hf"}],
+             "activeBattle":{"hand":[{"cardDefinitionId":"enemy_kyoshoku_c03_yellow_ally"}]}}
+            """)!.AsObject();
+        Assert.True(RetiredCards.SanitizeRunJson(run));
+        Assert.Equal("enemy_kyoshoku_c03_yellow", run["activeBattle"]!["hand"]![0]!["cardDefinitionId"]!.GetValue<string>());
+        Assert.Equal("summon.kyoshoku_c03.r1.c1.hf", run["deck"]![0]!["id"]!.GetValue<string>());
+        Assert.False(RetiredCards.SanitizeRunJson(run));
+    }
+
+    [Fact]
     public void Old_class_basic_ids_are_renamed_everywhere_in_a_save()
     {
         var run = JsonNode.Parse("""

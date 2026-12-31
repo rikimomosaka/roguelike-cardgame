@@ -113,6 +113,31 @@ public class EnemyCurseInsertionTests
     }
 
     [Fact]
+    public void A_summoned_enemy_inserts_curses_in_each_living_opponents_piles_only()
+    {
+        var catalog = Catalog();
+        var caster = BattleFixtures.SummonActor("friend", EnemyId, 1);
+        var enemies = Enumerable.Range(0, 3).Select(i => BattleFixtures.Goblin(i) with
+            { DefinitionId = EnemyId, CurrentMoveId = "" }).ToImmutableArray();
+        var state = BattleFixtures.MinimalState(allies: [BattleFixtures.Hero(), caster], enemies: enemies);
+        state = EnemyCardPlanner.EnsureEnemyParticipants(state, Rng(), catalog);
+        state = state with { Enemies = enemies.SetItem(2, enemies[2] with { CurrentHp = 0 }) };
+        foreach (var card in new[] { HexToDraw, HexToDiscard })
+            state = EffectApplier.Apply(state, caster, card.Effects[0], Rng(), catalog).Item1;
+
+        Assert.Equal(0, PlayerCurseCount(state));
+        Assert.Equal(3, state.EnemyParticipants.Length);
+        foreach (var enemy in state.Enemies)
+        {
+            Assert.True(EnemyCardPlanner.TryGetParticipant(state, enemy.InstanceId, out var part));
+            Assert.Equal(enemy.IsAlive ? 2 : 0, CurseCount(part.DrawPile));
+            Assert.Equal(enemy.IsAlive ? 1 : 0, CurseCount(part.DiscardPile));
+        }
+        Assert.Equal(6, state.EnemyParticipants.SelectMany(p => p.DrawPile.Concat(p.DiscardPile))
+            .Where(c => c.CardDefinitionId == Curse.Id).Select(c => c.InstanceId).Distinct().Count());
+    }
+
+    [Fact]
     public void A_player_playing_the_same_effect_does_nothing()
     {
         var catalog = Catalog();

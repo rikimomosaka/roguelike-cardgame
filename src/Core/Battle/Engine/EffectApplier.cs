@@ -669,19 +669,14 @@ internal static partial class EffectApplier
             throw new InvalidOperationException(
                 "addCard requires non-null Pile (hand/draw/discard/exhaust)");
         if (effect.Amount <= 0) return (state, Array.Empty<BattleEvent>());
-        // 相手のデッキへ混ぜる形（side: enemy）は敵の行動専用。敵の行動時は、手札・山札・捨札がプレイヤーのものなので
-        // そのままプレイヤーの山に入る。プレイヤー側が使っても何も起きない（敵のデッキには混ぜない）。
         bool toOpponent = EnemyCardPlanner.IsAddCardToOpponent(effect);
-        if (toOpponent && caster.Side != ActorSide.Enemy) return (state, Array.Empty<BattleEvent>());
-
         var s = state;
-        int added = 0;
-        for (int i = 0; i < effect.Amount; i++)
+        BattleCardInstance CreateCard()
         {
             var allocation = AllocateBattleCardInstanceId(
                 s, effect.CardRefId!, playingCardInstanceId);
             s = allocation.State;
-            var instance = new BattleCardInstance(
+            return new BattleCardInstance(
                 InstanceId: allocation.InstanceId,
                 CardDefinitionId: effect.CardRefId!,
                 IsUpgraded: false,
@@ -690,17 +685,44 @@ internal static partial class EffectApplier
                 // 押し付けたカードは、作った側（敵）の所属にしない（カードそのものの所属のまま）。
                 PoolClassOverride = toOpponent ? null : sourcePoolClass,
             };
-            s = AddInstanceToPile(
-                s, instance, effect.Pile!, rng, caster, catalog);
-            added++;
         }
 
-        var ev = new BattleEvent(
-            BattleEventKind.AddCard, Order: 0,
-            CasterInstanceId: caster.InstanceId,
-            Amount: added,
+        BattleEvent Added(int order, string? target = null) => new(
+            BattleEventKind.AddCard, Order: order,
+            CasterInstanceId: caster.InstanceId, TargetInstanceId: target,
+            Amount: effect.Amount,
             Note: $"{effect.CardRefId}:{effect.Pile}");
-        return (s, new[] { ev });
+        // 敵の行動時は root がプレイヤーの山。味方に呼んだ敵の「敵全体」は各敵の独立した山を指す。
+        if (toOpponent && caster.Side == ActorSide.Ally)
+        {
+            if (!catalog.TryGetEnemy(caster.DefinitionId, out _)) return (state, []);
+            var events = new List<BattleEvent>();
+            foreach (var enemy in state.Enemies)
+            {
+                if (!enemy.IsAlive || !EnemyCardPlanner.TryGetParticipant(s, enemy.InstanceId, out var owner))
+                    continue;
+                for (int i = 0; i < effect.Amount; i++)
+                {
+                    var card = CreateCard();
+                    owner = effect.Pile switch
+                    {
+                        "draw" => owner with { DrawPile = owner.DrawPile.Insert(0, card) },
+                        "discard" => owner with { DiscardPile = owner.DiscardPile.Add(card) },
+                        _ => throw new InvalidOperationException("Opponent addCard requires draw or discard"),
+                    };
+                }
+                s = EnemyCardPlanner.ReplaceParticipant(s, owner);
+                events.Add(Added(events.Count, enemy.InstanceId));
+            }
+            return (s, events);
+        }
+
+        for (int i = 0; i < effect.Amount; i++)
+        {
+            var instance = CreateCard();
+            s = AddInstanceToPile(s, instance, effect.Pile, rng, caster, catalog);
+        }
+        return (s, [Added(0)]);
     }
 
     /// <summary>
@@ -1060,23 +1082,15 @@ internal static partial class EffectApplier
             return true;
         }
 
-        if (state.Participants.IsDefaultOrEmpty)
-            return false;
-
-        foreach (var participant in state.Participants)
-        {
-            if (Contains(participant.DrawPile, candidate)
+        bool InPiles(ImmutableArray<BattleParticipantState> participants) =>
+            !participants.IsDefaultOrEmpty && participants.Any(participant =>
+                Contains(participant.DrawPile, candidate)
                 || Contains(participant.Hand, candidate)
                 || Contains(participant.DiscardPile, candidate)
                 || Contains(participant.ExhaustPile, candidate)
                 || Contains(participant.SummonHeld, candidate)
-                || Contains(participant.PowerCards, candidate))
-            {
-                return true;
-            }
-        }
-
-        return false;
+                || Contains(participant.PowerCards, candidate));
+        return InPiles(state.Participants) || InPiles(state.EnemyParticipants);
     }
 
     private static (BattleState, IReadOnlyList<BattleEvent>) ApplyStrengthAttacks(
@@ -1186,6 +1200,10 @@ internal static partial class EffectApplier
             throw new InvalidOperationException(
                 "buff/debuff effect requires name/amount or a non-empty statusChanges array");
 
+        bool summonedEnemy = caster.Side == ActorSide.Ally && catalog.TryGetEnemy(caster.DefinitionId, out _);
+        // 敵の単体弱体は指定がなければ先頭を狙う。召喚者が選択した相手に変えない。
+        if (summonedEnemy && effect is { Scope: EffectScope.Single, Side: EffectSide.Enemy, Aim: null })
+            effect = effect with { Aim = "front" };
         var targets = ResolveTargets(state, caster, effect, rng);
         if (targets.Count == 0)
             return (state, Array.Empty<BattleEvent>());
@@ -1215,7 +1233,7 @@ internal static partial class EffectApplier
             CombatActor? current = FindActor(s, tid);
             if (current is null) continue;
 
-            if (caster.Side == ActorSide.Enemy && effect.Scope != EffectScope.Self && current.GetStatus("marked") > 0
+            if ((caster.Side == ActorSide.Enemy || summonedEnemy) && effect.Scope != EffectScope.Self && current.GetStatus("marked") > 0
                 && changes.Any(c => c.Name == "marked")) continue;
             if (BlocksStatusGroup(current, effect.Action, changes)) continue;
 
@@ -1404,9 +1422,9 @@ internal static partial class EffectApplier
             ? a : BattleStatusRules.Clear(a, "marked")).ToImmutableArray() }, events);
     }
 
-    internal static CombatActor? AimedTarget(BattleState state, string? aim)
+    internal static CombatActor? AimedTarget(ImmutableArray<CombatActor> opponents, string? aim)
     {
-        var alive = state.Allies.Where(a => a.IsAlive).OrderBy(a => a.SlotIndex);
+        var alive = opponents.Where(a => a.IsAlive).OrderBy(a => a.SlotIndex);
         return aim switch
         {
             "lowestHp" => alive.MinBy(a => a.CurrentHp),
@@ -1432,8 +1450,8 @@ internal static partial class EffectApplier
                         .OrderBy(a => a.CurrentHp).ThenBy(a => a.SlotIndex).FirstOrDefault();
                     return [other ?? caster];
                 }
-                if (caster.Side == ActorSide.Enemy && effect.Side == EffectSide.Enemy && effect.Aim != null)
-                    return AimedTarget(state, effect.Aim) is { } aimed ? [aimed] : [];
+                if (effect.Side == EffectSide.Enemy && effect.Aim != null)
+                    return AimedTarget(ResolveSidePool(state, caster, EffectSide.Enemy), effect.Aim) is { } aimed ? [aimed] : [];
                 if (effect.Side is null)
                     throw new InvalidOperationException(
                         $"effect '{effect.Action}' Scope=Single requires non-null Side");
@@ -1640,8 +1658,7 @@ internal static partial class EffectApplier
             throw new InvalidOperationException(
                 $"heal requires Side=Ally for scope {effect.Scope}, got {effect.Side}");
 
-        // Self / Single / Random / All target 解決
-        var targets = ResolveHealTargets(state, caster, effect, rng);
+        var targets = ResolveTargets(state, caster, effect, rng);
         if (targets.Count == 0) return (state, Array.Empty<BattleEvent>());
 
         var events = new List<BattleEvent>();
@@ -1663,47 +1680,6 @@ internal static partial class EffectApplier
                 Amount: actualHeal));
         }
         return (s, events);
-    }
-
-    private static IReadOnlyList<CombatActor> ResolveHealTargets(
-        BattleState state, CombatActor caster, CardEffect effect, IRng rng)
-    {
-        // heal は ApplyHeal の入口で Scope=Self または Side=Ally を要求済み。
-        // Side=Ally は「caster の味方側」(player なら state.Allies / 敵なら state.Enemies)。
-        switch (effect.Scope)
-        {
-            case EffectScope.Self:
-                return new[] { caster };
-
-            case EffectScope.Single:
-            {
-                bool poolIsAllies = SideResolvesToAllies(caster, EffectSide.Ally);
-                if (poolIsAllies)
-                    return CardTargetRules.SelectedAlly(state, caster);
-                return state.TargetEnemyIndex is { } ei && ei < state.Enemies.Length
-                    ? new[] { state.Enemies[ei] }
-                    : (IReadOnlyList<CombatActor>)Array.Empty<CombatActor>();
-            }
-
-            case EffectScope.Random:
-                return PickRandomAlive(ResolveSidePool(state, caster, EffectSide.Ally), rng);
-
-            case EffectScope.All:
-                return ResolveSidePool(state, caster, EffectSide.Ally)
-                    .Where(a => a.IsAlive).ToList();
-
-            default:
-                return Array.Empty<CombatActor>();
-        }
-    }
-
-    private static IReadOnlyList<CombatActor> PickRandomAlive(
-        ImmutableArray<CombatActor> pool, IRng rng)
-    {
-        var alive = pool.Where(a => a.IsAlive).ToList();
-        if (alive.Count == 0) return Array.Empty<CombatActor>();
-        int idx = rng.NextInt(0, alive.Count);
-        return new[] { alive[idx] };
     }
 
     private static (BattleState, IReadOnlyList<BattleEvent>) ApplyDraw(

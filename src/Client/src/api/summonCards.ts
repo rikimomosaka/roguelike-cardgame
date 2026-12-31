@@ -23,7 +23,6 @@ export type SummonSource = {
   baseCost?: number
   /** その相手が落とせる一番低いレアリティ（1 = コモン）。 */
   role?: string | null
-  allyDifference?: string | null
   minRarity?: number
 }
 
