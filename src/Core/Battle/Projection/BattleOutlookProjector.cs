@@ -68,10 +68,9 @@ public static class BattleOutlookProjector
         {
             string id = actor.InstanceId;
             var hits = preview.Hits.GetValueOrDefault(id)?.ToArray() ?? [];
-            int block = actor.EffectiveBlock();
-            int? shortfall = hits.Where(n => n >= block).Select(n => (int?)(n - block)).Min();
             return new AllyOutlook(id, hits.Sum(), preview.RandomTotals.GetValueOrDefault(id),
-                hits, hpLoss.GetValueOrDefault(id), shortfall, preview.HasUncertain);
+                hits, hpLoss.GetValueOrDefault(id), preview.JustGuardShortfalls.TryGetValue(id, out int gap) ? gap : null,
+                preview.HasUncertain);
         }).ToArray();
         return new BattleOutlook(allies, enemies);
     }

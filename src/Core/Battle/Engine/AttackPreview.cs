@@ -21,6 +21,18 @@ internal sealed class AttackPreview : IRng
         hits.Add(amount);
     }
 
+    /// <summary>
+    /// ジャストガードまでに足りないブロック。先の一撃で減った後の実効ブロックと、その人に届いた値を比べ、
+    /// 最初に「ちょうど」か「足りない」になる一撃の差を残す（そこまでは防ぎきっているので、足した分だけ残りが増え、差がそのまま必要な量になる）。
+    /// </summary>
+    internal Dictionary<string, int> JustGuardShortfalls { get; } = new();
+
+    internal void Meet(CombatActor actor, int incoming)
+    {
+        int gap = incoming - actor.EffectiveBlock();
+        if (gap >= 0) JustGuardShortfalls.TryAdd(actor.InstanceId, gap);
+    }
+
     internal void RandomAttack(BattleState state, CombatActor attacker, int amount)
     {
         HasUncertain = true;

@@ -75,6 +75,8 @@ public class BattleOutlookTests
         Assert.Equal(5, result.Allies[1].HpLossAfterBlock);
         Assert.Equal(0, result.Allies[0].HpLossAfterBlock);
         Assert.Equal(0, result.Allies[2].HpLossAfterBlock);
+        // 本人は 11、護衛は残りの 8、かばう側は手薄の後の 9 と、各自のブロックを比べる（肩代わりされた分を引いた 3 とは比べない）。
+        Assert.Equal([8, 5, 6], result.Allies.Select(a => a.JustGuardShortfall));
     }
 
     [Fact]
@@ -89,16 +91,24 @@ public class BattleOutlookTests
     }
 
     [Theory]
-    [InlineData(0, 4)]
-    [InlineData(4, 0)]
-    [InlineData(5, 2)]
-    [InlineData(9, null)]
-    public void Shortfall_compares_each_hit_to_current_effective_block(int block, int? expected)
+    [InlineData(0, 7)]
+    [InlineData(4, 3)]
+    [InlineData(7, 0)]
+    [InlineData(9, 2)]
+    [InlineData(11, 0)]
+    [InlineData(12, null)]
+    public void Shortfall_is_the_least_extra_block_that_makes_a_just_guard_in_the_real_turn(int block, int? expected)
     {
-        var hero = Hero() with { Block = BlockPool.Settled(block) };
-        var ally = Assert.Single(Project(MinimalState([hero], [Enemy(Hit(7), Hit(4))])).Allies);
+        BattleState With(int amount) =>
+            MinimalState([Hero() with { Block = BlockPool.Settled(amount) }], [Enemy(Hit(7), Hit(4))]);
+        var ally = Assert.Single(Project(With(block)).Allies);
         Assert.Equal(expected, ally.JustGuardShortfall);
         Assert.False(ally.HasUncertain);
+
+        // 先の一撃がブロックを減らすので、2 撃めの 4 と今のブロックを直に比べても、本番では成立しない。
+        bool Just(int amount) => BattleEngine.EndTurn(With(amount), new FakeRng([], []), Data).Item2
+            .Any(e => e.BlockImpact?.Kind == GuardKind.JustGuard);
+        Assert.Equal(expected, Enumerable.Range(0, 20).Where(extra => Just(block + extra)).Select(extra => (int?)extra).FirstOrDefault());
     }
 
     [Fact]

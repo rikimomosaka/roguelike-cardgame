@@ -2,7 +2,10 @@
 // 文をページに分ける（pages.ts）。測るための見えない文（probeRef）を、出す文と同じ場所・同じ字で置いておく。
 // 字が届いた時・字の大きさや窓の幅が変わった時は、測り直す。
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
-import { lineStarts, paginate, type Page } from './pages'
+import { lineStarts, paginate, phraseStarts, type Page } from './pages'
+
+/** このブラウザーが、文節で折り返せるか（Safari と Firefox は、まだできない）。 */
+const wrapsByPhrase = (): boolean => typeof CSS !== 'undefined' && !!CSS.supports?.('word-break', 'auto-phrase')
 
 export function usePages(text: string, rows: number) {
   const probeRef = useRef<HTMLSpanElement>(null)
@@ -12,10 +15,11 @@ export function usePages(text: string, rows: number) {
   useLayoutEffect(() => {
     const probe = probeRef.current
     if (!probe) return
-    const pages = paginate(text, rows, part => {
+    const measure = (part: string) => {
       probe.textContent = part
       return lineStarts(probe.firstChild as Text)
-    })
+    }
+    const pages = paginate(text, rows, part => phraseStarts(part, measure, wrapsByPhrase()))
     probe.textContent = text
     setPaged({ text, pages })
   }, [round, rows, text])

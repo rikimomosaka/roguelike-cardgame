@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { TooltipHost, alignSidePanelTop, computePlacement, costPanelPosition, useTooltipTarget } from './Tooltip'
+import { TooltipHost, TooltipPanel, alignSidePanelTop, computePlacement, costPanelPosition, useTooltipTarget } from './Tooltip'
 
 vi.mock('../hooks/useCardCatalog', () => ({
   useCardCatalog: () => ({ names: {} }),
@@ -96,6 +96,13 @@ describe('Tooltip status line', () => {
     expect(tooltip.querySelector('.tip__desc .tip__ref')).toBeNull()
     // カーソルの右に出る本文の、さらに右に並べる。
     expect(tooltip).toHaveAttribute('data-side', 'right')
+  })
+
+  it('書いた行のまま見せる説明だけ、枠を中身の幅まで広げる', () => {
+    const { rerender } = render(<TooltipPanel content={{ name: '予告', desc: '1 行目', keepLines: true }} pos={{ x: 0, y: 0 }} />)
+    expect(screen.getByRole('tooltip')).toHaveClass('tip--lines')
+    rerender(<TooltipPanel content={{ name: '予告', desc: '1 行目' }} pos={{ x: 0, y: 0 }} />)
+    expect(screen.getByRole('tooltip')).not.toHaveClass('tip--lines')
   })
 
   it('has no side panel when there is nothing to explain', () => {

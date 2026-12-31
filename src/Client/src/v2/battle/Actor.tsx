@@ -203,7 +203,7 @@ function TraceButton({ name, onPress }: { name: string; onPress: () => void }) {
  * 受けるアタックの見立て（体力の棒の右上）。下の段に ⚔ と合計（だれに当たるか決まっていないランダムの分は「+?N」で分ける）、
  * 上の段に小さく、防いだ後の HP の減り（「HP-N」）か、今のブロックでジャストガードになる印（「JG」）。
  * 合計の色は、HP が減らないと分かっている時だけ青。サーバーの見立てが無い時は、敵の頭上の数を足しただけの赤い数（outlook.ts）。
- * 何が入っていて、何が入っていないかは、説明のポップに書く。狙っている間は、説明を出さず、押す邪魔もしない（battle.css）。
+ * 回数・今のブロック・ジャストガードまでの不足は、説明のポップに書く。狙っている間は、説明を出さず、押す邪魔もしない（battle.css）。
  */
 function IncomingTag({ outlook, block }: { outlook: Outlook; block: number }) {
   const tip = useTooltipTarget(useMemo(() => outlookTip(outlook, block), [block, outlook]))

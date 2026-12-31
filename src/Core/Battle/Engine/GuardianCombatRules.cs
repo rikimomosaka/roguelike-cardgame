@@ -109,6 +109,7 @@ internal static class GuardianCombatRules
                     int gain = System.Math.Clamp(incoming - actor.EffectiveBlock(), 0, actor.BlockReserve);
                     actor = Supplement(actor with { BlockReserve = actor.BlockReserve - gain }, gain, "blockReserve");
                 }
+                (rng as AttackPreview)?.Meet(actor, incoming);
             }
 
             var impact = DealDamageHelper.MeasureBlock(actor, incoming);
