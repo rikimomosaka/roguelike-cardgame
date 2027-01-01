@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "tactician_yuno"
   ],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -63,6 +63,62 @@
             "type": "contingency",
             "trigger": {
               "timing": "BeforeEnemyAttack"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-02T00:00:00Z",
+      "label": "ターン開始時の伏策",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Attack",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 9,
+            "side": "enemy"
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 1,
+            "side": "enemy",
+            "name": "weak"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 12,
+            "side": "enemy"
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "amount": 1,
+            "side": "enemy",
+            "name": "weak"
+          }
+        ],
+        "abilities": [
+          {
+            "type": "contingency",
+            "trigger": {
+              "timing": "TurnStart"
+            }
+          }
+        ],
+        "upgradedAbilities": [
+          {
+            "type": "contingency",
+            "trigger": {
+              "timing": "TurnStart"
             }
           }
         ]
