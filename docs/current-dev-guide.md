@@ -125,6 +125,8 @@ dotnet test tests/BalanceRunner.Tests -c Release --artifacts-path .artifacts/bui
 - 2 つの計測の差は `node tools/balance-report/compare.mjs <基準のフォルダー> <変更後のフォルダー> --out <報告.md>` で、同じキャラ・同じ種の出発どうしを突き合わせて出す（1 つの計測に方針は 1 つ。出発がそろわない・失敗したランがあれば止まる）。
 - `--enemy-weights hero` は、敵の点の付け方を 2027-01-02 より前に戻す比較用（既定は `enemy`。[CPU のカード使用ルール](current-cpu-card-play-policy.md) §5.5）。
 
+- 戦闘AUTOの次ターン比較は既定で無効（対比較で改善を確認できなかったため、コードは残す）。別プロセスで `$env:RCG_CPU_PLAN_D="0"` と `"1"` を切り替え、同じ出発表で出力先を分ける。`manifest.json` の `cpu.nextTurnLookahead` を確認する。各戦闘の `battle` に味方・敵の計画回数 `allyPlans`・`enemyPlans`、発動・比較完了・選択変更の回数 `lookaheadAttempts`・`lookaheads`・`changedPlans` も出る。`skills` と同じ添字の `skillTurns` が主人公の技の使用ターン。[案Dの計測手順と結果](agent-log/2027-01-02-codex-auto-plan-d-result.md)。
+
 ## ランの突破率を測る（3-5）
 
 リポジトリ直下の PowerShell で実行する。出力なしの通常テストでは長い計測を省略する。

@@ -206,6 +206,10 @@ internal static class EnemyCardPlanner
         return (result with { EnemyPlanningActions = actions.ToImmutable() }, events);
     }
 
+    // 公開ゲージと周期から技だけを予約。仮の次ターンでは敵のカード探索を行わない。
+    internal static BattleState PreviewSkills(BattleState state, string enemyId, EnemyDefinition def) =>
+        PlanSkills(state, enemyId, def, [], ImmutableArray.CreateBuilder<CpuCommittedAction>());
+
     private static BattleState PlanSkills(
         BattleState state, string enemyId, EnemyDefinition def,
         List<BattleEvent> events, ImmutableArray<CpuCommittedAction>.Builder actions)
