@@ -24,6 +24,7 @@ internal sealed partial class Walker(DataCatalog data, RunStartService start, Ru
     private ChoiceRandom choices = new(initial.RngSeed);
     private int sequence;
     internal Journal Log { get; } = new(initial, data);
+    internal VisibleRun CurrentView => View(State, map, Log);
 
     private SystemRng Stream(RunRngPurpose purpose) =>
         new(RunRngSeed.Derive(futureSeed ?? State.RngSeed, State.CurrentAct, State.CurrentNodeId, purpose));
@@ -41,13 +42,14 @@ internal sealed partial class Walker(DataCatalog data, RunStartService start, Ru
         var options = candidates.ToImmutableArray();
         if (options.IsEmpty) throw new NoProgressException($"No options for {kind}");
         var point = new DecisionPoint(kind, ++sequence, State.CurrentAct, State.CurrentNodeId.ToString());
-        var view = View(State, map, Log);
+        var view = CurrentView;
         int position = choices.Position;
         var decision = policy.Choose(view, point, options, choices);
         if (forced is { } first)
         {
             if (first.Scene.Point != point || first.Scene.Decision.MoveId != decision.MoveId ||
-                !options.SequenceEqual(first.Scene.Options))
+                view.MapSummary != first.Scene.View.MapSummary || !options.SequenceEqual(first.Scene.Options) ||
+                !decision.Forecasts.SequenceEqual(first.Scene.Decision.Forecasts))
                 throw new InvalidOperationException($"Decision changed on resume at {point}");
             decision = decision with { MoveId = first.MoveId, ReasonCode = "branch" };
             forced = null;
