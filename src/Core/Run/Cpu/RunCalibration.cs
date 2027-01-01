@@ -20,8 +20,13 @@ public sealed record RunActCalibration(
 /// <param name="PolicyId">記録を歩いた方針（shion-standard/1 など）。戦術が変わると、デッキの働きの物差しが変わる。</param>
 /// <param name="CharacterFingerprint">記録を採った時の、キャラ定義の指紋。</param>
 /// <param name="Basis">記録を採った時の、カード・査定・敵の指紋（<see cref="RunValueTable.CalibrationBasis"/>）。</param>
+/// <param name="Version">
+/// この実測で動かす方針の版（3 なら shion-standard/3）。採り直すたびに上げ、同じ名前の方針が別の係数で動かないようにする。
+/// 版の番号が無い JSON は、最初の較正（/2）。
+/// </param>
 public sealed record RunCalibration(
-    int Seed, string? PolicyId, string? CharacterFingerprint, string? Basis, ImmutableArray<RunActCalibration> Acts)
+    int Seed, string? PolicyId, string? CharacterFingerprint, string? Basis, ImmutableArray<RunActCalibration> Acts,
+    int Version = 2)
 {
     /// <summary>較正用の種の基準。評価用 20270102 と分岐用 777001 の記録は、較正に使わない。</summary>
     public const int CalibrationSeed = 7919;

@@ -86,15 +86,16 @@ public sealed record RunCoefficients(
     }
 
     /// <summary>
-    /// セラ以外の較正後（版 /2）。失う HP・求める強さ・HP と関係なく負ける割合を、較正用記録の実測に置き換える。
-    /// 戦闘の数が足りず実測の無い所と、途中で得る物の価値・ばらつき・強さの効き方は、<see cref="For"/> のまま。
+    /// 較正後。失う HP・求める強さ・HP と関係なく負ける割合を、較正用記録の実測に置き換える。版の番号は較正が持つ。
+    /// 戦闘の数が足りず実測の無い所と、途中で得る物の価値・ばらつき・強さの効き方は、土台のまま。
     /// </summary>
-    public static RunCoefficients Calibrated(RunTactics tactics, RunCalibration calibration, double baseWork)
+    /// <param name="tactics">土台は <see cref="For"/>。null ならセラで、土台は <see cref="V2"/>（/3 から）。</param>
+    public static RunCoefficients Calibrated(RunTactics? tactics, RunCalibration calibration, double baseWork)
     {
-        var before = For(tactics, baseWork);
+        var before = tactics is null ? V2 : For(tactics, baseWork);
         return before with
         {
-            PolicyId = tactics.CalibratedPolicyId,
+            PolicyId = $"{before.PolicyId[..before.PolicyId.IndexOf('/')]}/{calibration.Version}",
             Acts = [.. before.Acts.Zip(calibration.Acts, (act, measured) =>
             {
                 // 求める強さは、入口とボスの行の両方がそろった時だけ置き換える（片方だけだと、層の中で下がることがある）。

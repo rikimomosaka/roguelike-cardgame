@@ -97,6 +97,19 @@ test('層の移動での全回復は回復に数えず、第 1 層の終わり�
   assert.match(text, /\| デッキの枚数 \| 15\.0 \| 25\.0 \| 20\.0 \| 1\/1 = 100\.0%.*\| 0\/1 = 0\.0%/)
 }))
 
+test('突破率の一覧と、負けた・止まった戦闘を相手ごとに出す', () => inFolder(async folder => {
+  const battle = (jobId, result, turns, more) => ({ jobId, battle: {
+    act: 3, tier: 'Boss', encounterId: 'enc_x', hpBefore: 50, hpAfter: 0, result, turns, ...more } })
+  write(folder, { runs: [run('a', 'defeat', 3, 2), run('b', 'defeat', 3, 2), run('c', 'capped', 3, 2), run('d', 'victory', 3, 3)], battles: [
+    battle('a', 'defeat', 10, { hp: { damage: 60 } }), battle('b', 'defeat', 7, { hp: { damage: 40 } }),
+    battle('c', 'capped', 40, { hp: { damage: 0 }, enemyTurns: 40, enemyHeldTurns: 30 }), battle('d', 'victory', 6),
+  ] })
+  const text = render(await readRecords(folder))
+  assert.match(text, /\| default × p\/1 \| 4 \| 100\.0% \| 100\.0% \| 25\.0% \| 1 \|/)
+  assert.match(text, /\| 3 層 enc_x（敗北） \| 2 \| 8\.5 \| 1 \| 50\.0 \| 記録なし \|/)
+  assert.match(text, /\| 3 層 enc_x（打ち切り） \| 1 \| 40\.0 \| 1 \| 0\.0 \| 75\.0% \|/)
+}))
+
 test('項目が足りない・候補に無い手の記録は、行を示して止まる', () => inFolder(async folder => {
   write(folder, { runs: [{ jobId: 'a', result: 'defeat' }] })
   await assert.rejects(readRecords(folder), /runs\.jsonl:1: 「reachedAct」/)

@@ -190,6 +190,29 @@ function battleTable(group) {
   return ['### 戦闘ごとの HP の減り（回復を差し引いた値）', '', ...table(['区分', '戦闘', '中央値', '上位 10%', '敗北'], rows)]
 }
 
+/**
+ * 負けた・止まった戦闘を、相手ごとに並べる。終焉の王の敗北が 10 ターン目に集まるなら、受けるダメージではなく火力不足（時間制限）。
+ * 打ち切りで「手札を残した敵のターン」が多ければ、敵が攻撃を見送る膠着（CPU の問題）。
+ */
+function lossTable(group) {
+  const kinds = new Map()
+  for (const b of group.battles) {
+    if (b.result === 'victory') continue
+    const key = `${b.act} 層 ${b.encounterId ?? '記録なし'}（${b.result === 'capped' ? '打ち切り' : '敗北'}）`
+    if (!kinds.has(key)) kinds.set(key, [])
+    kinds.get(key).push(b)
+  }
+  const rows = [...kinds].sort(([a, x], [b, y]) => y.length - x.length || (a < b ? -1 : 1)).slice(0, 12).map(([key, list]) => {
+    const turns = list.map(b => b.turns).filter(v => v !== undefined)
+    const enemyTurns = list.reduce((sum, b) => sum + (b.enemyTurns ?? 0), 0)
+    const held = list.reduce((sum, b) => sum + (b.enemyHeldTurns ?? 0), 0)
+    return [key, `${list.length}`, show(quantile(turns, 0.5)), `${turns.filter(t => t >= 10).length}`,
+      show(mean(list.map(b => b.hp?.damage).filter(v => v !== undefined))), enemyTurns ? percent(held / enemyTurns) : '記録なし']
+  })
+  return ['### 負けた・止まった戦闘（多い順に 12 件まで）', '',
+    ...table(['相手', '戦闘', 'ターンの中央値', '10 ターン以上', '平均の被ダメージ', '手札を残した敵のターン'], rows)]
+}
+
 function carryTable(group) {
   const runs = group.runs.filter(r => r.clearedActs >= 1 && checkpoint(r, 1, 'act-exit'))
     .map(r => ({ won: r.clearedActs >= 2, end: checkpoint(r, 1, 'act-exit') }))
@@ -221,17 +244,29 @@ function cardTable(group) {
     ...table(['カード', '報酬の提示', '取得', '別の手を選んだ', '全部見送った', '見込みの差', '購入/店の提示', '強化', '削除'], rows)]
 }
 
+/** 全員の突破率（累積）を 1 つに並べた表。平均は、キャラ × 方針の組の単純平均。 */
+function summaryTable(groups) {
+  const measured = groups.filter(g => g.runs.length)
+  const share = (group, act) => group.runs.filter(r => r.clearedActs >= act).length / group.runs.length
+  const capped = group => group.runs.filter(r => r.result === 'capped').length
+  const rows = measured.map(g => [g.key, `${g.runs.length}`, ...ACTS.map(act => percent(share(g, act))), `${capped(g)}`])
+  if (measured.length > 1)
+    rows.push(['平均（打ち切りは合計）', `${measured.reduce((sum, g) => sum + g.runs.length, 0)}`,
+      ...ACTS.map(act => percent(mean(measured.map(g => share(g, act))))), `${measured.reduce((sum, g) => sum + capped(g), 0)}`])
+  return ['## 突破率の一覧（累積）', '', ...table(['キャラ × 方針', 'ラン', '層 1', '層 2', '層 3', '打ち切り'], rows)]
+}
+
 export function render({ manifest, groups }) {
   const out = ['# ランの計測の集計', '',
     `- 版: ${manifest.commit ?? '記録なし'}／データ: ${manifest.dataSha256 ?? '記録なし'}／記録の形: ${manifest.schema}`,
-    '- 割合の括弧は 95% 区間（Wilson）。「幅が広い」は片側が 5 ポイントを超える物で、難度の判断には使わない。', '']
+    '- 割合の括弧は 95% 区間（Wilson）。「幅が広い」は片側が 5 ポイントを超える物で、難度の判断には使わない。', '', ...summaryTable(groups)]
   for (const group of groups) {
     const missing = group.planned - group.runs.length - group.failed.length
     out.push(`## ${group.key}`, '', `出発 ${group.planned}・集計 ${group.runs.length}・失敗 ${group.failed.length}・記録なし ${missing}`, '')
     if (group.failed.length || missing)
       out.push('**この束は未完。失敗したランを除いた数字なので、採用しない。**',
         ...group.failed.slice(0, 5).map(r => `- ${r.jobId}: ${r.result} ${String(r.error ?? '').split('\n')[0]}`), '')
-    out.push(...clearTable(group), ...hpTable(group), ...battleTable(group), ...carryTable(group), ...cardTable(group))
+    out.push(...clearTable(group), ...hpTable(group), ...battleTable(group), ...lossTable(group), ...carryTable(group), ...cardTable(group))
   }
   return out.join('\n')
 }

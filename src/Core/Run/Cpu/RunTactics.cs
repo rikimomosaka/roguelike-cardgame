@@ -17,15 +17,10 @@ public sealed record RunFirstUse(string Tag, double Points);
 /// キャラ 1 人の戦術。素点（査定）に足す分だけを持ち、点数表は写さない。
 /// 特性のうちデータから読める物（コンボ 0 のコスト軽減・終撃の残光）は <see cref="RunFighter"/> に入れ、ここには書かない。
 /// <b>数はどれも仮の値</b>（2027-01-02）。出どころは docs/agent-log/2027-01-02-claude-12char-policy-result.md。
-/// 値を変える時は <see cref="PolicyId"/> の版も上げる。
+/// 値を変える時は <see cref="PolicyId"/> の版も上げ、係数の実測（<see cref="RunCalibration"/>）も採り直す。
 /// </summary>
 public sealed record RunTactics(string CharacterId, string PolicyId)
 {
-    /// <summary>
-    /// 同じ戦術のまま、係数だけを実測に置き換えた版（shion-standard/2）。戦術を変える時は、/1 の記録から採り直す。
-    /// </summary>
-    public string CalibratedPolicyId => PolicyId[..^1] + "2";
-
     /// <summary>ゲージ 1 の点。奥義 1 回の値打ち ÷ 必要なゲージが目安。</summary>
     public double GaugePoint { get; init; } = 2.5;
 

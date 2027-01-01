@@ -138,12 +138,15 @@ public sealed class RunValueTable
     /// <summary>
     /// そのキャラの較正（実測の係数）。無い・較正用ではない種から作った・採った時とデータや戦術が違う、なら例外にして使わせない。
     /// </summary>
-    /// <param name="policyId">記録を歩いたはずの方針の版（<see cref="RunTactics.PolicyId"/>）。</param>
-    public RunCalibration RequireCalibration(string id, string policyId)
+    /// <param name="policyId">記録を歩いたはずの方針の版（<see cref="RunTactics.PolicyId"/>。セラは sera-standard/2）。</param>
+    /// <param name="version">動かそうとしている方針の版（<see cref="RunCalibration.Version"/>）。</param>
+    public RunCalibration RequireCalibration(string id, string policyId, int version)
     {
         RequireCharacter(id);
         if (_characters[id].Calibration is not { } calibration)
             throw NotCalibrated(id, "の較正がありません");
+        if (calibration.Version != version)
+            throw NotCalibrated(id, $"の較正は版 /{calibration.Version} 用で、版 /{version} には使えません");
         if (calibration.Seed != RunCalibration.CalibrationSeed)
             throw NotCalibrated(id, $"の較正は、較正用ではない種（{calibration.Seed}）の記録から作られています");
         if (calibration.CharacterFingerprint != _characters[id].Fingerprint)

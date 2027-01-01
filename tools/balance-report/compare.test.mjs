@@ -50,5 +50,14 @@ test('出発がそろわない・失敗したランがある時は止まる', ()
     assert.throws(() => readRuns(folder), /a は error/)
     fs.writeFileSync(path.join(folder, 'runs.jsonl'), JSON.stringify({ jobId: 'a', result: 'defeat', clearedActs: 1 }))
     assert.equal(readRuns(folder).runs.get('default|1').clearedActs, 1)
+
+    // 12 人の基準から、1 人だけを取り出す。ほかのキャラの失敗は見ない。いないキャラは止める。
+    const other = { ...job, jobId: 'b', characterId: 'striker_cain', policyId: 'roster-standard/3' }
+    fs.writeFileSync(path.join(folder, 'manifest.json'), JSON.stringify({ jobs: [job, other] }))
+    assert.throws(() => readRuns(folder), /b は 記録なし/)
+    const only = readRuns(folder, ['default'])
+    assert.deepEqual([...only.runs.keys()], ['default|1'])
+    assert.match(render(only, only), /方針 .*roster-standard\/3.*次ターン比較 なし/)
+    assert.throws(() => readRuns(folder, ['tactician_yuno']), /tactician_yuno の記録がありません/)
   } finally { fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5 }) }
 })
