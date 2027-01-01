@@ -39,7 +39,7 @@ try
             registry.Register(name, catalog => shared ??= factory(json, catalog));
         }
         Register("Sera", StandardRunPolicy.Create);
-        // 較正ブランチ統合時に Register("Sera1", StandardRunPolicy.CreateV1); を追加。
+        Register("Sera1", StandardRunPolicy.CreateV1);
         if (branch)
         {
             var table = RunValueTable.Load(json, data);
