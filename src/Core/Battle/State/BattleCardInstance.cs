@@ -107,10 +107,14 @@ public sealed record BattleCardInstance(
     private static int Cap(int count, int? max) => max is { } limit ? Math.Min(count, limit) : count;
 
     /// <summary>後から足されたキーワードの数（無ければ 0）。上限があるキーワードは上限までで数える。</summary>
-    public int KeywordCount(string keywordId) =>
-        Cap(EffectiveAugments
-            .Where(augment => augment.Kind == CardAugment.KeywordKind && augment.KeywordId == keywordId)
-            .Sum(augment => augment.Count), CardKeywords.MaxCount(keywordId));
+    public int KeywordCount(string keywordId)
+    {
+        int count = 0;
+        foreach (var augment in EffectiveAugments)
+            if (augment.Kind == CardAugment.KeywordKind && augment.KeywordId == keywordId)
+                count = checked(count + augment.Count);
+        return Cap(count, CardKeywords.MaxCount(keywordId));
+    }
 
     /// <summary>後から足されたキーワードをすべて取り除く。</summary>
     public BattleCardInstance RemoveKeyword(string keywordId)

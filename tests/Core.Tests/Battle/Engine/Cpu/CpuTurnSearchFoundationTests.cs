@@ -224,6 +224,23 @@ public class CpuTurnSearchFoundationTests
     }
 
     [Fact]
+    public void Greedy_prefix_keeps_the_same_budget_and_random_target_samples()
+    {
+        var shot = Card("t_scatter", 1, CardType.Attack, Hit(9, EffectScope.Random));
+        var catalog = Catalog(new[] { Strike, shot }, new[] { EnemyHit10 });
+        var state = NewBattle(catalog, hand: new[] { "t_strike", "t_strike", "t_scatter" },
+            energy: 3, enemies: new[] { new EnemySpec(20, "e_hit10"), new EnemySpec(40) });
+
+        var plan = PlanOnce(state, catalog);
+        // 同じ手順を貪欲法と本探索で読んでも、ノードを割り引かず、解決時の抽選は再標本化する。
+        Assert.Equal(38, plan.NodesUsed);
+        Assert.Equal(12, plan.ReplayNodes);
+        Assert.Equal(4, plan.SampleCount);
+        Assert.Equal(new[] { "t_strike", "t_strike", "t_scatter" }, plan.Steps.Select(s => s.CardDefinitionId));
+        Assert.Equal(new int?[] { 0, 0, null }, plan.Steps.Select(s => s.TargetEnemyIndex));
+    }
+
+    [Fact]
     public void A_random_target_is_scored_by_its_average_over_several_samples()
     {
         // ランダムな対象は、ターン終了の攻撃の解決で決まる。探索は 1 回の当たり外れで決めず、標本の平均で比べる。
