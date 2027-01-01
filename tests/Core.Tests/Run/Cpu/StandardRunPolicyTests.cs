@@ -17,6 +17,7 @@ public class StandardRunPolicyTests
 {
     private static readonly DataCatalog Catalog = EmbeddedDataLoader.LoadCatalog();
     private static readonly StandardRunPolicy Policy = StandardRunPolicy.Create(Values(), Catalog);
+    private static readonly StandardRunPolicy PolicyV1 = StandardRunPolicy.CreateV1(Values(), Catalog);
 
     private sealed class FixedRandom(int value) : IChoiceRandom
     {
@@ -71,7 +72,10 @@ public class StandardRunPolicyTests
     }
 
     private static RunDecision Choose(VisibleRun view, string kind, params LegalMove[] moves) =>
-        Policy.Choose(view, new DecisionPoint(kind, 1, view.Act, "2"), moves, new FixedRandom(12345));
+        ChooseWith(Policy, view, kind, moves);
+
+    private static RunDecision ChooseWith(StandardRunPolicy policy, VisibleRun view, string kind, LegalMove[] moves) =>
+        policy.Choose(view, new DecisionPoint(kind, 1, view.Act, "2"), moves, new FixedRandom(12345));
 
     private static LegalMove[] Upgrades(VisibleRun view) =>
         [.. view.Deck.Where(c => CardUpgrade.CanUpgrade(new CardInstance(c.CardId), Catalog))
@@ -84,6 +88,58 @@ public class StandardRunPolicyTests
         Assert.Throws<StaleRunValuesException>(() => StandardRunPolicy.Create(Values(costShift: 1), Catalog));
         Assert.Throws<StaleRunValuesException>(() => StandardRunPolicy.Create("{}", Catalog));
         Assert.Throws<StaleRunValuesException>(() => StandardRunPolicy.Create("こわれた JSON", Catalog));
+    }
+
+    [Fact]
+    public void 較正の前と後の方針を両方作れて_記録の名前で見分けられる()
+    {
+        Assert.Equal("sera-standard/2", Policy.Id);
+        Assert.Equal("sera-standard/1", PolicyV1.Id);
+    }
+
+    [Fact]
+    public void 較正前の係数は変えない()
+    {
+        var v1 = RunCoefficients.V1;
+        (int Act, TileKind Kind, int Row, double Loss)[] losses =
+        [
+            (1, TileKind.Enemy, 3, 0.06), (1, TileKind.Enemy, 4, 0.08), (1, TileKind.Elite, 7, 0.15), (1, TileKind.Boss, 16, 0.50),
+            (2, TileKind.Enemy, 3, 0.09), (2, TileKind.Enemy, 4, 0.11), (2, TileKind.Elite, 7, 0.20), (2, TileKind.Boss, 16, 0.55),
+            (3, TileKind.Enemy, 3, 0.13), (3, TileKind.Enemy, 4, 0.16), (3, TileKind.Elite, 7, 0.28), (3, TileKind.Boss, 16, 0.70),
+            (1, TileKind.Rest, 6, 0),
+        ];
+        Assert.All(losses, x => Assert.Equal(x.Loss, v1.TypicalLoss(x.Act, x.Kind, x.Row)));
+        (int Act, double From, double To)[] demands = [(1, 1.00, 1.30), (2, 1.40, 1.75), (3, 1.85, 2.25)];
+        Assert.All(demands, x =>
+        {
+            Assert.Equal(x.From, v1.Demand(x.Act, 0));
+            Assert.Equal(x.To, v1.Demand(x.Act, 16), 12);
+            var a = v1.Act(x.Act);
+            Assert.Equal((0.05, 0.15, 0.08, 0.05, 0.03),
+                (a.FightGain, a.EliteGain, a.TreasureGain, a.UpgradeGain, a.EventGain));
+        });
+        Assert.Equal((1.5, 0.25, 0.02, 0.05, false),
+            (v1.StrengthPower, v1.SpreadRate, v1.SpreadFloor, v1.GoldValue, v1.LooksToFinalAct));
+    }
+
+    /// <summary>
+    /// 較正に使った 400 ラン（/1、種の基準 7919）のボス戦を、入った時の HP（10 刻み）ごとに数えた物との照合。
+    /// 強さはデッキの働きの中央値、持ち物は平均（点 × 0.6）で代える。範囲は実測の敗北率の 95% 区間（Wilson）。
+    /// </summary>
+    [Theory]
+    [InlineData(1, 1.559, 17.9, 25, new[] { 7, 25, 94, 120, 106, 39, 9 }, 0.051, 0.102)]
+    [InlineData(3, 2.715, 21.9, 35, new[] { 4, 10, 13, 13, 26, 54, 92, 80, 32, 2 }, 0.047, 0.104)]
+    public void 較正後のボス戦の見込みは_較正用の記録の敗北率と合う(
+        int act, double strength, double itemHp, int firstHp, int[] battles, double low, double high)
+    {
+        double DefeatRate(RunCoefficients c)
+        {
+            double loss = c.TypicalLoss(act, TileKind.Boss, 16)
+                * Math.Pow(c.Demand(act, 15) / strength, c.StrengthPower);
+            return battles.Select((n, i) => n * (1 - c.Survive((firstHp + 10 * i + itemHp) / 70, loss))).Sum() / battles.Sum();
+        }
+        Assert.InRange(DefeatRate(RunCoefficients.V2), low, high);
+        Assert.True(DefeatRate(RunCoefficients.V1) < low);
     }
 
     [Theory]
@@ -116,17 +172,20 @@ public class StandardRunPolicyTests
             kind.Contains("relic") ? relic : kind.Contains("potion") ? potion : null, kind.StartsWith("buy") ? 100 : null);
         LegalMove[] moves = [Move(route ? "1" : "a"), route ? Move("2") : new LegalMove("leave", "leave", "見送り")];
 
-        var decision = Choose(view, point, moves);
-
-        Assert.Contains(decision.MoveId, moves.Select(m => m.Id));
-        Assert.Equal(moves.Select(m => m.Id), decision.Forecasts.Select(f => f.MoveId));
-        Assert.StartsWith(point + ":", decision.ReasonCode);
-        Assert.All(decision.Forecasts, f =>
+        Assert.All(new[] { Policy, PolicyV1 }, policy =>
         {
-            Assert.InRange(f.ClearThisAct, 0, 1);
-            Assert.InRange(f.ClearNextAct, 0, 1);
-            Assert.InRange(f.Uncertainty, 0, 1);
-            Assert.True(double.IsFinite(f.DeckWork) && double.IsFinite(f.HpChange));
+            var decision = ChooseWith(policy, view, point, moves);
+
+            Assert.Contains(decision.MoveId, moves.Select(m => m.Id));
+            Assert.Equal(moves.Select(m => m.Id), decision.Forecasts.Select(f => f.MoveId));
+            Assert.StartsWith(point + ":", decision.ReasonCode);
+            Assert.All(decision.Forecasts, f =>
+            {
+                Assert.InRange(f.ClearThisAct, 0, 1);
+                Assert.InRange(f.ClearNextAct, 0, 1);
+                Assert.InRange(f.Uncertainty, 0, 1);
+                Assert.True(double.IsFinite(f.DeckWork) && double.IsFinite(f.HpChange));
+            });
         });
     }
 
@@ -191,9 +250,13 @@ public class StandardRunPolicyTests
     {
         var map = RunMapView.TryParse(
             """[{"id":0,"row":0,"kind":"Start","next":[1]},{"id":1,"row":1,"kind":"Unknown","next":[2]},{"id":2,"row":2,"kind":"Boss","next":[]}]""")!;
-        double Clear(RunMapView view) => new RunPathModel(view, new PathConditions(1, 1, 0.3, 0, 0)).Leave(0, 0.4).Clear;
-        Assert.True(Clear(map.WithUnknownAs(TileKind.Rest)) > Clear(map));
-        Assert.True(Clear(map) > Clear(map.WithUnknownAs(TileKind.Elite)));
+        Assert.All(new[] { RunCoefficients.V1, RunCoefficients.V2 }, c =>
+        {
+            double Clear(RunMapView view) =>
+                new RunPathModel(view, new PathConditions(1, 1, 0.3, 0, 0), c).Leave(0, 0.4).Clear;
+            Assert.True(Clear(map.WithUnknownAs(TileKind.Rest)) > Clear(map));
+            Assert.True(Clear(map) > Clear(map.WithUnknownAs(TileKind.Elite)));
+        });
     }
 
     [Fact]

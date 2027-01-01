@@ -80,15 +80,13 @@ public sealed record PathConditions(int Act, double LossScale, double Heal, doub
 
 /// <summary>
 /// ボスまでの道を後ろから計算する。今の HP で先のマスへ入った時の見込みを、HP 21 段階の表で持つ。
-/// 敵ごとの損失は区分ごとの固定値（仮）。計測が出た後に、実測の中央値へ 1 回だけ置き換える。
+/// 失う HP と途中で得る物の価値は、層と区分ごとの固定値（<see cref="RunCoefficients"/>）。
 /// </summary>
 public sealed class RunPathModel
 {
     private const int Steps = 20;
 
-    // 途中で得る物の価値（以後の見込みを何割増やすか）。仮の値。
-    private const double FightGain = 0.05, EliteGain = 0.15, TreasureGain = 0.08, UpgradeGain = 0.05, EventGain = 0.03;
-
+    // 「？」の中身。地図の設定（Map/Config の unknownResolutionWeights）と同じ割合。
     private static readonly (TileKind Kind, double Weight)[] UnknownMix =
     [
         (TileKind.Enemy, 0.25), (TileKind.Elite, 0.10), (TileKind.Merchant, 0.15),
@@ -97,35 +95,16 @@ public sealed class RunPathModel
 
     private readonly RunMapView _map;
     private readonly PathConditions _conditions;
+    private readonly RunCoefficients _coefficients;
+    private readonly RunActCoefficients _act;
     private readonly Dictionary<int, PathOutlook[]> _tables = [];
 
-    public RunPathModel(RunMapView map, PathConditions conditions)
+    public RunPathModel(RunMapView map, PathConditions conditions, RunCoefficients coefficients)
     {
         _map = map;
         _conditions = conditions;
-    }
-
-    /// <summary>
-    /// 1 戦で失う HP の目安（最大 HP に対する割合。デッキが要求どおりの強さの時）。
-    /// 実測があるのは第 1 層のボス以外だけ（初期デッキのセラで平均 7.7%。docs/current-cpu-card-play-policy.md §12）。
-    /// 敵と強敵の分け方・ボス・第 2 層から先は仮の値。
-    /// </summary>
-    public static double TypicalLoss(int act, TileKind kind, int row) => (Math.Clamp(act, 1, 3), kind) switch
-    {
-        (1, TileKind.Boss) => 0.50, (2, TileKind.Boss) => 0.55, (_, TileKind.Boss) => 0.70,
-        (1, TileKind.Elite) => 0.15, (2, TileKind.Elite) => 0.20, (_, TileKind.Elite) => 0.28,
-        (1, TileKind.Enemy) => row <= 3 ? 0.06 : 0.08,
-        (2, TileKind.Enemy) => row <= 3 ? 0.09 : 0.11,
-        (_, TileKind.Enemy) => row <= 3 ? 0.13 : 0.16,
-        _ => 0,
-    };
-
-    /// <summary>HP の割合 hp で、平均 loss を失う戦いに勝つ見込み。</summary>
-    public static double Survive(double hp, double loss)
-    {
-        if (hp <= 0) return 0;
-        double spread = Math.Max(0.02, 0.25 * loss);
-        return 1 / (1 + Math.Exp((loss - hp) / spread));
+        _coefficients = coefficients;
+        _act = coefficients.Act(conditions.Act);
     }
 
     /// <summary>これからそのマスへ入る時の見込み。</summary>
@@ -182,26 +161,26 @@ public sealed class RunPathModel
         switch (kind)
         {
             case TileKind.Enemy or TileKind.Elite or TileKind.Boss:
-                double loss = TypicalLoss(_conditions.Act, kind, node.Row) * _conditions.LossScale;
+                double loss = _coefficients.TypicalLoss(_conditions.Act, kind, node.Row) * _conditions.LossScale;
                 double items = kind switch
                 {
                     TileKind.Boss => _conditions.Items,
                     TileKind.Elite => _conditions.Items * 0.5,
                     _ => 0,
                 };
-                double win = Survive(hp + items, loss);
+                double win = _coefficients.Survive(hp + items, loss);
                 if (kind == TileKind.Boss) return new PathOutlook(win, win, 0);
                 double left = Math.Max(0.05, hp - Math.Max(0, loss - items));
-                var after = After(left, kind == TileKind.Elite ? EliteGain : FightGain);
+                var after = After(left, kind == TileKind.Elite ? _act.EliteGain : _act.FightGain);
                 return new PathOutlook(win * after.Value, win * after.Clear, left - hp + after.Hp);
             case TileKind.Rest:
                 // 回復と強化の、見込みの高い方。Hp は「休憩まで」なので、ここで 0 に戻る。
                 var healed = After(Math.Min(1, hp + _conditions.Heal), 0);
-                var upgraded = After(hp, UpgradeGain);
+                var upgraded = After(hp, _act.UpgradeGain);
                 return (healed.Value >= upgraded.Value ? healed : upgraded) with { Hp = 0 };
             case TileKind.Merchant: return After(hp, _conditions.ShopValue);
-            case TileKind.Treasure: return After(hp, TreasureGain);
-            case TileKind.Event: return After(hp, EventGain);
+            case TileKind.Treasure: return After(hp, _act.TreasureGain);
+            case TileKind.Event: return After(hp, _act.EventGain);
             default: return After(hp, 0);
         }
     }

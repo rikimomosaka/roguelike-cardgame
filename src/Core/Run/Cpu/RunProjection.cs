@@ -64,9 +64,10 @@ public readonly record struct RunOutcome(double Weight, RunProjection State);
 /// 分岐の確率は出ないことがあるので、重みを読まずに等確率とみなす。次の場面（多段イベント）の中身は読まない。
 /// </summary>
 /// <param name="strength">状態の強さ。</param>
-/// <param name="fight">1 戦の見込み（勝つ見込みと、勝った後の HP）。2 つ目の引数は、要求どおりの強さの時に失う割合。</param>
+/// <param name="fight">1 戦の見込み（勝つ見込みと、勝った後の HP）。2 つ目からの引数は、敵の層・区分・行。</param>
 internal sealed class RunEventModel(
-    DataCatalog catalog, Func<RunProjection, double> strength, Func<RunProjection, double, (double Win, double Hp)> fight)
+    DataCatalog catalog, Func<RunProjection, double> strength,
+    Func<RunProjection, int, TileKind, int, (double Win, double Hp)> fight)
 {
     // 中身の決まらない物の強さ（1 = 初期デッキの働き）。仮の値。
     private static double RandomRelic(CardRarity? rarity) => rarity switch
@@ -135,7 +136,7 @@ internal sealed class RunEventModel(
                         EncounterGroup.Early => (TileKind.Enemy, 1),
                         _ => (TileKind.Enemy, 8),
                     };
-                    var (win, left) = fight(current, RunPathModel.TypicalLoss(tier.Act, kind, row));
+                    var (win, left) = fight(current, tier.Act, kind, row);
                     next.Add(new(weight * win, current with
                     {
                         Hp = left, Gold = current.Gold + 200, ExtraStrength = current.ExtraStrength + CardReward(null),

@@ -1,0 +1,80 @@
+using System.Collections.Immutable;
+using RoguelikeCardGame.Core.Map;
+
+namespace RoguelikeCardGame.Core.Run.Cpu;
+
+/// <summary>1 つの層の係数。</summary>
+/// <param name="DemandStart">層の入口で求める強さ（1 = 初期デッキの働き）。</param>
+/// <param name="DemandEnd">層のボスの行（16）で求める強さ。間は行でまっすぐ増える。</param>
+/// <param name="EarlyLoss">3 行目までの通常戦で失う HP（キャラの素の最大 HP に対する割合。強さが要求どおりで、持ち物を使わない時）。</param>
+/// <param name="LateLoss">4 行目からの通常戦。</param>
+/// <param name="FightGain">通常戦で得る物が、以後の見込みを何割増やすか。Elite 以下も同じ。</param>
+public sealed record RunActCoefficients(
+    double DemandStart, double DemandEnd,
+    double EarlyLoss, double LateLoss, double EliteLoss, double BossLoss,
+    double FightGain, double EliteGain, double TreasureGain, double UpgradeGain, double EventGain);
+
+/// <summary>
+/// ラン方針の係数一式。版（<paramref name="PolicyId"/>）ごとに 1 つ持ち、値を変える時は新しい版を足す。
+/// </summary>
+/// <param name="StrengthPower">失う HP の倍率 =（要求 ÷ 強さ）の何乗か。</param>
+/// <param name="SpreadRate">失う HP のばらつき（ロジスティック分布の尺度）が、失う HP の何割か。</param>
+/// <param name="SpreadFloor">ばらつきの下限（最大 HP に対する割合）。</param>
+/// <param name="GoldValue">1000G を持って商人へ寄る価値。</param>
+/// <param name="LooksToFinalAct">
+/// false: 次の層のボスまでを見て、この層の残りで強くなる分は、要求の伸び（ボスの行まで）と同じとみなす。
+/// true: 第 3 層のボスまでを見て、どの層の入口でも、要求との差が今と同じとみなす。
+/// </param>
+public sealed record RunCoefficients(
+    string PolicyId, ImmutableArray<RunActCoefficients> Acts,
+    double StrengthPower, double SpreadRate, double SpreadFloor, double GoldValue, bool LooksToFinalAct)
+{
+    /// <summary>較正前（2027-01-01）。ほぼ全部が仮の値。比較の基準なので変えない。</summary>
+    public static RunCoefficients V1 { get; } = new(
+        "sera-standard/1",
+        [
+            new(1.00, 1.30, 0.06, 0.08, 0.15, 0.50, 0.05, 0.15, 0.08, 0.05, 0.03),
+            new(1.40, 1.75, 0.09, 0.11, 0.20, 0.55, 0.05, 0.15, 0.08, 0.05, 0.03),
+            new(1.85, 2.25, 0.13, 0.16, 0.28, 0.70, 0.05, 0.15, 0.08, 0.05, 0.03),
+        ],
+        StrengthPower: 1.5, SpreadRate: 0.25, SpreadFloor: 0.02, GoldValue: 0.05, LooksToFinalAct: false);
+
+    /// <summary>
+    /// 較正後（2027-01-02）。セラ 400 ラン（/1、種の基準 7919、版 8273d572）の実測から 1 回だけ作り直した。
+    /// 求め方と根拠は docs/agent-log/2027-01-02-claude-sera-calibration-result.md。
+    /// </summary>
+    public static RunCoefficients V2 { get; } = new(
+        "sera-standard/2",
+        [
+            new(1.02, 1.60, 0.06, 0.025, 0.165, 0.52, 0.01, 0.03, 0.01, 0.01, 0.006),
+            new(1.84, 2.36, 0.01, 0.005, 0.15, 0.27, 0.005, 0.02, 0.01, 0.015, 0.003),
+            new(2.38, 2.74, 0.03, 0.03, 0.39, 0.70, 0, 0.005, 0.005, 0.005, 0),
+        ],
+        StrengthPower: 0.7, SpreadRate: 0.40, SpreadFloor: 0.035, GoldValue: 0.01, LooksToFinalAct: true);
+
+    public RunActCoefficients Act(int act) => Acts[Math.Clamp(act, 1, Acts.Length) - 1];
+
+    /// <summary>層と行が求める強さ。</summary>
+    public double Demand(int act, int row)
+    {
+        var a = Act(act);
+        return a.DemandStart + (a.DemandEnd - a.DemandStart) * Math.Clamp(row, 0, 16) / 16.0;
+    }
+
+    /// <summary>1 戦で失う HP の目安（デッキが要求どおりの強さの時。持ち物で減らす分は引いていない）。</summary>
+    public double TypicalLoss(int act, TileKind kind, int row) => kind switch
+    {
+        TileKind.Boss => Act(act).BossLoss,
+        TileKind.Elite => Act(act).EliteLoss,
+        TileKind.Enemy => row <= 3 ? Act(act).EarlyLoss : Act(act).LateLoss,
+        _ => 0,
+    };
+
+    /// <summary>HP の割合 hp で、平均 loss を失う戦いに勝つ見込み。</summary>
+    public double Survive(double hp, double loss)
+    {
+        if (hp <= 0) return 0;
+        double spread = Math.Max(SpreadFloor, SpreadRate * loss);
+        return 1 / (1 + Math.Exp((loss - hp) / spread));
+    }
+}

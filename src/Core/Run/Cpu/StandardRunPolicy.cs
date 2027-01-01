@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Events;
+using RoguelikeCardGame.Core.Map;
 using RoguelikeCardGame.Core.Rest;
 
 namespace RoguelikeCardGame.Core.Run.Cpu;
@@ -10,14 +11,12 @@ namespace RoguelikeCardGame.Core.Run.Cpu;
 /// <summary>
 /// ランCPU の標準方針（最小版。今はセラ = <c>default</c> だけ）。
 /// 取得・削除・強化・休憩・買い物・道・イベントを、どれも「選んだ後の状態」に直して同じ式で比べる:
-/// この層のボスに勝つ見込み × 次の層のボスに勝つ見込み（× 途中で得る物の価値）。
+/// この層のボスに勝つ見込み × この先の層のボスに勝つ見込み（× 途中で得る物の価値）。
 /// 状態を持たないので、1 つを全部のランで使い回せる（同時に呼んでもよい）。
+/// 版ごとの違いは <see cref="RunCoefficients"/> だけにある。
 /// </summary>
 public sealed class StandardRunPolicy : IRunPolicy
 {
-    /// <summary>係数を変えたら版を上げる（記録の policyId で見分ける）。</summary>
-    public const string PolicyId = "sera-standard/1";
-
     private const string Character = "default";
     private const int BaseSamples = 256;
     private const int Samples = 96;
@@ -28,10 +27,12 @@ public sealed class StandardRunPolicy : IRunPolicy
     private readonly CharacterDefinition _character;
     private readonly RunFighter _fighter;
     private readonly double _baseWork;
+    private readonly RunCoefficients _coefficients;
 
-    private StandardRunPolicy(DataCatalog catalog, RunValueTable values)
+    private StandardRunPolicy(DataCatalog catalog, RunValueTable values, RunCoefficients coefficients)
     {
         _catalog = catalog;
+        _coefficients = coefficients;
         _values = values;
         _estimator = new DeckWorkEstimator(values, catalog);
         _character = catalog.Characters[Character];
@@ -44,12 +45,17 @@ public sealed class StandardRunPolicy : IRunPolicy
     }
 
     /// <summary>
-    /// 査定 JSON の中身から作る。今のデータと合わない JSON なら <see cref="StaleRunValuesException"/>（計測を始めない）。
+    /// 較正後の方針（sera-standard/2）を、査定 JSON の中身から作る。
+    /// 今のデータと合わない JSON なら <see cref="StaleRunValuesException"/>（計測を始めない）。
     /// </summary>
     public static StandardRunPolicy Create(string cardValuesJson, DataCatalog catalog) =>
-        new(catalog, RunValueTable.Load(cardValuesJson, catalog));
+        new(catalog, RunValueTable.Load(cardValuesJson, catalog), RunCoefficients.V2);
 
-    public string Id => PolicyId;
+    /// <summary>較正前の方針（sera-standard/1）。較正の前後を同じ条件で比べるために残す。</summary>
+    public static StandardRunPolicy CreateV1(string cardValuesJson, DataCatalog catalog) =>
+        new(catalog, RunValueTable.Load(cardValuesJson, catalog), RunCoefficients.V1);
+
+    public string Id => _coefficients.PolicyId;
 
     public RunDecision Choose(
         VisibleRun view, DecisionPoint point, IReadOnlyList<LegalMove> options, IChoiceRandom policyRandom)
@@ -59,7 +65,7 @@ public sealed class StandardRunPolicy : IRunPolicy
         ArgumentNullException.ThrowIfNull(policyRandom);
         if (options is not { Count: > 0 }) throw new ArgumentException("合法な手がありません", nameof(options));
         if (view.CharacterId != Character)
-            throw new NotSupportedException($"{PolicyId} は {Character} だけに対応しています: {view.CharacterId}");
+            throw new NotSupportedException($"{Id} は {Character} だけに対応しています: {view.CharacterId}");
 
         // 種は 1 つの場面で 1 つ。全候補を同じ引きで比べる。
         var scorer = new Scorer(this, view, point, policyRandom.NextInt(int.MaxValue));
@@ -91,10 +97,10 @@ public sealed class StandardRunPolicy : IRunPolicy
         private const double UnknownItem = 12;       // 点の分からない持ち物（収納したカードなど）
         private const double LeftOutside = 6;        // 袋の外に残して捨てる品
         private const int UsefulItems = 3;           // 数える持ち物の数。袋の空きが見えないので、これ以上は得と数えない
-        private const double ItemHp = 0.6;           // 持ち物の点を、強敵・ボスで減らせる HP に直す率
-        private const double GoldValue = 0.05;       // 1000G を持って商人へ寄る価値
+        private const double ItemHp = 0.6;           // 持ち物の点を、強敵・ボスで減らせる HP に直す率（2027-01-02 の実測と合う）
 
         private readonly StandardRunPolicy _policy;
+        private readonly RunCoefficients _coefficients;
         private readonly DataCatalog _catalog;
         private readonly VisibleRun _view;
         private readonly RunMapView _map;
@@ -106,6 +112,7 @@ public sealed class StandardRunPolicy : IRunPolicy
         public Scorer(StandardRunPolicy policy, VisibleRun view, DecisionPoint point, int seed)
         {
             _policy = policy;
+            _coefficients = policy._coefficients;
             _catalog = policy._catalog;
             _view = view;
             _seed = seed;
@@ -151,9 +158,10 @@ public sealed class StandardRunPolicy : IRunPolicy
                 if (state.Hp <= 0) continue;
                 double rate = state.Hp / state.MaxHp;
                 var map = state.UnknownAs is { } kind ? _map.WithUnknownAs(kind) : _map;
-                var model = new RunPathModel(map, Conditions(state, strength, _view.Act, _view.Row, 1));
+                var model = new RunPathModel(
+                    map, Conditions(state, strength, _view.Act, _view.Row, 1), _coefficients);
                 var path = enter is { } target ? model.Enter(target, rate) : model.Leave(_node, rate);
-                var later = NextAct(state, strength);
+                var later = LaterActs(state, strength);
                 value += weight * path.Value * later.Value;
                 thisAct += weight * path.Value;
                 nextAct += weight * later.Value;
@@ -261,31 +269,35 @@ public sealed class StandardRunPolicy : IRunPolicy
             "OnEnemyDeath" => 0.4, "OnHit" => 1.5, "OnPlayCard" => 3, _ => 0,
         };
 
-        // 層と行が求める強さ（仮）。1 層の始めの要求を、初期デッキの 1 とする。
-        private static double Demand(int act, int row)
-        {
-            var (from, to) = act switch { <= 1 => (1.00, 1.30), 2 => (1.40, 1.75), _ => (1.85, 2.25) };
-            return from + (to - from) * Math.Clamp(row, 0, 16) / 16.0;
-        }
-
         private double LossScale(RunProjection s, double strength, int act, int row) =>
-            Math.Clamp(Math.Pow(Demand(act, row) / strength, 1.5), 0.5, 2.5) * _policy._character.MaxHp / s.MaxHp;
+            Math.Clamp(Math.Pow(_coefficients.Demand(act, row) / strength, _coefficients.StrengthPower), 0.5, 2.5)
+            * _policy._character.MaxHp / s.MaxHp;
 
         private PathConditions Conditions(RunProjection s, double strength, int act, int row, double itemShare) => new(
             act, LossScale(s, strength, act, row), Heal(s) / s.MaxHp, Items(s) * itemShare,
-            Math.Clamp(s.Gold, 0, 2000) / 1000.0 * GoldValue);
+            Math.Clamp(s.Gold, 0, 2000) / 1000.0 * _coefficients.GoldValue);
 
         /// <summary>
-        /// 次の層のボスに勝つ見込み。HP は全回復で入る。この層の残りで強くなる分は、要求の伸びと同じとみなす。
-        /// 第 3 層には次が無いので 1。
+        /// この先の層のボスに勝つ見込み。HP は全回復で入る。この層の残りで強くなる分は、要求の伸びと同じとみなす。
+        /// Value は係数の指定で第 3 層までの積にする（第 2 層はほぼ全員が抜けるので、次の層だけではデッキの差が出ない）。
+        /// Clear は記録の ClearNextAct の定義どおり、次の層だけ。第 3 層には次が無いので 1。
         /// </summary>
-        private PathOutlook NextAct(RunProjection s, double strength)
+        private PathOutlook LaterActs(RunProjection s, double strength)
         {
             int act = Math.Max(1, _view.Act);
             if (act >= RunConstants.MaxAct) return new PathOutlook(1, 1, 0);
-            double grown = strength + Demand(act, 16) - Demand(act, _view.Row);
-            var model = new RunPathModel(RunMapView.Typical, Conditions(s, grown, act + 1, 0, 0.3));
-            return model.Leave(0, 1);
+            double demand = _coefficients.Demand(act, _view.Row);
+            if (!_coefficients.LooksToFinalAct)
+                return Act(act + 1, strength + _coefficients.Demand(act, 16) - demand);
+
+            var next = Act(act + 1, strength + _coefficients.Demand(act + 1, 0) - demand);
+            double value = next.Value;
+            for (int later = act + 2; later <= RunConstants.MaxAct; later++)
+                value *= Act(later, strength + _coefficients.Demand(later, 0) - demand).Value;
+            return next with { Value = value };
+
+            PathOutlook Act(int to, double grown) =>
+                new RunPathModel(RunMapView.Typical, Conditions(s, grown, to, 0, 0.3), _coefficients).Leave(0, 1);
         }
 
         private double Items(RunProjection s)
@@ -311,10 +323,10 @@ public sealed class StandardRunPolicy : IRunPolicy
             return Math.Max(0, Math.Ceiling(s.MaxHp * (RestActions.HealPercent / 100.0)) + bonus);
         }
 
-        private (double Win, double Hp) Fight(RunProjection s, double typicalLoss)
+        private (double Win, double Hp) Fight(RunProjection s, int act, TileKind kind, int row)
         {
-            double loss = typicalLoss * LossScale(s, Strength(s), _view.Act, _view.Row);
-            double win = RunPathModel.Survive(s.Hp / s.MaxHp, loss);
+            double loss = _coefficients.TypicalLoss(act, kind, row) * LossScale(s, Strength(s), _view.Act, _view.Row);
+            double win = _coefficients.Survive(s.Hp / s.MaxHp, loss);
             return (win, Math.Max(1, s.Hp - loss * s.MaxHp));
         }
     }
