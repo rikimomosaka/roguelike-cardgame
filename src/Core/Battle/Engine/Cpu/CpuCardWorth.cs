@@ -93,8 +93,23 @@ internal static class CpuStatusValues
         return revive ? 0.4 + 1.2 * missing : Math.Min(1.0, 0.25 + 1.5 * missing);
     }
 
-    /// <summary>そのキャラが今持っている状態異常の合計の価値（本人から見た値）。</summary>
-    public static double TotalForHolder(CombatActor actor)
+    /// <summary>
+    /// 復活 X の価値。X は回復する HP で、発動は 1 度だけ（個数ではない）。1 度耐える分 + 2 点目からの HP 1 につき 1.5 点。
+    /// X に比例させると、HP が減るほど上がる分が HP の重みを追い越し、傷つく方が得・傷つけると損という逆さまの点になる。
+    /// </summary>
+    public static double ReviveWorth(int hp) =>
+        hp <= 0 ? 0 : BuffValues[BattleStatusIds.Revive] + 1.5 * (Math.Min(hp, MaxCountedStacks) - 1);
+
+    /// <summary>そのキャラが今持っている状態異常の合計の価値（本人から見た値）。自分側に使う。</summary>
+    public static double TotalForHolder(CombatActor actor) => Total(actor, opponent: false);
+
+    /// <summary>
+    /// 相手側の状態異常の合計の価値（持っている本人から見た値）。復活・再生を HP で変えない:
+    /// 変えると、相手を傷つけるほど相手のバフが高くなり、「攻撃しない方が得」になってしまう。
+    /// </summary>
+    public static double TotalForOpponent(CombatActor actor) => Total(actor, opponent: true);
+
+    private static double Total(CombatActor actor, bool opponent)
     {
         double total = 0;
         foreach (var status in actor.Statuses)
@@ -117,7 +132,12 @@ internal static class CpuStatusValues
                 total += count * (1 + Math.Min(2, durability / (2 * CpuCardWorth.PerEnergy)));
             }
             else
-                total += PerStackForHolder(status.Key) * count * NeedRate(status.Key, actor);
+            {
+                double worth = status.Key == BattleStatusIds.Revive
+                    ? ReviveWorth(count)
+                    : PerStackForHolder(status.Key) * count;
+                total += opponent ? worth : worth * NeedRate(status.Key, actor);
+            }
         }
         // 執行で上がっている攻勢は「執行」の方で数えるので、二重に数えない。
         if (actor.ExecutionStrengthBonus > 0)
@@ -378,6 +398,11 @@ internal static class CpuCardWorth
         double total = 0;
         foreach (var change in effect.EffectiveStatusChanges())
         {
+            if (change.Name == BattleStatusIds.Revive)
+            {
+                total += CpuStatusValues.ReviveWorth(change.Amount);
+                continue;
+            }
             // 使い所を選べる効果の概算。残っている状態そのものにはこの上乗せをしない。
             double unit = change.Name switch
             {

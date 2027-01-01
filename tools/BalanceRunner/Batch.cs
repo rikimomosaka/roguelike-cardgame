@@ -24,7 +24,8 @@ internal static class Batch
     {
         Converters = { new JsonStringEnumConverter() }
     };
-    internal static readonly CpuSearchLimits Limits = CpuSearchLimits.Default with
+    // Program が走らせる前に 1 度だけ決める（比較実験の --enemy-weights）。
+    internal static CpuSearchLimits Limits { get; set; } = CpuSearchLimits.Default with
         { MaxMillisecondsPerCall = 0, ThrowOnSearchError = true };
 
     private sealed class NoSave : ISaveRepository
@@ -84,7 +85,8 @@ internal static class Batch
     internal static StreamWriter Open(string folder, string file) =>
         new(File.Open(Path.Combine(folder, file), FileMode.CreateNew, FileAccess.Write));
 
-    internal static int Execute(string folder, List<Job> jobs, int workers, BranchStudy? study = null)
+    internal static int Execute(string folder, List<Job> jobs, int workers, BranchStudy? study = null,
+        Overrides? overrides = null)
     {
         Directory.CreateDirectory(folder);
         using (var manifest = Open(folder, "manifest.json"))
@@ -93,7 +95,8 @@ internal static class Batch
                 schema = 1, commit = typeof(Batch).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!
                     .InformationalVersion.Split('+').Last(),
                 runtime = Environment.Version.ToString(), workers, serverGc = System.Runtime.GCSettings.IsServerGC,
-                data = "embedded", dataSha256 = Fingerprint(), cpu = Limits, turnLimit = Walker.TurnLimit,
+                data = overrides == null ? "embedded" : "embedded+overrides", dataSha256 = Fingerprint(),
+                overridesSha256 = overrides?.Sha256, overrideFiles = overrides?.Files, cpu = Limits, turnLimit = Walker.TurnLimit,
                 firstAct = FirstActPattern.Default.Id, alchemy = "all", jobs = jobs.Select(j => j.Info),
                 branchSchema = study == null ? 0 : 1, branch = study?.Plan
             }, Json));

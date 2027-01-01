@@ -4,18 +4,26 @@ using RoguelikeCardGame.Core.Run.Cpu;
 
 try
 {
-    var data = EmbeddedDataLoader.LoadCatalog();
-    var names = data.Characters.Keys.Where(k => k != "tutorial_tsukasa").Order(StringComparer.Ordinal).ToArray();
     var options = new Dictionary<string, string>();
     for (int i = 0; i < args.Length; i += 2)
     {
         if (i + 1 == args.Length || args[i] is not ("--out" or "--workers" or "--characters" or "--policies" or "--runs" or "--seed" or "--card-values"
-            or "--branches" or "--scenes" or "--candidates" or "--futures" or "--sampling" or "--include-skip"))
+            or "--branches" or "--scenes" or "--candidates" or "--futures" or "--sampling" or "--include-skip"
+            or "--overrides" or "--enemy-weights"))
             throw new ArgumentException($"Unknown or incomplete option: {args[i]}");
         options.Add(args[i], args[i + 1]);
     }
     if (!options.TryGetValue("--out", out var folder))
-        throw new ArgumentException("--out DIR [--workers 8] [--characters default,striker_shion] [--policies Skip,Random,Highest,Sera,Roster,Roster2] [--runs 1] [--seed 7919] [--card-values FILE]");
+        throw new ArgumentException("--out DIR [--workers 8] [--characters default,striker_shion] [--policies Skip,Random,Highest,Sera,Roster,Roster2] [--runs 1] [--seed 7919] [--card-values FILE] [--overrides DIR] [--enemy-weights enemy|hero]");
+    var overrides = options.TryGetValue("--overrides", out var overrideFolder) ? Overrides.Load(overrideFolder) : null;
+    var data = overrides?.Data ?? EmbeddedDataLoader.LoadCatalog();
+    var names = data.Characters.Keys.Where(k => k != "tutorial_tsukasa").Order(StringComparer.Ordinal).ToArray();
+    Batch.Limits = options.GetValueOrDefault("--enemy-weights", "enemy") switch
+    {
+        "enemy" => Batch.Limits,
+        "hero" => Batch.Limits with { EnemyUsesHeroWeights = true },
+        var other => throw new ArgumentException($"Unknown enemy weights: {other}"),
+    };
     bool branch = options.ContainsKey("--branches");
     if (!branch && options.Keys.Any(k => k is "--scenes" or "--candidates" or "--futures" or "--sampling" or "--include-skip"))
         throw new ArgumentException("Branch options require --branches card-reward,rest");
@@ -52,7 +60,7 @@ try
     else if (policies.Any(p => p is "Sera" or "Sera1" or "Roster" or "Roster2"))
         throw new ArgumentException("Sera/Roster policy requires --card-values FILE.");
     var jobs = Batch.Prepare(data, characters, policies, count, seed, registry);
-    return Batch.Execute(folder, jobs, workers, study);
+    return Batch.Execute(folder, jobs, workers, study, overrides);
 }
 catch (Exception e)
 {

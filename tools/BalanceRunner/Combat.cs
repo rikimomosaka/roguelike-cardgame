@@ -15,7 +15,9 @@ internal sealed record ItemAction(int Turn, string Kind, PackItem First, PackIte
 internal sealed record BattleRow(int Order, int Act, int NodeId, string EncounterId, string[] EnemyIds,
     string Tier, int Turns, string Result, int HpBefore, int HpAfter, HpFlow Hp, bool Fell,
     List<ItemAction> Items, string[] UsedPotions, List<string> Cards, List<string> Skills,
-    double AutoMs, double ElapsedMs);
+    double AutoMs, double ElapsedMs,
+    // 敵の「体数×ターン」と、そのうち計画の後に手札を残していた分（攻撃を見送る膠着を見つける手掛かり）。
+    int EnemyTurns, int EnemyHeldTurns);
 
 internal sealed partial class Walker
 {
@@ -36,7 +38,7 @@ internal sealed partial class Walker
         var items = new List<ItemAction>();
         var cards = new List<string>();
         var skills = new List<string>();
-        int damage = 0, healing = 0, turns = 0;
+        int damage = 0, healing = 0, turns = 0, enemyTurns = 0, enemyHeldTurns = 0;
         void Observe(IEnumerable<BattleEvent> events)
         {
             foreach (var e in events.Where(e => e.TargetInstanceId == hero))
@@ -52,6 +54,13 @@ internal sealed partial class Walker
 
         while (battle.Outcome == BattleOutcome.Pending && turns < TurnLimit)
         {
+            // 敵の計画はターンの初めに済んでいる。
+            foreach (var enemy in battle.EnemyParticipants)
+            {
+                if (!battle.Enemies.Any(e => e.InstanceId == enemy.ActorInstanceId && e.IsAlive)) continue;
+                enemyTurns++;
+                if (enemy.Hand.Length > 0) enemyHeldTurns++;
+            }
             auto.Start();
             var next = BattleEngine.AutoPlayTurn(battle, BattleParticipantAccess.DefaultPrimaryParticipantId, rng, data);
             auto.Stop();
@@ -85,7 +94,8 @@ internal sealed partial class Walker
         string result = capped ? "capped" : battle.Outcome == BattleOutcome.Victory ? "victory" : "defeat";
         Log.Battles.Add(new(step.Order, State.CurrentAct, State.CurrentNodeId, enc.Id, [.. enc.EnemyIds],
             enc.Pool.Tier.ToString(), turns, result, before.CurrentHp, hpAfter, hp, actor.CurrentHp <= 0,
-            items, [.. battle.Backpack.UsedPotions], cards, skills, auto.Elapsed.TotalMilliseconds, timer.Elapsed.TotalMilliseconds));
+            items, [.. battle.Backpack.UsedPotions], cards, skills, auto.Elapsed.TotalMilliseconds, timer.Elapsed.TotalMilliseconds,
+            enemyTurns, enemyHeldTurns));
         if (capped) return result;
         if (first) Log.Mark("first-after", State);
         if (boss) Log.Mark("boss-after", State);

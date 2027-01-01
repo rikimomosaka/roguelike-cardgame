@@ -43,6 +43,12 @@ public sealed record CpuSearchLimits(
     // 比較実験専用。敵や3体以上の補正前の上限を変えない。
     internal int? SmallPartyTurnBudget { get; init; }
 
+    /// <summary>
+    /// 比較実験専用（<see cref="Current"/> に入れた時だけ効く）。true なら、敵の点の付け方を 2027-01-02 より前
+    /// （主人公と同じ重み）に戻す。探索の量は変わらない。
+    /// </summary>
+    public bool EnemyUsesHeroWeights { get; init; }
+
     public static CpuSearchLimits Default { get; } = new();
 
     /// <summary>探索を使わない（今までの貪欲法だけで決める）設定。比較・切り分け用。</summary>

@@ -119,7 +119,11 @@ dotnet test tests/BalanceRunner.Tests -c Release --artifacts-path .artifacts/bui
 
 - キャラを省略すると通常12人。方針は上記3種が既定。各組で指定数の共通種（初項に104729ずつ加算）を使う。組込データと通常AUTOの探索量を使い、時間制限だけを外す。選び方とイベントの乱数は下記の基準に合わせる。商人も毎回方針に提示し、基準3種は退店を選ぶ。
 - `manifest.json` は開始前の条件と出発表。`runs.jsonl` の各行は1出発で、層 n の突破数は `clearedActs >= n` の件数。累積は全行数、条件付きは `reachedAct >= n` の件数で割る。40ターン未決の `capped` は突破に含めない。`error` や `stalled` を含むバッチ（終了コード1）は原因を確認する。設定や出力先のエラーは終了コード2。
-- `battles.jsonl` と `decisions.jsonl` は `jobId` とラン内の `order` で照合する。並列でファイルの行順は変わる。層末と次層の状態は `runs.jsonl` の `checkpoints`、増減は `steps` にある。戦闘中の上限超過回復量は Core から取得できず `null`。形式と方針登録は[基盤の報告](agent-log/2027-01-01-codex-balance-foundation-result.md)を参照。
+- `battles.jsonl` と `decisions.jsonl` は `jobId` とラン内の `order` で照合する。並列でファイルの行順は変わる。層末と次層の状態は `runs.jsonl` の `checkpoints`、増減は `steps` にある。戦闘中の上限超過回復量は Core から取得できず `null`。形式と方針登録は[基盤の報告](agent-log/2027-01-01-codex-balance-foundation-result.md)を参照。`enemyTurns` は敵の体数×ターン、`enemyHeldTurns` はそのうち計画の後に手札を残していた分（2027-01-02〜）。
+- 対照実験（2027-01-02〜）: `--overrides <フォルダー>` は、組込データの一部だけを差し替えて同じ種で走らせる。形は `data-local/dev-overrides` と同じで、使えるのは `cards`・`relics`・`potions`・`enemies`・`units`・`encounters`・`characters`（カードは版を合成、ほかは定義全体を置き換え）。読めないファイル・知らない ID・ほかのフォルダーがあれば始めない。`manifest.json` の `overridesSha256` と `overrideFiles` に残る（`dataSha256` は組込データの指紋のまま）。
+  Sera・Roster 系の方針は組込データの査定 JSON で選ぶので、コストを変えたカードや新しいカードは差し替えでは測れない（組込データを直して査定を作り直す）。
+- 2 つの計測の差は `node tools/balance-report/compare.mjs <基準のフォルダー> <変更後のフォルダー> --out <報告.md>` で、同じキャラ・同じ種の出発どうしを突き合わせて出す（1 つの計測に方針は 1 つ。出発がそろわない・失敗したランがあれば止まる）。
+- `--enemy-weights hero` は、敵の点の付け方を 2027-01-02 より前に戻す比較用（既定は `enemy`。[CPU のカード使用ルール](current-cpu-card-play-policy.md) §5.5）。
 
 ## ランの突破率を測る（3-5）
 

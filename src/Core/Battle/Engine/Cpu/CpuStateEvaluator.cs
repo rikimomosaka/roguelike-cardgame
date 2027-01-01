@@ -114,6 +114,35 @@ internal sealed record CpuEvaluationWeights
 
     /// <summary>戦技・奥義の効果の価値に掛ける率（次のターン以降に使う分なので割り引く）。</summary>
     public double GaugeSkillFuture { get; init; } = 0.8;
+
+    // ---- 敵の目線（2027-01-02〜）。主人公の HP は次の戦闘へ持ち越すが、敵の HP はその戦闘で終わるので、比べ方を分ける。
+
+    /// <summary>敵から見た、敵自身の HP 1 の重み。</summary>
+    public double EnemyOwnHp { get; init; } = 1.0;
+
+    /// <summary>敵の HP が減るほど重くなる分（<see cref="OwnHpLowBoost"/> の敵の分）。</summary>
+    public double EnemyOwnHpLowBoost { get; init; } = 0.5;
+
+    /// <summary>敵から見た、味方の HP 1 の重み。反射などで受けるダメージより、与えるダメージを重く見る。</summary>
+    public double EnemyOpponentHp { get; init; } = 2.0;
+
+    /// <summary>敵が 1 体倒れた時の損（その敵の、この先の働きの分）。</summary>
+    public double EnemyDownPenalty { get; init; } = 40;
+
+    /// <summary>
+    /// どちらの陣営の目線で使うか。敵なら、上の「敵の目線」の値に置き換えた物を返す
+    /// （点の付け方の式と探索は、味方と同じまま）。味方に呼んだ敵は味方の目線。
+    /// </summary>
+    public CpuEvaluationWeights For(ActorSide perspective) =>
+        perspective != ActorSide.Enemy || CpuSearchLimits.Current.EnemyUsesHeroWeights
+            ? this
+            : this with
+            {
+                OwnHp = EnemyOwnHp,
+                OwnHpLowBoost = EnemyOwnHpLowBoost,
+                OpponentHp = EnemyOpponentHp,
+                HeroDownPenalty = EnemyDownPenalty,
+            };
 }
 
 /// <summary>1 回の計画の間、変わらない物（誰の目線か・相手の脅威・ゲージの価値・山の期待値）。</summary>
@@ -194,7 +223,7 @@ internal sealed class CpuEvaluationContext
         var actor = own.FirstOrDefault(candidate => candidate.InstanceId == actorInstanceId);
         var context = new CpuEvaluationContext(
             perspective, actorInstanceId, participantId, catalog,
-            weights ?? CpuEvaluationWeights.Current, actor);
+            (weights ?? CpuEvaluationWeights.Current).For(perspective), actor);
 
         foreach (var candidate in own)
         {
@@ -575,7 +604,7 @@ internal static class CpuStateEvaluator
         if (terminal)
             return value;
 
-        value += weight * (CpuStatusValues.TotalForHolder(actor) + context.ChargeValue(actor, state));
+        value += weight * (CpuStatusValues.TotalForOpponent(actor) + context.ChargeValue(actor, state));
         if (actor.Side == ActorSide.Enemy)
             value += weights.OpponentBlock * actor.EffectiveBlock();
         return value;
