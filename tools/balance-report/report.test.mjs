@@ -72,11 +72,13 @@ test('提示・取得・見送り・購入・強化・削除を分けて数え�
     pick(point('merchant', '3'), shop, 'r'),
     pick(point('merchant', '3'), shop, 's'),
     pick(point('rest', '4'), [{ id: '0', kind: 'upgrade', cardId: 'X' }], '0'),
+    pick(point('event-cards', '5'), [{ id: '0', kind: 'event-upgrade', cardId: 'X' }], '0'),
+    pick(point('event-cards', '6'), [{ id: '1', kind: 'event-remove', cardId: 'Y' }], '1'),
   ] })
   const { groups } = await readRecords(folder)
   const x = groups[0].cards.get('X'), y = groups[0].cards.get('Y')
-  assert.deepEqual([x.offered, x.taken, x.other, x.skipped, x.shopOffered, x.bought, x.upgraded, x.removed], [2, 1, 0, 1, 1, 1, 1, 0])
-  assert.deepEqual([y.offered, y.taken, y.other, y.skipped, y.removed], [2, 0, 1, 1, 1])
+  assert.deepEqual([x.offered, x.taken, x.other, x.skipped, x.shopOffered, x.bought, x.upgraded, x.removed], [2, 1, 0, 1, 1, 1, 2, 0])
+  assert.deepEqual([y.offered, y.taken, y.other, y.skipped, y.removed], [2, 0, 1, 1, 2])
   assert.ok(x.gaps.every(g => Math.abs(g - 0.1) < 1e-9))
 }))
 

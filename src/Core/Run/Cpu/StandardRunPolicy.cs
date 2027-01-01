@@ -89,7 +89,8 @@ public sealed class StandardRunPolicy : IRunPolicy
     private sealed class Scorer
     {
         private const double UnknownItem = 12;       // 点の分からない持ち物（収納したカードなど）
-        private const double StoredCard = 6;         // 収納したカード 1 枚
+        private const double LeftOutside = 6;        // 袋の外に残して捨てる品
+        private const int UsefulItems = 3;           // 数える持ち物の数。袋の空きが見えないので、これ以上は得と数えない
         private const double ItemHp = 0.6;           // 持ち物の点を、強敵・ボスで減らせる HP に直す率
         private const double GoldValue = 0.05;       // 1000G を持って商人へ寄る価値
 
@@ -149,7 +150,8 @@ public sealed class StandardRunPolicy : IRunPolicy
                 gold += weight * (state.Gold - _view.Gold);
                 if (state.Hp <= 0) continue;
                 double rate = state.Hp / state.MaxHp;
-                var model = new RunPathModel(_map, Conditions(state, strength, _view.Act, _view.Row, 1));
+                var map = state.UnknownAs is { } kind ? _map.WithUnknownAs(kind) : _map;
+                var model = new RunPathModel(map, Conditions(state, strength, _view.Act, _view.Row, 1));
                 var path = enter is { } target ? model.Enter(target, rate) : model.Leave(_node, rate);
                 var later = NextAct(state, strength);
                 value += weight * path.Value * later.Value;
@@ -177,8 +179,6 @@ public sealed class StandardRunPolicy : IRunPolicy
                     return _now;
                 case "take-card" or "buy-card" when move.CardId is not null:
                     return paid.AddCard(move.CardId);
-                case "store-card":
-                    return _now with { ExtraItemPoints = StoredCard };
                 case "remove-card" when Find(move) is { } card:
                     return paid.RemoveCard(card.Key);
                 case "upgrade" when Find(move) is { } card:
@@ -195,14 +195,16 @@ public sealed class StandardRunPolicy : IRunPolicy
                     return _now with { ItemIds = _now.ItemIds.Remove(item) };
                 case "place":
                     // 置いた後に、まだ外にある品は捨てる。
-                    return _now with { ExtraItemPoints = -StoredCard / 2 };
+                    return _now with { ExtraItemPoints = -LeftOutside / 2 };
                 case "close":
-                    return _now with { ExtraItemPoints = -StoredCard };
+                    return _now with { ExtraItemPoints = -LeftOutside };
                 case "take-gold":
                     string digits = Regex.Match(move.Label, "[0-9]+").Value;
                     return _now with { Gold = _now.Gold + (int.TryParse(digits, out int amount) ? amount : 1) };
             }
-            return Enum.TryParse<EventDeckOperation>(move.Kind, out var operation) && Find(move) is { } target
+            // イベントのカード操作は "event-remove"（下書きの今の書き方）と "Remove" のどちらでも読む。
+            string name = move.Kind.StartsWith("event-", StringComparison.Ordinal) ? move.Kind["event-".Length..] : move.Kind;
+            return Enum.TryParse<EventDeckOperation>(name, ignoreCase: true, out var operation) && Find(move) is { } target
                 ? _events.Change(_now, target, operation)
                 : null;
         }
@@ -288,7 +290,7 @@ public sealed class StandardRunPolicy : IRunPolicy
 
         private double Items(RunProjection s)
         {
-            double points = s.ItemIds.Sum(id => ItemPoints(id)) + s.ExtraItemPoints;
+            double points = s.ItemIds.Select(id => ItemPoints(id)).OrderDescending().Take(UsefulItems).Sum() + s.ExtraItemPoints;
             return Math.Clamp(points * ItemHp / s.MaxHp, 0, 0.45);
         }
 

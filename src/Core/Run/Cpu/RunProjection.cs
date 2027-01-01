@@ -11,6 +11,7 @@ namespace RoguelikeCardGame.Core.Run.Cpu;
 /// <summary>ある手を選んだ後の、ランの見込みの状態。</summary>
 /// <param name="ExtraStrength">中身の決まらない物（ランダムなレリック・カード報酬など）の強さ。1 = 初期デッキの働き。</param>
 /// <param name="ExtraItemPoints">中身の決まらない持ち物の点。</param>
+/// <param name="UnknownAs">イベントで、この層の「？」の中身が全部これに変わった。</param>
 public sealed record RunProjection(
     ImmutableArray<RunDeckCard> Deck,
     double Hp,
@@ -23,7 +24,8 @@ public sealed record RunProjection(
     int EnergyBonus = 0,
     int DrawBonus = 0,
     double ExtraStrength = 0,
-    double ExtraItemPoints = 0)
+    double ExtraItemPoints = 0,
+    TileKind? UnknownAs = null)
 {
     public RunProjection AddCard(string cardId, bool upgraded = false) =>
         this with { Deck = Deck.Add(new RunDeckCard($"new{Deck.Length}", cardId, upgraded)) };
@@ -196,7 +198,8 @@ internal sealed class RunEventModel(
         EventEffect.ExpandBackpack => Stronger(s, 0.01),
         EventEffect.NextBattle e => s with { ExtraItemPoints = s.ExtraItemPoints + NextBattle(e.Effect) },
         EventEffect.RevealMap => Stronger(s, 0.005),
-        // 次の場面・地図の書き換え・知らない効果は、得とも損とも数えない。
+        EventEffect.SetUnknownRooms e => s with { UnknownAs = e.Kind },
+        // 次の場面と知らない効果は、得とも損とも数えない。
         _ => s,
     };
 

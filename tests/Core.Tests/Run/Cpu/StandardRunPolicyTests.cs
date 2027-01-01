@@ -96,10 +96,11 @@ public class StandardRunPolicyTests
     [InlineData("rest", "upgrade")]
     [InlineData("route", "route")]
     [InlineData("event", "event-choice")]
-    [InlineData("event-cards", "Remove")]
-    [InlineData("event-cards", "Transform")]
-    [InlineData("event-cards", "Duplicate")]
-    [InlineData("event-cards", "Engrave")]
+    [InlineData("event-cards", "event-remove")]
+    [InlineData("event-cards", "event-upgrade")]
+    [InlineData("event-cards", "event-transform")]
+    [InlineData("event-cards", "event-duplicate")]
+    [InlineData("event-cards", "event-engrave")]
     [InlineData("event-relic", "lose-relic")]
     [InlineData("act-start-relic", "take-relic")]
     [InlineData("reward-item", "take-potion")]
@@ -148,6 +149,51 @@ public class StandardRunPolicyTests
             new LegalMove("take:0", "take-card", curse.Id, curse.Id), new LegalMove("skip", "skip", "見送り"));
         Assert.Equal("skip", decision.MoveId);
         Assert.True(decision.Forecasts[0].DeckWork < decision.Forecasts[1].DeckWork);
+    }
+
+    [Theory]
+    [InlineData("event-remove")]
+    [InlineData("Remove")]
+    public void イベントの削除では_守りの札よりカースを消す(string kind)
+    {
+        var view = View(70);
+        view = view with { Deck = view.Deck.Add(new VisibleCard("c99", "curse_regret", false)) };
+        var defense = view.Deck.First(c => c.CardId == "universal_basic_defense");
+        var decision = Choose(view, "event-cards",
+            new LegalMove("0", kind, "", defense.CardId, defense.InstanceKey),
+            new LegalMove("1", kind, "", "curse_regret", "c99"));
+        Assert.Equal("1", decision.MoveId);
+        Assert.All(decision.Forecasts, f => Assert.True(f.Uncertainty < 1));
+    }
+
+    [Fact]
+    public void 対象外のリロールと収納は_見送りより先に選ばない()
+    {
+        var view = View(70);
+        string card = view.Deck[0].CardId;
+        var decision = Choose(view, "card-reward", new LegalMove("store:0", "store-card", card, card),
+            new LegalMove("reroll", "reroll", "リロール"), new LegalMove("skip", "skip", "見送り"));
+        Assert.Equal("skip", decision.MoveId);
+    }
+
+    [Fact]
+    public void 数える持ち物は3つまで()
+    {
+        string potion = Catalog.Potions.Keys.First();
+        var buy = new LegalMove("p", "buy-potion", "", ItemId: potion, Price: 300);
+        var leave = new LegalMove("leave", "leave", "退店");
+        var full = Choose(View(70) with { ItemIds = [potion, potion, potion] }, "merchant", buy, leave);
+        Assert.Equal("leave", full.MoveId);
+    }
+
+    [Fact]
+    public void 未公開のマスが変わると_見込みも変わる()
+    {
+        var map = RunMapView.TryParse(
+            """[{"id":0,"row":0,"kind":"Start","next":[1]},{"id":1,"row":1,"kind":"Unknown","next":[2]},{"id":2,"row":2,"kind":"Boss","next":[]}]""")!;
+        double Clear(RunMapView view) => new RunPathModel(view, new PathConditions(1, 1, 0.3, 0, 0)).Leave(0, 0.4).Clear;
+        Assert.True(Clear(map.WithUnknownAs(TileKind.Rest)) > Clear(map));
+        Assert.True(Clear(map) > Clear(map.WithUnknownAs(TileKind.Elite)));
     }
 
     [Fact]

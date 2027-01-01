@@ -135,8 +135,9 @@ function countCards(cards, choice, picked, firstSeen) {
   for (const id of ids('buy-card')) if (firstSeen(id)) card(id).shopOffered++
   if (!picked.cardId) return
   if (picked.kind === 'buy-card') card(picked.cardId).bought++
-  if (picked.kind === 'upgrade' || picked.kind === 'Upgrade') card(picked.cardId).upgraded++
-  if (picked.kind === 'remove-card' || picked.kind === 'Remove') card(picked.cardId).removed++
+  // 休憩・商人のほか、イベントのカード操作（"event-upgrade"・"event-remove"）も数える。
+  if (/^(event-)?upgrade$/i.test(picked.kind)) card(picked.cardId).upgraded++
+  if (/^(remove-card|(event-)?remove)$/i.test(picked.kind)) card(picked.cardId).removed++
 }
 
 const table = (head, rows) => [

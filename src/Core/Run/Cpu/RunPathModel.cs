@@ -60,6 +60,10 @@ public sealed class RunMapView
     }
 
     public RunMapNode? Find(int id) => _nodes.GetValueOrDefault(id);
+
+    /// <summary>「？」の中身が全部 kind に変わった地図（イベントの効果）。</summary>
+    public RunMapView WithUnknownAs(TileKind kind) =>
+        new(_nodes.Values.Select(n => n.Kind == TileKind.Unknown ? n with { Kind = kind } : n), Known);
 }
 
 /// <summary>これからの道の見込み。Hp は、次の休憩かボスまでに増減する HP（最大 HP に対する割合）。</summary>
