@@ -14,7 +14,7 @@ try
         options.Add(args[i], args[i + 1]);
     }
     if (!options.TryGetValue("--out", out var folder))
-        throw new ArgumentException("--out DIR [--workers 8] [--characters default,striker_shion] [--policies Skip,Random,Highest,Sera,Roster,Roster2] [--runs 1] [--seed 7919] [--card-values FILE] [--overrides DIR] [--enemy-weights enemy|hero]");
+        throw new ArgumentException("--out DIR [--workers 8] [--characters default,striker_shion] [--policies Skip,Random,Highest,Initial,Sera,Roster,Roster2,Roster3] [--runs 1] [--seed 7919] [--card-values FILE] [--overrides DIR] [--enemy-weights enemy|hero]");
     var overrides = options.TryGetValue("--overrides", out var overrideFolder) ? Overrides.Load(overrideFolder) : null;
     var data = overrides?.Data ?? EmbeddedDataLoader.LoadCatalog();
     var names = data.Characters.Keys.Where(k => k != "tutorial_tsukasa").Order(StringComparer.Ordinal).ToArray();
@@ -50,6 +50,7 @@ try
         Register("Sera1", StandardRunPolicy.CreateV1);
         Register("Roster", RosterRunPolicy.Create);
         Register("Roster2", RosterRunPolicy.CreateV2);
+        Register("Roster3", RosterRunPolicy.CreateV3);
         if (branch)
         {
             var table = RunValueTable.Load(json, data);
@@ -57,7 +58,7 @@ try
             study = new(plan, new DeckWorkEstimator(table, data));
         }
     }
-    else if (policies.Any(p => p is "Sera" or "Sera1" or "Roster" or "Roster2"))
+    else if (policies.Any(p => p is "Sera" or "Sera1" or "Roster" or "Roster2" or "Roster3"))
         throw new ArgumentException("Sera/Roster policy requires --card-values FILE.");
     var jobs = Batch.Prepare(data, characters, policies, count, seed, registry);
     return Batch.Execute(folder, jobs, workers, study, overrides);

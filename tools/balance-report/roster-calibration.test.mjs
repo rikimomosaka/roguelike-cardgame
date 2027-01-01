@@ -6,7 +6,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildCardValues, withCalibration } from './card-values.mjs'
-import { MIN, calibrate, calibrateAct, fitLoss } from './roster-calibration.mjs'
+import { MIN, VERSION, calibrate, calibrateAct, fitLoss } from './roster-calibration.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const near = (actual, expected, width) =>
@@ -50,7 +50,7 @@ test('40 ターンで止まった戦闘は、失う HP には入れず、負け�
   assert.ok(Object.values(calibrateAct(routes.slice(0, 30), fights, 80).act).every(value => value === null))
 })
 
-async function withRecord(more, action) {
+async function withRecord(more, action, manifest = {}) {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'roster-calibration-'))
   const ids = Array.from({ length: 25 }, (_, i) => `job-${i}`)
   const route = (jobId, row, to, work) => ({ jobId, choice: {
@@ -60,7 +60,7 @@ async function withRecord(more, action) {
   const battle = (jobId, nodeId, tier, hpAfter) =>
     ({ jobId, battle: { act: 1, nodeId, tier, result: 'victory', hpBefore: 80, hpAfter } })
   const files = {
-    'manifest.json': [{ schema: 1, jobs: ids.map((jobId, i) => ({
+    'manifest.json': [{ schema: 1, commit: 'abc', cpu: { enemyUsesHeroWeights: false }, ...manifest, jobs: ids.map((jobId, i) => ({
       jobId, characterId: 'striker_shion', policyId: 'roster-standard/1', requestedSeed: 7919 + 104729 * i, ...more,
     })) }],
     'runs.jsonl': ids.map((jobId, i) => ({ jobId, result: i ? 'defeat' : 'error' })),
@@ -88,7 +88,18 @@ test('記録から較正を作り、査定 JSON のキャラの項目に入る',
   const entries = withCalibration(values.characters, { characters })
   assert.equal(entries.striker_shion.calibration, shion)
   assert.deepEqual(entries.default, values.characters.default)
+  assert.equal(shion.version, VERSION)
+  assert.deepEqual(shion.source, { commit: 'abc', cpu: { enemyUsesHeroWeights: false } })
 }))
+
+test('セラも実測を持つ。記録を歩いた方針は sera-standard/2', () => withRecord({ characterId: 'default' }, async folder => {
+  const { default: sera } = await calibrate(folder, buildCardValues(ROOT), ROOT)
+  assert.deepEqual([sera.version, sera.policyId, sera.runs], [VERSION, 'sera-standard/2', 24])
+  assert.ok(sera.acts[0].bossLoss > 0)
+}))
+
+test('差し替えつきの記録は受け付けない', () => withRecord({}, folder =>
+  assert.rejects(calibrate(folder, buildCardValues(ROOT), ROOT), /--overrides/), { overridesSha256: 'AB' }))
 
 test('評価用・分岐用の種、別の方針、古いデータの記録は受け付けない', async () => {
   const values = buildCardValues(ROOT)

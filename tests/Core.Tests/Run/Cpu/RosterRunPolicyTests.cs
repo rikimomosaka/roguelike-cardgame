@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using RoguelikeCardGame.Core.Cards;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Map;
@@ -134,8 +135,74 @@ public class RosterRunPolicyTests
             Assert.Contains(reason, Assert.Throws<StaleRunValuesException>(() => RosterRunPolicy.CreateV2(json, Catalog)).Message);
             // 較正前の版は使えるまま。ほかのキャラは、1 人ずつなら較正後も使える。
             Assert.Equal("roster-standard/1", RosterRunPolicy.Create(json, Catalog).Id);
-            Assert.Equal("yuno-standard/2", StandardRunPolicy.CreateFor(json, Catalog, "tactician_yuno", calibrated: true).Id);
+            Assert.Equal("yuno-standard/2", StandardRunPolicy.CreateFor(json, Catalog, "tactician_yuno", version: 2).Id);
         }
+    }
+
+    /// <summary>版 /3 の正しい較正。セラも持ち、記録は sera-standard/2 で歩いている。</summary>
+    private static RunCalibration? CalibrationV3(string id) => id == "default"
+        ? new RunCalibration(RunCalibration.CalibrationSeed, "sera-standard/2", RunValueTable.CharacterFingerprint(id),
+            RunValueTable.Basis("test"), [new RunActCalibration(), new RunActCalibration(), new RunActCalibration()], 3)
+        : Calibration(id) is { } calibration ? calibration with { Version = 3 } : null;
+
+    [Fact]
+    public void 版3は_セラも含む全員が実測で動く()
+    {
+        var v3 = RosterRunPolicy.CreateV3(Values(calibration: CalibrationV3), Catalog);
+        Assert.Equal("roster-standard/3", v3.Id);
+        Assert.Equal("sera-standard/3", v3.PolicyIds["default"]);
+        Assert.Equal(12, v3.PolicyIds.Values.Distinct().Count());
+        Assert.All(v3.PolicyIds.Values, id => Assert.EndsWith("-standard/3", id));
+        // セラの較正が無ければ始めない（/2 までの値を、気付かずに使い続けないため）。
+        string withoutSera = Values(calibration: id => id == "default" ? null : CalibrationV3(id));
+        Assert.Contains("「default」の較正がありません",
+            Assert.Throws<StaleRunValuesException>(() => RosterRunPolicy.CreateV3(withoutSera, Catalog)).Message);
+    }
+
+    [Fact]
+    public void 別の版の較正では始めない()
+    {
+        string v2 = Values(calibration: id => Calibration(id)), v3 = Values(calibration: CalibrationV3);
+        Assert.Contains("版 /2 用", Assert.Throws<StaleRunValuesException>(
+            () => StandardRunPolicy.CreateFor(v2, Catalog, "tactician_yuno", version: 3)).Message);
+        Assert.Contains("版 /3 用", Assert.Throws<StaleRunValuesException>(
+            () => RosterRunPolicy.CreateV2(v3, Catalog)).Message);
+    }
+
+    [Fact]
+    public void セラの実測は_版2の値の上に置き換える()
+    {
+        var after = RunCoefficients.Calibrated(null, CalibrationV3("default")! with
+        {
+            Acts = [new RunActCalibration(WorkStart: 60, WorkEnd: 80, BossLoss: 0.6, BossRisk: 0.1),
+                new RunActCalibration(), new RunActCalibration()],
+        }, 40);
+        Assert.Equal("sera-standard/3", after.PolicyId);
+        Assert.Equal(RunCoefficients.V2.Act(1) with { DemandStart = 1.5, DemandEnd = 2, BossLoss = 0.6, BossRisk = 0.1 }, after.Act(1));
+        Assert.Equal(RunCoefficients.V2.Act(2), after.Act(2));
+        Assert.Equal(RunCoefficients.V2.Act(3), after.Act(3));
+        Assert.Equal((RunCoefficients.V2.StrengthPower, RunCoefficients.V2.GoldValue, true),
+            (after.StrengthPower, after.GoldValue, after.LooksToFinalAct));
+    }
+
+    /// <summary>対照実験（BalanceRunner の --overrides）は、較正を採り直さずに、数値だけを変えたデータで同じ方針を動かす。</summary>
+    [Fact]
+    public void キャラと敵の数値を差し替えても_組込データの較正で始められる()
+    {
+        static (string Id, string Json) Edit(string resource, string field, int value)
+        {
+            using var stream = typeof(DataCatalog).Assembly.GetManifestResourceStream($"RoguelikeCardGame.Core.Data.{resource}.json")!;
+            var node = JsonNode.Parse(stream)!;
+            node[field] = value;
+            return ((string)node["id"]!, node.ToJsonString());
+        }
+        var yuno = Edit("Characters.tactician_yuno", "maxHp", 99);
+        var boss = Edit("Enemies.act3_boss", "hp", 500);
+        var changed = EmbeddedDataLoader.LoadCatalogWithOverrides(new Dictionary<string, string>(),
+            enemyOverrides: new Dictionary<string, string> { [boss.Id] = boss.Json },
+            characterOverrides: new Dictionary<string, string> { [yuno.Id] = yuno.Json });
+        Assert.Equal(99, changed.Characters["tactician_yuno"].MaxHp);
+        Assert.Equal("roster-standard/3", RosterRunPolicy.CreateV3(Values(calibration: CalibrationV3), changed).Id);
     }
 
     [Fact]
@@ -172,7 +239,7 @@ public class RosterRunPolicyTests
         string Route(double eliteRisk)
         {
             var policy = StandardRunPolicy.CreateFor(Values(calibration: id => Calibration(id,
-                new RunActCalibration(EliteLoss: 0.03, BossLoss: 0.2, EliteRisk: eliteRisk))), Catalog, character, calibrated: true);
+                new RunActCalibration(EliteLoss: 0.03, BossLoss: 0.2, EliteRisk: eliteRisk))), Catalog, character, version: 2);
             return policy.Choose(View(character), new DecisionPoint("route", 1, 1, "0"),
                 [new LegalMove("1", "route", "Elite"), new LegalMove("2", "route", "Rest")], new FixedRandom(1)).MoveId;
         }

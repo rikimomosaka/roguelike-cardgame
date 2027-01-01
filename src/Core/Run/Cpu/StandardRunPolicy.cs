@@ -30,7 +30,7 @@ public sealed class StandardRunPolicy : IRunPolicy
     private readonly double _baseWork;
     private readonly RunCoefficients _coefficients;
 
-    /// <param name="coefficients">null なら、戦術と初期デッキの働き（と、あれば較正）から作る。</param>
+    /// <param name="coefficients">null なら、戦術と初期デッキの働き（と、あれば較正）から作る。セラは戦術が無いので、較正が要る。</param>
     private StandardRunPolicy(
         DataCatalog catalog, RunValueTable values, RunCoefficients? coefficients, RunTactics? tactics = null,
         RunCalibration? calibration = null)
@@ -46,10 +46,10 @@ public sealed class StandardRunPolicy : IRunPolicy
             OpenerDiscount(_character.Trait));
         var deck = _character.Deck.Select((id, i) => new RunDeckCard($"start{i}", id, false)).ToList();
         _baseWork = Math.Max(1, _estimator.Work(deck, _fighter, 0, BaseSamples));
-        if (coefficients is null) ArgumentNullException.ThrowIfNull(tactics);
+        if (coefficients is null && calibration is null) ArgumentNullException.ThrowIfNull(tactics);
         _coefficients = coefficients ?? (calibration is null
             ? RunCoefficients.For(tactics!, _baseWork)
-            : RunCoefficients.Calibrated(tactics!, calibration, _baseWork));
+            : RunCoefficients.Calibrated(tactics, calibration, _baseWork));
     }
 
     // 「現在コンボが 0 なら、手札のコスト −1」の特性（カイン）。
@@ -71,27 +71,32 @@ public sealed class StandardRunPolicy : IRunPolicy
         new(catalog, RunValueTable.Load(cardValuesJson, catalog), RunCoefficients.V1);
 
     /// <summary>
-    /// キャラを指定して作る。セラ（<c>default</c>）は <see cref="Create"/> と同じ物。
+    /// キャラを指定して作る。セラ（<c>default</c>）は、版 2 までは <see cref="Create"/> と同じ物。
     /// 査定 JSON にそのキャラの項目が無い・キャラの定義が変わっている時も <see cref="StaleRunValuesException"/>。
     /// 戦術を持たないキャラ（チュートリアル専用など）は <see cref="NotSupportedException"/>。
     /// </summary>
-    /// <param name="calibrated">
-    /// true なら、係数を実測に置き換えた版（shion-standard/2 など）。査定 JSON にそのキャラの較正が無い・古い時は例外。
-    /// セラは元から実測なので、どちらでも sera-standard/2。
+    /// <param name="version">
+    /// 1 なら較正前。2 以上なら、係数を実測に置き換えた版（shion-standard/2 など）で、査定 JSON にその版の較正が無い・古い時は例外。
+    /// セラは /2 の値を <see cref="RunCoefficients.V2"/> に持つので、較正が要るのは 3 から。
     /// </param>
     public static StandardRunPolicy CreateFor(
-        string cardValuesJson, DataCatalog catalog, string characterId, bool calibrated = false) =>
-        CreateFor(RunValueTable.Load(cardValuesJson, catalog), catalog, characterId, calibrated);
+        string cardValuesJson, DataCatalog catalog, string characterId, int version = 1) =>
+        CreateFor(RunValueTable.Load(cardValuesJson, catalog), catalog, characterId, version);
 
     internal static StandardRunPolicy CreateFor(
-        RunValueTable values, DataCatalog catalog, string characterId, bool calibrated = false)
+        RunValueTable values, DataCatalog catalog, string characterId, int version = 1)
     {
-        if (characterId == Sera) return new(catalog, values, RunCoefficients.V2);
+        if (characterId == Sera)
+            return version < 3
+                ? new(catalog, values, RunCoefficients.V2)
+                // 較正用の記録（roster-standard/1）の中で、セラは sera-standard/2 で歩いている。
+                : new(catalog, values, null, null,
+                    values.RequireCalibration(Sera, RunCoefficients.V2.PolicyId, version));
         if (!RunTactics.All.TryGetValue(characterId, out var tactics))
             throw new NotSupportedException($"標準方針に {characterId} の戦術がありません");
         values.RequireCharacter(characterId);
         return new(catalog, values, null, tactics,
-            calibrated ? values.RequireCalibration(characterId, tactics.PolicyId) : null);
+            version > 1 ? values.RequireCalibration(characterId, tactics.PolicyId, version) : null);
     }
 
     public string Id => _coefficients.PolicyId;

@@ -1,10 +1,13 @@
 #!/usr/bin/env node
-// セラ以外の 11 人の係数を、較正用の記録（方針 Roster = roster-standard/1、種の基準 7919）の実測から作る。
+// 12 人の係数を、較正用の記録（方針 Roster = roster-standard/1、種の基準 7919）の実測から作る。
 //   node tools/balance-report/roster-calibration.mjs --in <記録のフォルダー> --values <その計測に使った card-values.json> [--out <書き出し先>]
 // 既定の書き出し先は roster-calibration.json。既にあれば、記録にいるキャラの項目だけを入れ替える。
-// この後で査定 JSON を作り直すと（node tools/card-value-audit.mjs --json …）、方針の版 /2 が使えるようになる。
+// この後で査定 JSON を作り直すと（node tools/card-value-audit.mjs --json …）、方針の版 /3（Roster3）が使えるようになる。
+// 採り直す時は、下の VERSION を 1 つ上げ、RosterRunPolicy と BalanceRunner に同じ番号の版を足す。
 //
-// 評価用（20270102）・分岐用（777001）の記録は受け付けない。戦闘が MIN 戦に満たない所は null = 版 /1 の仮の値のまま。
+// 評価用（20270102 など）・分岐用（777001）の種、差し替え（--overrides）つきの記録は受け付けない。
+// 戦闘が MIN 戦に満たない所は null = 土台の値（セラは /2、ほかは /1 の仮の値）のまま。
+// 戦闘 CPU の版は照合できない。記録の版と CPU の設定を source に残すので、評価の manifest.json と目で比べる。
 // 式は RunCoefficients.cs・RunPathModel.cs・StandardRunPolicy.cs と同じ物。向こうを変えたら、ここも直す。
 import fs from 'node:fs'
 import path from 'node:path'
@@ -18,7 +21,10 @@ const SEED_STEP = 104729
 /** 実測に置き換えるのに要る数（戦闘、または行ごとのデッキ）。 */
 export const MIN = 20
 const ROSTER = 'roster-standard/1'
-const SERA = 'default'
+/** この道具が作る較正で動く方針の版（RunCalibration.Version）。 */
+export const VERSION = 3
+/** 記録を歩いた、そのキャラの方針。roster-standard/1 の中でも、セラだけは較正済みの /2 で歩く。 */
+const walkedBy = id => id === 'default' ? 'sera-standard/2' : `${id.split('_')[1]}-standard/1`
 // RunCoefficients.V2 の StrengthPower・SpreadRate・SpreadFloor。
 const POWER = 0.7, SPREAD = 0.4, SPREAD_FLOOR = 0.035
 const MAX_LOSS = 3, MAX_RISK = 0.95
@@ -111,9 +117,10 @@ function itemShare(before, potions) {
 export async function readFights(folder, potions) {
   const manifest = readJson(path.join(folder, 'manifest.json'))
   requireSeeds(manifest.jobs)
+  // 差し替えは組込データの指紋に出ないので、ここで止めないと、別のデータの実測が混ざる。
+  if (manifest.overridesSha256) throw new Error('差し替え（--overrides）つきの記録は、較正に使えません')
   const jobs = new Map(), characters = new Map()
   for (const job of manifest.jobs) {
-    if (job.characterId === SERA) continue
     if (job.policyId !== ROSTER) throw new Error(`${job.jobId}: 方針 ${job.policyId} の記録は使えません（${ROSTER} だけ）`)
     if (!characters.has(job.characterId))
       characters.set(job.characterId, { runs: 0, routes: [], fights: [], unmatched: 0 })
@@ -214,18 +221,20 @@ function requireCurrent(values, root, ids) {
 export async function calibrate(folder, values, root) {
   const records = await readFights(folder, values.potions)
   requireCurrent(values, root, records.keys())
+  const { commit = null, cpu = null } = readJson(path.join(folder, 'manifest.json'))
   const characters = {}
   for (const [id, record] of records) {
     const baseMaxHp = readJson(path.join(root, 'src/Core/Data/Characters', `${id}.json`)).maxHp
     const acts = [1, 2, 3].map(act => calibrateAct(
       record.routes.filter(r => r.act === act), record.fights.filter(f => f.act === act), baseMaxHp))
     characters[id] = {
+      version: VERSION,
       seed: SEED,
-      // 記録を歩いたのは roster-standard/1 の中の、そのキャラの方針（RunTactics の PolicyId）。
-      policyId: `${id.split('_')[1]}-standard/1`,
+      policyId: walkedBy(id),
       characterFingerprint: values.characters[id].fingerprint,
       basis: values.calibrationBasis,
       acts: acts.map(a => a.act),
+      source: { commit, cpu },
       runs: record.runs, unmatched: record.unmatched, counts: acts.map(a => a.counts),
     }
   }

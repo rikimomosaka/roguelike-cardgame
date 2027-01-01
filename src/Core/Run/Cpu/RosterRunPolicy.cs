@@ -17,22 +17,28 @@ public sealed class RosterRunPolicy : IRunPolicy
 
     /// <summary>較正前の版（roster-standard/1）。査定 JSON（12 人分）から作る。較正用の記録もこの版で採る。</summary>
     public static RosterRunPolicy Create(string cardValuesJson, DataCatalog catalog) =>
-        Create("roster-standard/1", cardValuesJson, catalog, calibrated: false);
+        Create(1, cardValuesJson, catalog);
 
     /// <summary>
-    /// 較正後の版（roster-standard/2）。11 人の係数は、査定 JSON に入っている実測を使う。
-    /// 較正の無い・古いキャラが 1 人でもいれば <see cref="StaleRunValuesException"/>（版の混ざった計測をしないため）。
+    /// 1 回目の較正後の版（roster-standard/2）。11 人の係数は、査定 JSON に入っている実測を使う。セラは sera-standard/2。
+    /// 較正の無い・古い・別の版のキャラが 1 人でもいれば <see cref="StaleRunValuesException"/>（版の混ざった計測をしないため）。
     /// </summary>
     public static RosterRunPolicy CreateV2(string cardValuesJson, DataCatalog catalog) =>
-        Create("roster-standard/2", cardValuesJson, catalog, calibrated: true);
+        Create(2, cardValuesJson, catalog);
 
-    // セラはどちらの版でも sera-standard/2。
-    private static RosterRunPolicy Create(string id, string cardValuesJson, DataCatalog catalog, bool calibrated)
+    /// <summary>
+    /// 2 回目の較正後の版（roster-standard/3）。敵の強化と戦闘 CPU の更新の後に採り直した実測を、セラも含む 12 人が使う。
+    /// 始められない条件は <see cref="CreateV2"/> と同じ。
+    /// </summary>
+    public static RosterRunPolicy CreateV3(string cardValuesJson, DataCatalog catalog) =>
+        Create(3, cardValuesJson, catalog);
+
+    private static RosterRunPolicy Create(int version, string cardValuesJson, DataCatalog catalog)
     {
         var values = RunValueTable.Load(cardValuesJson, catalog);
-        return new(id, RunTactics.All.Keys.Append("default").ToImmutableDictionary(
+        return new($"roster-standard/{version}", RunTactics.All.Keys.Append("default").ToImmutableDictionary(
             character => character,
-            character => StandardRunPolicy.CreateFor(values, catalog, character, calibrated), StringComparer.Ordinal));
+            character => StandardRunPolicy.CreateFor(values, catalog, character, version), StringComparer.Ordinal));
     }
 
     public string Id { get; }
