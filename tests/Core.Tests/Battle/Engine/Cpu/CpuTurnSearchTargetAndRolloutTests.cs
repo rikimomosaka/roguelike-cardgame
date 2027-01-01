@@ -30,6 +30,62 @@ public class CpuTurnSearchTargetAndRolloutTests
     // ------------------------------------------------------------------
 
     [Fact]
+    public void Stops_the_attacker_when_identical_enemies_each_show_one_intent()
+    {
+        var guard = Card("e_guard", 1, CardType.Skill, Block(5));
+        var catalog = Catalog(new[] { Strike }, new[] { guard, EnemyHit10 });
+        var state = NewBattle(catalog, hand: new[] { Strike.Id },
+            enemies: new[] { new EnemySpec(6, guard.Id), new EnemySpec(6, EnemyHit10.Id) });
+        Assert.All(state.Enemies, enemy => Assert.Single(enemy.PlannedEffects));
+
+        Assert.Equal(1, Assert.Single(PlanOnce(state, catalog).Steps).TargetEnemyIndex);
+        Assert.Equal(1, Assert.Single(Targets(Plan(state, catalog))));
+    }
+
+    [Fact]
+    public void Enemy_summon_plans_for_the_same_front_target_it_will_hit()
+    {
+        var catalog = Catalog(new[] { Strike });
+        var state = NewBattle(catalog, hand: [], enemies: [new EnemySpec(80), new EnemySpec(6)]);
+        var summon = BattleFixtures.SummonActor("converted", EnemyId, slotIndex: 1, hp: 30) with
+        {
+            OwnerPlayerSlot = 0, OwnerActorInstanceId = state.Allies[0].InstanceId,
+        };
+        state = BattleCpuPlanningCoordinator.EnsureParticipants(
+            state with { Allies = state.Allies.Add(summon) }, QuietRng(), catalog);
+        var owner = state.Participants.Single(p => p.ActorInstanceId == summon.InstanceId);
+        state = BattleParticipantAccess.Replace(state, owner with
+        {
+            Energy = 1, Hand = [new BattleCardInstance("unit", Strike.Id, false, null)], TargetEnemyIndex = 1,
+        });
+
+        var plan = CpuTurnSearch.PlanAlly(state, owner.ParticipantId, catalog,
+            CpuSearchLimits.Default, int.MaxValue);
+        var committed = Assert.Single(Plan(state, catalog).Actions, a => a.ParticipantId == owner.ParticipantId);
+        Assert.Equal(0, committed.TargetEnemyIndex);
+        Assert.Equal(committed.TargetEnemyIndex, Assert.Single(plan.Steps).TargetEnemyIndex);
+    }
+
+    [Fact]
+    public void Guard_plans_for_both_hits_before_ready_even_without_a_selection()
+    {
+        var counter = Card("counter", 1, CardType.Attack, Block(10), Hit(6));
+        var wall = Card("wall", 1, CardType.Skill, Block(20));
+        var catalog = Catalog([counter, wall], [EnemyHit10]);
+        var state = NewBattle(catalog, hand: [counter.Id, wall.Id], energy: 1,
+            enemies: new EnemySpec(80, EnemyHit10.Id));
+        var guard = state.Allies[0] with { CharacterClass = RoguelikeCardGame.Core.Data.CharacterClass.Guardian };
+        var friend = BattleFixtures.Hero(slotIndex: 1) with { InstanceId = "friend" };
+        state = state with { Allies = [guard, friend] };
+
+        Assert.Equal(wall.Id, Assert.Single(StepIds(PlanOnce(state, catalog))));
+        var committed = Plan(state, catalog);
+        Assert.Equal(wall.Id, Assert.Single(Played(committed)));
+        Assert.Equal(friend.InstanceId, committed.State.Allies[0].GuardTargetInstanceId);
+        Assert.Null(state.Allies[0].GuardTargetInstanceId);
+    }
+
+    [Fact]
     public void Puts_all_its_attacks_on_the_enemy_that_wastes_the_least()
     {
         // 敵 A（HP 6）と敵 B（HP 12）。6 ダメージが 3 枚。単体アタックは 1 ターンに 1 体へまとめて当たる（手動と同じ。2026-12-16〜）ので、

@@ -96,12 +96,28 @@ internal static class CpuStatusValues
     /// <summary>そのキャラが今持っている状態異常の合計の価値（本人から見た値）。</summary>
     public static double TotalForHolder(CombatActor actor)
     {
-        double total = Math.Min(actor.Charge, MaxCountedStacks) * 0.5;
+        double total = 0;
         foreach (var status in actor.Statuses)
         {
             if (status.Value <= 0) continue;
-            total += PerStackForHolder(status.Key) * Math.Min(status.Value, MaxCountedStacks)
-                * NeedRate(status.Key, actor);
+            int count = Math.Min(status.Value, MaxCountedStacks);
+            if (status.Key == "crack")
+            {
+                // 盾の獲得を 1 回見込み、1 個ずつ減る後続分は半分ずつ割り引く。
+                int block = Math.Max(0, actor.DefensePower + actor.GetStatus(BattleStatusIds.Dexterity));
+                double loss = 0;
+                for (int stacks = 1; stacks <= Math.Min(5, count); stacks++)
+                    loss = block - CombatActor.Cracked(block, stacks) + loss * 0.5;
+                total -= loss;
+            }
+            else if (status.Key == BattleStatusIds.Reflect)
+            {
+                // 永続だが、残り耐久が少ないほど反射できるヒット数も少ない。
+                double durability = actor.CurrentHp + (double)actor.EffectiveBlock();
+                total += count * (1 + Math.Min(2, durability / (2 * CpuCardWorth.PerEnergy)));
+            }
+            else
+                total += PerStackForHolder(status.Key) * count * NeedRate(status.Key, actor);
         }
         // 執行で上がっている攻勢は「執行」の方で数えるので、二重に数えない。
         if (actor.ExecutionStrengthBonus > 0)
@@ -247,6 +263,12 @@ internal static class CpuCardWorth
 
     private static double EffectWorth(CardEffect effect, CombatActor? owner, DataCatalog catalog, int depth)
     {
+        const string prefix = Summons.SummonConfig.OwnSummonPrefix;
+        if (effect.Action.StartsWith(prefix, StringComparison.Ordinal))
+        {
+            effect = effect with { Action = effect.Action[prefix.Length..], Scope = EffectScope.Self, Side = null };
+            owner = null; // 召喚主の能力値は使わない。
+        }
         double scopeRate = effect.Scope switch
         {
             EffectScope.All => 1.5,
@@ -266,14 +288,32 @@ internal static class CpuCardWorth
         double value = effect.Action switch
         {
             "attack" => Math.Max(0, Amount(effect, owner, fallback: 5)
-                + (owner?.GetStatus(BattleStatusIds.Strength) ?? 0)) * scopeRate,
-            "block" => Math.Max(0, Amount(effect, owner, fallback: 5)
+                + (owner?.GetStatus(BattleStatusIds.Strength) ?? 0)) * scopeRate * effect.Repeat,
+            // 連撃が有効な時の攻勢を4と仮定。実際に使った手は現在の攻勢・実ヒット数で評価する。
+            "attackPerStrength" => StrengthAttackWorth(effect, owner) * scopeRate,
+            "electricalDamage" => effect.Amount * scopeRate,
+            "blockReserve" => effect.Amount * 1.5,
+            "nextAttackBlock" => effect.Amount * 0.75,
+            "preserveBlock" => 4,
+            "clearBlock" or "spendAllBlock" => -2,
+            "block" or "temporaryBlock" => Math.Max(0, Amount(effect, owner, fallback: 5)
                 + (owner?.GetStatus(BattleStatusIds.Dexterity) ?? 0)) * scopeRate,
             "buff" => StatusWorth(effect, towardEnemy: effect.Side == EffectSide.Enemy) * scopeRate,
-            "debuff" => -StatusWorth(
+            "debuff" => StatusWorth(
                 effect, towardEnemy: effect.Scope != EffectScope.Self && effect.Side != EffectSide.Ally) * scopeRate,
             "heal" => Math.Max(0, Amount(effect, owner, fallback: 4)) * scopeRate,
+            "healAttackDamagePercent" => PerEnergy * effect.Amount / 100.0 * scopeRate,
             "draw" or "drawCards" => DrawPoints(Math.Max(0, Amount(effect, owner, fallback: 1))),
+            "drawWithWild" => DrawPoints(1) + 2,
+            "searchContingency" => DrawPoints(1) + 2,
+            "copyContingencies" => 2 * PerEnergy,
+            "resetCombo" => -1,
+            "stealBuff" => 2 * PerEnergy,
+            "dispelBuff" => (effect.Side == EffectSide.Enemy ? 5 : -5) * scopeRate,
+            "dispelDebuff" => (effect.Side == EffectSide.Enemy ? -4 : 4) * scopeRate,
+            "gatherMarks" => 2,
+            "inscribeCharge" or "gainCharge" => effect.Amount * 0.5,
+            "clearCharge" => 2 * scopeRate,
             "gainEnergy" => PerEnergy * Amount(effect, owner, fallback: 1),
             "gainComboGauge" => 2.5 * Amount(effect, owner, fallback: 1),
             "gainMaxEnergy" => 20.0 * Amount(effect, owner, fallback: 1),
@@ -295,7 +335,10 @@ internal static class CpuCardWorth
             "summon" => 15,
             "selfDamage" => -2.5 * Math.Max(0, Amount(effect, owner, fallback: 2)),
             "addCard" => AddCardWorth(effect, owner, catalog, depth),
-            // 概算は標準盤面に並ぶ瓶3本まで。探索では実際に入った個体を使って比べる。
+            // 補充は合成に使う4本、個数指定の生成は標準盤面の3本まで。実際の生成は空き枠に従う。
+            "expandBattleBackpackUp" => 3 * effect.Amount,
+            "brewReagent" => 3,
+            "fillReagents" => 4 * 3,
             "brewItem" => 3.0 * Math.Clamp(effect.Amount, 0, 3),
             "recoverFromDiscard" => 4,
             "recoverFromExhaust" => 7,
@@ -307,6 +350,12 @@ internal static class CpuCardWorth
             _ => 0,
         };
         return value * conditionRate;
+    }
+
+    private static double StrengthAttackWorth(CardEffect effect, CombatActor? owner)
+    {
+        int hits = Math.Clamp(owner?.GetStatus(BattleStatusIds.Strength) ?? 0, 4, 6);
+        return hits * (effect.Amount + (double)hits);
     }
 
     private static int Amount(CardEffect effect, CombatActor? owner, int fallback)
@@ -327,7 +376,16 @@ internal static class CpuCardWorth
     {
         double total = 0;
         foreach (var change in effect.EffectiveStatusChanges())
-            total += CpuStatusValues.PerStackForHolder(change.Name) * change.Amount;
+        {
+            // 使い所を選べる効果の概算。残っている状態そのものにはこの上乗せをしない。
+            double unit = change.Name switch
+            {
+                BattleStatusIds.Afterimage => 16, // 強い1枚、または終撃で記録した複数枚
+                BattleStatusIds.Execution => 12, // 除外4枚 × 3ヒット
+                _ => CpuStatusValues.PerStackForHolder(change.Name),
+            };
+            total += unit * change.Amount;
+        }
         return towardEnemy ? -total : total;
     }
 

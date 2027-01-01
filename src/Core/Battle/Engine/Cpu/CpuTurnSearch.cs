@@ -91,6 +91,8 @@ internal sealed partial class CpuTurnSearch
     private readonly bool _isEnemy;
     private readonly string _participantId;
     private readonly string _actorId;
+    private readonly bool _enemySummon;
+    private readonly bool _guardian;
     private readonly IReadOnlyDictionary<string, int> _priorities;
     private readonly bool _cardsAllowed;
     private readonly bool _guardFinish;
@@ -144,6 +146,9 @@ internal sealed partial class CpuTurnSearch
         _turnRemaining = nodeBudget;
         if (!isEnemy && BattleParticipantAccess.TryGet(root, participantId, out var player))
         {
+            var actor = root.Allies.First(a => a.InstanceId == actorId);
+            _enemySummon = catalog.TryGetEnemy(actor.DefinitionId, out _);
+            _guardian = actor.CharacterClass == CharacterClass.Guardian;
             _guardFinish = CpuCardPlayPolicy.FinishesWithGuard(player.CharacterId, catalog);
             int actionsLeft = Math.Min(BattleCpuPlanningCoordinator.MaxPlaysPerActor - player.CpuCardPlaysThisTurn,
                 BattleCpuPlanningCoordinator.MaxTotalPlays - root.CpuTotalCardPlaysThisTurn);
@@ -166,7 +171,7 @@ internal sealed partial class CpuTurnSearch
         // 仕上げに使う分を、最初から取っておく（上限に当たらずに読み切れた探索では、どちらも使わない）:
         //   攻撃対象の入れ替え（1 通り = 1 ノード）。生きている相手が 2 体以上いる時だけ。
         //   貪欲法の続きを本物のノードにする分（1 手 = 1 ノード）。
-        int polishReserve = isEnemy || root.Enemies.Count(enemy => enemy.IsAlive) < 2
+        int polishReserve = isEnemy || _enemySummon || root.Enemies.Count(enemy => enemy.IsAlive) < 2
             ? 0
             : Math.Min(Math.Max(0, limits.MaxTargetVariants), _totalCap / 8);
         _diveCap = _totalCap - polishReserve;
@@ -1669,6 +1674,8 @@ internal sealed partial class CpuTurnSearch
         try
         {
             var ready = WithoutForeignChoices(state);
+            // この手で READY にする場合だけ補完する。途中で召喚した味方も候補になり、実行照合の状態は変えない。
+            if (_guardian) ready = GuardianCombatRules.SelectForCpu(ready, _actorId);
             previewed = _guardFinish && node != null
                 ? PreviewGuard(ready, rng, node)
                 : BattleEngine.PreviewQueuedTurnUntilTurnStart(ready, rng, _catalog, ChooseDuringPreview);
@@ -2159,7 +2166,8 @@ internal sealed partial class CpuTurnSearch
             if (!seen.Add((item.DefinitionId, item.Brewed))
                 || !_catalog.TryGetPotion(item.DefinitionId, out var potion)) continue;
             var single = potion.Effects.Where(e => e.Scope == EffectScope.Single).ToArray();
-            IEnumerable<int?> enemies = single.Any(e => e.Side == EffectSide.Enemy || e.Action == "attack")
+            IEnumerable<int?> enemies = _enemySummon ? [CardTargetRules.LivingEnemyIndex(projected, null)]
+                : single.Any(e => e.Side == EffectSide.Enemy || e.Action == "attack")
                 ? Enumerable.Range(0, projected.Enemies.Length).Where(i => projected.Enemies[i].IsAlive)
                     .Select(i => (int?)i) : [null];
             IEnumerable<int?> allies = single.Any(e => e.Side == EffectSide.Ally && e.Action != "attack")
@@ -2234,7 +2242,13 @@ internal sealed partial class CpuTurnSearch
             }
 
             List<int?> enemyTargets;
-            if (selection != EnemySelection.None)
+            if (_enemySummon)
+            {
+                // 確定時と同じ既定対象。個別の aim は効果処理が解決する。
+                if (fromTarget > 0) continue;
+                enemyTargets = [CardTargetRules.LivingEnemyIndex(projected, null)];
+            }
+            else if (selection != EnemySelection.None)
             {
                 // 単体アタックの対象は、この計画の最初の 1 枚で決める。続きのアタックで別の敵を選んでも、予約済みの分ごと
                 // 動くだけで「最初からその敵を狙う」計画と同じになるので、枝を増やさない。
@@ -2285,8 +2299,8 @@ internal sealed partial class CpuTurnSearch
     }
 
     /// <summary>
-    /// 単体を狙うカードの対象の候補（生きている敵）を、良さそうな順に並べる。見分けの付かない敵（同じ種類・同じ HP・同じ状態）は
-    /// 1 体だけ候補にする。対象を選び直すと、自分の予約済みの単体アタックも付いてくる（手動と同じ）ので、順番は
+    /// 単体を狙うカードの対象の候補（生きている敵）を、良さそうな順に並べる。
+    /// 対象を選び直すと、自分の予約済みの単体アタックも付いてくる（手動と同じ）ので、順番は
     /// 「その相手を選んだら、予約済みの分とこのカードを合わせてどうなるか」で決める（ほかの攻撃は、このノードの先読みの結果に入っている）:
     ///   アタック: 合わせて倒し切れる相手（削れる HP の多い順 = 無駄が少ない）→ まだ残る相手（残り HP の少ない順）
     ///     → ほかの攻撃だけでもう倒れる相手
@@ -2357,28 +2371,11 @@ internal sealed partial class CpuTurnSearch
             return result != 0 ? result : left.Index.CompareTo(right.Index);
         });
 
-        var result2 = new List<int?>(living.Count);
-        var signatures = new HashSet<ulong>();
+        // 予告・帯電のほか、位置だけでも残光の再選択や場の効果が変わる。別個体はまとめない。
+        var result2 = new List<int?>(Math.Min(living.Count, MaxEnemyTargets));
         foreach (var (index, _, _, _) in living)
         {
-            var enemy = projected.Enemies[index];
-            ulong signature = CpuSearchRng.Mix((ulong)enemy.CurrentHp, (ulong)enemy.MaxHp);
-            signature = CpuSearchRng.Mix(signature, (ulong)enemy.EffectiveBlock());
-            signature = CpuSearchRng.Mix(signature, (ulong)(int)enemy.Phase);
-            signature = CpuSearchRng.Mix(
-                signature, (ulong)(enemy.PlannedEffects.IsDefault ? 0 : enemy.PlannedEffects.Length));
-            ulong text = 1469598103934665603UL;
-            foreach (char c in enemy.DefinitionId) text = (text ^ c) * 1099511628211UL;
-            ulong statuses = 0;
-            foreach (var status in enemy.Statuses)
-            {
-                ulong one = (ulong)status.Value;
-                foreach (char c in status.Key) one = (one ^ c) * 1099511628211UL;
-                statuses += one;
-            }
-            signature = CpuSearchRng.Mix(signature, text ^ statuses);
-            if (signatures.Add(signature))
-                result2.Add(index);
+            result2.Add(index);
             if (result2.Count >= MaxEnemyTargets) break;
         }
         if (result2.Count == 0)

@@ -315,6 +315,66 @@ internal sealed class CpuEvaluationContext
         return worth;
     }
 
+    // 放電できる量は公開されている定義だけから計画ごとに一度調べる。山・手札・抽選は参照しない。
+    private readonly Dictionary<(string Actor, string Definition), (int Cost, bool DrainAll)> _discharges = new();
+
+    public double ChargeValue(CombatActor actor, BattleState state)
+    {
+        if (actor.Charge <= 0) return 0;
+        var key = (actor.InstanceId, actor.DefinitionId);
+        if (!_discharges.TryGetValue(key, out var use))
+        {
+            use = Discharges(actor, state);
+            _discharges.Add(key, use);
+        }
+
+        int charge = Math.Min(actor.Charge, CpuStatusValues.MaxCountedStacks);
+        double value = 0;
+        if (use.Cost > 0)
+        {
+            double reach = Math.Min(1, (double)charge / use.Cost);
+            value = 1.5 * use.Cost * reach * reach;
+        }
+        if (use.DrainAll)
+            value = Math.Max(value, Math.Min(15, charge * actor.AttackPower * 0.35));
+        // 今回の落雷は既に解決済み。残る帯電による負担だけを引く。
+        if (state.FieldId == FieldRules.Rain && !actor.LightningImmune)
+            value -= charge * (actor.GetStatus(BattleStatusIds.Barrier) > 0 ? 0.5 : 1);
+        return value;
+    }
+
+    private (int Cost, bool DrainAll) Discharges(CombatActor actor, BattleState state)
+    {
+        int cost = 0;
+        bool drainAll = false;
+        void Inspect(IReadOnlyList<CardEffect>? effects)
+        {
+            if (effects == null) return;
+            foreach (var effect in effects)
+            {
+                if (effect.Discharge > 0 && (cost == 0 || effect.Discharge < cost))
+                    cost = effect.Discharge;
+                drainAll |= effect.DrainAll;
+            }
+        }
+        if (Catalog.TryGetEnemy(actor.DefinitionId, out var enemy))
+        {
+            Inspect(enemy.TacticalSkill?.Effects);
+            Inspect(enemy.UltimateSkill?.Effects);
+            foreach (var entry in enemy.EffectiveDeck)
+                if (Catalog.TryGetCard(entry.CardId, out var card))
+                    Inspect(entry.Upgraded ? card.UpgradedEffects ?? card.Effects : card.Effects);
+        }
+        if (actor.Side == ActorSide.Ally && !IsEnemy)
+        {
+            foreach (var owner in state.Participants)
+                if (owner.ActorInstanceId == actor.InstanceId && !owner.OwnedRelicIds.IsDefaultOrEmpty)
+                    foreach (string id in owner.OwnedRelicIds)
+                        if (Catalog.TryGetRelic(id, out var relic)) Inspect(relic.Effects);
+        }
+        return (cost, drainAll);
+    }
+
     private void CollectGaugeSkills(BattleParticipantState? participant)
     {
         if (participant is null)
@@ -331,6 +391,13 @@ internal sealed class CpuEvaluationContext
             if (!skill.Cost.IsValid || skill.Cost.ComboGauge <= 0)
                 continue;
             double worth = CpuCardWorth.EffectsWorth(skill.Effects, _rootActor, Catalog);
+            // 持込品を残したまま作れる空きが少なければ、標準4本の補充をそのまま期待しない。
+            if (skill.Effects.Any(effect => effect.Action == "fillReagents"))
+            {
+                var bag = participant.Backpack;
+                var kept = bag with { Items = [.. bag.Items.Where(item => !item.Brewed)] };
+                worth *= CpuAlchemy.Slots(kept, 4) / 4.0;
+            }
             if (skill.PhaseEffects is { Count: > 0 } phaseEffects)
                 worth += phaseEffects.Values.Max(effects => CpuCardWorth.EffectsWorth(effects, _rootActor, Catalog));
             worth -= skill.Cost.Energy * CpuCardWorth.PerEnergy;
@@ -339,23 +406,38 @@ internal sealed class CpuEvaluationContext
         }
     }
 
-    /// <summary>
-    /// 次のターンへ残るゲージの価値。ゲージ 1 = GaugePoint 点に、戦技・奥義ごとの「次のターンに届きそうか」の分を足す
-    /// （届き具合の 2 乗 × その技がゲージの素の価値を上回る分）。ゲージは毎ターン貯まるので、安い戦技は貯めておかなくても次のターンに届く
-    /// = 戦技を使うのをためらう理由にならない。重い奥義は、あと少しで届く時だけ、ゲージを使うのを我慢する理由になる。
-    /// </summary>
+    /// <summary>見込み収入を含めて上限を超える分は残す価値がない。戦技と奥義で使える量を分け合う。</summary>
     public double GaugeValue(int gauge)
     {
-        int held = Math.Max(0, gauge);
+        double income = Math.Clamp(Weights.ExpectedGaugeIncome, 0, BattleEngine.MaxComboGauge);
+        double available = Math.Min(BattleEngine.MaxComboGauge, Math.Max(0, gauge) + income);
+        double held = available - income;
         if (_gaugeSkills.Count == 0)
             return Weights.GaugePointWithoutSkill * held;
-        double value = Weights.GaugePoint * held;
-        foreach (var (cost, surplus) in _gaugeSkills)
+
+        // 届き具合の二乗なので、一方へ先に満額まで割り当て、残りを他方に回す両順だけでよい。
+        double best = 0;
+        for (int i = 0; i < _gaugeSkills.Count; i++)
         {
-            double reach = Math.Min(1.0, (held + Weights.ExpectedGaugeIncome) / cost);
-            value += surplus * reach * reach;
+            var first = _gaugeSkills[i];
+            double value = Bonus(first, available);
+            double rest = available - first.Cost;
+            if (rest > 0)
+            {
+                double other = 0;
+                for (int j = 0; j < _gaugeSkills.Count; j++)
+                    if (j != i) other = Math.Max(other, Bonus(_gaugeSkills[j], rest));
+                value += other;
+            }
+            best = Math.Max(best, value);
         }
-        return value;
+        return Weights.GaugePoint * held + best;
+
+        static double Bonus((int Cost, double Surplus) skill, double amount)
+        {
+            double reach = Math.Min(1, amount / skill.Cost);
+            return skill.Surplus * reach * reach;
+        }
     }
 
     /// <summary>
@@ -420,7 +502,7 @@ internal static class CpuStateEvaluator
         foreach (var actor in own)
         {
             if (!actor.IsAlive) continue;
-            value += OwnActorValue(actor, context, terminal);
+            value += OwnActorValue(actor, state, context, terminal);
             if (context.OwnAliveAtRoot.ContainsKey(actor.InstanceId))
                 ownAlive++;
         }
@@ -443,14 +525,14 @@ internal static class CpuStateEvaluator
             }
         }
         foreach (var actor in opponents)
-            value -= OpponentActorValue(actor, context, terminal);
+            value -= OpponentActorValue(actor, state, context, terminal);
 
         if (!terminal)
             value += ResourceValue(state, context);
         return value;
     }
 
-    private static double OwnActorValue(CombatActor actor, CpuEvaluationContext context, bool terminal)
+    private static double OwnActorValue(CombatActor actor, BattleState state, CpuEvaluationContext context, bool terminal)
     {
         var weights = context.Weights;
         bool mainBody = actor.Side == ActorSide.Enemy || BattleCpuPlanningCoordinator.IsHeroActor(actor);
@@ -459,7 +541,7 @@ internal static class CpuStateEvaluator
         if (terminal)
             return value;
 
-        value += weight * CpuStatusValues.TotalForHolder(actor);
+        value += weight * (CpuStatusValues.TotalForHolder(actor) + context.ChargeValue(actor, state));
         value += weights.CarriedBlock * actor.EffectiveBlock();
         value += actor.Phase switch
         {
@@ -480,7 +562,7 @@ internal static class CpuStateEvaluator
         return weights.OwnHp * (hp + weights.OwnHpLowBoost * max * (1 - missing * missing * missing) / 3.0);
     }
 
-    private static double OpponentActorValue(CombatActor actor, CpuEvaluationContext context, bool terminal)
+    private static double OpponentActorValue(CombatActor actor, BattleState state, CpuEvaluationContext context, bool terminal)
     {
         if (!actor.IsAlive) return 0;
         var weights = context.Weights;
@@ -493,7 +575,7 @@ internal static class CpuStateEvaluator
         if (terminal)
             return value;
 
-        value += weight * CpuStatusValues.TotalForHolder(actor);
+        value += weight * (CpuStatusValues.TotalForHolder(actor) + context.ChargeValue(actor, state));
         if (actor.Side == ActorSide.Enemy)
             value += weights.OpponentBlock * actor.EffectiveBlock();
         return value;
@@ -504,7 +586,7 @@ internal static class CpuStateEvaluator
     {
         var participant = context.FindParticipant(state);
         if (participant is null) return 0;
-        // 敵は使わなかった手札を次の計画の前に捨てる。ゲージも持たない。
+        // 敵は使わなかった手札を次の計画の前に捨てる。技はカード計画後に自動予約する。
         if (context.IsEnemy) return 0;
         var weights = context.Weights;
         double value = 0;
