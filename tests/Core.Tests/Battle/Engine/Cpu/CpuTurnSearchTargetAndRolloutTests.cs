@@ -43,6 +43,30 @@ public class CpuTurnSearchTargetAndRolloutTests
     }
 
     [Fact]
+    public void Enemy_summon_plans_for_the_same_front_target_it_will_hit()
+    {
+        var catalog = Catalog(new[] { Strike });
+        var state = NewBattle(catalog, hand: [], enemies: [new EnemySpec(80), new EnemySpec(6)]);
+        var summon = BattleFixtures.SummonActor("converted", EnemyId, slotIndex: 1, hp: 30) with
+        {
+            OwnerPlayerSlot = 0, OwnerActorInstanceId = state.Allies[0].InstanceId,
+        };
+        state = BattleCpuPlanningCoordinator.EnsureParticipants(
+            state with { Allies = state.Allies.Add(summon) }, QuietRng(), catalog);
+        var owner = state.Participants.Single(p => p.ActorInstanceId == summon.InstanceId);
+        state = BattleParticipantAccess.Replace(state, owner with
+        {
+            Energy = 1, Hand = [new BattleCardInstance("unit", Strike.Id, false, null)], TargetEnemyIndex = 1,
+        });
+
+        var plan = CpuTurnSearch.PlanAlly(state, owner.ParticipantId, catalog,
+            CpuSearchLimits.Default, int.MaxValue);
+        var committed = Assert.Single(Plan(state, catalog).Actions, a => a.ParticipantId == owner.ParticipantId);
+        Assert.Equal(0, committed.TargetEnemyIndex);
+        Assert.Equal(committed.TargetEnemyIndex, Assert.Single(plan.Steps).TargetEnemyIndex);
+    }
+
+    [Fact]
     public void Puts_all_its_attacks_on_the_enemy_that_wastes_the_least()
     {
         // 敵 A（HP 6）と敵 B（HP 12）。6 ダメージが 3 枚。単体アタックは 1 ターンに 1 体へまとめて当たる（手動と同じ。2026-12-16〜）ので、

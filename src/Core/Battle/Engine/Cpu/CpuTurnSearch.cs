@@ -91,6 +91,7 @@ internal sealed partial class CpuTurnSearch
     private readonly bool _isEnemy;
     private readonly string _participantId;
     private readonly string _actorId;
+    private readonly bool _enemySummon;
     private readonly IReadOnlyDictionary<string, int> _priorities;
     private readonly bool _cardsAllowed;
     private readonly bool _guardFinish;
@@ -144,6 +145,7 @@ internal sealed partial class CpuTurnSearch
         _turnRemaining = nodeBudget;
         if (!isEnemy && BattleParticipantAccess.TryGet(root, participantId, out var player))
         {
+            _enemySummon = root.Allies.Any(a => a.InstanceId == actorId && catalog.TryGetEnemy(a.DefinitionId, out _));
             _guardFinish = CpuCardPlayPolicy.FinishesWithGuard(player.CharacterId, catalog);
             int actionsLeft = Math.Min(BattleCpuPlanningCoordinator.MaxPlaysPerActor - player.CpuCardPlaysThisTurn,
                 BattleCpuPlanningCoordinator.MaxTotalPlays - root.CpuTotalCardPlaysThisTurn);
@@ -166,7 +168,7 @@ internal sealed partial class CpuTurnSearch
         // 仕上げに使う分を、最初から取っておく（上限に当たらずに読み切れた探索では、どちらも使わない）:
         //   攻撃対象の入れ替え（1 通り = 1 ノード）。生きている相手が 2 体以上いる時だけ。
         //   貪欲法の続きを本物のノードにする分（1 手 = 1 ノード）。
-        int polishReserve = isEnemy || root.Enemies.Count(enemy => enemy.IsAlive) < 2
+        int polishReserve = isEnemy || _enemySummon || root.Enemies.Count(enemy => enemy.IsAlive) < 2
             ? 0
             : Math.Min(Math.Max(0, limits.MaxTargetVariants), _totalCap / 8);
         _diveCap = _totalCap - polishReserve;
@@ -2159,7 +2161,8 @@ internal sealed partial class CpuTurnSearch
             if (!seen.Add((item.DefinitionId, item.Brewed))
                 || !_catalog.TryGetPotion(item.DefinitionId, out var potion)) continue;
             var single = potion.Effects.Where(e => e.Scope == EffectScope.Single).ToArray();
-            IEnumerable<int?> enemies = single.Any(e => e.Side == EffectSide.Enemy || e.Action == "attack")
+            IEnumerable<int?> enemies = _enemySummon ? [CardTargetRules.LivingEnemyIndex(projected, null)]
+                : single.Any(e => e.Side == EffectSide.Enemy || e.Action == "attack")
                 ? Enumerable.Range(0, projected.Enemies.Length).Where(i => projected.Enemies[i].IsAlive)
                     .Select(i => (int?)i) : [null];
             IEnumerable<int?> allies = single.Any(e => e.Side == EffectSide.Ally && e.Action != "attack")
@@ -2234,7 +2237,13 @@ internal sealed partial class CpuTurnSearch
             }
 
             List<int?> enemyTargets;
-            if (selection != EnemySelection.None)
+            if (_enemySummon)
+            {
+                // 確定時と同じ既定対象。個別の aim は効果処理が解決する。
+                if (fromTarget > 0) continue;
+                enemyTargets = [CardTargetRules.LivingEnemyIndex(projected, null)];
+            }
+            else if (selection != EnemySelection.None)
             {
                 // 単体アタックの対象は、この計画の最初の 1 枚で決める。続きのアタックで別の敵を選んでも、予約済みの分ごと
                 // 動くだけで「最初からその敵を狙う」計画と同じになるので、枝を増やさない。
