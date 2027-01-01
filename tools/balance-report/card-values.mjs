@@ -24,6 +24,16 @@ export function dataFingerprint(dataDir) {
   return sha256(lines.sort().join('\n'))
 }
 
+/** 遊べるキャラ（チュートリアル専用は除く）の定義の指紋。キャラの数値や初期デッキが変わったら、査定 JSON を作り直させる。 */
+export function characterFingerprints(dataDir, character = null) {
+  const ids = jsonFiles(path.join(dataDir, 'Characters')).map(f => f.replace(/\.json$/, ''))
+    .filter(id => !id.startsWith('tutorial_')).sort()
+  if (character && !ids.includes(character)) throw new Error(`キャラが見つかりません: ${character}（${ids.join(' / ')}）`)
+  return Object.fromEntries(ids.filter(id => !character || id === character).map(id => [id, {
+    fingerprint: sha256(normalize(fs.readFileSync(path.join(dataDir, 'Characters', `${id}.json`), 'utf8'))),
+  }]))
+}
+
 const minCombo = e => e.maxComboMin ?? e.comboMin ?? 0
 /** 使った時ではなく、後で起きる効果。条件なしのアタックは、査定が発動タイミングを見ずに数えるので含めない。 */
 const isLate = e => !!e.trigger && e.trigger !== 'OnPlayCard' && !(e.action === 'attack' && !minCombo(e))
@@ -33,6 +43,9 @@ const bare = e => ({ ...e, trigger: null, maxComboMin: null, comboMin: null })
 const afterimages = effects => effects.filter(e => e.action === 'buff').flatMap(e =>
   (e.statusChanges ?? [{ name: e.name, amount: e.amount }])
     .filter(c => c.name === 'afterimage').map(c => ({ ...bare(e), statusChanges: [c] })))
+
+/** 味方全体へのバフ・回復を、本人 1 人の分だけにする（査定は味方の人数を見込んで多めに数える）。 */
+const solo = e => e.scope === 'all' && e.side !== 'enemy' && ['buff', 'heal'].includes(e.action) ? { ...e, scope: 'single' } : e
 
 /** カードの通常版か強化版を、デッキの働きの見積もりに要る部品へ分ける。 */
 export function cardSide(spec, upgraded, lookup) {
@@ -78,8 +91,24 @@ export function cardSide(spec, upgraded, lookup) {
         afterimage: stacks(own), afterimagePoints: points(own),
       }
     }),
+    // fixed のうち、ほかの味方がいる前提で乗せた分。1 人のランで引く（セラの方針は読まない）。
+    partyExtra: points(flat) - points(flat.map(solo)),
     judge: total.extras,
   }
+}
+
+/** 状態 1 つを自身（敵の弱体は単体）に付ける点。キャラの特性で意味がなくなる状態の点を、読む側が引くのに使う。 */
+function statusPoints(cards, points) {
+  const names = new Set()
+  const walk = e => {
+    if (e.action === 'buff' || e.action === 'debuff')
+      for (const c of e.statusChanges ?? [{ name: e.name }]) if (c.name) names.add(`${e.action}:${c.name}`)
+  }
+  for (const side of cards) for (const e of side) walk(e)
+  return Object.fromEntries([...names].sort().map(tag => {
+    const [action, name] = tag.split(':')
+    return [tag, points([{ action, scope: action === 'buff' ? 'self' : 'single', name, amount: 1 }])]
+  }))
 }
 
 const activeSpec = c => c.versions
@@ -88,7 +117,11 @@ const activeSpec = c => c.versions
 const upgradable = s => [s.upgradedCost, s.upgradedEffects, s.upgradedKeywords, s.upgradedUsesPerTurn, s.upgradedAbilities]
   .some(v => v != null)
 
-export function buildCardValues(root) {
+/**
+ * @param character 1 人だけの JSON を作る時のキャラ ID。カード・ポーション・レリックの素点は全員で同じ物で、
+ *   キャラの項目（characters）だけが絞られる。省略すると 12 人分。
+ */
+export function buildCardValues(root, character = null) {
   const dataDir = path.join(root, 'src/Core/Data')
   const load = folder => new Map(jsonFiles(path.join(dataDir, folder)).sort()
     .map(f => readJson(path.join(dataDir, folder, f))).map(c => [c.id, c]))
@@ -100,9 +133,11 @@ export function buildCardValues(root) {
   const points = effects => assessCardSpec({ effects }, false, lookup).points
 
   const outCards = {}
+  const ownEffects = []
   for (const [id, card] of cards) {
     if (card.poolClass === 'Enemy' || id.startsWith('enemy_')) continue
     const spec = activeSpec(card)
+    ownEffects.push(spec.effects ?? [], spec.upgradedEffects ?? [])
     outCards[id] = {
       cost: spec.cost ?? null, upgradedCost: spec.upgradedCost ?? null,
       normal: cardSide(spec, false, lookup),
@@ -123,6 +158,8 @@ export function buildCardValues(root) {
     dataFingerprint: dataFingerprint(dataDir),
     rulesFingerprint: sha256(normalize(fs.readFileSync(path.join(root, 'src/Client/src/cardValue/cardValue.ts'), 'utf8'))),
     blockPoint: points([{ action: 'block', scope: 'self', amount: 1 }]),
+    characters: characterFingerprints(dataDir, character),
+    statusPoints: statusPoints(ownEffects, points),
     cards: outCards, potions, relics,
   }
 }

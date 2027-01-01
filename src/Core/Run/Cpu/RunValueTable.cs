@@ -22,6 +22,7 @@ public sealed record RunMomentumValue(int Min, double Points, double Attack, int
 /// <param name="AttackUnits">攻撃力を何倍で使うか（対象範囲と連続攻撃の率を入れた値）。</param>
 /// <param name="BlockUnits">守備力を何倍で使うか。</param>
 /// <param name="Triggered">アーツが後のターンに出す効果の、1 回分の点。</param>
+/// <param name="PartyExtra">Fixed のうち、ほかの味方がいる前提で乗せた分（味方全体へのバフ・回復）。セラの方針は使わない。</param>
 public sealed record RunCardSide(
     double Fixed,
     double FixedAttack,
@@ -30,7 +31,8 @@ public sealed record RunCardSide(
     int Afterimage,
     double AfterimagePoints,
     double Triggered,
-    ImmutableArray<RunMomentumValue> Momentum);
+    ImmutableArray<RunMomentumValue> Momentum,
+    double PartyExtra = 0);
 
 public sealed record RunCardValue(int? Cost, int? UpgradedCost, RunCardSide Normal, RunCardSide? Upgraded);
 
@@ -52,7 +54,12 @@ public sealed class RunValueTable
         double BlockPoint,
         Dictionary<string, RunCardValue>? Cards,
         Dictionary<string, double>? Potions,
-        Dictionary<string, ImmutableArray<RunRelicEffectValue>>? Relics);
+        Dictionary<string, ImmutableArray<RunRelicEffectValue>>? Relics,
+        // ここから下は、セラだけの頃の JSON には無い（セラの方針は読まない）。
+        Dictionary<string, CharacterEntry>? Characters = null,
+        Dictionary<string, double>? StatusPoints = null);
+
+    private sealed record CharacterEntry(string? Fingerprint);
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private static readonly Lazy<string> Embedded = new(ComputeFingerprint);
@@ -60,9 +67,13 @@ public sealed class RunValueTable
     private readonly Dictionary<string, RunCardValue> _cards;
     private readonly Dictionary<string, double> _potions;
     private readonly Dictionary<string, ImmutableArray<RunRelicEffectValue>> _relics;
+    private readonly Dictionary<string, CharacterEntry> _characters;
+    private readonly Dictionary<string, double> _status;
 
     private RunValueTable(ValueFile file)
     {
+        _characters = file.Characters ?? [];
+        _status = file.StatusPoints ?? [];
         _cards = file.Cards!;
         _potions = file.Potions!;
         _relics = file.Relics!;
@@ -103,6 +114,27 @@ public sealed class RunValueTable
         }
         return new RunValueTable(file);
     }
+
+    /// <summary>この JSON が、そのキャラの今の定義（数値・特性・初期デッキ）から作った物か確かめる。違えば例外。</summary>
+    public void RequireCharacter(string id)
+    {
+        if (!_characters.TryGetValue(id, out var entry))
+            throw new StaleRunValuesException($"査定 JSON に「{id}」の項目がありません");
+        if (entry.Fingerprint is null || entry.Fingerprint != CharacterFingerprint(id))
+            throw new StaleRunValuesException($"査定 JSON を作った時の「{id}」の定義と、今の定義が違います");
+    }
+
+    /// <summary>組み込まれたキャラ定義の指紋。定義が無ければ null。</summary>
+    public static string? CharacterFingerprint(string id)
+    {
+        using var stream = typeof(RunValueTable).Assembly.GetManifestResourceStream($"{ResourceRoot}Characters.{id}.json");
+        if (stream is null) return null;
+        using var reader = new StreamReader(stream, Encoding.UTF8);
+        return Sha256(reader.ReadToEnd().Replace("\r\n", "\n"));
+    }
+
+    /// <summary>状態 1 つの査定の点。タグは "buff:steadfast" の形。査定に無い物は 0。</summary>
+    public double Status(string tag) => _status.GetValueOrDefault(tag);
 
     /// <summary>カードの内訳。サモンカードのように査定に無い物は null。</summary>
     public RunCardSide? Card(string id, bool upgraded) =>

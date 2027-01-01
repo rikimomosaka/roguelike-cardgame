@@ -19,13 +19,16 @@ public class StandardRunPolicyTests
     private static readonly StandardRunPolicy Policy = StandardRunPolicy.Create(Values(), Catalog);
     private static readonly StandardRunPolicy PolicyV1 = StandardRunPolicy.CreateV1(Values(), Catalog);
 
-    private sealed class FixedRandom(int value) : IChoiceRandom
+    internal sealed class FixedRandom(int value) : IChoiceRandom
     {
         public int NextInt(int exclusiveMax) => value % exclusiveMax;
         public double NextDouble() => 0.5;
     }
 
-    private static string Values(string? fingerprint = null, int costShift = 0, int afterimage = 0)
+    /// <param name="changedCharacter">定義が変わった（指紋が合わない）ことにするキャラ。</param>
+    internal static string Values(
+        string? fingerprint = null, int costShift = 0, int afterimage = 0,
+        bool characters = true, string? changedCharacter = null)
     {
         object Side(CardDefinition card, bool upgraded)
         {
@@ -51,10 +54,17 @@ public class StandardRunPolicyTests
             }),
             potions = Catalog.Potions.Keys.ToDictionary(id => id, _ => 10.0),
             relics = new Dictionary<string, object>(),
+            statusPoints = new Dictionary<string, double> { ["buff:steadfast"] = 3, ["buff:cover"] = 2 },
+            characters = characters
+                ? Catalog.Characters.Keys.ToDictionary(id => id, id => new
+                {
+                    fingerprint = id == changedCharacter ? "old" : RunValueTable.CharacterFingerprint(id),
+                })
+                : null,
         });
     }
 
-    private static readonly string Map = JsonSerializer.Serialize(new object[]
+    internal static readonly string Map =JsonSerializer.Serialize(new object[]
     {
         new { id = 0, row = 0, kind = "Start", next = new[] { 1, 2 } },
         new { id = 1, row = 1, kind = "Elite", next = new[] { 3 } },
