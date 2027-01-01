@@ -9,8 +9,26 @@ namespace BalanceRunner;
 internal sealed class ChoiceRandom(ulong seed) : IChoiceRandom
 {
     private readonly SequentialRng rng = new(seed);
-    public int NextInt(int exclusiveMax) => rng.NextInt(0, exclusiveMax);
-    public double NextDouble() => rng.NextDouble();
+    internal int Position { get; private set; }
+    public int NextInt(int exclusiveMax)
+    {
+        if (exclusiveMax > 0) Position++;
+        return rng.NextInt(0, exclusiveMax);
+    }
+
+    public double NextDouble()
+    {
+        Position++;
+        return rng.NextDouble();
+    }
+
+    // SequentialRng は有効な範囲への抽選 1 回につき 1 ステップ。
+    internal ChoiceRandom At(int position)
+    {
+        var copy = new ChoiceRandom(seed);
+        for (int i = 0; i < position; i++) copy.NextDouble();
+        return copy;
+    }
 }
 
 internal sealed record VisibleNode(int Id, int Row, TileKind Kind, int[] Next);

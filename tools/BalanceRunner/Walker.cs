@@ -21,12 +21,12 @@ internal sealed partial class Walker(DataCatalog data, RunStartService start, Ru
     internal RunState State { get; private set; } = initial;
     internal int Cleared { get; private set; }
     private DungeonMap map = initialMap;
-    private readonly ChoiceRandom choices = new(initial.RngSeed);
+    private ChoiceRandom choices = new(initial.RngSeed);
     private int sequence;
     internal Journal Log { get; } = new(initial, data);
 
     private SystemRng Stream(RunRngPurpose purpose) =>
-        new(RunRngSeed.Derive(State.RngSeed, State.CurrentAct, State.CurrentNodeId, purpose));
+        new(RunRngSeed.Derive(futureSeed ?? State.RngSeed, State.CurrentAct, State.CurrentNodeId, purpose));
 
     internal static VisibleRun View(RunState state, DungeonMap map, Journal log) => new(
         state.CharacterId, state.CurrentAct, map.GetNode(state.CurrentNodeId).Row,
@@ -42,7 +42,16 @@ internal sealed partial class Walker(DataCatalog data, RunStartService start, Ru
         if (options.IsEmpty) throw new NoProgressException($"No options for {kind}");
         var point = new DecisionPoint(kind, ++sequence, State.CurrentAct, State.CurrentNodeId.ToString());
         var view = View(State, map, Log);
+        int position = choices.Position;
         var decision = policy.Choose(view, point, options, choices);
+        if (forced is { } first)
+        {
+            if (first.Scene.Point != point || first.Scene.Decision.MoveId != decision.MoveId ||
+                !options.SequenceEqual(first.Scene.Options))
+                throw new InvalidOperationException($"Decision changed on resume at {point}");
+            decision = decision with { MoveId = first.MoveId, ReasonCode = "branch" };
+            forced = null;
+        }
         var move = options.SingleOrDefault(o => o.Id == decision.MoveId)
             ?? throw new InvalidOperationException($"{policy.Id} returned invalid move {decision.MoveId} at {point}");
         var before = Log.Capture(State);
@@ -51,6 +60,10 @@ internal sealed partial class Walker(DataCatalog data, RunStartService start, Ru
             !options.Any(o => o.Id == f.MoveId) || !double.IsFinite(f.DeckWork) || !double.IsFinite(f.HpChange)
             || !double.IsFinite(f.ClearThisAct) || !double.IsFinite(f.ClearNextAct) || !double.IsFinite(f.Uncertainty)))
             throw new InvalidOperationException($"Invalid forecast at {point}");
+        if (Sampling is { } sampling && options.Length >= 2 && sampling.Kinds.Contains(kind))
+            sampling.Collect(new(SourceId, data, start, State, map, policy, choices.At(position), Log.Serial,
+                before, view, point, options, decision, [.. Log.Battles.Where(b => b.Act == State.CurrentAct)
+                    .Select(b => b.EncounterId)]));
         var after = apply(move);
         var step = Log.Record(State, after, $"{kind}/{move.Kind}", move,
             removed: move.Kind == "remove-card" ? [int.Parse(move.Id)] : removed);
@@ -63,21 +76,28 @@ internal sealed partial class Walker(DataCatalog data, RunStartService start, Ru
     internal string Walk()
     {
         Log.Mark("act-entry", State);
+        return Continue(startAct: true);
+    }
+
+    internal string Continue(bool startAct = false)
+    {
         while (true)
         {
-            var offer = ActStartActions.GenerateChoices(State, State.CurrentAct, data, Stream(RunRngPurpose.ActStartRelic));
-            State = State with { ActiveActStartRelicChoice = offer };
-            Decide("act-start-relic", offer.RelicIds.Select(Relic), m =>
-                ActStartActions.ChooseRelic(State, m.ItemId!, data) with { VisitedNodeIds = [map.StartNodeId] });
-
-            Log.Mark("act-ready", State);
+            if (startAct)
+            {
+                var offer = ActStartActions.GenerateChoices(State, State.CurrentAct, data, Stream(RunRngPurpose.ActStartRelic));
+                State = State with { ActiveActStartRelicChoice = offer };
+                Decide("act-start-relic", offer.RelicIds.Select(Relic), m =>
+                    ActStartActions.ChooseRelic(State, m.ItemId!, data) with { VisitedNodeIds = [map.StartNodeId] });
+                Log.Mark("act-ready", State);
+            }
             var visited = new HashSet<int>();
             while (State.CurrentNodeId != map.BossNodeId)
             {
                 if (!visited.Add(State.CurrentNodeId)) throw new NoProgressException("Route cycle");
                 Decide("route", map.GetNode(State.CurrentNodeId).OutgoingNodeIds.Select(id =>
                     new LegalMove(id.ToString(), "route", map.GetNode(id).Kind.ToString())),
-                    m => RunMover.Advance(State, int.Parse(m.Id), 0, start, data).Advanced);
+                    m => MoveTo(int.Parse(m.Id)));
                 ResolveEvent();
                 if (State.CurrentHp <= 0 || State.Progress == RunProgress.GameOver) return "defeat";
                 if (State.ActiveRestPending) Rest();
@@ -89,6 +109,7 @@ internal sealed partial class Walker(DataCatalog data, RunStartService start, Ru
             var exit = Log.Mark("act-exit", State);
             if (Cleared == RunConstants.MaxAct) return "victory";
             Advance(exit);
+            startAct = true;
         }
     }
 
@@ -96,7 +117,7 @@ internal sealed partial class Walker(DataCatalog data, RunStartService start, Ru
     {
         var next = start.AdvanceAct(State, data);
         map = next.Map;
-        Change("act-transition", next.State);
+        Change("act-transition", futureSeed is { } seed ? ShuffleEncounters(next.State, seed, []) : next.State);
         Journal.VerifyTransition(exit, Log.Mark("act-entry", State));
     }
 
