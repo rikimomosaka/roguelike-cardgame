@@ -30,7 +30,7 @@ internal static class BattleParticipantTurnLifecycle
         BattleState state,
         DataCatalog catalog)
     {
-        if (state.Participants.IsDefaultOrEmpty)
+        if (state.Participants.IsDefaultOrEmpty || state.Participants.Length == 1)
             return state;
 
         string primaryParticipantId = state.Participants[0].ParticipantId;

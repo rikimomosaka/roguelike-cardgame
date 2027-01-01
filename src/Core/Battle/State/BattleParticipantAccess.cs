@@ -32,7 +32,9 @@ public static class BattleParticipantAccess
         BattleState state)
     {
         ArgumentNullException.ThrowIfNull(state);
-        return EffectiveParticipants(state)
+        var participants = EffectiveParticipants(state);
+        if (participants.Length == 1) return participants;
+        return participants
             .Select((participant, index) => new
             {
                 Participant = participant,
@@ -226,7 +228,7 @@ public static class BattleParticipantAccess
             throw new InvalidOperationException(
                 $"Battle participant '{participantId}' does not exist.");
 
-        return MirrorPrimary(state, participant);
+        return MatchesRoot(state, participant) ? state : MirrorPrimary(state, participant);
     }
 
     /// <summary>
@@ -243,9 +245,23 @@ public static class BattleParticipantAccess
             throw new InvalidOperationException(
                 $"Battle participant '{participantId}' does not exist.");
 
-        var updated = CopyRootResources(state, participant);
-        var committed = Replace(state, updated);
-        return MirrorPrimary(committed, committed.Participants[0]);
+        // 先読みではヒットやターン境界ごとに同期する。主参加者への書き戻しでは
+        // root が既に正しいので、同じ資源をもう一度 root へ投影する必要はない。
+        if (!state.Participants.IsDefaultOrEmpty && ReferenceEquals(participant, state.Participants[0]))
+        {
+            ValidateIdentity(participant);
+            EnsureActorIdentityIsUnique(state.Participants, participant, 0);
+            if (MatchesRoot(state, participant)) return state;
+            return state with
+            {
+                Participants = state.Participants.SetItem(0, CopyRootResources(state, participant)),
+            };
+        }
+
+        var committed = Replace(state, CopyRootResources(state, participant));
+        return state.Participants.IsDefaultOrEmpty
+            ? committed
+            : MirrorPrimary(committed, committed.Participants[0]);
     }
 
     /// <summary>
@@ -360,6 +376,29 @@ public static class BattleParticipantAccess
             CharacterTraitUsesThisTurn = state.CharacterTraitUsesThisTurn,
         };
     }
+
+    // MirrorPrimary / CopyRootResources と同じ項目だけを比べる。
+    // 不変配列は内部配列の同一性、参照型は参照の一致だけで判定し、札の中身は走査しない。
+    private static bool MatchesRoot(BattleState s, BattleParticipantState p) =>
+        s.TargetAllyIndex == p.TargetAllyIndex && s.TargetEnemyIndex == p.TargetEnemyIndex &&
+        s.Energy == p.Energy && s.EnergyMax == p.EnergyPerTurn && s.DrawPerTurn == p.DrawPerTurn &&
+        s.DrawPile == p.DrawPile && s.Hand == p.Hand && s.DiscardPile == p.DiscardPile &&
+        s.ExhaustPile == p.ExhaustPile && s.SummonHeld == p.SummonHeld && s.PowerCards == p.PowerCards &&
+        s.ComboCount == p.ComboCount && s.MaxComboThisTurn == p.MaxComboThisTurn &&
+        s.ComboGauge == p.ComboGauge && s.LastPlayedOrigCost == p.LastPlayedOrigCost &&
+        s.NextCardComboFreePass == p.NextCardComboFreePass && s.WildUsedInCurrentCombo == p.WildUsedInCurrentCombo &&
+        ReferenceEquals(s.UsedCharacterSkillIdsThisTurn, p.UsedCharacterSkillIdsThisTurn) &&
+        ReferenceEquals(s.CharacterSkillUsesThisTurn, p.CharacterSkillUsesThisTurn) &&
+        ReferenceEquals(s.CardUsesThisTurn, p.CardUsesThisTurn) && s.CardUseLockedThisTurn == p.CardUseLockedThisTurn &&
+        s.OwnedRelicIds == p.OwnedRelicIds && ReferenceEquals(s.Backpack, p.Backpack) &&
+        ReferenceEquals(s.PotionUsesThisTurn, p.PotionUsesThisTurn) && ReferenceEquals(s.PendingCardPlay, p.PendingCardPlay) &&
+        ReferenceEquals(s.CharacterId, p.CharacterId) && s.PlayedCardHistoryThisTurn == p.PlayedCardHistoryThisTurn &&
+        s.RepriseEligibleHistory == p.RepriseEligibleHistory && s.CurrentComboCardHistory == p.CurrentComboCardHistory &&
+        s.LastFinisherRecord == p.LastFinisherRecord && s.LastFinisherRecordLocked == p.LastFinisherRecordLocked &&
+        s.ArmedContingencies == p.ArmedContingencies && s.NextCardPlaySequence == p.NextCardPlaySequence &&
+        s.NextEffectResolutionSequence == p.NextEffectResolutionSequence &&
+        s.NextContingencyOrdinal == p.NextContingencyOrdinal && s.ComboCarryoverPending == p.ComboCarryoverPending &&
+        ReferenceEquals(s.CharacterTraitUsesThisTurn, p.CharacterTraitUsesThisTurn);
 
     private static BattleState MirrorPrimary(
         BattleState state,

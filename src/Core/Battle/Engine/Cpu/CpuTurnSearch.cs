@@ -327,6 +327,7 @@ internal sealed partial class CpuTurnSearch
 
         /// <summary>ここから貪欲法の続きで使い切った時の点（<see cref="Dive"/>。まだ計算していなければ −∞）。</summary>
         public double DiveValue = double.NegativeInfinity;
+        public DiveStep? Continuation;
 
         /// <summary>1 手目がどれだったか（根の子の番号）。</summary>
         public int RootIndex = -1;
@@ -839,7 +840,7 @@ internal sealed partial class CpuTurnSearch
             BattleState next;
             try
             {
-                next = ApplyAction(node.State, action, rng);
+                next = ApplyCandidate(node, action, rng);
             }
             catch (InvalidOperationException error)
             {
@@ -877,6 +878,13 @@ internal sealed partial class CpuTurnSearch
         key = CpuSearchRng.Mix(key, (ulong)(action.TargetAllyIndex ?? -1) + 31UL);
         return CpuSearchRng.Mix(key, (ulong)action.Kind + 1UL);
     }
+
+    // 貪欲法が同じノードから同じ手を試した場合だけ使う。乱数を進めた手と
+    // 選択を伴う手は保存しない。別経路との合流判定やノード消費は従来通り。
+    private BattleState ApplyCandidate(Node node, CandidateAction action, CpuSearchRng rng) =>
+        node.Continuation is { } step && step.Action == action
+            ? step.After
+            : ApplyAction(node.State, action, rng);
 
     private BattleState ApplyAction(BattleState state, CandidateAction action, CpuSearchRng rng)
     {
@@ -1026,9 +1034,12 @@ internal sealed partial class CpuTurnSearch
             return existing;
         }
 
+        var cached = parent.Continuation;
+        if (!ReferenceEquals(cached?.After, state)) cached = null;
         var child = new Node
         {
             State = state,
+            Continuation = cached?.Next,
             Parent = parent,
             Depth = parent.Depth + 1,
             VisibleSeed = CpuStateFingerprint.Compute(state, _participantId, _isEnemy),
@@ -1065,7 +1076,7 @@ internal sealed partial class CpuTurnSearch
         }
         else if (score)
         {
-            Score(child, sample: 0);
+            Score(child, sample: 0, cached);
             if (dive) RankWithDive(child);
         }
         else
@@ -1090,6 +1101,15 @@ internal sealed partial class CpuTurnSearch
 
     /// <summary>貪欲法の続きで読む手数の上限。</summary>
     private const int MaxDiveSteps = 12;
+
+    // 1計画内の不変状態をたどる。指紋や点が同じだけの別状態には流用しない。
+    private sealed class DiveStep(CandidateAction action, BattleState after)
+    {
+        public readonly CandidateAction Action = action;
+        public readonly BattleState After = after;
+        public DiveStep? Next;
+        public (BattleState State, double Value, bool UsedRandom)? Preview;
+    }
 
     /// <summary>
     /// 並べ替え用の点に「ここから貪欲法の続きで使い切った時の点」を入れる。味方だけ（敵は手札が少なく、全部の順番を読み切れる）。
@@ -1124,6 +1144,7 @@ internal sealed partial class CpuTurnSearch
         double bonus = start.Bonus;
         var rng = new CpuSearchRng(CpuSearchRng.Mix(_seed, CpuSearchRng.Mix(start.VisibleSeed, 0xD17EUL)));
         int steps = 0;
+        DiveStep? previous = null;
         bool skillUsed = false;
         double beforeSkills = double.NegativeInfinity;
         for (; steps < MaxDiveSteps && start.Depth + steps < _limits.MaxDepth; steps++)
@@ -1133,12 +1154,36 @@ internal sealed partial class CpuTurnSearch
             {
                 // カードだけ使い切った所の点を控える（戦技・奥義を使わない方が良い時のため）。
                 skillUsed = true;
-                beforeSkills = steps == 0 ? start.StopValue : DiveEnd(probe, bonus);
+                beforeSkills = steps == 0 ? start.StopValue : DiveEnd(probe, bonus, previous);
             }
             BattleState next;
             try
             {
-                next = ApplyStep(probe.State, StepOf(action), rng);
+                var cached = steps == 0 ? start.Continuation : previous?.Next;
+                if (cached != null && cached.Action == action)
+                {
+                    next = cached.After;
+                    previous = cached;
+                }
+                else
+                {
+                    // action は今の手札から列挙した直後なので、個体IDからの引き直しは不要。
+                    next = ApplyAction(probe.State, action, rng);
+                    if (_context.FindParticipant(next)?.PendingCardPlay != null)
+                    {
+                        next = ResolveStepChoices(next, [], rng);
+                        previous = null;
+                    }
+                    else if (rng.Consumed == 0 && (steps == 0 || previous != null)
+                        && !ReferenceEquals(next, probe.State))
+                    {
+                        var step = new DiveStep(action, next);
+                        if (steps == 0) start.Continuation = step;
+                        else previous!.Next = step;
+                        previous = step;
+                    }
+                    else previous = null;
+                }
             }
             catch (InvalidOperationException error)
             {
@@ -1169,30 +1214,19 @@ internal sealed partial class CpuTurnSearch
         }
         // 何も使えない: ここで終えるのと同じ（先読みし直さない）。
         if (steps == 0) return start.StopValue;
-        return Math.Max(beforeSkills, DiveEnd(probe, bonus));
+        return Math.Max(beforeSkills, DiveEnd(probe, bonus, previous));
     }
 
     /// <summary>貪欲法の続きを、ここで終えた時の点（先読み 1 回 = ノード 1 つ分に数える）。</summary>
-    private double DiveEnd(Node probe, double bonus)
+    private double DiveEnd(Node probe, double bonus, DiveStep? step)
     {
         _nodes++;
-        double value = Preview(probe.State, sample: 0, strata: 1, out _, out _);
+        double value = Preview(probe.State, sample: 0, strata: 1, out _, out _, cache: step);
         var participant = _context.FindParticipant(probe.State);
         value += CpuStateEvaluator.UnknownDrawValue(
             probe.Unknown.Count, participant?.Energy ?? 0, _context);
         return value + bonus;
     }
-
-    private static CpuPlannedStep StepOf(CandidateAction action) => new(
-        action.Kind,
-        action.CardInstanceId,
-        action.CardDefinitionId,
-        action.TargetEnemyIndex,
-        action.TargetAllyIndex,
-        action.SkillId,
-        ImmutableArray<ImmutableArray<string>>.Empty,
-        PredictedFingerprint: 0UL,
-        RevealsHiddenInfo: false, Input: action.Input);
 
     /// <summary>
     /// 貪欲法の続きの次の 1 手: 価値のあるカードを貪欲法の順で。使えるカードが無ければ、奥義 → 戦技（使えるなら）。
@@ -1345,7 +1379,7 @@ internal sealed partial class CpuTurnSearch
         BattleState next;
         try
         {
-            next = ApplyAction(node.State, action, rng);
+            next = ApplyCandidate(node, action, rng);
         }
         catch (InvalidOperationException error)
         {
@@ -1648,10 +1682,10 @@ internal sealed partial class CpuTurnSearch
     /// <summary>
     /// ここで終えた時の点を付ける: ターン終了の処理まで先読みして評価し、まだ中身を知らないカードの期待値と道中の加点を足す。
     /// </summary>
-    private void Score(Node node, int sample)
+    private void Score(Node node, int sample, DiveStep? cache = null)
     {
         double value = Preview(node.State, sample, strata: 1, out bool previewUsedRandom, out var previewed,
-            node);
+            node, cache);
         node.PreviewedOpponents = _isEnemy ? previewed.Allies : previewed.Enemies;
         node.AllyLoss = AllyLoss(previewed);
         node.ExpectedLoss = node.AllyLoss;
@@ -1667,8 +1701,17 @@ internal sealed partial class CpuTurnSearch
     }
 
     private double Preview(
-        BattleState state, int sample, int strata, out bool usedRandom, out BattleState previewed, Node? node = null)
+        BattleState state, int sample, int strata, out bool usedRandom, out BattleState previewed,
+        Node? node = null, DiveStep? cache = null)
     {
+        // 同じ標本の素点だけ。防御判定・調合は経路依存、確率手の再評価は別標本。
+        if (_guardFinish || _alchemy != null || sample != 0 || strata != 1) cache = null;
+        if (cache?.Preview is { } saved)
+        {
+            usedRandom = saved.UsedRandom;
+            previewed = saved.State;
+            return saved.Value;
+        }
         // 先読みの乱数は、どのノードでも同じ種から始める（ノード同士を同じ運で比べる）。標本は最初の 1 回だけ層別にずらす。
         var rng = new CpuSearchRng(CpuSearchRng.Mix(_seed, 0x9E11UL), sample, strata);
         try
@@ -1684,10 +1727,12 @@ internal sealed partial class CpuTurnSearch
         {
             if (_counts != null) _counts.PreviewFailed++;
             if (_limits.ThrowOnSearchError) throw;
+            cache = null;
             previewed = state;
         }
         usedRandom = rng.Consumed > 0;
         double score = CpuStateEvaluator.Evaluate(previewed, _context);
+        if (cache != null) cache.Preview = (previewed, score, usedRandom);
         if (_alchemy != null && _context.FindParticipant(previewed) is { } owner)
             score += _alchemy.Future(previewed, owner, node?.Generated > 0,
                 node is { History.Uses: > 0, Filled: 0 });
@@ -1951,7 +1996,6 @@ internal sealed partial class CpuTurnSearch
         var participant = _context.FindParticipant(state);
         if (participant is null) return state;
         BattleState next = state;
-        int choiceIndex = 0;
 
         if (step.Kind == CpuPlannedStepKind.Card)
         {
@@ -1980,15 +2024,21 @@ internal sealed partial class CpuTurnSearch
                 CpuPlannedStepKind.Skill, -1, string.Empty, string.Empty, null, null, step.SkillId), rng);
         }
 
-        if (_isEnemy) return next;
+        return _isEnemy ? next : ResolveStepChoices(next, step.ChoiceSelections, rng);
+    }
+
+    private BattleState ResolveStepChoices(
+        BattleState next, ImmutableArray<ImmutableArray<string>> selections, CpuSearchRng rng)
+    {
+        int choiceIndex = 0;
         for (int guard = 0; guard < 6; guard++)
         {
             var current = _context.FindParticipant(next);
             if (current?.PendingCardPlay is not { } pending) break;
             ImmutableArray<string> selection = default;
-            if (choiceIndex < step.ChoiceSelections.Length)
+            if (choiceIndex < selections.Length)
             {
-                var planned = step.ChoiceSelections[choiceIndex];
+                var planned = selections[choiceIndex];
                 if (IsValidSelection(pending, planned))
                     selection = planned;
             }
@@ -2101,6 +2151,7 @@ internal sealed partial class CpuTurnSearch
                 handIndex, card, definition, payable, tier,
                 _priorities.GetValueOrDefault(definition.Id, 0)));
         }
+        if (cards.Count < 2) return cards;
         cards.Sort((left, right) =>
         {
             int result = left.ContinuationTier.CompareTo(right.ContinuationTier);
@@ -2113,14 +2164,16 @@ internal sealed partial class CpuTurnSearch
         });
 
         // 同名でもデッキ由来とバックパック由来では戦闘後の扱いが異なる（サモンの生存・喪失など）。
-        var unique = new List<CardCandidate>(cards.Count);
         var signatures = new HashSet<(string, bool)>();
-        foreach (var candidate in cards)
+        int kept = 0;
+        for (int i = 0; i < cards.Count; i++)
         {
+            var candidate = cards[i];
             if (signatures.Add((CardSignature(candidate.Card), candidate.Card.Consumable)))
-                unique.Add(candidate);
+                cards[kept++] = candidate;
         }
-        return unique;
+        cards.RemoveRange(kept, cards.Count - kept);
+        return cards;
     }
 
     private static string CardSignature(BattleCardInstance card)
@@ -2217,14 +2270,16 @@ internal sealed partial class CpuTurnSearch
         // 戦技・奥義（貪欲法と同じ順: 戦技 → 奥義 → ほか）。
         if (fromTarget == 0)
         {
-            foreach (var entry in CpuCardPlayPolicy
-                         .UsableSkills(projected, participant.CharacterId, actor, _catalog)
-                         .Select((skill, index) => (skill, index))
-                         .OrderBy(entry => entry.skill.Id switch { "tactical" => 0, "ultimate" => 1, _ => 2 })
-                         .ThenBy(entry => entry.index))
+            int tactical = 0, preferred = 0;
+            foreach (var skill in CpuCardPlayPolicy.UsableSkills(projected, participant.CharacterId, actor, _catalog))
             {
-                result.Add(new CandidateAction(
-                    CpuPlannedStepKind.Skill, -1, string.Empty, string.Empty, null, null, entry.skill.Id));
+                // 同じ優先度では定義順を維持する。
+                int index = result.Count;
+                if (skill.Id == "tactical") index = tactical++;
+                if (skill.Id == "ultimate") index = preferred;
+                if (skill.Id is "tactical" or "ultimate") preferred++;
+                result.Insert(index, new CandidateAction(
+                    CpuPlannedStepKind.Skill, -1, string.Empty, string.Empty, null, null, skill.Id));
             }
         }
 
@@ -2259,7 +2314,8 @@ internal sealed partial class CpuTurnSearch
                         : DistinctEnemyTargets(node, projected, actor, effects);
                 if (all.Count > toTarget) moreTargets = true;
                 if (fromTarget >= all.Count) continue;
-                enemyTargets = all.GetRange(fromTarget, Math.Min(toTarget, all.Count) - fromTarget);
+                enemyTargets = fromTarget == 0 && all.Count <= toTarget
+                    ? all : all.GetRange(fromTarget, Math.Min(toTarget, all.Count) - fromTarget);
             }
             else
             {
@@ -2310,6 +2366,7 @@ internal sealed partial class CpuTurnSearch
     private static List<int?> DistinctEnemyTargets(
         Node node, BattleState projected, CombatActor actor, IReadOnlyList<CardEffect> effects)
     {
+        if (projected.Enemies.Length == 1) return [FirstLivingIndex(projected.Enemies)];
         var singleAttacks = new List<CardEffect>();
         foreach (var effect in effects)
         {

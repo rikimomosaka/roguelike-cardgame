@@ -58,12 +58,7 @@ internal static class PlayerAttackingResolver
 
         // 現行ソロは SlotIndex 順（主人公→召喚）。マルチでは BattleState に
         // ルーム確定順を追加し、その順へ置き換える（仕様書 §3）。
-        var allyIds = state.Allies
-            .OrderBy(a => a.SlotIndex)
-            .Select(a => a.InstanceId)
-            .ToList();
-        if (actorIds is not null)
-            allyIds = actorIds.ToList();
+        var allyIds = actorIds ?? BattleEngine.ActorIdsBySlot(state.Allies);
 
         for (int allyOrderIndex = 0;
              allyOrderIndex < allyIds.Count;

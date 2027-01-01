@@ -5,6 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <ServerGarbageCollection>true</ServerGarbageCollection>
+    <!-- 独立ランを並列で回す計測専用プロセス。常駐量よりGC停止時間を優先する。 -->
+    <GarbageCollectionAdaptationMode>0</GarbageCollectionAdaptationMode>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Server/Server.csproj" />

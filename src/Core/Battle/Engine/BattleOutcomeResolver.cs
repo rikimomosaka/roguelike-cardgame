@@ -95,6 +95,14 @@ internal static class BattleOutcomeResolver
     {
         if (!state.Participants.IsDefaultOrEmpty)
         {
+            // 1人なら所有者・操作種別・先頭へのフォールバックのどれでも同じ参加者。
+            if (state.Participants.Length == 1)
+            {
+                foreach (var actor in state.Allies)
+                    if (actor.IsAlive && actor.InstanceId == state.Participants[0].ActorInstanceId)
+                        return true;
+                return false;
+            }
             var humans = state.Participants
                 .Where(p => p.HumanOwned)
                 .Select(p => p.ActorInstanceId)

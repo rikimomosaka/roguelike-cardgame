@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using RoguelikeCardGame.Core.Battle.Events;
 using RoguelikeCardGame.Core.Battle.State;
 using RoguelikeCardGame.Core.Battle.Statuses;
@@ -19,11 +18,7 @@ internal static class FormalTurnEndStatusProcessor
         BattleState state,
         int orderStart = 0)
     {
-        var actorIds = state.Allies.OrderBy(actor => actor.SlotIndex)
-            .Select(actor => actor.InstanceId)
-            .Concat(state.Enemies.OrderBy(actor => actor.SlotIndex)
-                .Select(actor => actor.InstanceId))
-            .ToArray();
+        string[] actorIds = [.. BattleEngine.ActorIdsBySlot(state.Allies), .. BattleEngine.ActorIdsBySlot(state.Enemies)];
         var events = new List<BattleEvent>();
         int order = orderStart;
         var s = state;
@@ -31,9 +26,10 @@ internal static class FormalTurnEndStatusProcessor
         foreach (string actorId in actorIds)
         {
             var actor = FindActor(s, actorId);
-            if (actor is null)
+            if (actor is null || actor.Statuses.IsEmpty)
                 continue;
 
+            var before = actor;
             if (actor.GetStatus("crack") > 0) actor = BattleStatusRules.Decrement(actor, "crack");
             bool hasActiveCombo = HasPendingComboCarryover(s, actorId);
             bool preserveBuffs =
@@ -90,9 +86,10 @@ internal static class FormalTurnEndStatusProcessor
                     Source: statusSource));
             }
 
-            s = ReplaceActor(s, actorId, actor);
+            if (!ReferenceEquals(before, actor)) s = ReplaceActor(s, actorId, actor);
         }
 
+        if (s.AfterglowProtectedActorInstanceIds.IsEmpty) return (s, events);
         return (s with
         {
             AfterglowProtectedActorInstanceIds =

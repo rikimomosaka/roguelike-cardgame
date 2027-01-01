@@ -115,7 +115,7 @@ public static partial class BattleEngine
         // 刻印された効果は、カードの効果の後に続けて実行する（使えば刻印は消える）。
         // 伏策のカードは使用時に効果を実行しないので、刻印した効果もカードに残し、伏策の発動時に実行する。
         bool isContingencyCard = FindAbility<ContingencyAbilityDefinition>(def, card.IsUpgraded) is not null;
-        var augmentEffects = isContingencyCard
+        var augmentEffects = isContingencyCard || card.EffectiveAugments.IsEmpty
             ? ImmutableArray<CardEffect>.Empty
             : card.AugmentedEffects().ToImmutableArray();
         IReadOnlyList<CardEffect> effects = augmentEffects.IsEmpty
@@ -227,6 +227,7 @@ public static partial class BattleEngine
         var updatedActor = FindParticipantCaster(s, actingActor.InstanceId)
             ?? throw new InvalidOperationException(
                 $"Card caster '{actingActor.InstanceId}' disappeared during play.");
+        var beforeStatuses = updatedActor;
         if (usesContinuity)
             updatedActor = BattleStatusRules.Decrement(
                 updatedActor, BattleStatusIds.Continuity);
@@ -243,7 +244,8 @@ public static partial class BattleEngine
             if (curse == 1)
                 s = s with { CardUseLockedThisTurn = true };
         }
-        s = ReplaceParticipantCaster(s, updatedActor);
+        if (!ReferenceEquals(updatedActor, beforeStatuses))
+            s = ReplaceParticipantCaster(s, updatedActor);
         s = CardUsageTracker.MarkUsed(s, def.Id, usesPerTurn);
         if (def.UseLimit != null) s = def.UseLimit.Spend(s, actingActor, "card:" + def.Name);
 

@@ -56,6 +56,16 @@ public class TargetingAutoSwitchTests
         Assert.Equal(0, next.TargetEnemyIndex);
     }
 
+    [Fact]
+    public void Stable_targets_reuse_participants_but_still_restore_the_primary_target()
+    {
+        var state = BattleParticipantAccess.InitializePrimary(Make(0, BattleFixtures.Goblin(0, 20)));
+        Assert.Same(state, TargetingAutoSwitch.Apply(state));
+        var restored = TargetingAutoSwitch.Apply(state with { TargetEnemyIndex = null });
+        Assert.Equal(0, restored.TargetEnemyIndex);
+        Assert.True(state.Participants == restored.Participants);
+    }
+
     [Fact] public void Null_target_remains_null()
     {
         var s = Make(null, BattleFixtures.Goblin(0, 20));

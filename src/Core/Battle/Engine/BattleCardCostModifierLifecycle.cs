@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Linq;
 using RoguelikeCardGame.Core.Battle.State;
 
 namespace RoguelikeCardGame.Core.Battle.Engine;
@@ -23,6 +22,14 @@ internal static class BattleCardCostModifierLifecycle
         CardCostModifierDuration duration)
     {
         if (cards.IsDefaultOrEmpty) return cards;
-        return cards.Select(card => card.RemoveCostModifiers(duration)).ToImmutableArray();
+        ImmutableArray<BattleCardInstance>.Builder? changed = null;
+        for (int i = 0; i < cards.Length; i++)
+        {
+            var card = cards[i];
+            if (card.EffectiveCostModifiers.IsEmpty) continue;
+            changed ??= cards.ToBuilder();
+            changed[i] = card.RemoveCostModifiers(duration);
+        }
+        return changed?.MoveToImmutable() ?? cards;
     }
 }
