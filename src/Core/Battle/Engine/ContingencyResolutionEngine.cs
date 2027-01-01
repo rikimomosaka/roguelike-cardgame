@@ -485,6 +485,7 @@ internal static class ContingencyResolutionEngine
             }
         }
 
+        if (candidates.Count < 2) return candidates;
         return candidates
             .OrderBy(candidate => candidate.ArmedOrdinal)
             .ThenBy(candidate => candidate.OwnerOrder)

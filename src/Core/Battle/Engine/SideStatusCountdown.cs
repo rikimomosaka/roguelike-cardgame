@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.Linq;
 using RoguelikeCardGame.Core.Battle.Events;
 using RoguelikeCardGame.Core.Battle.State;
 using RoguelikeCardGame.Core.Battle.Statuses;
@@ -41,20 +40,16 @@ internal static class SideStatusCountdown
         int order = orderStart;
 
         // 対象 side の InstanceId スナップショット (SlotIndex 順で決定論的に処理)
-        var actorIds = (side == ActorSide.Ally
-                ? state.Allies.OrderBy(a => a.SlotIndex)
-                : state.Enemies.OrderBy(a => a.SlotIndex))
-            .Select(a => a.InstanceId)
-            .ToList();
+        var actorIds = BattleEngine.ActorIdsBySlot(side == ActorSide.Ally ? state.Allies : state.Enemies);
 
         var s = state;
         foreach (var aid in actorIds)
         {
             CombatActor? actor = FindActor(s, aid);
-            if (actor is null) continue;
+            if (actor is null || actor.Statuses.IsEmpty) continue;
 
-            // status キー一覧のスナップショットを取り、順次 -1
-            foreach (var id in actor.Statuses.Keys.ToList())
+            // 更新は不変辞書の差し替えなので、開始時の列挙順は変わらない。
+            foreach (var id in actor.Statuses.Keys)
             {
                 var def = StatusDefinition.Get(id);
                 if (def.TickDirection != StatusTickDirection.Decrement)

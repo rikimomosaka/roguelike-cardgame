@@ -14,6 +14,17 @@ namespace RoguelikeCardGame.Core.Tests.Battle.Engine;
 
 public class EnemyAttackingResolverTests
 {
+    [Fact]
+    public void Resolution_snapshot_keeps_slot_order_and_breaks_ties_by_position()
+    {
+        var late = BattleFixtures.Goblin(5, 10) with { InstanceId = "late" };
+        var first = BattleFixtures.Goblin(0, 10) with { InstanceId = "first" };
+        var second = first with { InstanceId = "second" };
+        string[] expected = ["first", "second", "late"];
+        Assert.Equal(expected, BattleEngine.ActorIdsBySlot([first, second, late]));
+        Assert.Equal(expected, BattleEngine.ActorIdsBySlot([late, first, second]));
+    }
+
     private static BattleState MakeState(CombatActor hero, params CombatActor[] enemies) => new(
         Turn: 1, Phase: BattlePhase.EnemyAttacking, Outcome: BattleOutcome.Pending,
         Allies: ImmutableArray.Create(hero),

@@ -17,17 +17,43 @@ namespace RoguelikeCardGame.Core.Battle.Engine;
 /// </summary>
 internal static class EnemyAttackingResolver
 {
-    internal static string? FirstLivingAllyId(BattleState state) =>
-        state.Allies.Where(a => a.IsAlive).MinBy(a => a.SlotIndex)?.InstanceId;
+    internal static string? FirstLivingAllyId(BattleState state)
+    {
+        CombatActor? first = null;
+        foreach (var ally in state.Allies)
+            if (ally.IsAlive && (first == null || ally.SlotIndex < first.SlotIndex)) first = ally;
+        return first?.InstanceId;
+    }
 
     public static (BattleState, IReadOnlyList<BattleEvent>) Resolve(
         BattleState state, IRng rng, DataCatalog catalog)
     {
-        var enemyIds = state.Enemies
-            .OrderBy(enemy => enemy.SlotIndex)
-            .Select(enemy => enemy.InstanceId)
-            .ToArray();
+        var enemyIds = BattleEngine.ActorIdsBySlot(state.Enemies);
         return ResolveRemaining(state, enemyIds, rng, catalog);
+    }
+
+    // 効果と発生源は一組のまま扱う。非攻撃→攻撃の順に予約済みなら複製しない。
+    private static ImmutableArray<PlannedCardEffect> OrderedEffects(CombatActor enemy, out bool hasAttack)
+    {
+        var planned = enemy.PlannedEffects;
+        bool asleep = SleepRules.IsAsleep(enemy);
+        bool reorder = false;
+        hasAttack = false;
+        foreach (var item in planned)
+        {
+            if (item.Effect.Action == "attack") hasAttack = true;
+            else if (hasAttack) reorder = true;
+        }
+        if (!hasAttack || (!asleep && !reorder)) return planned;
+
+        var result = ImmutableArray.CreateBuilder<PlannedCardEffect>(planned.Length);
+        foreach (var item in planned)
+            if (item.Effect.Action != "attack") result.Add(item);
+        hasAttack = !asleep;
+        if (hasAttack)
+            foreach (var item in planned)
+                if (item.Effect.Action == "attack") result.Add(item);
+        return result.DrainToImmutable();
     }
 
     /// <summary>
@@ -64,28 +90,21 @@ internal static class EnemyAttackingResolver
             // 攻撃より先に反映されるよう「非攻撃効果（使用順）→ 攻撃（使用順）」に並べる。
             // 旧 Move 敵は従来どおり Move の記載順。
             MoveDefinition? move = null;
-            IReadOnlyList<CardEffect> actionEffects;
-            IReadOnlyList<CombatSource>? plannedSources = null;
+            ImmutableArray<PlannedCardEffect> planned = default;
+            bool hasAttack;
             if (def.IsCardControlled)
             {
                 // 休眠中はアタックを行わない（予約した攻撃を捨てる、2026-12-05〜）。
-                bool asleep = SleepRules.IsAsleep(enemy);
-                var ordered = enemy.PlannedEffects
-                    .Where(planned => planned.Effect.Action != "attack")
-                    .Concat(enemy.PlannedEffects
-                        .Where(planned => planned.Effect.Action == "attack" && !asleep))
-                    .ToArray();
-                actionEffects = ordered.Select(planned => planned.Effect).ToArray();
-                plannedSources = ordered.Select(planned => planned.Source).ToArray();
+                planned = OrderedEffects(enemy, out hasAttack);
             }
             else
             {
                 move = def.Moves.FirstOrDefault(m => m.Id == enemy.CurrentMoveId);
                 if (move is null) continue;
-                actionEffects = move.Effects;
+                hasAttack = move.Effects.Any(effect => effect.Action == "attack");
             }
 
-            var currentEnemyState = state.Enemies.First(e => e.InstanceId == enemy.InstanceId);
+            var currentEnemyState = enemy;
 
             // Enemy definitions do not have a target-selection policy yet. Choose the
             // lowest living ally slot once at action start and keep it for every Single
@@ -124,7 +143,7 @@ internal static class EnemyAttackingResolver
             // enemy's expiring block is reset and before the first hit of this
             // Attack action (including Pursuit). A human choose effect yields
             // before any hit; the reset cursor is persisted for exact resume.
-            if (actionEffects.Any(effect => effect.Action == "attack"))
+            if (hasAttack)
             {
                 var contingency =
                     ContingencyResolutionEngine.ResolveBeforeEnemyAttack(
@@ -162,7 +181,7 @@ internal static class EnemyAttackingResolver
 
             int hitIndex = 0;
             if (currentEnemyState.GetStatus(BattleStatusIds.Pursuit) > 0
-                && actionEffects.Any(effect => effect.Action == "attack"))
+                && hasAttack)
             {
                 state = ResolveEnemyPursuit(
                     state, currentEnemyState, rng, catalog, events,
@@ -190,18 +209,20 @@ internal static class EnemyAttackingResolver
                     Amount: DisruptionRules.FailurePercent(
                         currentEnemyState.GetStatus(BattleStatusIds.Disruption))));
             }
-            for (int effectIndex = 0; effectIndex < actionEffects.Count; effectIndex++)
+            int effectCount = move?.Effects.Count ?? planned.Length;
+            for (int effectIndex = 0; effectIndex < effectCount; effectIndex++)
             {
                 if (ResolutionShouldStop(state)) break;
                 if (moveFailed) break;
-                var eff = actionEffects[effectIndex];
+                var reservation = move == null ? planned[effectIndex] : null;
+                var eff = reservation?.Effect ?? move!.Effects[effectIndex];
                 var refreshedAtEffectStart = state.Enemies.FirstOrDefault(
                     e => e.InstanceId == currentEnemyState.InstanceId);
                 if (refreshedAtEffectStart is null || !refreshedAtEffectStart.IsAlive) break;
                 currentEnemyState = refreshedAtEffectStart;
 
                 // 技は1回、カードは切り替わるたびに名前を告知する。
-                if (plannedSources?[effectIndex] is { Kind: CombatSourceKind.CharacterSkill, DefinitionId: { } skillId } skillSource)
+                if (reservation?.Source is { Kind: CombatSourceKind.CharacterSkill, DefinitionId: { } skillId } skillSource)
                 {
                     // 技の支払いは計画済み。カードの位相判定や攪乱を行わず、最初の効果で一度だけ告知する。
                     if ((announcedSkills ??= new()).Add(skillId))
@@ -211,9 +232,9 @@ internal static class EnemyAttackingResolver
                             Amount: skill?.GaugeCost ?? 0, Note: skillId, Source: skillSource) { SkillName = skill?.Name });
                     }
                 }
-                else if (plannedSources is not null)
+                else if (reservation is not null)
                 {
-                    var cardSource = plannedSources[effectIndex];
+                    var cardSource = reservation.Source;
                     string cardKey = cardSource.InstanceId ?? cardSource.DefinitionId ?? "";
                     bool isFirstJudgement = phaseJudgedCardKeys.Add(cardKey);
                     if (isFirstJudgement
@@ -256,8 +277,8 @@ internal static class EnemyAttackingResolver
                 var effectiveScope = eff.Action == "attack"
                     ? AttackScopeRules.Resolve(currentEnemyState, eff.Scope)
                     : eff.Scope;
-                var source = plannedSources is not null
-                    ? plannedSources[effectIndex] with
+                var source = reservation is not null
+                    ? reservation.Source with
                     {
                         Scope = effectiveScope.ToString().ToLowerInvariant(),
                     }

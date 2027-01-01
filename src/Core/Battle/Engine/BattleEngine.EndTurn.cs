@@ -491,11 +491,23 @@ public static partial class BattleEngine
         return (BattleParticipantTurnLifecycle.ApplyTerminalReset(s), events);
     }
 
+    // 行動中の召喚・退場に備えて開始時のIDを固定する。既に枠順なら並べ替えは不要。
+    internal static string[] ActorIdsBySlot(ImmutableArray<CombatActor> actors)
+    {
+        for (int i = 1; i < actors.Length; i++)
+            if (actors[i - 1].SlotIndex > actors[i].SlotIndex)
+                return actors.OrderBy(a => a.SlotIndex).Select(a => a.InstanceId).ToArray();
+        var ids = new string[actors.Length];
+        for (int i = 0; i < ids.Length; i++) ids[i] = actors[i].InstanceId;
+        return ids;
+    }
+
     private static void AddWithOrder(List<BattleEvent> dest, IReadOnlyList<BattleEvent> src, ref int order)
     {
-        foreach (var ev in src)
+        for (int i = 0; i < src.Count; i++)
         {
-            dest.Add(ev with { Order = order });
+            var ev = src[i];
+            dest.Add(ev.Order == order ? ev : ev with { Order = order });
             order++;
         }
     }

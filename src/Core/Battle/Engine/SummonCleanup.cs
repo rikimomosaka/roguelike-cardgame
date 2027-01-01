@@ -20,6 +20,16 @@ internal static class SummonCleanup
         BattleState state, List<BattleEvent> events, ref int order)
     {
         var s = GuardianCombatRules.ClearDownedSelections(state);
+        List<(string, string?)>? deadSummons = null;
+        foreach (var a in s.Allies)
+        {
+            if (a.Side == ActorSide.Ally && a.DefinitionId != "hero" && !a.IsAlive
+                && (a.AssociatedSummonHeldInstanceId is not null
+                    || a.RemainingLifetimeTurns is not null || a.OwnerActorInstanceId is not null))
+                (deadSummons ??= new()).Add((a.InstanceId, a.AssociatedSummonHeldInstanceId));
+        }
+        if (deadSummons is null) return s;
+
         // TargetAllyIndex is an array position, not a battlefield SlotIndex.
         // Preserve actor identity before removing corpses so an index shift
         // cannot silently retarget a participant to a different ally.
@@ -31,15 +41,6 @@ internal static class SummonCleanup
                 participant => participant.ParticipantId,
                 participant => TargetActorInstanceId(
                     s.Allies, participant.TargetAllyIndex));
-        var deadSummons = s.Allies
-            .Where(a => a.Side == ActorSide.Ally
-                     && a.DefinitionId != "hero"
-                     && !a.IsAlive
-                     && (a.AssociatedSummonHeldInstanceId is not null
-                         || a.RemainingLifetimeTurns is not null
-                         || a.OwnerActorInstanceId is not null))
-            .Select(a => (a.InstanceId, a.AssociatedSummonHeldInstanceId))
-            .ToList();
 
         foreach (var (allyId, cardInstId) in deadSummons)
         {
@@ -89,8 +90,6 @@ internal static class SummonCleanup
             };
             // event 発火なし（state diff から UI が認識）
         }
-        if (deadSummons.Count == 0)
-            return s;
 
         int? fallbackIndex = FindFallbackAllyIndex(s.Allies);
         if (s.Participants.IsDefaultOrEmpty)
