@@ -10,15 +10,28 @@ namespace RoguelikeCardGame.Core.Tests.Battle.Definitions.Loaders;
 public class EnemySkillTests
 {
     [Fact]
-    public void Every_enemy_and_summon_declares_only_all_target_attacks()
+    public void Enemy_and_summon_actions_use_all_target_attacks_and_actor_stats()
     {
         var data = EmbeddedDataLoader.LoadCatalog();
-        void Check(string id, IEnumerable<CardEffect> effects)
+        void Check(string id, IEnumerable<CardEffect> effects, bool finalCountdown = false)
         {
             foreach (var effect in effects)
             {
                 if (effect.Action == "attack")
                     Assert.True(effect.Scope == EffectScope.All && effect.Side == EffectSide.Enemy, id);
+                if (effect.Action is "attack" or "block")
+                {
+                    if (finalCountdown)
+                    {
+                        Assert.Null(effect.AmountSource);
+                        Assert.Equal(999, effect.Amount);
+                    }
+                    else
+                    {
+                        var stat = effect.Action == "attack" ? "selfAttack" : "selfDefense";
+                        Assert.True(effect.AmountSource == stat && effect.Amount == 0, id);
+                    }
+                }
                 if (effect.AugmentEffect is { } extra) Check(id, [extra]);
             }
         }
@@ -34,14 +47,15 @@ public class EnemySkillTests
             foreach (var entry in enemy.EffectiveDeck) CheckCard(entry.CardId);
             foreach (var id in enemy.EffectiveOpeningActions) CheckCard(id);
             Check(enemy.Id, enemy.TacticalSkill?.Effects ?? []);
-            Check(enemy.Id, enemy.UltimateSkill?.Effects ?? []);
+            Check(enemy.Id, enemy.UltimateSkill?.Effects ?? [], enemy.Id == "act3_boss");
         }
         foreach (var unit in data.Units!.Values.Concat(data.Enemies.Values.Select(SummonCards.UnitFromEnemy)))
         {
             Assert.True(unit.IsCardControlled);
             foreach (var entry in unit.EffectiveDeck) CheckCard(entry.CardId);
             foreach (var id in unit.EffectiveOpeningActions) CheckCard(id);
-            foreach (var skill in unit.EffectiveSkills) Check(unit.Id, skill.Effects);
+            foreach (var skill in unit.EffectiveSkills)
+                Check(unit.Id, skill.Effects, unit.Id == "act3_boss" && skill.Id == "ultimate");
         }
     }
 

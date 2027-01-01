@@ -516,6 +516,35 @@ public class EnemyCardPlannerTests
             });
 
     [Fact]
+    public void Converted_cards_and_ultimate_forecast_the_same_scaled_values_as_execution()
+    {
+        var data = EmbeddedDataLoader.LoadCatalog();
+        var fist = data.Cards["enemy_iron_golem_a_iron_fist"];
+        var plating = data.Cards["enemy_iron_golem_a_plating"];
+        var ultimate = data.Enemies["iron_golem_a"].UltimateSkill!;
+        Assert.Contains("自身のA×1.5", CardTextFormatter.Format(fist, false));
+        Assert.Contains("自身のD×1.5", CardTextFormatter.Format(plating, false));
+        Assert.Contains("自身のA×1.3", CharacterAbilityTextFormatter.FormatEnemySkill(ultimate));
+
+        var catalog = BattleFixtures.MinimalCatalog(
+            cards: [fist, plating], enemies: [CardGoblin() with { UltimateSkill = ultimate }]);
+        var state = StateWithEnemyDeck(fist.Id, plating.Id) with { Turn = 5 };
+        var (plan, _) = EnemyCardPlanner.StartTurnAndPlan(state, Rng(), catalog);
+        // 予約後に A/D を変更。各撃を切り上げ、盾の人数補正は切り上げ後に一度だけ。
+        var actor = plan.Enemies[0] with { AttackPower = 7, DefensePower = 5 };
+        plan = plan with { Enemies = [actor], EnemyBlockScalePercent = 200 };
+        var intent = CombatIntentProjector.Project(plan, actor, catalog)!;
+        Assert.Equal(11 + 10, intent.AttackAll);
+        Assert.Equal(2, intent.AttackAllHits);
+        Assert.Equal(8 * 2, intent.Block);
+
+        var (after, _) = EnemyAttackingResolver.Resolve(
+            plan with { Phase = BattlePhase.EnemyAttacking }, Rng(), catalog);
+        Assert.Equal(intent.AttackAll, plan.Allies[0].CurrentHp - after.Allies[0].CurrentHp);
+        Assert.Equal(intent.Block, after.Enemies[0].Block.Sum);
+    }
+
+    [Fact]
     public void Attack_stat_reference_uses_the_value_at_execution_plus_strength()
     {
         var catalog = StatCatalog(CardGoblin());

@@ -14,10 +14,10 @@
         "cardType": "Attack",
         "cost": 0,
         "effects": [
-          { "action": "attack", "scope": "all", "side": "enemy", "amount": 1 }
+          { "action": "attack", "scope": "all", "side": "enemy", "amount": 0, "amountSource": "selfAttack", "amountScalePercent": 30 }
         ],
         "upgradedEffects": [
-          { "action": "attack", "scope": "all", "side": "enemy", "amount": 2 }
+          { "action": "attack", "scope": "all", "side": "enemy", "amount": 0, "amountSource": "selfAttack", "amountScalePercent": 60 }
         ]
       }
     }

@@ -233,3 +233,86 @@ enemy_ の131枚と wisp_ の4枚について、デッキ・登場時行動に�
 |奥義|kyoshoku_c22.ultimateSkill|全能放電|A×帯電|
 
 残る33枚にはアタック・ブロックがない。終焉の王の奥義は時間制限として固定を維持する候補。落雷は場の処理で、全能放電はすでに帯電×A。
+
+## 2. 倍率への変換
+
+1件は JSON の効果1要素。強化版も数え、repeat は展開しない。カード数は ID 単位で、技は1枠を1種とする。
+
+|対象|種数|アタック件数|ブロック件数|
+|---|---:|---:|---:|
+|変換・敵札|39|47|12|
+|変換・ウィスプ|4|6|2|
+|変換・奥義|15|27|0|
+|変換合計|58|80|14|
+|既存参照・敵札|59|63|19|
+|既存参照・技|12|11|1|
+|固定維持・終焉の九刻|1|9|0|
+
+旧値を旧Aまたは旧Dで割り、0.1刻みの上下候補のうち、1撃ごとに切り上げた実数値の差が最小の倍率を選択。同差なら大きい方。等倍も100%と明記。旧能力値でのカードの差は全件ゼロ。技は下表に示す4種で1撃あたり±1。
+
+|変換対象|倍率|旧能力値での変更前→変換直後|
+|---|---|---|
+|enemy_act2_boss_charge|A×2.7|22→22|
+|enemy_act2_boss_fortify|D×1|20→20|
+|enemy_act2_boss_volley|A×1 ×3回|8→8 ×3回|
+|enemy_act2_brute_smash|A×1|15→15|
+|enemy_act2_elite_heavy|A×1|19→19|
+|enemy_act2_elite_stance|D×1|18→18|
+|enemy_act2_grunt_slash|A×1|9→9|
+|enemy_act3_boss_bulwark|D×1|26→26|
+|enemy_act3_boss_storm|A×1 ×4回|12→12 ×4回|
+|enemy_act3_boss_wrath|A×2.5|30→30|
+|enemy_act3_brute_crush|A×1|21→21|
+|enemy_act3_elite_execute|A×1|27→27|
+|enemy_act3_elite_rampart|D×1|22→22|
+|enemy_act3_grunt_pierce|A×1|13→13|
+|enemy_bandit_backstab|A×1.2|12→12|
+|enemy_big_slime_bounce|A×0.7、D×1|5→5 ×2回|
+|enemy_cave_bat_b_dive|A×1|6→6|
+|enemy_dark_cultist_dark_strike|A×1|6→6|
+|enemy_goblin_b_hide|D×1.2|6→6|
+|enemy_goblin_c_throw_knife|A×1 ×2回|3→3 ×2回|
+|enemy_guardian_golem_defensive_mode|D×1|20→20|
+|enemy_guardian_golem_fierce_bash|A×2|32→32|
+|enemy_guardian_golem_twin_slam|A×1 ×2回|16→16 ×2回|
+|enemy_hobgoblin_rush|A×2.3|14→14|
+|enemy_iron_golem_a_iron_fist|A×1.5|9→9|
+|enemy_iron_golem_a_plating|D×1.5|9→9|
+|enemy_iron_golem_b_hammer_swing|A×1.4|10→10|
+|enemy_iron_golem_c_fortify|A×1、D×1|4→4、8→8|
+|enemy_iron_golem_c_ground_pound|A×2|8→8|
+|enemy_jaw_worm_bellow|D×1.2|6→6|
+|enemy_louse_red_curl|D×1|3→3|
+|enemy_mushroom_b_sporecoat|D×1|6→6|
+|enemy_ogre_club_smash|A×2.3|14→14|
+|enemy_six_ghost_divider|A×3 ×6回|6→6 ×6回|
+|enemy_six_ghost_inferno|A×1 ×6回|2→2 ×6回|
+|enemy_sleeping_dragon_fire_breath|A×2.2|18→18|
+|enemy_sleeping_dragon_tail_swipe|A×1 ×2回|8→8 ×2回|
+|enemy_slime_king_slam|A×1|35→35|
+|enemy_slime_spike_s_flame_tackle|A×1|5→5|
+|wisp_aegis|D×1|3→3|
+|wisp_aegis+|D×1.6|5→5|
+|wisp_scatterflame|A×0.6|2→2|
+|wisp_scatterflame+|A×1|3→3|
+|wisp_spark|A×1|3→3|
+|wisp_spark+|A×1.6|5→5|
+|wisp_will_o_wisp|A×0.3|1→1|
+|wisp_will_o_wisp+|A×0.6|2→2|
+|act2_boss.ultimateSkill|A×1.2 ×3回|10→10 ×3回|
+|act2_elite.ultimateSkill|A×1.3|24→25|
+|act3_elite.ultimateSkill|A×1|28→27|
+|guardian_golem.ultimateSkill|A×0.8 ×2回|13→13 ×2回|
+|harp_hart.ultimateSkill|A×1 ×2回|6→6 ×2回|
+|hobgoblin.ultimateSkill|A×2|12→12|
+|iron_golem_a.ultimateSkill|A×1.3|8→8|
+|iron_golem_c.ultimateSkill|A×2|8→8|
+|lost_registrar.ultimateSkill|A×1.3|13→13|
+|night_wolf.ultimateSkill|A×2|10→10|
+|root_gate.ultimateSkill|A×0.6 ×2回|8→8 ×2回|
+|six_ghost.ultimateSkill|A×1.5 ×6回|3→3 ×6回|
+|sleeping_dragon.ultimateSkill|A×2.2|18→18|
+|slime_king.ultimateSkill|A×0.7|24→25|
+|vow_lion.ultimateSkill|A×0.4 ×3回|5→6 ×3回|
+
+固定の札はゼロ。唯一の固定技は終焉の九刻（10ターンごとに999×9撃）。Aや人数に依存させず、明示された決着期限とする。帯電・落雷、回復、反射、攻勢などの状態量、HP条件はアタック・ブロックの固定値ではないため維持。サモン札を使う主人公の追加効果も対象外。

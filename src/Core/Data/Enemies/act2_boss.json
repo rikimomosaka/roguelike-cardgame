@@ -26,9 +26,9 @@
     "periodTurns": 5,
     "firstTurn": 5,
     "effects": [
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 10 },
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 10 },
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 10 }
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 0, "amountSource": "selfAttack", "amountScalePercent": 120 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 0, "amountSource": "selfAttack", "amountScalePercent": 120 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 0, "amountSource": "selfAttack", "amountScalePercent": 120 }
     ]
   },
   "deck": [

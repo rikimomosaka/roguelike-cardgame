@@ -19,7 +19,9 @@
             "action": "attack",
             "scope": "all",
             "side": "enemy",
-            "amount": 14
+            "amount": 0,
+            "amountSource": "selfAttack",
+            "amountScalePercent": 230
           }
         ]
       }

@@ -25,9 +25,9 @@
     "name": "三重の誓約",
     "gaugeCost": 7,
     "effects": [
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 5 },
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 5 },
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 5 }
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 0, "amountSource": "selfAttack", "amountScalePercent": 40 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 0, "amountSource": "selfAttack", "amountScalePercent": 40 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 0, "amountSource": "selfAttack", "amountScalePercent": 40 }
     ]
   },
   "deck": [

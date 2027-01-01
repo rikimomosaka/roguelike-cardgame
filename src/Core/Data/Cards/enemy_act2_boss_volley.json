@@ -19,19 +19,25 @@
             "action": "attack",
             "scope": "all",
             "side": "enemy",
-            "amount": 8
+            "amount": 0,
+            "amountSource": "selfAttack",
+            "amountScalePercent": 100
           },
           {
             "action": "attack",
             "scope": "all",
             "side": "enemy",
-            "amount": 8
+            "amount": 0,
+            "amountSource": "selfAttack",
+            "amountScalePercent": 100
           },
           {
             "action": "attack",
             "scope": "all",
             "side": "enemy",
-            "amount": 8
+            "amount": 0,
+            "amountSource": "selfAttack",
+            "amountScalePercent": 100
           }
         ]
       }
