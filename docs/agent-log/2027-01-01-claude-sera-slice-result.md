@@ -54,10 +54,8 @@ StandardRunPolicy? sera = null;
 registry.Register("Sera", data => sera ??= StandardRunPolicy.Create(File.ReadAllText(cardValuesPath), data));
 ```
 
-基盤の下書きで、統合時に要る変更（どちらも担当範囲の外なので触っていない）:
-
-- `Batch.Prepare` が `new Baseline(name, data)` を直接作っている。`PolicyRegistry` から作るように変える。
-- `Program.cs` に、査定 JSON の場所を渡す引数（例 `--card-values`）が要る。
+基盤の下書きの `PolicyRegistry` はこの形で受け取れる。足りないのは `Program.cs` の2つで、担当範囲の外なので触っていない:
+査定 JSON の場所を渡す引数（例 `--card-values`）と、`new PolicyRegistry()` の直後に上の登録を足すこと。
 
 古い JSON なら `Create` が `StaleRunValuesException` を出すので、計測は始まらない。
 ただし **C# が見分けるのはデータの違いだけ**。`cardValue.ts` の計算だけを変えた時は気付けないので、JSON は計測の直前に毎回作り直す。計算の指紋は `rulesFingerprint` として JSON に入れてあるが、契約に渡す場所が無く、記録には残らない。
