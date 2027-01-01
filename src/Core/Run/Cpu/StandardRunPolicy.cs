@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using RoguelikeCardGame.Core.Cards;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Events;
 using RoguelikeCardGame.Core.Map;
@@ -9,15 +10,15 @@ using RoguelikeCardGame.Core.Rest;
 namespace RoguelikeCardGame.Core.Run.Cpu;
 
 /// <summary>
-/// ランCPU の標準方針（最小版。今はセラ = <c>default</c> だけ）。
+/// ランCPU の標準方針。1 つの方針が 1 人のキャラを受け持つ（12 人をまとめて動かすのは <see cref="RosterRunPolicy"/>）。
 /// 取得・削除・強化・休憩・買い物・道・イベントを、どれも「選んだ後の状態」に直して同じ式で比べる:
 /// この層のボスに勝つ見込み × この先の層のボスに勝つ見込み（× 途中で得る物の価値）。
 /// 状態を持たないので、1 つを全部のランで使い回せる（同時に呼んでもよい）。
-/// 版ごとの違いは <see cref="RunCoefficients"/> だけにある。
+/// 版ごとの違いは <see cref="RunCoefficients"/>、キャラごとの違いは <see cref="RunTactics"/>（セラには無い）だけにある。
 /// </summary>
 public sealed class StandardRunPolicy : IRunPolicy
 {
-    private const string Character = "default";
+    private const string Sera = "default";
     private const int BaseSamples = 256;
     private const int Samples = 96;
 
@@ -29,20 +30,31 @@ public sealed class StandardRunPolicy : IRunPolicy
     private readonly double _baseWork;
     private readonly RunCoefficients _coefficients;
 
-    private StandardRunPolicy(DataCatalog catalog, RunValueTable values, RunCoefficients coefficients)
+    /// <param name="coefficients">null なら、戦術と初期デッキの働きから作る。</param>
+    private StandardRunPolicy(
+        DataCatalog catalog, RunValueTable values, RunCoefficients? coefficients, RunTactics? tactics = null)
     {
         _catalog = catalog;
-        _coefficients = coefficients;
         _values = values;
-        _estimator = new DeckWorkEstimator(values, catalog);
-        _character = catalog.Characters[Character];
+        _estimator = new DeckWorkEstimator(values, catalog, tactics);
+        _character = catalog.Characters[tactics?.CharacterId ?? Sera];
         _fighter = new RunFighter(
             _character.Attack, _character.Defense, _character.EnergyPerTurn, _character.DrawPerTurn,
             _character.Trait?.AllClauses().Any(c => c.Clause.Trigger == CharacterTraitTrigger.OnFinisherUsed
-                && c.Clause.Effects.Any(e => e.Action == "saveComboAttacks")) == true);
+                && c.Clause.Effects.Any(e => e.Action == "saveComboAttacks")) == true,
+            OpenerDiscount(_character.Trait));
         var deck = _character.Deck.Select((id, i) => new RunDeckCard($"start{i}", id, false)).ToList();
         _baseWork = Math.Max(1, _estimator.Work(deck, _fighter, 0, BaseSamples));
+        _coefficients = coefficients ?? RunCoefficients.For(
+            tactics ?? throw new ArgumentNullException(nameof(tactics)), _baseWork);
     }
+
+    // 「現在コンボが 0 なら、手札のコスト −1」の特性（カイン）。
+    private static int OpenerDiscount(CharacterTraitDefinition? trait) =>
+        -(trait?.EffectivePassives ?? [])
+            .Where(e => e.Action == "modifyCardCost"
+                && e.Condition is { Type: EffectConditions.ComboAtMost, Value: 0 })
+            .Sum(e => e.Amount);
 
     /// <summary>
     /// 較正後の方針（sera-standard/2）を、査定 JSON の中身から作る。
@@ -55,6 +67,23 @@ public sealed class StandardRunPolicy : IRunPolicy
     public static StandardRunPolicy CreateV1(string cardValuesJson, DataCatalog catalog) =>
         new(catalog, RunValueTable.Load(cardValuesJson, catalog), RunCoefficients.V1);
 
+    /// <summary>
+    /// キャラを指定して作る。セラ（<c>default</c>）は <see cref="Create"/> と同じ物。
+    /// 査定 JSON にそのキャラの項目が無い・キャラの定義が変わっている時も <see cref="StaleRunValuesException"/>。
+    /// 戦術を持たないキャラ（チュートリアル専用など）は <see cref="NotSupportedException"/>。
+    /// </summary>
+    public static StandardRunPolicy CreateFor(string cardValuesJson, DataCatalog catalog, string characterId) =>
+        CreateFor(RunValueTable.Load(cardValuesJson, catalog), catalog, characterId);
+
+    internal static StandardRunPolicy CreateFor(RunValueTable values, DataCatalog catalog, string characterId)
+    {
+        if (characterId == Sera) return new(catalog, values, RunCoefficients.V2);
+        if (!RunTactics.All.TryGetValue(characterId, out var tactics))
+            throw new NotSupportedException($"標準方針に {characterId} の戦術がありません");
+        values.RequireCharacter(characterId);
+        return new(catalog, values, null, tactics);
+    }
+
     public string Id => _coefficients.PolicyId;
 
     public RunDecision Choose(
@@ -64,8 +93,8 @@ public sealed class StandardRunPolicy : IRunPolicy
         ArgumentNullException.ThrowIfNull(point);
         ArgumentNullException.ThrowIfNull(policyRandom);
         if (options is not { Count: > 0 }) throw new ArgumentException("合法な手がありません", nameof(options));
-        if (view.CharacterId != Character)
-            throw new NotSupportedException($"{Id} は {Character} だけに対応しています: {view.CharacterId}");
+        if (view.CharacterId != _character.Id)
+            throw new NotSupportedException($"{Id} は {_character.Id} だけに対応しています: {view.CharacterId}");
 
         // 種は 1 つの場面で 1 つ。全候補を同じ引きで比べる。
         var scorer = new Scorer(this, view, point, policyRandom.NextInt(int.MaxValue));

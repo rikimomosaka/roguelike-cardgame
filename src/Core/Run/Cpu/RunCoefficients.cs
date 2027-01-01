@@ -52,6 +52,34 @@ public sealed record RunCoefficients(
         ],
         StrengthPower: 0.7, SpreadRate: 0.40, SpreadFloor: 0.035, GoldValue: 0.01, LooksToFinalAct: true);
 
+    /// <summary>較正した時の、セラの初期デッキの働き（1 ターン、アタック 1 ダメージ = 1 点）。</summary>
+    private const double SeraBaseWork = 39.2;
+
+    /// <summary>
+    /// セラ以外の係数。<b>仮の値</b>: セラの較正値（<see cref="V2"/>）を初期値にし、次の 2 つだけをキャラで変える。
+    /// 求める強さは、初期デッキからの伸びの絶対量がセラと同じとみなして、初期デッキの働きで割り直す。
+    /// 失う HP は、戦術が持つセラとの比（<see cref="RunTactics.NormalLoss"/> など）を掛ける。
+    /// </summary>
+    public static RunCoefficients For(RunTactics tactics, double baseWork)
+    {
+        double growth = Math.Clamp(SeraBaseWork / baseWork, 0.6, 1.6);
+        double Demand(double sera) => 1 + (sera - 1) * growth;
+        return V2 with
+        {
+            PolicyId = tactics.PolicyId,
+            Acts = [.. V2.Acts.Select((act, i) => act with
+            {
+                DemandStart = Demand(act.DemandStart),
+                DemandEnd = Demand(act.DemandEnd),
+                EarlyLoss = act.EarlyLoss * tactics.NormalLoss,
+                LateLoss = act.LateLoss * tactics.NormalLoss,
+                // 強敵の記録は無いので、通常戦とボスの間とみなす。
+                EliteLoss = act.EliteLoss * (tactics.NormalLoss + tactics.BossLoss) / 2,
+                BossLoss = act.BossLoss * (i == V2.Acts.Length - 1 ? tactics.FinalBossLoss : tactics.BossLoss),
+            })],
+        };
+    }
+
     public RunActCoefficients Act(int act) => Acts[Math.Clamp(act, 1, Acts.Length) - 1];
 
     /// <summary>層と行が求める強さ。</summary>
