@@ -1,0 +1,139 @@
+using System.Collections.Immutable;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using RoguelikeCardGame.Core.Data;
+
+namespace RoguelikeCardGame.Core.Run.Cpu;
+
+/// <summary>査定 JSON が、今のデータと合わない。計測を始めずに作り直す。</summary>
+public sealed class StaleRunValuesException : InvalidOperationException
+{
+    public StaleRunValuesException(string reason)
+        : base($"{reason}。`node tools/card-value-audit.mjs --json <出力先>` で作り直してください。") { }
+}
+
+/// <summary>乗勢の効果 1 つ。点は、満たした時の値（満たしにくさの率を掛ける前）。</summary>
+public sealed record RunMomentumValue(int Min, double Points, double Attack, int Afterimage, double AfterimagePoints);
+
+/// <summary>カードの通常版か強化版の、点の内訳。</summary>
+/// <param name="Fixed">能力値を参照しない分の点（残光の点も含む）。</param>
+/// <param name="FixedAttack">Fixed のうちアタックの点。</param>
+/// <param name="AttackUnits">攻撃力を何倍で使うか（対象範囲と連続攻撃の率を入れた値）。</param>
+/// <param name="BlockUnits">守備力を何倍で使うか。</param>
+/// <param name="Triggered">アーツが後のターンに出す効果の、1 回分の点。</param>
+public sealed record RunCardSide(
+    double Fixed,
+    double FixedAttack,
+    double AttackUnits,
+    double BlockUnits,
+    int Afterimage,
+    double AfterimagePoints,
+    double Triggered,
+    ImmutableArray<RunMomentumValue> Momentum);
+
+public sealed record RunCardValue(int? Cost, int? UpgradedCost, RunCardSide Normal, RunCardSide? Upgraded);
+
+/// <summary>レリックの効果 1 つと、1 回起きた時の点（能力値や経済の効果は 0 点）。</summary>
+public sealed record RunRelicEffectValue(string Action, string Trigger, int Amount, double Points);
+
+/// <summary>
+/// カード・ポーション・レリックの素点。査定（cardValue.ts）の結果を JSON で受け取る。点数の表は C# に持たない。
+/// </summary>
+public sealed class RunValueTable
+{
+    private const int Schema = 1;
+    private const string ResourceRoot = "RoguelikeCardGame.Core.Data.";
+
+    private sealed record ValueFile(
+        int Schema,
+        string? DataFingerprint,
+        string? RulesFingerprint,
+        double BlockPoint,
+        Dictionary<string, RunCardValue>? Cards,
+        Dictionary<string, double>? Potions,
+        Dictionary<string, ImmutableArray<RunRelicEffectValue>>? Relics);
+
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    private static readonly Lazy<string> Embedded = new(ComputeFingerprint);
+
+    private readonly Dictionary<string, RunCardValue> _cards;
+    private readonly Dictionary<string, double> _potions;
+    private readonly Dictionary<string, ImmutableArray<RunRelicEffectValue>> _relics;
+
+    private RunValueTable(ValueFile file)
+    {
+        _cards = file.Cards!;
+        _potions = file.Potions!;
+        _relics = file.Relics!;
+        RulesFingerprint = file.RulesFingerprint ?? "";
+        BlockPoint = file.BlockPoint;
+    }
+
+    /// <summary>査定の計算（cardValue.ts）の指紋。manifest に残す。</summary>
+    public string RulesFingerprint { get; }
+
+    /// <summary>ブロック 1 の点。</summary>
+    public double BlockPoint { get; }
+
+    /// <summary>組み込まれたカード・ポーション・レリックのデータの指紋。作り方は tools/balance-report/card-values.mjs と同じ。</summary>
+    public static string DataFingerprint => Embedded.Value;
+
+    /// <summary>
+    /// JSON を読む。データの指紋が違う・カタログのコストと合わない（上書きが入っている）時は例外にして、使わせない。
+    /// </summary>
+    public static RunValueTable Load(string json, DataCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(json);
+        ArgumentNullException.ThrowIfNull(catalog);
+        ValueFile? file;
+        try { file = JsonSerializer.Deserialize<ValueFile>(json, Json); }
+        catch (JsonException e) { throw new StaleRunValuesException($"査定 JSON を読めません（{e.Message}）"); }
+
+        if (file is null || file.Schema != Schema || file.Cards is null || file.Potions is null || file.Relics is null)
+            throw new StaleRunValuesException("査定 JSON の形式が違います");
+        if (file.DataFingerprint != DataFingerprint)
+            throw new StaleRunValuesException("査定 JSON を作った時のデータと、今のデータが違います");
+        foreach (var card in catalog.Cards.Values)
+        {
+            if (card.IsEnemyCard) continue;
+            if (!file.Cards.TryGetValue(card.Id, out var value)
+                || value.Cost != card.Cost || value.UpgradedCost != card.UpgradedCost)
+                throw new StaleRunValuesException($"カード「{card.Id}」が査定 JSON と合いません");
+        }
+        return new RunValueTable(file);
+    }
+
+    /// <summary>カードの内訳。サモンカードのように査定に無い物は null。</summary>
+    public RunCardSide? Card(string id, bool upgraded) =>
+        _cards.TryGetValue(id, out var value) ? upgraded ? value.Upgraded ?? value.Normal : value.Normal : null;
+
+    /// <summary>ポーションの点。査定に無い物（収納したカードなど）は null。</summary>
+    public double? Potion(string id) => _potions.TryGetValue(id, out double points) ? points : null;
+
+    public ImmutableArray<RunRelicEffectValue> Relic(string id) =>
+        _relics.TryGetValue(id, out var effects) && !effects.IsDefault ? effects : [];
+
+    private static string ComputeFingerprint()
+    {
+        var assembly = typeof(RunValueTable).Assembly;
+        var lines = new List<string>();
+        foreach (string folder in new[] { "Cards", "Potions", "Relics" })
+        {
+            string prefix = ResourceRoot + folder + ".";
+            foreach (string name in assembly.GetManifestResourceNames())
+            {
+                if (!name.StartsWith(prefix, StringComparison.Ordinal) || !name.EndsWith(".json", StringComparison.Ordinal))
+                    continue;
+                using var stream = assembly.GetManifestResourceStream(name)!;
+                using var reader = new StreamReader(stream, Encoding.UTF8);
+                lines.Add($"{folder}/{name[prefix.Length..]} {Sha256(reader.ReadToEnd().Replace("\r\n", "\n"))}");
+            }
+        }
+        lines.Sort(StringComparer.Ordinal);
+        return Sha256(string.Join('\n', lines));
+    }
+
+    private static string Sha256(string text) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text))).ToLowerInvariant();
+}

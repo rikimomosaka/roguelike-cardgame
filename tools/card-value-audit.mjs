@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // カードの数値を基準（docs/current-card-value-baseline.md）で査定し、ずれ度と追加効果を一覧にする。
 //   node tools/card-value-audit.mjs > docs/card-value-audit.md
+//   node tools/card-value-audit.mjs --json .artifacts/balance/card-values.json   （ランCPU 用。計測の直前に作り直す）
 // 開発用の上書き（data-local/dev-overrides/cards）を合成した「今ゲームで使われている版」で査定する。
 //
 // 査定の計算（点数の表・率・予算）はここに持たない。ゲームデータ管理画面と同じ
@@ -12,8 +13,22 @@ import {
   CLASS_NAME, RARITY_NAME, TYPE_NAME,
   deviationMark, formatDeviation as pct, formatPoints as fmt, upgradeRatio, valueCard,
 } from '../src/Client/src/cardValue/cardValue.ts'
+import { buildCardValues } from './balance-report/card-values.mjs'
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..')
+
+// --json <出力先>: ランCPU が読む査定 JSON だけを書いて終わる（組込データだけで査定する）。
+const jsonFlag = process.argv.indexOf('--json')
+if (jsonFlag >= 0) {
+  const target = process.argv[jsonFlag + 1]
+  if (!target) {
+    console.error('使い方: node tools/card-value-audit.mjs --json <出力先>')
+    process.exit(2)
+  }
+  fs.mkdirSync(path.dirname(path.resolve(target)), { recursive: true })
+  fs.writeFileSync(target, JSON.stringify(buildCardValues(ROOT), null, 1) + '\n')
+  process.exit(0)
+}
 const BASE = path.join(ROOT, 'src/Core/Data/Cards')
 const OVR = path.join(ROOT, 'data-local/dev-overrides/cards')
 
