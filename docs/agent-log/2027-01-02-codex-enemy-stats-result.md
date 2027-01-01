@@ -1,0 +1,235 @@
+# 敵の能力値と行動札の調整（2027-01-02）
+
+起点は master 377a39fa。数値はすべてソロの組込定義。人数補正・状態変化・条件成立の有無は含めない。
+
+## 1. 変更前の棚卸し
+
+敵81体と独立召喚1体。味方化した敵は SummonCards.UnitFromEnemy が同じ定義から作るので、下表がサモンの基準値も兼ねる。
+
+|層|区分|ID|名前|旧HP/A/D|
+|---|---|---|---|---:|
+|1層 森|通常|acorn_drummer|団栗の拍子取り|31/6/2|
+|1層 森|通常|amethyst_stag|紫晶の噛み鍬|46/8/6|
+|1層 森|通常|briar_dancer|返り棘の踊り子|20/5/2|
+|1層 森|通常|dew_toad|露ふくれ茸蛙|35/8/2|
+|1層 森|通常|key_pilgrim|折鍵の巡礼|42/7/5|
+|1層 森|通常|kiln_boar|熾窯の猪|72/11/6|
+|1層 森|通常|ladle_tanuki|福汲み茶釜狸|44/6/5|
+|1層 森|通常|lantern_carp|送り灯の空鯉|40/7/4|
+|1層 森|通常|mill_tortoise|願挽きの臼亀|34/7/5|
+|1層 森|通常|moon_dormouse|月種抱きの山鼠|24/5/3|
+|1層 森|通常|orchid_reaper|白蘭の刈り手|38/8/3|
+|1層 森|通常|pin_kingfisher|三針カワセミ|57/8/3|
+|1層 森|通常|sap_gardener|年輪の水遣り爺|80/9/6|
+|1層 森|通常|split_heron|鏡割りの青鷺|78/12/8|
+|1層 森|通常|tithe_hook|縁切りの関銭盗|64/10/7|
+|1層 森|通常|vane_chick|逆風の風車雛|35/6/4|
+|1層 森|通常|votive_hare|刻み鈴の野兎|56/10/3|
+|1層 森|通常|wax_moth|封蝋の文蛾|32/7/3|
+|1層 森|強敵|day_fox|日輪の盾狐|68/6/6|
+|1層 森|強敵|harp_hart|弦角の白面鹿|114/6/4|
+|1層 森|強敵|ink_porter|積読の墨担ぎ|116/8/5|
+|1層 森|強敵|night_wolf|月旗の刃狼|64/5/4|
+|1層 森|ボス|lost_registrar|忘名妃シルハ|233/10/8|
+|1層 森|ボス|root_gate|結願門アラネ|240/12/12|
+|1層 森|ボス|vow_lion|三誓の輪獅子|209/13/10|
+|2層 廃都|通常|kyoshoku_c01|ネオンドローン|62/6/4|
+|2層 廃都|通常|kyoshoku_c02|自動犯罪機|78/8/9|
+|2層 廃都|通常|kyoshoku_c03|ゴーストップ|49/5/4|
+|2層 廃都|通常|kyoshoku_c04|巡回する鉄猟犬|53/5/4|
+|2層 廃都|通常|kyoshoku_c05|ボルトヴァイパー|65/6/5|
+|2層 廃都|通常|kyoshoku_c06|偶像のホロドール|35/4/3|
+|2層 廃都|通常|kyoshoku_c07|生体清掃ロボ|41/4/4|
+|2層 廃都|通常|kyoshoku_c08|改札の番人|63/5/8|
+|2層 廃都|通常|kyoshoku_c09|着信怨霊|35/3/2|
+|2層 廃都|通常|kyoshoku_c10|監視蜘蛛|49/6/4|
+|2層 廃都|通常|kyoshoku_c11|車掌人形|66/6/5|
+|2層 廃都|通常|kyoshoku_c12|誘頭蛾|44/4/3|
+|2層 廃都|通常|kyoshoku_c13|メモリートレーダー|68/6/6|
+|2層 廃都|通常|kyoshoku_c14|狂運スロット|53/5/4|
+|2層 廃都|通常|kyoshoku_c15|義手無限コレクター|76/7/5|
+|2層 廃都|強敵|kyoshoku_c16|暴走迎車デッドヘッド|171/8/8|
+|2層 廃都|強敵|kyoshoku_c17|音狂兵器ハウル|156/6/7|
+|2層 廃都|強敵|kyoshoku_c18|廃モールの警備隊長|182/7/9|
+|2層 廃都|強敵|kyoshoku_c19|汚濁龍スラッジ|178/8/8|
+|2層 廃都|ボス|kyoshoku_c20|広告塔の女王ルージュ|302/7/10|
+|2層 廃都|ボス|kyoshoku_c21|管制AIオルドクス|316/7/11|
+|2層 廃都|ボス|kyoshoku_c22|中枢全脳ダイナモ|330/8/12|
+|3層|通常|act3_brute|闇鎧騎士|150/21/14|
+|3層|通常|act3_grunt|闇兵|80/13/6|
+|3層|強敵|act3_elite|深淵の執行者|260/27/22|
+|3層|ボス|act3_boss|終焉の王|480/12/26|
+|旧1層|通常|bandit|バンディット|64/10/7|
+|旧1層|通常|big_slime|ビッグ・スライム|72/7/5|
+|旧1層|通常|blue_orc|ブルー・オーク|66/10/10|
+|旧1層|通常|cave_bat_a|ケーブ・バット A|21/5/2|
+|旧1層|通常|cave_bat_b|ケーブ・バット B|25/6/3|
+|旧1層|通常|dark_cultist|ダーク・カルティスト|44/6/3|
+|旧1層|通常|dire_wolf|ダイア・ウルフ|44/11/5|
+|旧1層|通常|goblin_a|ゴブリン A|28/5/3|
+|旧1層|通常|goblin_b|ゴブリン B|30/6/5|
+|旧1層|通常|goblin_c|ゴブリン C|32/3/2|
+|旧1層|通常|jaw_worm|ジョウ・ワーム|46/7/5|
+|旧1層|通常|louse_red|レッド・ラウス|23/6/3|
+|旧1層|通常|mushroom_a|マッシュルーム A|42/7/3|
+|旧1層|通常|mushroom_b|マッシュルーム B|46/9/6|
+|旧1層|通常|ogre|オーガ|50/6/6|
+|旧1層|通常|red_orc|レッド・オーク|70/12/8|
+|旧1層|通常|slime_acid_s|アシッド・スライム|20/3/1|
+|旧1層|通常|slime_spike_s|スパイク・スライム|24/5/4|
+|旧1層|強敵|hobgoblin|ホブゴブリン|120/6/3|
+|旧1層|強敵|iron_golem_a|アイアン・ゴーレム A|40/6/6|
+|旧1層|強敵|iron_golem_b|アイアン・ゴーレム B|44/7/6|
+|旧1層|強敵|iron_golem_c|アイアン・ゴーレム C|48/4/8|
+|旧1層|強敵|sleeping_dragon|眠れる竜|110/8/4|
+|旧1層|ボス|guardian_golem|ガーディアン・ゴーレム|220/16/20|
+|旧1層|ボス|six_ghost|シックスゴースト|250/2/1|
+|旧1層|ボス|slime_king|キング・スライム|200/35/17|
+|旧2層|通常|act2_brute|剛拳|110/15/10|
+|旧2層|通常|act2_grunt|鋼兵|58/9/4|
+|旧2層|強敵|act2_elite|重装機兵|190/19/18|
+|旧2層|ボス|act2_boss|機兵隊長|340/8/20|
+|独立召喚|味方|wisp|ウィスプ|30/3/3|
+
+### アタック・ブロックの内訳
+
+enemy_ の131枚と wisp_ の4枚について、デッキ・登場時行動に加えて全ファイルの全版・強化版を照合。技も別途集計した。表の「攻」「盾」は固定値、A と D は参照式。回数は同値効果の重複と repeat を含み、条件付き・放電分もすべて載せた。+ は強化版。
+
+|区分|カードIDまたは技の位置|名称|変更前|
+|---|---|---|---|
+|札|enemy_act2_boss_charge|突撃|攻22|
+|札|enemy_act2_boss_fortify|要塞化|盾20|
+|札|enemy_act2_boss_volley|一斉射撃|攻8 ×3回|
+|札|enemy_act2_brute_smash|叩きつけ|攻15|
+|札|enemy_act2_elite_heavy|重撃|攻19|
+|札|enemy_act2_elite_stance|構え|盾18|
+|札|enemy_act2_grunt_slash|斬撃|攻9|
+|札|enemy_act3_boss_bulwark|防壁|盾26|
+|札|enemy_act3_boss_storm|嵐撃|攻12 ×4回|
+|札|enemy_act3_boss_wrath|憤怒|攻30|
+|札|enemy_act3_brute_crush|粉砕|攻21|
+|札|enemy_act3_elite_execute|処刑|攻27|
+|札|enemy_act3_elite_rampart|城壁|盾22|
+|札|enemy_act3_grunt_pierce|刺突|攻13|
+|札|enemy_bandit_backstab|背刺し|攻12|
+|札|enemy_big_slime_bounce|跳ね回り|攻5、盾5|
+|札|enemy_cave_bat_b_dive|急降下|攻6|
+|札|enemy_dark_cultist_dark_strike|闇の一撃|攻6|
+|札|enemy_goblin_b_hide|隠れる|盾6|
+|札|enemy_goblin_c_throw_knife|投げナイフ|攻3 ×2回|
+|札|enemy_guardian_golem_defensive_mode|防御形態|盾20|
+|札|enemy_guardian_golem_fierce_bash|猛撃|攻32|
+|札|enemy_guardian_golem_twin_slam|双撃|攻16 ×2回|
+|札|enemy_hobgoblin_rush|突進|攻14|
+|札|enemy_iron_golem_a_iron_fist|鉄拳|攻9|
+|札|enemy_iron_golem_a_plating|装甲|盾9|
+|札|enemy_iron_golem_b_hammer_swing|鉄槌|攻10|
+|札|enemy_iron_golem_c_fortify|要塞化|攻4、盾8|
+|札|enemy_iron_golem_c_ground_pound|地鳴らし|攻8|
+|札|enemy_jaw_worm_bellow|咆哮|盾6|
+|札|enemy_louse_red_curl|丸まる|盾3|
+|札|enemy_mushroom_b_sporecoat|胞子の衣|盾6|
+|札|enemy_ogre_club_smash|棍棒打ち|攻14|
+|札|enemy_six_ghost_divider|分裂|攻6 ×6回|
+|札|enemy_six_ghost_inferno|業火|攻2 ×6回|
+|札|enemy_sleeping_dragon_fire_breath|火炎の息|攻18|
+|札|enemy_sleeping_dragon_tail_swipe|尾の一撃|攻8 ×2回|
+|札|enemy_slime_king_slam|叩き潰し|攻35|
+|札|enemy_slime_spike_s_flame_tackle|火炎体当たり|攻5|
+|札|wisp_aegis|燐盾|盾3|
+|札|wisp_aegis|燐盾+|盾5|
+|札|wisp_scatterflame|散火|攻2|
+|札|wisp_scatterflame|散火+|攻3|
+|札|wisp_spark|火花|攻3|
+|札|wisp_spark|火花+|攻5|
+|札|wisp_will_o_wisp|鬼火|攻1|
+|札|wisp_will_o_wisp|鬼火+|攻2|
+|奥義|act2_boss.ultimateSkill|斉射命令|攻10 ×3回|
+|奥義|act2_elite.ultimateSkill|破城槌|攻24|
+|奥義|act3_boss.ultimateSkill|終焉の九刻|攻999 ×9回|
+|奥義|act3_elite.ultimateSkill|深淵の斬撃|攻28|
+|奥義|guardian_golem.ultimateSkill|崩山双拳|攻13 ×2回|
+|奥義|harp_hart.ultimateSkill|響き矢|攻6 ×2回|
+|奥義|hobgoblin.ultimateSkill|大振り|攻12|
+|奥義|iron_golem_a.ultimateSkill|鉄拳落とし|攻8|
+|奥義|iron_golem_c.ultimateSkill|鉄杭|攻8|
+|奥義|lost_registrar.ultimateSkill|名簿抹消|攻13|
+|奥義|night_wolf.ultimateSkill|月食|攻10|
+|奥義|root_gate.ultimateSkill|千願の奔流|攻8 ×2回|
+|奥義|six_ghost.ultimateSkill|六灯送り|攻3 ×6回|
+|奥義|sleeping_dragon.ultimateSkill|灼熱の吐息|攻18|
+|奥義|slime_king.ultimateSkill|王の大跳躍|攻24|
+|奥義|vow_lion.ultimateSkill|三重の誓約|攻5 ×3回|
+|札|enemy_briar_dancer_thorn|棘の裾|D|
+|札|enemy_common_attack|通常攻撃|A|
+|札|enemy_common_defend|通常防御|D|
+|札|enemy_common_double_attack|連続攻撃|A×0.6 ×2回|
+|札|enemy_common_heavy_attack|強攻撃|A×1.5|
+|札|enemy_common_heavy_defend|強防御|D×1.5|
+|札|enemy_day_fox_rim|盾の縁|D×0.8、A×0.8|
+|札|enemy_dew_toad_bubble|露の泡|A×0.6|
+|札|enemy_harp_hart_note|撥ね弦|A×1.6|
+|札|enemy_harp_hart_tune|角弦調べ|D|
+|札|enemy_ink_porter_quill|筆圧|D、A、A×0.8|
+|札|enemy_key_pilgrim_lock|鍵折り|A×0.8|
+|札|enemy_kiln_boar_cinder|熾火突き|A×0.8|
+|札|enemy_kyoshoku_c01_lock|追尾光|A×0.6 ×2回|
+|札|enemy_kyoshoku_c02_can|缶弾|D×0.7、A×0.8|
+|札|enemy_kyoshoku_c03_yellow|黄|A×0.6|
+|札|enemy_kyoshoku_c04_bite|電牙|A×0.6 ×3回|
+|札|enemy_kyoshoku_c04_hunt|追跡|A×0.6|
+|札|enemy_kyoshoku_c05_bolt|漏電|A×0.6、A×1.2|
+|札|enemy_kyoshoku_c08_close|通行止め|A×0.7|
+|札|enemy_kyoshoku_c08_gate|遮断板|D×0.8|
+|札|enemy_kyoshoku_c09_ring|三連着信|A×0.6 ×3回|
+|札|enemy_kyoshoku_c10_eye|死角狙い|A×1.4|
+|札|enemy_kyoshoku_c11_ticket|検札|A×0.9、D×0.6|
+|札|enemy_kyoshoku_c12_flame|誘蛾灯|A×0.8|
+|札|enemy_kyoshoku_c13_trade|買い取り|D|
+|札|enemy_kyoshoku_c14_coin|コイン弾|A×0.7|
+|札|enemy_kyoshoku_c14_spin|リール回転|A×0.7|
+|札|enemy_kyoshoku_c15_crush|盾剥がし|A×0.8|
+|札|enemy_kyoshoku_c16_drive|急発進|A×1.3|
+|札|enemy_kyoshoku_c17_amp|増幅|A×0.6|
+|札|enemy_kyoshoku_c17_wave|音圧|A×0.6 ×4回|
+|札|enemy_kyoshoku_c18_secure|制圧|A×0.9、D×0.5|
+|札|enemy_kyoshoku_c19_sludge|汚泥|A×0.9|
+|札|enemy_kyoshoku_c20_rouge|視線独占|A×0.5 ×2回|
+|札|enemy_kyoshoku_c20_screen|幻影|A×0.5 ×3回|
+|札|enemy_kyoshoku_c21_route|経路変更|A×0.8、D×0.4|
+|札|enemy_kyoshoku_c22_cell|電池|A×0.8|
+|札|enemy_kyoshoku_c22_spark|電弧|A×0.7、A×1.2|
+|札|enemy_lantern_carp_embers|飛び灯|A×0.6|
+|札|enemy_lost_registrar_ledger|未返の帳|D、A×0.9|
+|札|enemy_lost_registrar_seal|朱の落款|A×1.2|
+|札|enemy_mill_tortoise_grind|石臼まわし|D|
+|札|enemy_moon_dormouse_startle|寝返り蹴り|A ×2回|
+|札|enemy_night_wolf_banner|旗上げ|D|
+|札|enemy_night_wolf_fang|月の欠け牙|A×0.6 ×2回|
+|札|enemy_orchid_reaper_reap|二枚花|A×0.7 ×2回|
+|札|enemy_pin_kingfisher_needles|針の雨|A×0.4 ×3回|
+|札|enemy_root_gate_fall|願の実落とし|A×0.8、A×0.6|
+|札|enemy_root_gate_knock|門叩き|A×1.1|
+|札|enemy_root_gate_root|根締め|D|
+|札|enemy_sap_gardener_water|年輪戻し|D×0.7|
+|札|enemy_split_heron_cleave|鏡の割れ目|A|
+|札|enemy_tithe_hook_tithe|関銭取り|D|
+|札|enemy_vane_chick_gust|逆しま風|A×0.4 ×3回|
+|札|enemy_votive_hare_beat|ひと刻み|A|
+|札|enemy_vow_lion_absolve|赦しの三声|A×0.3 ×3回|
+|札|enemy_vow_lion_judge|裁きの一牙|A×1.8|
+|札|enemy_vow_lion_oath|守りの誓い|D|
+|戦技|kyoshoku_c03.tacticalSkill|赤|A×2|
+|戦技|kyoshoku_c11.tacticalSkill|発車|A×2.5|
+|戦技|kyoshoku_c14.tacticalSkill|大当たり|A×1.5|
+|奥義|kyoshoku_c16.ultimateSkill|暴走|A×1.5|
+|奥義|kyoshoku_c17.ultimateSkill|共振|A×0.6 ×4回|
+|戦技|kyoshoku_c18.tacticalSkill|警戒線|D×0.5|
+|奥義|kyoshoku_c18.ultimateSkill|強制排除|A×0.8 ×3回|
+|奥義|kyoshoku_c19.ultimateSkill|地割れ|A×1.5|
+|奥義|kyoshoku_c20.ultimateSkill|大放映|A×2 ×2回|
+|戦技|kyoshoku_c21.tacticalSkill|赤|A×1.5|
+|奥義|kyoshoku_c21.ultimateSkill|全線封鎖|A×2|
+|奥義|kyoshoku_c22.ultimateSkill|全能放電|A×帯電|
+
+残る33枚にはアタック・ブロックがない。終焉の王の奥義は時間制限として固定を維持する候補。落雷は場の処理で、全能放電はすでに帯電×A。
