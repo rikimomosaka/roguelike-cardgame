@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "enhancer_ceres"
   ],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -53,6 +53,52 @@
         ],
         "upgradedKeywords": [
           "exhaust"
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-02T00:00:00Z",
+      "label": "再生で伸びるアタック",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 6,
+            "side": "enemy"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 4,
+            "side": "enemy",
+            "condition": {
+              "type": "selfHasStatus",
+              "name": "regeneration"
+            }
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 8,
+            "side": "enemy"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 5,
+            "side": "enemy",
+            "condition": {
+              "type": "selfHasStatus",
+              "name": "regeneration"
+            }
+          }
         ]
       }
     }
