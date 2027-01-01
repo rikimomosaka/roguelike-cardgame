@@ -107,6 +107,20 @@ Development サーバーにつないだ v2 の「新しい旅」か「続きか�
 
 通しランは下記に RCG_WALK_STRIKERS_ACT1=1 を指定するとストライカー3人だけを第1層終了時まで測る。テストごとに専用のシェルで変数を設定し、全件テストには引き継がない。
 
+## 画面なしでソロの成長と突破率を測る（2027-01-01）
+
+リポジトリ直下から実行する。出力先は毎回新しくする。Web ホスト、通信、アカウント、実セーブは使わない。
+
+```powershell
+dotnet build tools/BalanceRunner -c Release --artifacts-path .artifacts/build -m:1
+dotnet .artifacts/build/bin/BalanceRunner/release/BalanceRunner.dll --out .artifacts/balance/a --workers 8 --characters default --policies Skip,Random,Highest --runs 1 --seed 7919
+dotnet test tests/BalanceRunner.Tests -c Release --artifacts-path .artifacts/build -m:1
+```
+
+- キャラを省略すると通常12人。方針は上記3種が既定。各組で指定数の共通種（初項に104729ずつ加算）を使う。組込データと通常AUTOの探索量を使い、時間制限だけを外す。選び方とイベントの乱数は下記の基準に合わせる。商人も毎回方針に提示し、基準3種は退店を選ぶ。
+- `manifest.json` は開始前の条件と出発表。`runs.jsonl` の各行は1出発で、層 n の突破数は `clearedActs >= n` の件数。累積は全行数、条件付きは `reachedAct >= n` の件数で割る。40ターン未決の `capped` は突破に含めない。`error` や `stalled` を含むバッチ（終了コード1）は原因を確認する。設定や出力先のエラーは終了コード2。
+- `battles.jsonl` と `decisions.jsonl` は `jobId` とラン内の `order` で照合する。並列でファイルの行順は変わる。層末と次層の状態は `runs.jsonl` の `checkpoints`、増減は `steps` にある。戦闘中の上限超過回復量は Core から取得できず `null`。形式と方針登録は[基盤の報告](agent-log/2027-01-01-codex-balance-foundation-result.md)を参照。
+
 ## ランの突破率を測る（3-5）
 
 リポジトリ直下の PowerShell で実行する。出力なしの通常テストでは長い計測を省略する。

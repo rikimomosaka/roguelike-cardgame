@@ -3,7 +3,11 @@
     <Project Path="src/Core/Core.csproj" />
     <Project Path="src/Server/Server.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/BalanceRunner/BalanceRunner.csproj" />
+  </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/BalanceRunner.Tests/BalanceRunner.Tests.csproj" />
     <Project Path="tests/Core.Tests/Core.Tests.csproj" />
     <Project Path="tests/Server.Tests/Server.Tests.csproj" />
   </Folder>
