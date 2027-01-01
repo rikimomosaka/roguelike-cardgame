@@ -37,11 +37,33 @@ public class RunnerTests
     }
 
     [Fact]
+    public void No_legal_route_is_a_stall_not_a_defeat()
+    {
+        var s = JournalTests.Start();
+        var map = new DungeonMap([new(0, 0, 0, TileKind.Start, []), new(1, 1, 1, TileKind.Boss, [])], 0, 1);
+        var w = new Walker(Data, JournalTests.Service(), s with { CurrentNodeId = 0 }, map, new Baseline("Skip", Data));
+        Assert.Throws<NoProgressException>(() => w.Walk());
+        Assert.Equal(0, w.Cleared);
+        Assert.Empty(w.Log.Battles);
+    }
+
+    [Fact]
     public void All_baselines_reach_a_terminal_result_with_short_battle_search()
     {
         using var scope = CpuSearchLimits.Use(CpuSearchLimits.GreedyOnly with { ThrowOnSearchError = true });
         var jobs = Batch.Prepare(Data, ["default"], ["Skip", "Random", "Highest"], 1, 7919);
         foreach (var job in jobs)
-            Assert.Contains(job.Walker!.Walk(), new[] { "victory", "defeat", "capped" });
+        {
+            var w = job.Walker!;
+            Assert.Contains(w.Walk(), new[] { "victory", "defeat", "capped" });
+            Assert.NotEmpty(w.Log.Battles);
+            Assert.All(w.Log.Decisions, d => Assert.Single(d.Options, m => m.Id == d.MoveId));
+            var deltas = w.Log.Steps.Select(s => s.Delta).ToArray();
+            var initial = w.Log.Checkpoints[0].State;
+            Assert.Equal(w.State.Gold, initial.Gold + deltas.Sum(d => d.GoldGained - d.GoldSpent));
+            Assert.Equal(w.State.CurrentHp, initial.Hp + deltas.Sum(d =>
+                d.Hp.Healing - d.Hp.Damage + d.Hp.MaxHpAdjustment + d.Hp.Other));
+            Assert.Equal(w.State.Deck.Length, initial.Deck.Length + deltas.Sum(d => d.Added.Length - d.Removed.Length));
+        }
     }
 }
