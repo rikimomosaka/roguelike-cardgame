@@ -5,7 +5,7 @@
   "characterClass": "Guardian",
   "releaseWave": 3,
   "description": "傷を負うほどに闘志を燃やす拳闘士。残した守りで傷を癒やし、積み重ねた攻勢を連撃に変える。",
-  "maxHp": 130,
+  "maxHp": 110,
   "startingGold": 1000,
   "potionSlotCount": 3,
   "heightTier": 5,
@@ -50,7 +50,7 @@
     {
       "id": "tactical",
       "name": "捨て身の構え",
-      "comboGaugeCost": 1,
+      "comboGaugeCost": 4,
       "oncePerTurn": true,
       "usesPerTurn": 1,
       "effects": [
@@ -79,7 +79,7 @@
     {
       "id": "ultimate",
       "name": "不屈の連撃",
-      "comboGaugeCost": 9,
+      "comboGaugeCost": 10,
       "oncePerTurn": true,
       "usesPerTurn": 1,
       "effects": [

@@ -50,6 +50,16 @@ public partial class CpuAlchemyTests
     private static BattleState WithGauge(BattleState s, int gauge) =>
         BattleParticipantAccess.Replace(s, s.Participants[0] with { ComboGauge = gauge });
 
+    // 戦技で1本ずつ補う経路と分け、戦技を2回使った後の奥義の準備を検証する。
+    private static BattleState AfterTacticals(BattleState s)
+    {
+        var owner = s.Participants[0];
+        return BattleParticipantAccess.Replace(s, owner with
+        {
+            CharacterSkillUsesThisTurn = owner.CharacterSkillUsesThisTurn.SetItem("tactical", 2),
+        });
+    }
+
     [Theory]
     [InlineData(Blaze, Spark, Spark)]
     [InlineData(Ice, Frost, Frost)]
@@ -75,7 +85,7 @@ public partial class CpuAlchemyTests
     [InlineData(1, Star)]
     public void Tactical_replans_and_mixes_the_actual_new_bottle(int roll, string expected)
     {
-        var s = WithGauge(Board(null, Spark), 1);
+        var s = WithGauge(Board(null, Spark), 2);
         var stats = new CpuSearchStatistics();
         using var scope = CpuSearchStatistics.Collect(stats);
         var result = Plan(BattleEngine.PrepareAutoPlay(s, Hero), Data,
@@ -94,7 +104,7 @@ public partial class CpuAlchemyTests
     public void Save_both_materials_for_a_guaranteed_dawn_instead_of_smoke(int roll)
     {
         // 紅蓮＋霜花だけなら黒煙。火花なら烈火＋霜花、霜花なら氷壁＋紅蓮で必ず暁光。
-        var s = WithGauge(Board(null, Blaze, Frost), 1);
+        var s = WithGauge(Board(null, Blaze, Frost), 2);
         var actions = Plan(BattleEngine.PrepareAutoPlay(s, Hero), Data,
             new Core.Random.FakeRng([roll], [])).Actions;
         Assert.Equal("tactical", actions[0].SkillId);
@@ -109,7 +119,7 @@ public partial class CpuAlchemyTests
     [InlineData(6)]
     public void Make_room_before_filling_then_mix_the_generated_reagents(int bottles)
     {
-        var s = WithGauge(Board(null, Enumerable.Repeat(Spark, bottles).ToArray()), 6);
+        var s = WithGauge(Board(null, Enumerable.Repeat(Spark, bottles).ToArray()), 8);
         var stats = new CpuSearchStatistics();
         using var scope = CpuSearchStatistics.Collect(stats);
         var result = Plan(BattleEngine.PrepareAutoPlay(s, Hero), Data);
@@ -127,7 +137,7 @@ public partial class CpuAlchemyTests
     [Fact]
     public void Starter_hand_can_prepare_a_full_ultimate_and_still_reach_a_divine_medicine()
     {
-        var s = WithGauge(Board(null, Spark, Spark), 6);
+        var s = AfterTacticals(WithGauge(Board(null, Spark, Spark), 8));
         s = BattleParticipantAccess.Replace(s, s.Participants[0] with
         {
             Energy = 3,
@@ -149,7 +159,8 @@ public partial class CpuAlchemyTests
     [Fact]
     public void Use_a_reagent_to_defend_then_refill_all_six_slots_under_attack()
     {
-        var s = WithGauge(Board("heavy", Spark), 6);
+        // 手持ちの試薬で防御札を使ってゲージを7から8へ伸ばす。
+        var s = WithGauge(Board("heavy", Spark), 7);
         s = BattleParticipantAccess.Replace(s, s.Participants[0] with
             { Hand = TestHelpers.CpuSearchTestKit.Cards("hand", ["guard", "guard"]) });
         var auto = Auto(s);
@@ -164,7 +175,7 @@ public partial class CpuAlchemyTests
     [Fact]
     public void Sampling_respects_the_remaining_turn_budget()
     {
-        var s = BattleEngine.PrepareAutoPlay(WithGauge(Board(null, Spark, Frost), 6), Hero);
+        var s = BattleEngine.PrepareAutoPlay(WithGauge(Board(null, Spark, Frost), 8), Hero);
         const int remaining = 24;
         var plan = CpuTurnSearch.PlanAlly(s, Hero, Data, CpuSearchLimits.Default, remaining);
         Assert.False(plan.Incomplete);
@@ -174,7 +185,7 @@ public partial class CpuAlchemyTests
     [Fact]
     public void Full_bag_with_carried_items_opens_vertical_slots_and_keeps_the_original()
     {
-        var s = WithGauge(Board("heavy", Spark, Frost, Spark, Frost, Spark, "health_potion"), 6);
+        var s = AfterTacticals(WithGauge(Board("heavy", Spark, Frost, Spark, Frost, Spark, "health_potion"), 8));
         s = BattleParticipantAccess.Replace(s, s.Participants[0] with
             { Hand = TestHelpers.CpuSearchTestKit.Cards("hand", ["guard", "guard"]) });
         Assert.False(CanBrew(s.Backpack));
@@ -189,7 +200,7 @@ public partial class CpuAlchemyTests
     [Fact]
     public void Preparation_prefers_the_duplicate_that_connects_two_gaps()
     {
-        var s = WithGauge(Board(null, Spark, Spark, Spark), 6);
+        var s = WithGauge(Board(null, Spark, Spark, Spark), 8);
         var owner = s.Participants[0] with { Backpack = s.Backpack.Move(3, new PackPosition(2, 1)) };
         Assert.Equal(2, CpuAlchemy.Slots(owner.Backpack));
         var pair = new CpuAlchemy(s, owner, Data).Ranked(owner).First();
@@ -203,7 +214,7 @@ public partial class CpuAlchemyTests
     [InlineData(1)]
     public void Either_roll_pays_for_the_winning_card(int roll)
     {
-        var s = WithGauge(Board("incoming"), 1);
+        var s = WithGauge(Board("incoming"), 2);
         s = BattleParticipantAccess.Replace(s, s.Participants[0] with
             { Hand = TestHelpers.CpuSearchTestKit.Cards("hand", ["guard", "universal_basic_attack"]) });
         s = s with { Enemies = [s.Enemies[0] with { CurrentHp = 4 }] };
@@ -543,7 +554,7 @@ public partial class CpuAlchemyTests
         var s = Board(null, Spark, Frost, "health_potion", "health_potion", "health_potion", "health_potion");
         Assert.False(CanBrew(s.Backpack));
         Assert.Equal(Star, Auto(s).CpuActionsBeforeResolution.Last().CardDefinitionId);
-        s = WithGauge(s, 1);
+        s = WithGauge(s, 2);
         var result = Plan(BattleEngine.PrepareAutoPlay(s, Hero), Data);
         var first = result.Actions.First();
         Assert.NotNull(first.BackpackInput?.Second);

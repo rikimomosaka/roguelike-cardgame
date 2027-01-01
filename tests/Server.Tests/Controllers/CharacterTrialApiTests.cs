@@ -48,7 +48,7 @@ public class CharacterTrialApiTests(TempDataFactory factory) : IClassFixture<Tem
 
     [Theory]
     [InlineData("tactician_yuno", "次の一手", "策を巡らす", "二重の備え", 2, 6)]
-    [InlineData("guardian_baldo", "闘魂", "捨て身の構え", "不屈の連撃", 1, 5, 9)]
+    [InlineData("guardian_baldo", "闘魂", "捨て身の構え", "不屈の連撃", 4, 5, 10)]
     [InlineData("tactician_theo", "喝采の輪", "空中継ぎ", "大車輪", 3, 6, 8)]
     [InlineData("guardian_mireille", "積層装甲", "守護配置", "鉄壁反攻", 3, 5, 6)]
     [InlineData("enhancer_lyra", "調和", "治癒の音色", "生命交響曲", 2, 5, 8)]

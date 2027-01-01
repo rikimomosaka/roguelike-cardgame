@@ -145,7 +145,7 @@ public class ActorStatAmountTests
         Assert.Equal(3, catalog.Characters["striker_shion"].Defense);
         Assert.Equal(2, catalog.Characters["striker_cain"].Defense);
         foreach (var (id, hp, defense) in new[] { ("guardian_mireille", 100, 8),
-                     ("guardian_sylvie", 110, 7), ("guardian_baldo", 130, 5) })
+                     ("guardian_sylvie", 100, 6), ("guardian_baldo", 110, 5) })
         {
             var hero = catalog.Characters[id];
             Assert.Equal((hp, 3, defense), (hero.MaxHp, hero.Attack, hero.Defense));

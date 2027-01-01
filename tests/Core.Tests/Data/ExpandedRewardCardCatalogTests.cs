@@ -563,6 +563,22 @@ public sealed class ExpandedRewardCardCatalogTests
                     effect.Side == EffectSide.Ally));
     }
 
+    [Theory]
+    [InlineData("guardian_basic_needle_point", "attack", 3, 7)]
+    [InlineData("guardian_basic_light_step", "block", 2, 5)]
+    [InlineData("guardian_basic_blade_bind", "block", 1, 3)]
+    [InlineData("guardian_basic_shoulder_ram", "attack", 3, 7)]
+    [InlineData("guardian_basic_shoulder_ram", "block", 1, 2)]
+    [InlineData("guardian_basic_hammer_fist", "attack", 8, 14)]
+    [InlineData("guardian_basic_brave_face", "buff", 1, 2)]
+    public void Guardian_starters_recover_their_full_effect_when_upgraded(
+        string id, string action, int basic, int upgraded)
+    {
+        var card = EmbeddedDataLoader.LoadCatalog().Cards[id];
+        Assert.Equal(basic, Assert.Single(card.Effects, e => e.Action == action).Amount);
+        Assert.Equal(upgraded, Assert.Single(card.UpgradedEffects!, e => e.Action == action).Amount);
+    }
+
     [Fact]
     public void Every_character_has_approved_resources_deck_and_wild_basic()
     {

@@ -110,7 +110,7 @@ public partial class CpuAlchemyTests
     [InlineData(1)]
     public void Both_reagents_enable_the_same_attack_and_replan(int roll)
     {
-        var s = Position("incoming", 4, 0, 1, ["guard", Attack, Attack, Attack]);
+        var s = Position("incoming", 4, 0, 2, ["guard", Attack, Attack, Attack]);
         var first = PlanOnce(s, Data);
         Assert.Equal("tactical", first.Steps[0].SkillId);
         Assert.True(first.Steps[0].RevealsHiddenInfo);
@@ -166,7 +166,7 @@ public partial class CpuAlchemyTests
     [Fact]
     public void One_bottle_is_used_before_filling_and_the_generated_stock_is_replanned()
     {
-        var s = Position("heavy", 60, 0, 6, ["guard", "guard"], Spark);
+        var s = AfterTacticals(Position("heavy", 60, 0, 7, ["guard", "guard"], Spark));
         var events = new List<CpuSearchStatistics.TurnEvent>();
         using var collect = CpuSearchStatistics.Collect(new() { OnTurn = events.Add });
         var result = Auto(s);
@@ -181,7 +181,7 @@ public partial class CpuAlchemyTests
     [Fact]
     public void Space_counts_vertical_slots_and_preserves_the_best_duplicate()
     {
-        var s = Position(null, 100, 0, 6, [], Spark, Spark, Spark);
+        var s = Position(null, 100, 0, 8, [], Spark, Spark, Spark);
         var bag = s.Backpack.Move(3, new PackPosition(2, 1));
         Assert.Equal(2, CpuAlchemy.Slots(bag));
         Assert.Equal(36, CpuAlchemy.Slots(BackpackState.Empty.Expand(true, 6).Expand(false, 6)));
@@ -196,7 +196,7 @@ public partial class CpuAlchemyTests
     [Fact]
     public void Full_bag_can_prepare_without_dropping_or_spending_a_carried_item()
     {
-        var s = Position("heavy", 60, 0, 6, ["guard", "guard"], Spark, Spark, Frost, Frost, Spark, "health_potion");
+        var s = Position("heavy", 60, 0, 8, ["guard", "guard"], Spark, Spark, Frost, Frost, Spark, "health_potion");
         Assert.False(CanBrew(s.Backpack));
         var result = Auto(s);
         Assert.Equal(s.Backpack.Get(6), result.State.Backpack.Get(6));
@@ -261,8 +261,9 @@ public partial class CpuAlchemyTests
             { AttackSingle = AttackPool.Empty.Add(4).Add(4).Retarget(two.Enemies[0].InstanceId) }] };
         var boards = new Dictionary<string, BattleState>
         {
-            ["A"] = Position("incoming", 8, 0, 1, ["guard", Attack, Attack, Attack]),
-            ["A2"] = Position("incoming", 4, 0, 1, ["guard", Attack, Attack, Attack]),
+            // 戦技2回のゲージ4のうち、1は途中の攻撃で得る。
+            ["A"] = Position("incoming", 8, 0, 3, ["guard", Attack, Attack, Attack]),
+            ["A2"] = Position("incoming", 4, 0, 2, ["guard", Attack, Attack, Attack]),
             ["B"] = Position(null, 5, 0, 0, [Attack], Spark),
             ["B5"] = Position("incoming", 5, 1, 0, ["guard", Attack], Spark),
             ["two"] = two,
@@ -270,10 +271,10 @@ public partial class CpuAlchemyTests
             ["dawn"] = Board("heavy", Spark, Spark, Frost, Frost),
             ["keep"] = Position(null, 100, 1, 0, [Attack], Spark, Spark, Frost, Frost),
             ["only"] = Board("heavy", "block_potion+"),
-            ["one"] = Position("heavy", 60, 0, 6, ["guard", "guard"], Spark),
-            ["full"] = Position("heavy", 60, 0, 6, ["guard", "guard"], Spark, Frost,
-                "health_potion", "health_potion", "health_potion", "health_potion"),
-            ["C3"] = Position("heavy", 60, 1, 8, ["guard", "guard", "guard", Attack, Attack]),
+            ["one"] = AfterTacticals(Position("heavy", 60, 0, 7, ["guard", "guard"], Spark)),
+            ["full"] = AfterTacticals(Position("heavy", 60, 0, 8, ["guard", "guard"], Spark, Frost,
+                "health_potion", "health_potion", "health_potion", "health_potion")),
+            ["C3"] = Position("heavy", 60, 1, 10, ["guard", "guard", "guard", Attack, Attack]),
         };
         var rows = new List<string>();
         string? path = Environment.GetEnvironmentVariable("RCG_BATCH_OUT");
