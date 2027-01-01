@@ -15,7 +15,7 @@ try
         options.Add(args[i], args[i + 1]);
     }
     if (!options.TryGetValue("--out", out var folder))
-        throw new ArgumentException("--out DIR [--workers 8] [--characters default,striker_shion] [--policies Skip,Random,Highest,Sera,Roster] [--runs 1] [--seed 7919] [--card-values FILE]");
+        throw new ArgumentException("--out DIR [--workers 8] [--characters default,striker_shion] [--policies Skip,Random,Highest,Sera,Roster,Roster2] [--runs 1] [--seed 7919] [--card-values FILE]");
     bool branch = options.ContainsKey("--branches");
     if (!branch && options.Keys.Any(k => k is "--scenes" or "--candidates" or "--futures" or "--sampling" or "--include-skip"))
         throw new ArgumentException("Branch options require --branches card-reward,rest");
@@ -41,6 +41,7 @@ try
         Register("Sera", StandardRunPolicy.Create);
         Register("Sera1", StandardRunPolicy.CreateV1);
         Register("Roster", RosterRunPolicy.Create);
+        Register("Roster2", RosterRunPolicy.CreateV2);
         if (branch)
         {
             var table = RunValueTable.Load(json, data);
@@ -48,7 +49,7 @@ try
             study = new(plan, new DeckWorkEstimator(table, data));
         }
     }
-    else if (policies.Any(p => p is "Sera" or "Sera1" or "Roster"))
+    else if (policies.Any(p => p is "Sera" or "Sera1" or "Roster" or "Roster2"))
         throw new ArgumentException("Sera/Roster policy requires --card-values FILE.");
     var jobs = Batch.Prepare(data, characters, policies, count, seed, registry);
     return Batch.Execute(folder, jobs, workers, study);
