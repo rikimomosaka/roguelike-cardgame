@@ -297,6 +297,7 @@ internal static class BattleParticipantTurnLifecycle
                 || state.Participants.All(participant =>
                     participant.CpuCardPlaysThisTurn == 0
                     && participant.CpuSearchNodesThisTurn == 0
+                    && !participant.CpuReviewedThisTurn
                     && participant.CpuLegalActionKeysWhenReadied.Count == 0)))
             return state;
 
@@ -308,6 +309,7 @@ internal static class BattleParticipantTurnLifecycle
                 {
                     CpuCardPlaysThisTurn = 0,
                     CpuSearchNodesThisTurn = 0,
+                    CpuReviewedThisTurn = false,
                     CpuLegalActionKeysWhenReadied = ImmutableHashSet<string>.Empty,
                 })
                 .ToImmutableArray(),
