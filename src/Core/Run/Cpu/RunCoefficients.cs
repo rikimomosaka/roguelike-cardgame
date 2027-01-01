@@ -115,7 +115,7 @@ public sealed record RunCoefficients(
         };
     }
 
-    public RunActCoefficients Act(int act) =>Acts[Math.Clamp(act, 1, Acts.Length) - 1];
+    public RunActCoefficients Act(int act) => Acts[Math.Clamp(act, 1, Acts.Length) - 1];
 
     /// <summary>層と行が求める強さ。</summary>
     public double Demand(int act, int row)
