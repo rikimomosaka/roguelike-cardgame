@@ -15,6 +15,18 @@ public class RosterRunPolicyTests
     private static readonly DataCatalog Catalog = EmbeddedDataLoader.LoadCatalog();
     private static readonly RosterRunPolicy Roster = RosterRunPolicy.Create(Values(), Catalog);
 
+    /// <summary>較正後の版。実測値は作り物で、失う HP と負ける割合だけを入れる（求める強さは仮の値のまま）。</summary>
+    private static readonly RosterRunPolicy RosterV2 = RosterRunPolicy.CreateV2(Values(calibration: id => Calibration(id,
+        new RunActCalibration(EarlyLoss: 0.05, LateLoss: 0.05, EliteLoss: 0.2, BossLoss: 0.4, EliteRisk: 0.1))), Catalog);
+
+    /// <summary>今のデータで採ったことにした、正しい較正。セラは較正を持たない（元から実測なので）。</summary>
+    private static RunCalibration? Calibration(string id, RunActCalibration? firstAct = null) =>
+        RunTactics.All.TryGetValue(id, out var tactics)
+            ? new RunCalibration(
+                RunCalibration.CalibrationSeed, tactics.PolicyId, RunValueTable.CharacterFingerprint(id),
+                RunValueTable.Basis("test"), [firstAct ?? new RunActCalibration(), new RunActCalibration(), new RunActCalibration()])
+            : null;
+
     public static IEnumerable<object[]> Everyone =>
         RunTactics.All.Keys.Append("default").Order(StringComparer.Ordinal).Select(id => new object[] { id });
 
@@ -60,20 +72,112 @@ public class RosterRunPolicyTests
     }
 
     [Fact]
-    public void セラは_まとめた方針でも1人用と同じ答えを出す()
+    public void セラは_較正の前後どちらのまとめた方針でも_1人用と同じ答えを出す()
     {
         var alone = StandardRunPolicy.Create(Values(), Catalog);
-        var view = View("default", 0.5);
-        var point = new DecisionPoint("card-reward", 1, 1, "2");
-        LegalMove[] moves =
+        (string Kind, LegalMove[] Moves)[] scenes =
         [
-            new("a", "take-card", "", "striker_common_chain_fang"), new("b", "take-card", "", "striker_common_rising_break"),
-            new("skip", "skip", "見送り"),
+            ("card-reward",
+            [
+                new("a", "take-card", "", "striker_common_chain_fang"), new("b", "take-card", "", "striker_common_rising_break"),
+                new("skip", "skip", "見送り"),
+            ]),
+            ("route", [new("1", "route", "Elite"), new("2", "route", "Rest")]),
+            ("rest", [new("heal", "heal", "回復"), new("up", "upgrade", "", "striker_basic_kesa_slash",
+                View("default").Deck.First(c => c.CardId == "striker_basic_kesa_slash").InstanceKey)]),
         ];
-        var expected = alone.Choose(view, point, moves, new FixedRandom(5));
-        var actual = Roster.Choose(view, point, moves, new FixedRandom(5));
-        Assert.Equal((expected.MoveId, expected.ReasonCode), (actual.MoveId, actual.ReasonCode));
-        Assert.Equal(expected.Forecasts.AsEnumerable(), actual.Forecasts.AsEnumerable());
+        foreach (double hp in new[] { 0.17, 0.5, 1 })
+            foreach (var (kind, moves) in scenes)
+                foreach (var roster in new[] { Roster, RosterV2 })
+                {
+                    var view = View("default", hp);
+                    var point = new DecisionPoint(kind, 1, 1, "0");
+                    var expected = alone.Choose(view, point, moves, new FixedRandom(5));
+                    var actual = roster.Choose(view, point, moves, new FixedRandom(5));
+                    Assert.Equal((expected.MoveId, expected.ReasonCode), (actual.MoveId, actual.ReasonCode));
+                    Assert.Equal(expected.Forecasts.AsEnumerable(), actual.Forecasts.AsEnumerable());
+                }
+    }
+
+    [Fact]
+    public void 較正後の版は_名前で見分けられ_セラの版は変わらない()
+    {
+        Assert.Equal(("roster-standard/1", "roster-standard/2"), (Roster.Id, RosterV2.Id));
+        Assert.Equal("sera-standard/2", RosterV2.PolicyIds["default"]);
+        foreach (var tactics in RunTactics.All.Values)
+        {
+            Assert.EndsWith("/1", tactics.PolicyId);
+            Assert.Equal(tactics.PolicyId, Roster.PolicyIds[tactics.CharacterId]);
+            Assert.Equal(tactics.PolicyId.Replace("/1", "/2"), RosterV2.PolicyIds[tactics.CharacterId]);
+        }
+    }
+
+    [Fact]
+    public void 較正の無い_古い_評価用の種の査定では_較正後の版を始めない()
+    {
+        const string changed = "enhancer_ceres";
+        var valid = Calibration(changed)!;
+        (string Reason, RunCalibration? Value)[] bad =
+        [
+            ("較正がありません", null),
+            ("較正用ではない種", valid with { Seed = 20270102 }),
+            ("較正用ではない種", valid with { Seed = 777001 }),
+            ("キャラの定義が変わりました", valid with { CharacterFingerprint = "old" }),
+            ("どれかが変わりました", valid with { Basis = "old" }),
+            ("別の方針", valid with { PolicyId = "yuno-standard/1" }),
+            ("範囲の外", valid with { Acts = [new RunActCalibration(EliteRisk: 1), new RunActCalibration(), new RunActCalibration()] }),
+            ("範囲の外", valid with { Acts = [new RunActCalibration()] }),
+        ];
+        foreach (var (reason, value) in bad)
+        {
+            string json = Values(calibration: id => id == changed ? value : Calibration(id));
+            Assert.Contains(reason, Assert.Throws<StaleRunValuesException>(() => RosterRunPolicy.CreateV2(json, Catalog)).Message);
+            // 較正前の版は使えるまま。ほかのキャラは、1 人ずつなら較正後も使える。
+            Assert.Equal("roster-standard/1", RosterRunPolicy.Create(json, Catalog).Id);
+            Assert.Equal("yuno-standard/2", StandardRunPolicy.CreateFor(json, Catalog, "tactician_yuno", calibrated: true).Id);
+        }
+    }
+
+    [Fact]
+    public void 実測のある所だけが置き換わり_無い所は仮の値のまま()
+    {
+        var tactics = RunTactics.All["enhancer_ceres"];
+        var before = RunCoefficients.For(tactics, 25);
+        var after = RunCoefficients.Calibrated(tactics, Calibration("enhancer_ceres")! with
+        {
+            Acts =
+            [
+                new RunActCalibration(WorkStart: 30, WorkEnd: 50, EliteLoss: 0.2, EliteRisk: 0.4),
+                new RunActCalibration(WorkStart: 60),   // 片方だけの求める強さは使わない
+                new RunActCalibration(),
+            ],
+        }, 25);
+        Assert.Equal("ceres-standard/2", after.PolicyId);
+        Assert.Equal(before.Act(1) with { DemandStart = 1.2, DemandEnd = 2, EliteLoss = 0.2, EliteRisk = 0.4 }, after.Act(1));
+        Assert.Equal(before.Act(2), after.Act(2));
+        Assert.Equal(before.Act(3), after.Act(3));
+        Assert.Equal(after.Survive(1, 0.2) * 0.6, after.Win(1, TileKind.Elite, 1, 0.2), 12);
+        Assert.Equal(after.Survive(1, 0.2), after.Win(1, TileKind.Boss, 1, 0.2));
+    }
+
+    /// <summary>
+    /// 第 1 層で落ちる元になっていた判断。失う HP の平均は小さいのに、ある強敵にだけ負けるキャラは、
+    /// HP が満タンでも、ほかの道があれば強敵を避ける。
+    /// </summary>
+    [Theory]
+    [InlineData("tactician_yuno")]
+    [InlineData("enhancer_ceres")]
+    public void 強敵に負ける割合が高いキャラは_満タンでも強敵の道を避ける(string character)
+    {
+        string Route(double eliteRisk)
+        {
+            var policy = StandardRunPolicy.CreateFor(Values(calibration: id => Calibration(id,
+                new RunActCalibration(EliteLoss: 0.03, BossLoss: 0.2, EliteRisk: eliteRisk))), Catalog, character, calibrated: true);
+            return policy.Choose(View(character), new DecisionPoint("route", 1, 1, "0"),
+                [new LegalMove("1", "route", "Elite"), new LegalMove("2", "route", "Rest")], new FixedRandom(1)).MoveId;
+        }
+        Assert.Equal("1", Route(0));
+        Assert.Equal("2", Route(0.4));
     }
 
     [Theory]
@@ -130,11 +234,14 @@ public class RosterRunPolicyTests
     public void 同じコストの2枚なら_戦術に合う方を取る(string character, string wanted, string other)
     {
         Assert.Equal(Catalog.Cards[wanted].Cost, Catalog.Cards[other].Cost);
-        // 同点なら先の候補になるので、合う方を後に置く。
-        var decision = Choose(View(character), "card-reward",
-            new LegalMove("other", "take-card", "", other), new LegalMove("wanted", "take-card", "", wanted));
-        Assert.Equal("wanted", decision.MoveId);
-        Assert.True(decision.Forecasts[1].DeckWork > decision.Forecasts[0].DeckWork);
+        // 較正で変わるのは係数だけなので、較正後も同じ方を取る。同点なら先の候補になるので、合う方を後に置く。
+        foreach (var roster in new[] { Roster, RosterV2 })
+        {
+            var decision = roster.Choose(View(character), new DecisionPoint("card-reward", 1, 1, "2"),
+                [new LegalMove("other", "take-card", "", other), new LegalMove("wanted", "take-card", "", wanted)], new FixedRandom(12345));
+            Assert.Equal("wanted", decision.MoveId);
+            Assert.True(decision.Forecasts[1].DeckWork > decision.Forecasts[0].DeckWork);
+        }
     }
 
     [Theory]

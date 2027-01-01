@@ -80,6 +80,20 @@ public class SeraWorkInvarianceTests
         Assert.Equal(0.52, v2.TypicalLoss(1, TileKind.Boss, 16));
     }
 
+    /// <summary>HP と関係なく負ける割合（EliteRisk など）は、後から足した項。セラの版では、勝つ見込みを 1 ビットも変えない。</summary>
+    [Fact]
+    public void セラの勝つ見込みは_後から足した項で変わらない()
+    {
+        Assert.All(new[] { RunCoefficients.V1, RunCoefficients.V2 }, c =>
+        {
+            Assert.All(c.Acts, a => Assert.Equal((0.0, 0.0, 0.0), (a.FightRisk, a.EliteRisk, a.BossRisk)));
+            for (int act = 1; act <= 3; act++)
+                foreach (var kind in new[] { TileKind.Enemy, TileKind.Elite, TileKind.Boss })
+                    for (int i = 0; i <= 200; i++)
+                        Assert.Equal(c.Survive(i / 150.0, i % 17 / 10.0), c.Win(act, kind, i / 150.0, i % 17 / 10.0));
+        });
+    }
+
     [Fact]
     public void キャラの項目が無い古い査定JSONでも_セラの方針は作れる()
     {

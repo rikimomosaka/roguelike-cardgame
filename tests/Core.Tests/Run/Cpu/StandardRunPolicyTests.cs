@@ -26,9 +26,10 @@ public class StandardRunPolicyTests
     }
 
     /// <param name="changedCharacter">定義が変わった（指紋が合わない）ことにするキャラ。</param>
+    /// <param name="calibration">キャラの ID → 較正。省略すると、誰にも較正が無い。</param>
     internal static string Values(
         string? fingerprint = null, int costShift = 0, int afterimage = 0,
-        bool characters = true, string? changedCharacter = null)
+        bool characters = true, string? changedCharacter = null, Func<string, RunCalibration?>? calibration = null)
     {
         object Side(CardDefinition card, bool upgraded)
         {
@@ -59,6 +60,7 @@ public class StandardRunPolicyTests
                 ? Catalog.Characters.Keys.ToDictionary(id => id, id => new
                 {
                     fingerprint = id == changedCharacter ? "old" : RunValueTable.CharacterFingerprint(id),
+                    calibration = calibration?.Invoke(id),
                 })
                 : null,
         });
