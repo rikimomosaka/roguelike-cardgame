@@ -2,7 +2,7 @@
   "id": "six_ghost",
   "name": "シックスゴースト",
   "imageId": "six_ghost",
-  "hp": 250,
+  "hp": 300,
   "act": 1,
   "heightTier": 9,
   "tier": "Boss",

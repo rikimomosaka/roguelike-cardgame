@@ -126,7 +126,7 @@ public class SummonCardTests
         Assert.Equal(1, card.Cost);
         Assert.Equal("summon", card.Effects[0].Action);
         Assert.Equal("jaw_worm", card.Effects[0].UnitId);
-        Assert.Equal(46, card.Effects[0].Amount);
+        Assert.Equal(Catalog.Enemies["jaw_worm"].Hp, card.Effects[0].Amount);
         Assert.Equal("ownSummon.buff", card.Effects[1].Action);
         // 強化・削除・変化のどれもしない。
         Assert.False(card.IsUpgradable);
@@ -197,7 +197,8 @@ public class SummonCardTests
         string text = CardTextFormatter.Format(card, false);
 
         var lines = text.Split('\n');
-        Assert.Contains(lines, line => line.StartsWith("「ジョウ・ワーム(30/46)」を[K:summon]"));
+        int maxHp = Catalog.Enemies["jaw_worm"].Hp;
+        Assert.Contains(lines, line => line.StartsWith($"「ジョウ・ワーム(30/{maxHp})」を[K:summon]"));
         string bonus = Assert.Single(lines, line => line.StartsWith("自身の召喚ユニットに[S:strength]"));
         Assert.Contains("を付与", bonus);
     }
