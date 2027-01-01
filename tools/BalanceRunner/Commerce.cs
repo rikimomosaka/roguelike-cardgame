@@ -73,6 +73,12 @@ internal sealed partial class Walker
             Decide("reward-item", [Skip, new("summon", "take-summon", summon, CardId: summon)],
                 m => m == Skip ? State : RewardApplier.ClaimSummonCard(State, data));
 
+        CardReward();
+    }
+
+    // 金・品の見送りは未受領のまま残る。分岐再開時はその選択をやり直さない。
+    internal void CardReward()
+    {
         while (State.ActiveReward is { CardStatus: CardRewardStatus.Pending, CardChoices.IsEmpty: false } cards)
         {
             var picked = Decide("card-reward", CardOffers(cards), m => m.Kind switch

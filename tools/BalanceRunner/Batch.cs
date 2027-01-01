@@ -81,22 +81,25 @@ internal static class Batch
         return Convert.ToHexString(hash.GetHashAndReset());
     }
 
-    internal static int Execute(string folder, List<Job> jobs, int workers)
+    internal static StreamWriter Open(string folder, string file) =>
+        new(File.Open(Path.Combine(folder, file), FileMode.CreateNew, FileAccess.Write));
+
+    internal static int Execute(string folder, List<Job> jobs, int workers, BranchStudy? study = null)
     {
         Directory.CreateDirectory(folder);
-        StreamWriter Open(string file) => new(File.Open(Path.Combine(folder, file), FileMode.CreateNew, FileAccess.Write));
-        using (var manifest = Open("manifest.json"))
+        using (var manifest = Open(folder, "manifest.json"))
             manifest.WriteLine(JsonSerializer.Serialize(new
             {
                 schema = 1, commit = typeof(Batch).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!
                     .InformationalVersion.Split('+').Last(),
                 runtime = Environment.Version.ToString(), workers, serverGc = System.Runtime.GCSettings.IsServerGC,
                 data = "embedded", dataSha256 = Fingerprint(), cpu = Limits, turnLimit = Walker.TurnLimit,
-                firstAct = FirstActPattern.Default.Id, alchemy = "all", jobs = jobs.Select(j => j.Info)
+                firstAct = FirstActPattern.Default.Id, alchemy = "all", jobs = jobs.Select(j => j.Info),
+                branchSchema = study == null ? 0 : 1, branch = study?.Plan
             }, Json));
-        using var runs = Open("runs.jsonl");
-        using var decisions = Open("decisions.jsonl");
-        using var battles = Open("battles.jsonl");
+        using var runs = Open(folder, "runs.jsonl");
+        using var decisions = Open(folder, "decisions.jsonl");
+        using var battles = Open(folder, "battles.jsonl");
         int errors = 0;
         var timer = Stopwatch.StartNew();
         // 受け取ったジョブを消費し、書き出したランの履歴は保持しない。
@@ -113,7 +116,12 @@ internal static class Batch
             try
             {
                 using var scope = CpuSearchLimits.Use(Limits);
-                if (w != null) result = w.Walk();
+                if (w != null)
+                {
+                    w.Sampling = study;
+                    w.SourceId = job.Info.JobId;
+                    result = w.Walk();
+                }
             }
             catch (NoProgressException ex) { result = "stalled"; error = ex.Message; }
             catch (Exception ex) { error = ex.ToString(); }
@@ -139,6 +147,7 @@ internal static class Batch
         battles.Flush();
         runs.Flush();
         Console.WriteLine($"jobs={pending.Length} errors={errors} wallSeconds={timer.Elapsed.TotalSeconds:F3}");
+        if (study != null) return study.Execute(folder, workers, errors);
         return errors == 0 ? 0 : 1;
     }
 }

@@ -33,6 +33,13 @@ internal sealed class Journal(RunState initial, DataCatalog data)
     private DeckEntry[] deck = initial.Deck.Select((c, i) => new DeckEntry($"c{i + 1}", c)).ToArray();
 
     internal string Key(int i) => deck[i].InstanceKey;
+    internal int Serial => serial;
+
+    internal void Restore(DeckEntry[] entries, int lastSerial)
+    {
+        deck = entries;
+        serial = lastSerial;
+    }
 
     internal Snapshot Capture(RunState s) => new(s.CurrentAct, s.CurrentNodeId, s.CurrentHp, s.MaxHp,
         s.Gold, deck, [.. s.Relics], s.Backpack, s.StatBonuses, s.DiscardUsesSoFar, s.PendingBattleEffects,
