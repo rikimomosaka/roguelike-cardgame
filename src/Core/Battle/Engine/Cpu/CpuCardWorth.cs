@@ -96,12 +96,28 @@ internal static class CpuStatusValues
     /// <summary>そのキャラが今持っている状態異常の合計の価値（本人から見た値）。</summary>
     public static double TotalForHolder(CombatActor actor)
     {
-        double total = Math.Min(actor.Charge, MaxCountedStacks) * 0.5;
+        double total = 0;
         foreach (var status in actor.Statuses)
         {
             if (status.Value <= 0) continue;
-            total += PerStackForHolder(status.Key) * Math.Min(status.Value, MaxCountedStacks)
-                * NeedRate(status.Key, actor);
+            int count = Math.Min(status.Value, MaxCountedStacks);
+            if (status.Key == "crack")
+            {
+                // 盾の獲得を 1 回見込み、1 個ずつ減る後続分は半分ずつ割り引く。
+                int block = Math.Max(0, actor.DefensePower + actor.GetStatus(BattleStatusIds.Dexterity));
+                double loss = 0;
+                for (int stacks = 1; stacks <= Math.Min(5, count); stacks++)
+                    loss = block - CombatActor.Cracked(block, stacks) + loss * 0.5;
+                total -= loss;
+            }
+            else if (status.Key == BattleStatusIds.Reflect)
+            {
+                // 永続だが、残り耐久が少ないほど反射できるヒット数も少ない。
+                double durability = actor.CurrentHp + (double)actor.EffectiveBlock();
+                total += count * (1 + Math.Min(2, durability / (2 * CpuCardWorth.PerEnergy)));
+            }
+            else
+                total += PerStackForHolder(status.Key) * count * NeedRate(status.Key, actor);
         }
         // 執行で上がっている攻勢は「執行」の方で数えるので、二重に数えない。
         if (actor.ExecutionStrengthBonus > 0)

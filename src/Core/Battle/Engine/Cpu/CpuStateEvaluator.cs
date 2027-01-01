@@ -315,6 +315,66 @@ internal sealed class CpuEvaluationContext
         return worth;
     }
 
+    // 放電できる量は公開されている定義だけから計画ごとに一度調べる。山・手札・抽選は参照しない。
+    private readonly Dictionary<(string Actor, string Definition), (int Cost, bool DrainAll)> _discharges = new();
+
+    public double ChargeValue(CombatActor actor, BattleState state)
+    {
+        if (actor.Charge <= 0) return 0;
+        var key = (actor.InstanceId, actor.DefinitionId);
+        if (!_discharges.TryGetValue(key, out var use))
+        {
+            use = Discharges(actor, state);
+            _discharges.Add(key, use);
+        }
+
+        int charge = Math.Min(actor.Charge, CpuStatusValues.MaxCountedStacks);
+        double value = 0;
+        if (use.Cost > 0)
+        {
+            double reach = Math.Min(1, (double)charge / use.Cost);
+            value = 1.5 * use.Cost * reach * reach;
+        }
+        if (use.DrainAll)
+            value = Math.Max(value, Math.Min(15, charge * actor.AttackPower * 0.35));
+        // 今回の落雷は既に解決済み。残る帯電による負担だけを引く。
+        if (state.FieldId == FieldRules.Rain && !actor.LightningImmune)
+            value -= charge * (actor.GetStatus(BattleStatusIds.Barrier) > 0 ? 0.5 : 1);
+        return value;
+    }
+
+    private (int Cost, bool DrainAll) Discharges(CombatActor actor, BattleState state)
+    {
+        int cost = 0;
+        bool drainAll = false;
+        void Inspect(IReadOnlyList<CardEffect>? effects)
+        {
+            if (effects == null) return;
+            foreach (var effect in effects)
+            {
+                if (effect.Discharge > 0 && (cost == 0 || effect.Discharge < cost))
+                    cost = effect.Discharge;
+                drainAll |= effect.DrainAll;
+            }
+        }
+        if (Catalog.TryGetEnemy(actor.DefinitionId, out var enemy))
+        {
+            Inspect(enemy.TacticalSkill?.Effects);
+            Inspect(enemy.UltimateSkill?.Effects);
+            foreach (var entry in enemy.EffectiveDeck)
+                if (Catalog.TryGetCard(entry.CardId, out var card))
+                    Inspect(entry.Upgraded ? card.UpgradedEffects ?? card.Effects : card.Effects);
+        }
+        if (actor.Side == ActorSide.Ally && !IsEnemy)
+        {
+            foreach (var owner in state.Participants)
+                if (owner.ActorInstanceId == actor.InstanceId && !owner.OwnedRelicIds.IsDefaultOrEmpty)
+                    foreach (string id in owner.OwnedRelicIds)
+                        if (Catalog.TryGetRelic(id, out var relic)) Inspect(relic.Effects);
+        }
+        return (cost, drainAll);
+    }
+
     private void CollectGaugeSkills(BattleParticipantState? participant)
     {
         if (participant is null)
@@ -420,7 +480,7 @@ internal static class CpuStateEvaluator
         foreach (var actor in own)
         {
             if (!actor.IsAlive) continue;
-            value += OwnActorValue(actor, context, terminal);
+            value += OwnActorValue(actor, state, context, terminal);
             if (context.OwnAliveAtRoot.ContainsKey(actor.InstanceId))
                 ownAlive++;
         }
@@ -443,14 +503,14 @@ internal static class CpuStateEvaluator
             }
         }
         foreach (var actor in opponents)
-            value -= OpponentActorValue(actor, context, terminal);
+            value -= OpponentActorValue(actor, state, context, terminal);
 
         if (!terminal)
             value += ResourceValue(state, context);
         return value;
     }
 
-    private static double OwnActorValue(CombatActor actor, CpuEvaluationContext context, bool terminal)
+    private static double OwnActorValue(CombatActor actor, BattleState state, CpuEvaluationContext context, bool terminal)
     {
         var weights = context.Weights;
         bool mainBody = actor.Side == ActorSide.Enemy || BattleCpuPlanningCoordinator.IsHeroActor(actor);
@@ -459,7 +519,7 @@ internal static class CpuStateEvaluator
         if (terminal)
             return value;
 
-        value += weight * CpuStatusValues.TotalForHolder(actor);
+        value += weight * (CpuStatusValues.TotalForHolder(actor) + context.ChargeValue(actor, state));
         value += weights.CarriedBlock * actor.EffectiveBlock();
         value += actor.Phase switch
         {
@@ -480,7 +540,7 @@ internal static class CpuStateEvaluator
         return weights.OwnHp * (hp + weights.OwnHpLowBoost * max * (1 - missing * missing * missing) / 3.0);
     }
 
-    private static double OpponentActorValue(CombatActor actor, CpuEvaluationContext context, bool terminal)
+    private static double OpponentActorValue(CombatActor actor, BattleState state, CpuEvaluationContext context, bool terminal)
     {
         if (!actor.IsAlive) return 0;
         var weights = context.Weights;
@@ -493,7 +553,7 @@ internal static class CpuStateEvaluator
         if (terminal)
             return value;
 
-        value += weight * CpuStatusValues.TotalForHolder(actor);
+        value += weight * (CpuStatusValues.TotalForHolder(actor) + context.ChargeValue(actor, state));
         if (actor.Side == ActorSide.Enemy)
             value += weights.OpponentBlock * actor.EffectiveBlock();
         return value;

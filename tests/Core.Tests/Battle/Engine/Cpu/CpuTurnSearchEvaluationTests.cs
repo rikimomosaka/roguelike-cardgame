@@ -34,6 +34,69 @@ public class CpuTurnSearchEvaluationTests
     // ------------------------------------------------------------------
 
     [Fact]
+    public void Rain_makes_unusable_charge_a_liability_even_if_block_absorbs_this_strike()
+    {
+        var charged = Card("charged", 1, CardType.Attack, Hit(6), Block(4),
+            new CardEffect("gainCharge", EffectScope.Self, null, 2));
+        var catalog = Catalog([charged, Strike]);
+        var state = NewBattle(catalog, hand: [charged.Id, Strike.Id], energy: 1)
+            with { FieldId = FieldRules.Rain };
+
+        Assert.Equal(Strike.Id, Assert.Single(StepIds(PlanOnce(state, catalog))));
+        var immune = state.Allies[0] with { LightningImmune = true };
+        Assert.Equal(charged.Id, Assert.Single(StepIds(PlanOnce(state with { Allies = [immune] }, catalog))));
+    }
+
+    [Fact]
+    public void Discharge_progress_is_most_valuable_just_before_the_threshold()
+    {
+        var bolt = Card("bolt", 1, CardType.Attack, Hit(8, EffectScope.All) with { Discharge = 3 });
+        var catalog = Catalog([], [bolt]);
+        var state = NewBattle(catalog, hand: []);
+        var context = CpuEvaluationContext.Create(state, ActorSide.Ally, state.Allies[0].InstanceId, Hero, catalog);
+        double Threat(int charge) => -CpuStateEvaluator.Evaluate(state with
+        {
+            Enemies = [state.Enemies[0] with { Charge = charge }],
+        }, context);
+
+        Assert.True(Threat(3) - Threat(2) > Threat(1) - Threat(0));
+        Assert.True(Threat(3) - Threat(2) > Threat(4) - Threat(3));
+    }
+
+    [Theory]
+    [InlineData(0, "multi")]
+    [InlineData(2, "t_strike")]
+    [InlineData(3, null)]
+    public void Weighs_multi_single_and_no_hit_against_reflection(int reflect, string? expected)
+    {
+        var multi = Card("multi", 1, CardType.Attack, Hit(4), Hit(4));
+        var catalog = Catalog([multi, Strike]);
+        var state = NewBattle(catalog, hand: [multi.Id, Strike.Id], energy: 1);
+        var enemy = state.Enemies[0];
+        if (reflect > 0)
+            state = state with { Enemies = [enemy with { Statuses = enemy.Statuses.Add("reflect", reflect) }] };
+        var steps = StepIds(PlanOnce(state, catalog));
+        if (expected == null) Assert.Empty(steps);
+        else Assert.Equal(expected, Assert.Single(steps));
+    }
+
+    [Fact]
+    public void Remaining_reflection_depends_on_survival_and_crack_on_defense()
+    {
+        var catalog = Catalog([]);
+        var state = NewBattle(catalog, hand: []);
+        var context = CpuEvaluationContext.Create(state, ActorSide.Ally, state.Allies[0].InstanceId, Hero, catalog);
+        double Delta(CombatActor actor, string status)
+        {
+            double Score(CombatActor a) => CpuStateEvaluator.Evaluate(state with { Allies = [a] }, context);
+            return Score(actor with { Statuses = actor.Statuses.Add(status, 2) }) - Score(actor);
+        }
+        var hero = state.Allies[0];
+        Assert.True(Delta(hero, "reflect") > Delta(hero with { CurrentHp = 1 }, "reflect"));
+        Assert.True(Delta(hero with { DefensePower = 12 }, "crack") < Delta(hero with { DefensePower = 3 }, "crack"));
+    }
+
+    [Fact]
     public void Prefers_no_damage_with_modest_offense_over_more_offense_with_some_damage()
     {
         // 敵の予告は 8 ダメージ。エナジー 1 で、どちらか 1 枚:
