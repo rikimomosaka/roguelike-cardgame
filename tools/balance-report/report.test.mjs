@@ -131,3 +131,17 @@ test('今のデータから査定 JSON を作れる（内訳の合計は、公�
   assert.ok(values.cards.universal_basic_attack.normal.attackUnits > 0)
   assert.ok(values.cards.universal_basic_defense.normal.blockUnits > 0)
 })
+
+test('査定 JSON は 12 人分を出し、1 人にも絞れる。素点は変わらない', () => {
+  const all = buildCardValues(ROOT)
+  assert.equal(Object.keys(all.characters).length, 12)
+  assert.ok(!('tutorial_tsukasa' in all.characters))
+  const one = buildCardValues(ROOT, 'guardian_baldo')
+  assert.deepEqual(one.characters, { guardian_baldo: all.characters.guardian_baldo })
+  assert.deepEqual(one.cards, all.cards)
+  assert.throws(() => buildCardValues(ROOT, 'nobody'), /nobody/)
+  // 味方全体へのバフだけに、人数の上乗せがある。
+  assert.ok(all.cards.striker_epic_dance_finale.normal.partyExtra > 0)
+  assert.equal(all.cards.universal_basic_defense.normal.partyExtra, 0)
+  assert.ok(all.statusPoints['buff:steadfast'] > 0)
+})

@@ -21,12 +21,15 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace
 const jsonFlag = process.argv.indexOf('--json')
 if (jsonFlag >= 0) {
   const target = process.argv[jsonFlag + 1]
-  if (!target) {
-    console.error('使い方: node tools/card-value-audit.mjs --json <出力先>')
+  // --character <ID>: そのキャラの方針だけが使える JSON にする（省略すると 12 人分）。
+  const characterFlag = process.argv.indexOf('--character')
+  const character = characterFlag >= 0 ? process.argv[characterFlag + 1] : null
+  if (!target || (characterFlag >= 0 && !character)) {
+    console.error('使い方: node tools/card-value-audit.mjs --json <出力先> [--character <キャラのID>]')
     process.exit(2)
   }
   fs.mkdirSync(path.dirname(path.resolve(target)), { recursive: true })
-  fs.writeFileSync(target, JSON.stringify(buildCardValues(ROOT), null, 1) + '\n')
+  fs.writeFileSync(target, JSON.stringify(buildCardValues(ROOT, character), null, 1) + '\n')
   process.exit(0)
 }
 const BASE = path.join(ROOT, 'src/Core/Data/Cards')
