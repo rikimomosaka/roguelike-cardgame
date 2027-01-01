@@ -262,6 +262,7 @@ describe('toBuffs', () => {
       handCostIncrease: 'hand_cost_increase',
       vigor: 'vigor',
       pursuit: 'pursuit',
+      healingLight: 'regeneration',
       regeneration: 'regeneration',
       fortify: 'fortify',
       buffLock: 'buff_lock',
@@ -299,6 +300,13 @@ describe('toBuffs', () => {
 
     const [unknown] = toBuffs({ ...heroActor(), statuses: { futureStatus: 1 } })
     expect(unknown.icon).toBe('/assets/icons/status/status_unknown.png')
+  })
+
+  it('癒光の回数と候補を受け手の状態に表示する', () => {
+    const [light] = toBuffs({ ...heroActor(), statuses: { healingLight: 2 } })
+    expect(light).toMatchObject({ name: '癒光', kind: 'buff', icon: '/assets/icons/status/regeneration.png' })
+    expect(light.desc).toContain('[N:2]回')
+    expect(light.desc).toContain('[S:strength]・[S:dexterity]・[S:vigor]・[S:resistance]')
   })
 
   it('maps the new class statuses to their Japanese names and buff kinds', () => {

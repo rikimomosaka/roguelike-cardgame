@@ -647,10 +647,10 @@
 |---|---|---|---|
 | `E2PCS01` | 白い息 | 0 | `enhancer_ceres_white_breath` |
 | `E2PCS02` | 木漏れの庭 | 1 | `enhancer_ceres_sunlit_garden` |
-| `E2PRS01` | 花明かり | 1 | `enhancer_ceres_flower_light` |
-| `E2PRS02` | 光の織り手 | 2 | `enhancer_ceres_light_weaver` |
+| `E2PRS01` | 光の織り手 | 2 | `enhancer_ceres_light_weaver` |
+| `E2PRP01` | 花明かり | 2 | `enhancer_ceres_flower_light` |
 | `E2PEA01` | 明けの明星 | 2 | `enhancer_ceres_morning_star` |
-| `E2PES01` | 春の奇跡 | 3 | `enhancer_ceres_spring_miracle` |
+| `E2PEP01` | 春の奇跡 | 3 | `enhancer_ceres_spring_miracle` |
 
 ## `E3P` 吸魂妖魔リリス 専用（6）
 

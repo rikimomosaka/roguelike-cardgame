@@ -163,6 +163,7 @@ export const STATUS_DEFS: Record<string, { name: string; desc: string }> = {
   frostRecoil: { name: '守勢減少', desc: 'ターン終了時に[S:dexterity]を[N:X]減らし、消滅する。' },
   vigor: { name: '元気', desc: 'アタックで与えるダメージが1.5倍になる。ターン終了時に[S:vigor]が1減少する。' },
   pursuit: { name: '追撃', desc: '攻撃直前に、「敵全体に[N:X]アタック。」を得て、[S:pursuit]が1減少する。' },
+  healingLight: { name: '癒光', desc: 'HPが回復するたび、[S:strength]・[S:dexterity]・[S:vigor]・[S:resistance]のいずれかをランダムに1得る。これを[N:X]回行う。ターンごとに減少しない。' },
   regeneration: { name: '再生', desc: 'ターン開始時にHPを[N:X]回復し、[S:regeneration]が1減少する。' },
   fortify: { name: '堅牢', desc: 'ブロックを最大[N:X]まで次のターンに持ち越す。' },
   buffLock: { name: '強化封じ', desc: '新たに受けるバフをすべて無効化する。ターン終了時に1減る。' },

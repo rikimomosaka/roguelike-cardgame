@@ -72,6 +72,11 @@ public class CharacterTrialApiTests(TempDataFactory factory) : IClassFixture<Tem
         Assert.Equal(ultimate, skills[1].GetProperty("name").GetString());
         Assert.Equal(cost, skills[0].GetProperty("comboGaugeCost").GetInt32());
         Assert.Equal(ultimateCost, skills[1].GetProperty("comboGaugeCost").GetInt32());
+        if (id == "enhancer_ceres")
+        {
+            var text = skills[1].GetProperty("description").GetString()!;
+            Assert.Matches(@"(?s)\[S:healingLight\]\[N:1\].*\[N:9\].*\[S:regeneration\]\[N:3\]", text);
+        }
         foreach (var skill in skills.EnumerateArray())
         {
             Assert.Equal(1, skill.GetProperty("usesPerTurn").GetInt32());

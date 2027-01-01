@@ -301,9 +301,12 @@ internal static class TurnStartProcessor
                 if (healed > 0) actor = actor with { CurrentHp = actor.CurrentHp + healed };
                 s = ReplaceActor(s, actorId, actor);
                 if (healed > 0)
+                {
                     events.Add(new BattleEvent(
                         BattleEventKind.Heal, order++, actorId, actorId,
                         Amount: healed, Note: BattleStatusIds.Regeneration));
+                    s = EffectApplier.OnHealed(s, actorId, events, ref order, rng, catalog);
+                }
             }
 
             actor = FindActor(s, actorId)!;
@@ -461,9 +464,10 @@ internal static class TurnStartProcessor
                     events.Add(new BattleEvent(
                         BattleEventKind.Heal, order++, actorId, actorId,
                         Amount: afterRevive.CurrentHp, Note: BattleStatusIds.Revive));
+                    s = EffectApplier.OnHealed(s, actorId, events, ref order, rng, catalog);
                 }
                 else if (!afterRevive.IsAlive &&
-                    !ClassTraitRuntime.TryRescue(ref s, afterRevive, events, ref order))
+                    !ClassTraitRuntime.TryRescue(ref s, afterRevive, events, ref order, rng, catalog))
                 {
                     events.Add(new BattleEvent(
                         BattleEventKind.ActorDeath, order++, actorId, actorId,
@@ -471,7 +475,7 @@ internal static class TurnStartProcessor
                         DamageType: DamageType.Environment,
                         Source: burnSource, CauseChain: burnChain,
                         ActualHpLoss: actual, HitLanded: true));
-                    s = DeathRules.Notify(s, actorId, events, ref order);
+                    s = DeathRules.Notify(s, actorId, events, ref order, rng, catalog);
                     if (wasEnemy)
                     {
                         var (afterRelic, relicEvents) =
@@ -698,9 +702,10 @@ internal static class TurnStartProcessor
                     BattleEventKind.Heal, Order: order++,
                     TargetInstanceId: aid, Amount: updated.CurrentHp,
                     Note: BattleStatusIds.Revive));
+                s = EffectApplier.OnHealed(s, aid, events, ref order, rng, catalog);
             }
             else if (wasAlive && !updated.IsAlive &&
-                !ClassTraitRuntime.TryRescue(ref s, updated, events, ref order))
+                !ClassTraitRuntime.TryRescue(ref s, updated, events, ref order, rng, catalog))
             {
                 events.Add(new BattleEvent(
                     BattleEventKind.ActorDeath, Order: order++,
@@ -708,7 +713,7 @@ internal static class TurnStartProcessor
                     DamageType: DamageType.Poison, Source: poisonSource,
                     CauseChain: poisonChain, ActualHpLoss: actualHpLoss,
                     Overkill: overkill, HitLanded: poison > 0));
-                s = DeathRules.Notify(s, aid, events, ref order);
+                s = DeathRules.Notify(s, aid, events, ref order, rng, catalog);
 
                 // 10.2.E: 敵の毒死で OnEnemyDeath 発火
                 if (wasEnemy)

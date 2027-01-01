@@ -1,6 +1,6 @@
 {
   "id": "enhancer_ceres_flower_light",
-  "code": "E2PRS01",
+  "code": "E2PRP01",
   "name": "花明かり",
   "displayName": null,
   "poolKinds": [
@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "enhancer_ceres"
   ],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -55,6 +55,38 @@
         ],
         "upgradedKeywords": [
           "exhaust"
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-01T23:00:00Z",
+      "label": "癒光を付与するアーツ",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Power",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "healingLight"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "healingLight"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "regeneration"
+          }
         ]
       }
     }

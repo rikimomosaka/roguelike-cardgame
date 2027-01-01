@@ -67,7 +67,7 @@ internal static class ClassTraitRuntime
 
     // 通常の復活でもHPが戻らず、ActorDeath を出す直前にだけ呼ぶ。毒・反射・自傷も同じ判定。
     internal static bool TryRescue(ref BattleState state, CombatActor fallen,
-        List<BattleEvent> events, ref int order, int? hitIndex = null)
+        List<BattleEvent> events, ref int order, IRng rng, DataCatalog catalog, int? hitIndex = null)
     {
         if (fallen.IsAlive || fallen.Side != ActorSide.Ally) return false;
         if (state.RescueUsed || fallen.DefinitionId != "hero" || fallen.MaxHp <= 0)
@@ -96,6 +96,7 @@ internal static class ClassTraitRuntime
         events.Add(Activation(rescuer, order++, hp, fallen.InstanceId, hitIndex));
         events.Add(new(BattleEventKind.Heal, order++, rescuer.InstanceId, fallen.InstanceId,
             Amount: hp, Note: trait.Id, HitIndex: hitIndex, Source: Source(rescuer, trait)));
+        if (hp > 0) state = EffectApplier.OnHealed(state, fallen.InstanceId, events, ref order, rng, catalog);
         return true;
     }
 }

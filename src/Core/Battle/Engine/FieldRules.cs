@@ -74,10 +74,11 @@ public static class FieldRules
             ? state with { Enemies = state.Enemies.Replace(actor, updated) }
             : state with { Allies = state.Allies.Replace(actor, updated) };
         foreach (var ev in hits)
-            if (ev.Kind != BattleEventKind.ActorDeath || !ClassTraitRuntime.TryRescue(ref state, updated, events, ref order))
+            if (ev.Kind != BattleEventKind.ActorDeath || !ClassTraitRuntime.TryRescue(ref state, updated, events, ref order, rng, data))
                 events.Add(ev with { Order = order++ });
 
-        if (died) state = DeathRules.Notify(state, id, events, ref order);
+        state = EffectApplier.AfterRevive(state, hits, events, ref order, rng, data);
+        if (died) state = DeathRules.Notify(state, id, events, ref order, rng, data);
         if (died && actor.Side == ActorSide.Enemy)
         {
             var (afterRelic, relicEvents) = RelicTriggerProcessor.FireOnEnemyDeath(state, id, data, rng, order);

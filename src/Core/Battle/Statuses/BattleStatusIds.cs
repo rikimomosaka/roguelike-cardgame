@@ -25,6 +25,7 @@ public static class BattleStatusIds
     /// <summary>執行（2026-12-06〜）: ある間、自分の除外にあるカードの枚数だけ攻勢が上がる。ターン終了時に 1 減る。</summary>
     public const string Execution = "execution";
     public const string Pursuit = "pursuit";
+    public const string HealingLight = "healingLight";
     public const string Regeneration = "regeneration";
     public const string Fortify = "fortify";
     public const string BuffLock = "buffLock";

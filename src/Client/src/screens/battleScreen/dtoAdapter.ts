@@ -509,6 +509,9 @@ function statusMeta(id: string, amount: number): {
     case 'pursuit':
       return { kind: 'buff', icon: statusIcon('pursuit'), name: '追撃',
                desc: `攻撃直前に、「敵全体に${amount}アタック。」を得て、${amount}が1減少する。` }
+    case 'healingLight':
+      return { kind: 'buff', icon: statusIcon('healingLight'), name: '癒光',
+               desc: STATUS_DEFS.healingLight.desc }
     case 'regeneration':
       return { kind: 'buff', icon: statusIcon('regeneration'), name: '再生',
                desc: `ターン開始時にHPを${amount}回復し、${amount}が1減少する。` }

@@ -23,6 +23,157 @@ public class CharacterTrialTests
         var after = Use(s, "ultimate");
         Assert.All(after.Allies, a => Assert.Equal(29, a.CurrentHp));
         Assert.Equal(3, after.ComboGauge);
+        Assert.All(after.Allies, a =>
+        {
+            Assert.Equal(1, a.GetStatus("healingLight"));
+            Assert.Equal(4, a.GetStatus("regeneration"));
+            Assert.Equal(1, LightBuffs.Sum(a.GetStatus));
+        });
+    }
+
+    private static readonly string[] LightBuffs = ["strength", "dexterity", "vigor", "resistance"];
+
+    private sealed class LightRolls(params int[] rolls) : IRng
+    {
+        public int Count { get; private set; }
+        public int NextInt(int minInclusive, int maxExclusive)
+        {
+            Assert.Equal((0, LightBuffs.Length), (minInclusive, maxExclusive));
+            return rolls[Count++];
+        }
+        public double NextDouble() => throw new InvalidOperationException();
+    }
+
+    [Fact]
+    public void Healing_light_rolls_per_stack_per_actual_heal_and_respects_buff_lock()
+    {
+        var s = Start("enhancer_ceres");
+        var hero = s.Allies[0] with { CurrentHp = 53, Statuses = s.Allies[0].Statuses.Add("healingLight", 2) };
+        var rolls = new LightRolls(0, 0, 1, 2);
+        var (after, events) = EffectApplier.Apply(s with { Allies = [hero] }, hero,
+            new CardEffect("heal", EffectScope.Self, null, 2) with { Repeat = 3 }, rolls, Catalog);
+        Assert.Equal(new[] { 2, 1 }, events.Where(e => e.Kind == BattleEventKind.Heal).Select(e => e.Amount ?? 0));
+        Assert.Equal(4, rolls.Count);
+        Assert.Equal(2, after.Allies[0].GetStatus("strength"));
+        Assert.Equal(1, after.Allies[0].GetStatus("dexterity"));
+        Assert.Equal(1, after.Allies[0].GetStatus("vigor"));
+        Assert.Equal(2, after.Allies[0].GetStatus("healingLight"));
+        var (counted, _) = SideStatusCountdown.ApplyForSide(after, ActorSide.Ally, 0);
+        Assert.Equal(2, counted.Allies[0].GetStatus("healingLight"));
+        Assert.Equal(0, counted.Allies[0].GetStatus("vigor"));
+
+        var locked = hero with { Statuses = hero.Statuses.Add("buffLock", 1) };
+        var (blocked, _) = EffectApplier.Apply(s with { Allies = [locked] }, locked,
+            new("heal", EffectScope.Self, null, 1), rolls, Catalog);
+        Assert.Equal(54, blocked.Allies[0].CurrentHp);
+        Assert.Equal(0, LightBuffs.Sum(blocked.Allies[0].GetStatus));
+    }
+
+    [Fact]
+    public void Regeneration_triggers_healing_light_on_the_recipient_and_her_resonance()
+    {
+        var s = Start("enhancer_ceres", "enhancer_lyra");
+        var lyra = s.Allies[1] with { CurrentHp = 20,
+            Statuses = s.Allies[1].Statuses.Add("healingLight", 1).Add("resonance", 1) };
+        var (after, _) = TurnStartProcessor.Process(s with { Allies = s.Allies.SetItem(1, lyra) }, Rng(), Catalog);
+        Assert.Equal(21, after.Allies[1].CurrentHp);
+        Assert.Equal(1, after.Allies[1].GetStatus("healingLight"));
+        Assert.Equal(0, after.Allies[1].GetStatus("resonance"));
+        Assert.Equal(2, LightBuffs.Sum(after.Allies[1].GetStatus));
+        Assert.Equal(1, LightBuffs.Sum(after.Allies[0].GetStatus));
+        Assert.All(after.Allies, a => Assert.True(a.EffectiveBlock() >= 3));
+    }
+
+    [Fact]
+    public void Lifesteal_and_revive_each_trigger_healing_light()
+    {
+        var s = Start("enhancer_ceres");
+        var hero = s.Allies[0] with { CurrentHp = 10, AttackSingle = AttackPool.Empty.Add(5),
+            Statuses = s.Allies[0].Statuses.Add("healingLight", 1).Add("lifesteal", 100).Add("revive", 2) };
+        var (after, _) = PlayerAttackingResolver.Resolve(s with { Allies = [hero] }, Rng(), Catalog);
+        Assert.Equal(1, LightBuffs.Sum(after.Allies[0].GetStatus));
+        var (revived, _) = EffectApplier.Apply(after, after.Allies[0],
+            new("selfDamage", EffectScope.Self, null, 99), Rng(), Catalog);
+        Assert.Equal(2, revived.Allies[0].CurrentHp);
+        Assert.Equal(2, LightBuffs.Sum(revived.Allies[0].GetStatus));
+    }
+
+    [Fact]
+    public void Rescue_and_on_death_heal_trigger_once_each_on_the_wounded_hero()
+    {
+        var s = Start("default", "enhancer_ceres");
+        var target = s.Allies[0] with { Statuses = s.Allies[0].Statuses.Add("healingLight", 1) };
+        var rolls = new LightRolls(3, 1);
+        var rescued = GuardianCombatRules.ApplyEnemyAttack(s with { Allies = s.Allies.SetItem(0, target) },
+            s.Enemies[0], target.InstanceId, 999, "single", 0, Catalog, rolls);
+        Assert.True(rescued.State.RescueUsed);
+        Assert.Equal(1, rescued.UpdatedTarget.GetStatus("resistance"));
+        var dead = s.Enemies[0] with { CurrentHp = 0, HealHeroesOnDeath = 2 };
+        int order = 0;
+        var after = DeathRules.Notify(rescued.State with { Enemies = [dead] }, dead.InstanceId,
+            [], ref order, rolls, Catalog);
+        Assert.Equal(3, after.Allies[0].CurrentHp);
+        Assert.Equal(1, after.Allies[0].GetStatus("dexterity"));
+        Assert.Equal(2, rolls.Count);
+    }
+
+    [Fact]
+    public void Healing_another_hero_keeps_the_casters_resources_and_attributes_the_buff_to_the_recipient()
+    {
+        var s = Start("enhancer_ceres", "enhancer_lyra");
+        var target = s.Allies[1] with { CurrentHp = 20,
+            Statuses = s.Allies[1].Statuses.Add("healingLight", 1).Add("resonance", 1) };
+        var (after, events) = BattleEngine.UseCharacterSkill(
+            s with { Allies = s.Allies.SetItem(1, target) }, "ultimate", Catalog, new LightRolls(0, 3));
+        Assert.Equal(3, after.ComboGauge);
+        Assert.Equal(s.Hand, after.Hand);
+        Assert.Equal(2, after.Allies[1].GetStatus("strength"));
+        Assert.Equal(1, after.Allies[1].GetStatus("resistance"));
+        Assert.Equal(1, after.Allies[0].GetStatus("strength"));
+        Assert.Equal(0, after.Allies[0].GetStatus("resistance"));
+        Assert.Contains(events, e => e.Kind == BattleEventKind.ApplyStatus && e.Note == "strength"
+            && e.CasterInstanceId == target.InstanceId && e.Source?.DefinitionId == "healingLight");
+    }
+
+    [Theory]
+    [InlineData("enhancer_ceres_flower_light", false, 20)]
+    [InlineData("enhancer_ceres_flower_light", true, 20)]
+    [InlineData("enhancer_ceres_spring_miracle", false, 26)]
+    [InlineData("enhancer_ceres_spring_miracle", true, 28)]
+    public void Ceres_reward_arts_stay_in_play_and_only_heal_after_granting_light(string id, bool upgraded, int hp)
+    {
+        var s = Start("enhancer_ceres");
+        var after = Play(s with { Hand = [Card("art", id, upgraded)], Allies = [s.Allies[0] with { CurrentHp = 20 }] });
+        Assert.Equal(id, Assert.Single(after.PowerCards).CardDefinitionId);
+        Assert.Equal(1, after.Allies[0].GetStatus("healingLight"));
+        Assert.Equal(hp, after.Allies[0].CurrentHp);
+        Assert.Equal(hp > 20 ? 1 : 0, LightBuffs.Sum(after.Allies[0].GetStatus));
+        Assert.Equal(upgraded && hp == 20 ? 2 : 1, after.Allies[0].GetStatus("regeneration"));
+    }
+
+    [Fact]
+    public void Only_two_reward_arts_grant_light_and_starters_have_none()
+    {
+        var cards = Catalog.Cards.Values.Where(c => c.Effects.Concat(c.UpgradedEffects ?? [])
+            .Any(e => e.Action == "buff" && e.EffectiveStatusChanges().Any(change => change.Name == "healingLight")))
+            .ToArray();
+        Assert.Equal(new[] { "enhancer_ceres_flower_light", "enhancer_ceres_spring_miracle" },
+            cards.Select(c => c.Id).Order());
+        Assert.All(cards, c =>
+        {
+            Assert.Equal(CardType.Power, c.CardType);
+            Assert.DoesNotContain(Catalog.Characters.Values, hero => hero.Deck.Contains(c.Id));
+        });
+    }
+
+    [Fact]
+    public void Healing_light_counts_toward_skill_and_state_worth()
+    {
+        var hero = Start("enhancer_ceres").Allies[0];
+        var lit = hero with { Statuses = hero.Statuses.Add("healingLight", 2) };
+        Assert.Equal(34, CpuStatusValues.TotalForHolder(lit) - CpuStatusValues.TotalForHolder(hero));
+        Assert.Equal(25.5, CpuCardWorth.EffectsWorth(
+            [new CardEffect("buff", EffectScope.All, EffectSide.Ally, 1, "healingLight")], hero, Catalog));
     }
 
     [Fact]

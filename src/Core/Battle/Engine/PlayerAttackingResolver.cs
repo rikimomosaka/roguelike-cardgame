@@ -855,6 +855,7 @@ internal static class PlayerAttackingResolver
         DataCatalog catalog,
         IRng rng)
     {
+        state = EffectApplier.AfterRevive(state, damageEvents, events, ref order, rng, catalog);
         int actualHpLoss = damageEvents
             .FirstOrDefault(e => e.Kind == BattleEventKind.DealDamage)?.ActualHpLoss ?? 0;
         var attacker = FindActor(state, attackerId);
@@ -927,6 +928,7 @@ internal static class PlayerAttackingResolver
                         Amount: healed, Note: "lifesteal",
                         DamageType: DamageType.Attack, Source: context.Source,
                         CauseChain: context.CauseChain, HitIndex: context.HitIndex));
+                    state = EffectApplier.OnHealed(state, ownerId, events, ref order, rng, catalog);
                 }
             }
         }
@@ -942,7 +944,7 @@ internal static class PlayerAttackingResolver
             foreach (var ev in reflectedEvents)
             {
                 if (ev.Kind == BattleEventKind.ActorDeath &&
-                    ClassTraitRuntime.TryRescue(ref state, reflected, events, ref order, context.HitIndex))
+                    ClassTraitRuntime.TryRescue(ref state, reflected, events, ref order, rng, catalog, context.HitIndex))
                     break;
                 // 本人の復活と死亡時は発火せず、救護された場合は発火する。
                 if (ev.Kind == BattleEventKind.DealDamage) triggerPower = ev.ActualHpLoss > 0;
@@ -951,7 +953,8 @@ internal static class PlayerAttackingResolver
                 order++;
             }
 
-            if (!reflected.IsAlive) state = DeathRules.Notify(state, attackerId, events, ref order);
+            state = EffectApplier.AfterRevive(state, reflectedEvents, events, ref order, rng, catalog);
+            if (!reflected.IsAlive) state = DeathRules.Notify(state, attackerId, events, ref order, rng, catalog);
             if (triggerPower)
             {
                 var (afterPower, powerEvents) = PowerTriggerProcessor.FireOnDamageReceived(
@@ -1140,7 +1143,7 @@ internal static class PlayerAttackingResolver
 
         foreach (string deadId in newlyDead)
         {
-            state = DeathRules.Notify(state, deadId, events, ref order);
+            state = DeathRules.Notify(state, deadId, events, ref order, rng, catalog);
             var (afterRelic, relicEvents) = RelicTriggerProcessor.FireOnEnemyDeath(
                 state, deadId, catalog, rng, orderStart: order);
             state = afterRelic;

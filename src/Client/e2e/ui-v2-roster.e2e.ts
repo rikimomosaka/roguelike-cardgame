@@ -112,6 +112,14 @@ test('the pixel-fantasy archive and character select list everyone in order, and
   await expectCast(units)
   await expectSameFrame(page, units, page.locator('.kv-people__page'))
 
+  await units.getByRole('button', { name: /セレス/ }).click()
+  const ceres = page.locator('.kv-people__page')
+  await expect(ceres.locator('.kv-ability').last()).toContainText(/癒光.*回復.*再生/s)
+  await expectPage(ceres)
+  await page.getByRole('tab', { name: /^用語/ }).click()
+  await page.getByRole('searchbox', { name: '用語を探す' }).fill('癒光')
+  await expect(page.getByRole('region', { name: '用語の一覧' })).toContainText('攻勢・守勢・元気・耐性')
+
   // キャラクター選択: 同じ並び。4 つの欄は「ゲームを開始する」より上に収まる。
   await page.getByRole('button', { name: '戻る', exact: true }).click()
   await menu.getByRole('button', { name: /^新しい旅/ }).click()

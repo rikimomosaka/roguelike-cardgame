@@ -158,7 +158,7 @@ internal static partial class EffectApplier
                     Amount: caster.EffectiveBlock(), Source: source) }),
             "buff"   => ApplyStatusChange(state, caster, resolved, rng, catalog, source),
             "debuff" => ApplyStatusChange(state, caster, resolved, rng, catalog, source),
-            "heal"   => ApplyHeal(state, caster, resolved, rng),
+            "heal"   => ApplyHeal(state, caster, resolved, rng, catalog),
             "searchContingency" or "copyContingencies" => ApplyContingencies(
                 state, caster, resolved.Action == "copyContingencies", rng, catalog, source),
             "gainCharge" => (ChargeRules.Change(state, caster.InstanceId, resolved.Amount, "relic"), []),
@@ -626,9 +626,10 @@ internal static partial class EffectApplier
                 TargetInstanceId: caster.InstanceId,
                 Amount: updated.CurrentHp,
                 Note: BattleStatusIds.Revive));
+            next = OnHealed(next, caster.InstanceId, events, ref order, rng, catalog);
         }
         else if (current.IsAlive && !updated.IsAlive &&
-            !ClassTraitRuntime.TryRescue(ref next, updated, events, ref order))
+            !ClassTraitRuntime.TryRescue(ref next, updated, events, ref order, rng, catalog))
         {
             events.Add(new BattleEvent(
                 BattleEventKind.ActorDeath, Order: order++,
@@ -638,7 +639,7 @@ internal static partial class EffectApplier
                 Source: resolvedSource, CauseChain: context.CauseChain,
                 ActualHpLoss: actualHpLoss, Overkill: overkill,
                 HitLanded: damage > 0));
-            next = DeathRules.Notify(next, caster.InstanceId, events, ref order);
+            next = DeathRules.Notify(next, caster.InstanceId, events, ref order, rng, catalog);
         }
         else if (updated.IsAlive && actualHpLoss > 0)
         {
@@ -1652,7 +1653,7 @@ internal static partial class EffectApplier
     }
 
     private static (BattleState, IReadOnlyList<BattleEvent>) ApplyHeal(
-        BattleState state, CombatActor caster, CardEffect effect, IRng rng)
+        BattleState state, CombatActor caster, CardEffect effect, IRng rng, DataCatalog catalog)
     {
         if (effect.Scope != EffectScope.Self && effect.Side != EffectSide.Ally)
             throw new InvalidOperationException(
@@ -1678,6 +1679,7 @@ internal static partial class EffectApplier
                 CasterInstanceId: caster.InstanceId,
                 TargetInstanceId: target.InstanceId,
                 Amount: actualHeal));
+            s = OnHealed(s, target.InstanceId, events, ref order, rng, catalog);
         }
         return (s, events);
     }

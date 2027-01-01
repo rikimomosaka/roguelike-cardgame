@@ -348,7 +348,7 @@ internal static class EnemyAttackingResolver
                             ref order);
                         state = ApplyEnemyAttackReactions(
                             state, currentEnemyState.InstanceId, currentAlly, context, evs,
-                            events, ref order);
+                            events, ref order, rng, catalog);
                         hitResolved = true;
                         // 同じ All ヒットの全対象イベントを連続させるため、
                         // OnDamageReceived は対象ループ後に発火する。
@@ -554,7 +554,7 @@ internal static class EnemyAttackingResolver
                 ref order);
             state = ApplyEnemyAttackReactions(
                 state, attacker.InstanceId, target, context, hitEvents,
-                events, ref order);
+                events, ref order, rng, catalog);
             if (ResolutionShouldStop(state)) break;
         }
         state = FireHitTraits(state, fullBlockers, damaged, catalog, rng, events, ref order);
@@ -619,10 +619,11 @@ internal static class EnemyAttackingResolver
         HitContext context,
         IReadOnlyList<BattleEvent> damageEvents,
         List<BattleEvent> events,
-        ref int order)
+        ref int order, IRng rng, DataCatalog catalog)
     {
+        state = EffectApplier.AfterRevive(state, damageEvents, events, ref order, rng, catalog);
         foreach (var death in damageEvents.Where(e => e.Kind == BattleEventKind.ActorDeath))
-            if (death.TargetInstanceId != null) state = DeathRules.Notify(state, death.TargetInstanceId, events, ref order);
+            if (death.TargetInstanceId != null) state = DeathRules.Notify(state, death.TargetInstanceId, events, ref order, rng, catalog);
         var damageEvent = damageEvents.LastOrDefault(e => e.Kind == BattleEventKind.DealDamage);
         if (damageEvent is null) return state;
         int actualHpLoss = damageEvent.ActualHpLoss ?? 0;
@@ -644,6 +645,7 @@ internal static class EnemyAttackingResolver
                     Amount: healed, Note: "lifesteal", HitIndex: damageEvent.HitIndex,
                     DamageType: DamageType.Attack, Source: damageEvent.Source,
                     CauseChain: damageEvent.CauseChain));
+                state = EffectApplier.OnHealed(state, attackerId, events, ref order, rng, catalog);
             }
         }
 
@@ -656,7 +658,8 @@ internal static class EnemyAttackingResolver
             state = ReplaceActor(state, attackerId, updated);
             events.AddRange(reflectedEvents);
             order += reflectedEvents.Count;
-            if (!updated.IsAlive) state = DeathRules.Notify(state, attackerId, events, ref order);
+            state = EffectApplier.AfterRevive(state, reflectedEvents, events, ref order, rng, catalog);
+            if (!updated.IsAlive) state = DeathRules.Notify(state, attackerId, events, ref order, rng, catalog);
         }
         return state;
     }
