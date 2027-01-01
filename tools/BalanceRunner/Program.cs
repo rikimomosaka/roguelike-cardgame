@@ -21,7 +21,8 @@ try
     int seed = int.Parse(options.GetValueOrDefault("--seed", "7919"));
     if (characters.Except(names).Any() || workers < 1 || count < 1 || seed < 0)
         throw new ArgumentException("Invalid character, worker count, run count or seed.");
-    var jobs = Batch.Prepare(data, characters, policies, count, seed);
+    var registry = new PolicyRegistry();
+    var jobs = Batch.Prepare(data, characters, policies, count, seed, registry);
     return Batch.Execute(folder, jobs, workers);
 }
 catch (Exception e)

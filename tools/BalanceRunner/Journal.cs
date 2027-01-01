@@ -12,7 +12,7 @@ namespace BalanceRunner;
 
 internal sealed record DeckEntry(string InstanceKey, CardInstance Card);
 internal sealed record Snapshot(int Act, int NodeId, int Hp, int MaxHp, int Gold, DeckEntry[] Deck,
-    string[] Relics, BackpackState Backpack, RunStatBonuses Bonuses, int DiscardUses, bool Pending);
+    string[] Relics, BackpackState Backpack, RunStatBonuses Bonuses, int DiscardUses, ImmutableArray<PendingBattleEffect> PendingBattleEffects, bool Pending);
 internal sealed record Checkpoint(int Order, string Kind, Snapshot State);
 internal sealed record HpFlow(int Damage, int Healing, int? Overheal, int MaxHpAdjustment = 0, int Other = 0);
 internal sealed record Delta(string Reason, HpFlow Hp, int MaxHpChange, int GoldSpent, int GoldGained,
@@ -20,7 +20,7 @@ internal sealed record Delta(string Reason, HpFlow Hp, int MaxHpChange, int Gold
     PackItem[] ItemsIn, PackItem[] ItemsOut);
 internal sealed record Step(int Order, int Act, int NodeId, Delta Delta);
 internal sealed record Choice(int Order, DecisionPoint Point, string? Source, ImmutableArray<LegalMove> Options,
-    string MoveId, string ReasonCode, ImmutableArray<MoveForecast> Forecasts, Snapshot Before, Delta Delta);
+    string MoveId, string ReasonCode, ImmutableArray<MoveForecast> Forecasts, Snapshot Before, Delta Delta, int Row, string? MapSummary);
 
 internal sealed class Journal(RunState initial, DataCatalog data)
 {
@@ -35,7 +35,7 @@ internal sealed class Journal(RunState initial, DataCatalog data)
     internal string Key(int i) => deck[i].InstanceKey;
 
     internal Snapshot Capture(RunState s) => new(s.CurrentAct, s.CurrentNodeId, s.CurrentHp, s.MaxHp,
-        s.Gold, deck, [.. s.Relics], s.Backpack, s.StatBonuses, s.DiscardUsesSoFar,
+        s.Gold, deck, [.. s.Relics], s.Backpack, s.StatBonuses, s.DiscardUsesSoFar, s.PendingBattleEffects,
         s.ActiveReward != null || s.ActiveBattle != null || s.ActiveActStartRelicChoice != null ||
         s.ActiveMerchant != null || s.ActiveRestPending && !s.ActiveRestCompleted ||
         s.ActiveEvent is { ChosenIndex: null } or { HasPendingSelection: true } || s.Backpack.NeedsSorting);
@@ -51,6 +51,7 @@ internal sealed class Journal(RunState initial, DataCatalog data)
     {
         if (before.Pending || after.Pending || after.Act != before.Act + 1 || after.Hp != after.MaxHp ||
             after.MaxHp != before.MaxHp || after.Gold != before.Gold || after.Bonuses != before.Bonuses ||
+            !after.PendingBattleEffects.SequenceEqual(before.PendingBattleEffects) ||
             after.DiscardUses != before.DiscardUses || !after.Deck.SequenceEqual(before.Deck) ||
             !after.Relics.SequenceEqual(before.Relics) || after.Backpack != before.Backpack)
             throw new InvalidOperationException($"Unsettled or changed carry-over at act {before.Act}");

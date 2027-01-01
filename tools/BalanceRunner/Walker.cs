@@ -41,16 +41,21 @@ internal sealed partial class Walker(DataCatalog data, RunStartService start, Ru
         var options = candidates.ToImmutableArray();
         if (options.IsEmpty) throw new NoProgressException($"No options for {kind}");
         var point = new DecisionPoint(kind, ++sequence, State.CurrentAct, State.CurrentNodeId.ToString());
-        var decision = policy.Choose(View(State, map, Log), point, options, choices);
+        var view = View(State, map, Log);
+        var decision = policy.Choose(view, point, options, choices);
         var move = options.SingleOrDefault(o => o.Id == decision.MoveId)
             ?? throw new InvalidOperationException($"{policy.Id} returned invalid move {decision.MoveId} at {point}");
         var before = Log.Capture(State);
         var source = State.ActiveReward?.Source.ToString() ?? State.ActiveEvent?.EventId;
+        if (!decision.Forecasts.IsDefault && decision.Forecasts.Any(f =>
+            !options.Any(o => o.Id == f.MoveId) || !double.IsFinite(f.DeckWork) || !double.IsFinite(f.HpChange)
+            || !double.IsFinite(f.ClearThisAct) || !double.IsFinite(f.ClearNextAct) || !double.IsFinite(f.Uncertainty)))
+            throw new InvalidOperationException($"Invalid forecast at {point}");
         var after = apply(move);
         var step = Log.Record(State, after, $"{kind}/{move.Kind}", move,
             removed: move.Kind == "remove-card" ? [int.Parse(move.Id)] : removed);
         Log.Decisions.Add(new(step.Order, point, source, options, move.Id, decision.ReasonCode,
-            decision.Forecasts.IsDefault ? [] : decision.Forecasts, before, step.Delta));
+            decision.Forecasts.IsDefault ? [] : decision.Forecasts, before, step.Delta, view.Row, kind == "route" ? view.MapSummary : null));
         State = after;
         return move;
     }
@@ -76,6 +81,7 @@ internal sealed partial class Walker(DataCatalog data, RunStartService start, Ru
                 ResolveEvent();
                 if (State.CurrentHp <= 0 || State.Progress == RunProgress.GameOver) return "defeat";
                 if (State.ActiveRestPending) Rest();
+                if (State.ActiveMerchant != null) Shop();
                 if (State.ActiveBattle != null && Fight() is { } stop) return stop;
                 if (State.ActiveReward != null) Reward();
             }
@@ -100,11 +106,6 @@ internal sealed partial class Walker(DataCatalog data, RunStartService start, Ru
         State = after;
     }
 
-    private void Settle()
-    {
-        if (State.Backpack.NeedsSorting) Change("storage", BackpackActions.SettleCpu(State));
-    }
-
     private static LegalMove Relic(string id) => new(id, "take-relic", id, ItemId: id);
     private LegalMove Card(int i, string kind) => new(i.ToString(), kind, State.Deck[i].Id, State.Deck[i].Id, Log.Key(i));
 
@@ -117,17 +118,12 @@ internal sealed partial class Walker(DataCatalog data, RunStartService start, Ru
             m => m.Kind == "heal" ? RestActions.Heal(State, data) : RestActions.UpgradeCard(State, int.Parse(m.Id), data));
     }
 
-    internal void Reward()
+    private int? EventPrice(EventChoice choice)
     {
-        var r = State.ActiveReward!;
-        if (!r.GoldClaimed) Change("reward-gold", RewardApplier.ApplyGold(State));
-        if (r.RelicId != null && !r.RelicClaimed) Change("reward-relic", RewardApplier.ClaimRelic(State, data));
-        if (r.PotionId != null && !r.PotionClaimed) Change("reward-item", RewardApplier.ApplyPotion(State, data, autoOnly: true));
-        if (r.CardStatus == CardRewardStatus.Pending && !r.CardChoices.IsEmpty)
-            Decide("card-reward", r.CardChoices.Select((id, i) => new LegalMove($"take:{i}", "take-card", id, id))
-                .Append(new("skip", "skip", "見送り")), m => m.Kind == "skip"
-                    ? RewardApplier.SkipCard(State) : RewardApplier.PickCard(State, m.CardId!, data));
-        Change("proceed", RewardApplier.Proceed(State));
+        if (choice.Effects.OfType<EventEffect.PayGold>().FirstOrDefault() is { } cost) return cost.Amount;
+        if (choice.Effects.OfType<EventEffect.PayGoldPercent>().FirstOrDefault() is not { } percent) return null;
+        var probe = State with { ActiveEvent = new("price", [new("", null, [percent])]) };
+        return State.Gold - EventResolver.ApplyChoice(probe, 0, data, Stream(RunRngPurpose.EventChoice)).Gold;
     }
 
     internal void ResolveEvent()
@@ -141,7 +137,7 @@ internal sealed partial class Walker(DataCatalog data, RunStartService start, Ru
                 var selected = new List<int>();
                 int count = Math.Min(cards.Count, indices.Length);
                 while (selected.Count < count)
-                    Decide("event-cards", indices.Except(selected).Select(i => Card(i, cards.Operation.ToString())), m =>
+                    Decide("event-cards", indices.Except(selected).Select(i => Card(i, $"event-{cards.Operation.ToString().ToLowerInvariant()}")), m =>
                     {
                         selected.Add(int.Parse(m.Id));
                         return selected.Count == count
@@ -156,8 +152,9 @@ internal sealed partial class Walker(DataCatalog data, RunStartService start, Ru
                 Decide("event", Enumerable.Range(0, e.Choices.Length)
                     .Where(i => e.Choices[i].Condition?.IsSatisfied(State, data) ?? true)
                     .Select(i => new LegalMove(i.ToString(), "event-choice", e.Choices[i].Label,
-                        Price: e.Choices[i].Effects.OfType<EventEffect.PayGold>().FirstOrDefault()?.Amount)),
+                        Price: EventPrice(e.Choices[i]))),
                     m => EventResolver.ApplyChoice(State, int.Parse(m.Id), data, Stream(RunRngPurpose.EventChoice)));
+            if (State.CurrentHp <= 0 || State.ActiveBattle != null) return;
             Settle();
         }
     }

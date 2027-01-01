@@ -34,8 +34,9 @@ internal static class Batch
         public Task DeleteAsync(string id, CancellationToken ct) => throw new NotSupportedException();
     }
 
-    internal static List<Job> Prepare(DataCatalog data, string[] characters, string[] policies, int count, int seed)
+    internal static List<Job> Prepare(DataCatalog data, string[] characters, string[] policies, int count, int seed, PolicyRegistry? registry = null)
     {
+        registry ??= new PolicyRegistry();
         var jobs = new List<Job>();
         var seen = new HashSet<(string, string, ulong)>();
         for (int i = 0; i < count; i++)
@@ -43,7 +44,7 @@ internal static class Batch
         foreach (string name in policies)
         {
             int requested = checked(seed + i * 104729);
-            IRunPolicy policy = new Baseline(name, data);
+            var policy = registry.Create(name, data);
             var info = new Departure($"job-{jobs.Count:D6}", character, policy.Id, requested, null, 0, null);
             int attempts = 0;
             Walker walker;
@@ -98,8 +99,13 @@ internal static class Batch
         using var battles = Open("battles.jsonl");
         int errors = 0;
         var timer = Stopwatch.StartNew();
-        Parallel.ForEach(jobs, new ParallelOptions { MaxDegreeOfParallelism = workers }, job =>
+        // 受け取ったジョブを消費し、書き出したランの履歴は保持しない。
+        var pending = jobs.ToArray();
+        jobs.Clear();
+        Parallel.For(0, pending.Length, new ParallelOptions { MaxDegreeOfParallelism = workers }, index =>
         {
+            var job = pending[index];
+            pending[index] = job with { Walker = null };
             var w = job.Walker;
             string result = "error";
             string? error = job.Info.Error;
@@ -132,7 +138,7 @@ internal static class Batch
         decisions.Flush();
         battles.Flush();
         runs.Flush();
-        Console.WriteLine($"jobs={jobs.Count} errors={errors} wallSeconds={timer.Elapsed.TotalSeconds:F3}");
+        Console.WriteLine($"jobs={pending.Length} errors={errors} wallSeconds={timer.Elapsed.TotalSeconds:F3}");
         return errors == 0 ? 0 : 1;
     }
 }
