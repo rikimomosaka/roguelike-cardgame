@@ -1,5 +1,9 @@
 # 敵の能力値と行動札の調整（2027-01-02）
 
+敵81体中80体を強化。最初の通常2戦はHPを8%増、3戦目以降の森の通常敵は35%増、廃都は55〜65%増とした。行動札の固定アタック・ブロックはゼロ。強化後の突破率は統合後に測る。
+
+[変換の集計](#2-倍率への変換) ／ [倍率の根拠](#3-能力値の初期案) ／ [新旧の比較](#変更前後の比較) ／ [検証](#4-検証) ／ [統合後の計測](#5-統合後の計測) ／ [受け渡し](#6-受け渡し)
+
 起点は master 377a39fa。数値はすべてソロの組込定義。人数補正・状態変化・条件成立の有無は含めない。
 
 ## 1. 変更前の棚卸し
@@ -430,3 +434,45 @@ enemy_ の131枚と wisp_ の4枚について、デッキ・登場時行動に�
 |旧2層|強敵|act2_elite|重装機兵|190/19/18|266/25/23|
 |旧2層|ボス|act2_boss|機兵隊長|340/8/20|476/10/25|
 |独立召喚|味方|wisp|ウィスプ|30/3/3|30/3/3|
+
+## 4. 検証
+
+### 予告と実行
+
+- 敵の予告（CombatIntentProjector）と実行（EnemyAttackingResolver）はともに EffectApplier.ResolveActorStatAtExecution を通る。通常の札と技の文面も既存の自動生成を使用。エンジン、表示コード、探索には手を加えていない。
+- EnemyCardPlannerTests の追加例は実データの鉄拳・装甲・鉄拳落としを5ターン目に予約。予約後にAを7、Dを5、敵ブロック補正を200%にした。攻撃は切り上げた11＋10の2撃、盾は8×2。予告21・16と実際のHP減少・獲得ブロック、文面のA×1.5、D×1.5、A×1.3を検査した。
+- 多段予告のServerテスト2件は初回失敗。テストが敵IDだけ入れ替えて元の敵のAを残しており、別個体のA=5で計算されていた。対象の定義からAを入れ、ゴブリン C は4×2、シックスゴーストは2×3×6の合計と回数をAPIで確認した。実装側の修正は不要だった。
+- 人数補正は敵のAに戦闘開始時、盾に行動時。以前の固定打点にも人数によるA補正が効くようになる。サモンには元の敵の基礎値を使う。守勢や被弾、対象の途中退場などによる最終残量と予告の違いは従来どおり。
+
+### 保存と参照
+
+敵・札・遭遇のID、デッキ、技の発動設定、セーブ形式は不変。保存済みの ActiveBattle は遭遇IDを保持し、サーバーに戦闘セッションがあればその状態を使う。セッションがなく戦闘を開始し直すときは BattleController.Start → BattleEngine.Start で現行定義を読む。旧数値のまま固定する移行は行わない。
+
+SummonBattleTests で旧版のジョウ・ワーム（HP46）の戦闘と旧抽選列を保存・復元し、同じ遭遇IDから新しいHP50・A8・D5で開始できることを検査した。傷ありのサモンは h30 が30/50として出る。hf は現行の最大HP。全81体のサモンでデッキ、能力、技と初動を既存テストで確認。個人のセーブファイルは読み書きしていない。
+
+### 実行範囲
+
+.NET 10.0.405、DOTNET_PROCESSOR_COUNT=2、MSBuild -m:1。並行計測に配慮して絞り込み、テストを順次実行。次は最終データでの集計で、倍率化段階のCore 62件は重複加算していない。
+
+|対象|結果|フィルター（FullyQualifiedName の部分一致、いずれか）|
+|---|---|---|
+|Core.Tests|419件合格、スキップ0|EnemySkillTests、EnemyCardPlannerTests、BattlePartyScalingTests、CardScalePercentTests、EmbeddedDataLoaderTests、EmbeddedDataCatalogValidatorTests、EnemyCurseInsertionTests、KyoshokuTests、SummonActsAtOnceTests、SummonCardTests、SummonRewardTests、SummonBattleTests、TutorialBattleTests、EncounterQueueTests、NormalBattleTests、RunStateSerializerTests、RunStateSerializerMigrationTests、CombatIntentProjectorTests|
+|Server.Tests|26件合格、スキップ0|EnemySkillDtoTests、SummonCardApiTests、SummonBattleApiTests、CatalogControllerTests.GetEnemies、BattleIntentApiTests|
+|Server.Tests 予告|3件合格、スキップ0|BattleStateDtoMapperTests.Enemy_multihit、BattleStateDtoMapperTests.Intent_uses|
+
+- Node 26.15.0 で全70編成と全デッキ・登場時行動の参照を照合。起点のJSONに対して能力値と変換94件以外のフィールドが同じことを比較した。元から参照式の94件、固定の9撃も保持。対象カードとユニットのローカル上書きなし。
+- node tools/card-codes.mjs --check は合格。node tools/card-value-audit.mjs をUTF-8で再生成して照合し、生成日だけの差なので同梱しなかった。敵・ウィスプは査定プール外。
+- 長時間の探索を伴う CpuSearchContentSmokeTests、全件テスト、通しのラン、E2E、画面の目視は未実施。統合・公開作業と本計測は親の担当。
+
+## 5. 統合後の計測
+
+1. **初期デッキのみ**。新規ランで追加ピック・強化・追加レリック・サモン持ち込み等の成長を外し、通常マス1・2戦目の生存率と残りHP、3戦目以降の損失と敗北を分ける。初期の2戦で敗北が偏る編成と、育成しなくても後半を無傷で抜ける編成を探す。イベント戦は別集計とする。
+2. **通常ラン**。同じ評価シードと sera-standard/2 で変更前400ランと比較し、12人にも広げる。層ごとの到達数・条件付き突破率・累積突破率を併記。通常後半・強敵・ボス別に被害、決着ターン、ピック・強化・レリック・サモン有無で差を確認する。通常ランで序盤の育成による改善が見えるかを重視する。
+3. **偏り**。森の後半ペアと輪獅子の三撃、廃都の着信怨霊3体、ダイナモの帯電×A、終焉の王の10ターン到達率を確認。廃都だけが極端な壁にならないか、同時に強くなる味方化敵が難化を相殺しないか、協力プレイで旧固定多段の負担が増えすぎないかに注意する。
+
+## 6. 受け渡し
+
+共有Git管理領域の index.lock 作成が Permission denied となったため、作業ツリー内の独立したGit管理領域で起点から4段階にコミット。元ブランチのHEADは変更していない。受け渡しは作業ツリー直下から見て **.artifacts/enemy-stats-codex-20270102.bundle**（前提 377a39fa、ブランチ enemy-stats-codex-20270102）。棚卸し 6e6ea62d、変換 11b5c782、能力値 0489f010、最後に本報告。指示書と追補は含めていない。統合・push・4173更新・公開版更新は行っていない。
+
+- 本体は src/Core/Data/Cards/ の敵39枚とウィスプ4枚、src/Core/Data/Enemies/ の81体（ホブゴブリンは奥義だけ）。プレイヤー側、src/Core/Run/Cpu/、戦闘AUTOには変更なし。
+- 現行表の更新は docs/current-enemy-card-ai-spec.md と docs/current-kyoshoku-spec.md。Coreの変更テストは EnemySkillTests、BattlePartyScalingTests、EnemyCardPlannerTests、SummonBattleTests、SummonCardTests、SummonRewardTests。Serverは SummonCardApiTests、BattleStateDtoMapperTests。後者は多段予告のテスト1か所。並行作業で同じファイルを扱う場合はこの範囲を照合する。
