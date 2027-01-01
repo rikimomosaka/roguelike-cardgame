@@ -29,7 +29,7 @@ export const background = (kind: BackgroundKind, id: string) => `${ROOT}/backgro
 
 // ---- アイコン ----
 /** 状態（バフ・デバフ）アイコン。30×30（block・on_hit・status_unknown は16×16）。ID は camelCase のままでよい。 */
-export const statusIcon = (statusId: string) => `${ROOT}/icons/status/${toAssetName(statusId)}.png`
+export const statusIcon = (statusId: string) => `${ROOT}/icons/status/${toAssetName(statusId === 'healingLight' ? 'regeneration' : statusId)}.png`
 /** 敵の行動予測アイコン。16×16。 */
 export type IntentIconId = 'attack' | 'attack_all' | 'attack_random' | 'block' | 'buff' | 'debuff' | 'heal' | 'engrave_charge'
 export const intentIcon = (id: IntentIconId) => `${ROOT}/icons/intent/${id}.png`

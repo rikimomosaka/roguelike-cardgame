@@ -54,6 +54,13 @@
       "usesPerTurn": 1,
       "effects": [
         {
+          "action": "buff",
+          "scope": "all",
+          "side": "ally",
+          "amount": 1,
+          "name": "healingLight"
+        },
+        {
           "action": "heal",
           "scope": "all",
           "side": "ally",

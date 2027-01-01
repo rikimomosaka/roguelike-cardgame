@@ -19,6 +19,15 @@ function embeddedSpec(cardId: string): CardValueSpec {
 const noCards: CardValueLookup = { isCurse: () => false, cardName: id => id }
 
 describe('cardValue（カードの査定。監査ツールと管理画面が同じ物を使う）', () => {
+  it.each([
+    ['enhancer_ceres_flower_light', 17, 21],
+    ['enhancer_ceres_spring_miracle', 29, 33],
+  ] as const)('癒光を得るアーツ %s の通常・強化後を査定する', (id, normal, upgraded) => {
+    const spec = embeddedSpec(id)
+    expect(valueCard(spec, false, noCards)).toMatchObject({ isArts: true, points: normal, extras: [] })
+    expect(valueCard(spec, true, noCards)).toMatchObject({ isArts: true, points: upgraded, extras: [] })
+  })
+
   it('prices a block and a momentum effect, and keeps the momentum calculation visible', () => {
     const spec: CardValueSpec = {
       rarity: 1, cardType: 'Skill', cost: 1,

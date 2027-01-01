@@ -266,7 +266,9 @@ describe('CardDesc', () => {
   })
 
   it('defines every expanded status with the canonical Japanese wording', () => {
-    expect(Object.keys(STATUS_DEFS)).toHaveLength(49)
+    expect(Object.keys(STATUS_DEFS)).toHaveLength(50)
+    expect(cardDescPlainText('[S:healingLight]')).toBe('癒光')
+    expect(cardDescPlainText(STATUS_DEFS.healingLight.desc)).toContain('攻勢・守勢・元気・耐性')
     expect(STATUS_DEFS.marked.name).toBe('標的')
     expect(STATUS_DEFS.crack.name).toBe('亀裂')
     // 帯電は、状態（バフ・デバフ）ではない。

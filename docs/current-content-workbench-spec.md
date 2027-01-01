@@ -311,6 +311,7 @@ URL の `?dev=` と同じく開発用のビルドの時だけ効く（本番の�
 - 効果の条件（`condition`。[current-class-card-abilities-spec.md](current-class-card-abilities-spec.md) §3）は、特性・戦技・奥義の効果にも付けられる。
   実効ブロックが指定値以上なら `selfBlockAtLeast` を使う。ブロックの無条件リセットは `clearBlock`、攻勢の数だけ攻撃する効果は `attackPerStrength`、山札先頭に刻印して引く効果は `drawWithWild`。
   満たした時だけ実行し、文にも条件が出る。位相ごとの効果にも付く。「使っているカード自身」は無いので、手札の枚数を見る条件は手札の全部を数える。
+- セレスの奥義は味方全体への `buff`（`healingLight` 1）、`heal` 9、`buff`（`regeneration` 3）の順。回復の前に付けることで、奥義自身の回復から[癒光](current-battle-status-spec.md#セレスの癒光)が働く。
 - アルルの特性は戦闘開始時に `expandBattleBackpackUp`（戦闘中だけ上に1行拡張）、調合品の使用時に `gainEnergy` を自身に適用する。戦技は `brewReagent`（試薬1本）、奥義は `fillReagents`（入るだけ）。専用薬は通常のポーションの登録一覧に含めない。
 - シルヴィは `OnJustGuard` で攻勢1（`buff`）と `preserveBlock`（その一撃からターン終了までダメージでブロックを消費しない）を適用する。戦技は `block` 1、`oncePerTurn: false`、`usesPerTurn: 0`。奥義は `blockReserve` で `amount` が補充量の累計上限。どちらの新効果も `scope: "self"`。管理画面の候補・自動説明・試遊で同じ定義を使う。
 - バルドは `OnEnemyAttackHpLoss` で攻勢を得る。戦技の `spendAllBlock` はブロック1以上が必要で、奥義は回復より前に `selfHpLost` を参照する。

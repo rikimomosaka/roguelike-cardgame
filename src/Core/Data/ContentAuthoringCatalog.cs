@@ -208,6 +208,7 @@ public static class ContentAuthoringCatalog
             ["statuses:barrier"] = "バリア", ["statuses:lifesteal"] = "吸血", ["statuses:reflect"] = "反射",
             ["statuses:handCostReduction"] = "節制", ["statuses:handCostIncrease"] = "浪費",
             ["statuses:vigor"] = "元気", ["statuses:execution"] = "執行", ["statuses:pursuit"] = "追撃", ["statuses:regeneration"] = "再生",
+            ["statuses:healingLight"] = "癒光",
             ["statuses:buffLock"] = "強化封じ", ["statuses:debuffWard"] = "弱体無効",
             ["statuses:fortify"] = "堅牢", ["statuses:resistance"] = "耐性", ["statuses:revive"] = "復活",
             ["statuses:growth"] = "成長", ["statuses:insight"] = "洞察", ["statuses:haste"] = "加速",

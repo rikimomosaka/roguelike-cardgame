@@ -26,6 +26,7 @@ internal static class CpuStatusValues
         [BattleStatusIds.Vigor] = 4,
         [BattleStatusIds.Execution] = 6,
         [BattleStatusIds.Pursuit] = 3,
+        [BattleStatusIds.HealingLight] = 17, // 4種の平均6.75点 × 実回復2.5回
         [BattleStatusIds.Regeneration] = 4,
         [BattleStatusIds.Fortify] = 7.0 / 6.0,
         [BattleStatusIds.DebuffWard] = 4,

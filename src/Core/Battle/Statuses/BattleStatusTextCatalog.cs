@@ -31,6 +31,7 @@ public static class BattleStatusTextCatalog
             [BattleStatusIds.Vigor] = new("元気", "アタックで与えるダメージが1.5倍になる。ターン終了時に[S:vigor]が1減少する。"),
             [BattleStatusIds.Execution] = new("執行", "自身の除外にあるカードの枚数だけ[S:strength]が上がる。ターン終了時に[S:execution]が1減少する。"),
             [BattleStatusIds.Pursuit] = new("追撃", "攻撃直前に、「敵全体に[N:X]アタック。」を得て、[S:pursuit]が1減少する。"),
+            [BattleStatusIds.HealingLight] = new("癒光", "HPが回復するたび、[S:strength]・[S:dexterity]・[S:vigor]・[S:resistance]のいずれかをランダムに1得る。これを[N:X]回行う。ターンごとに減少しない。"),
             [BattleStatusIds.Regeneration] = new("再生", "ターン開始時にHPを[N:X]回復し、[S:regeneration]が1減少する。"),
             [BattleStatusIds.Fortify] = new("堅牢", "ブロックを最大[N:X]まで次のターンに持ち越す。"),
             [BattleStatusIds.BuffLock] = new("強化封じ", "新たに受けるバフをすべて無効化する。ターン終了時に1減る。"),

@@ -1,6 +1,6 @@
 {
   "id": "enhancer_ceres_spring_miracle",
-  "code": "E2PES01",
+  "code": "E2PEP01",
   "name": "春の奇跡",
   "displayName": null,
   "poolKinds": [
@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "enhancer_ceres"
   ],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -55,6 +55,46 @@
         ],
         "upgradedKeywords": [
           "exhaust"
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-01T23:00:00Z",
+      "label": "癒光を付与するアーツ",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Power",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "single",
+            "side": "ally",
+            "amount": 1,
+            "name": "healingLight"
+          },
+          {
+            "action": "heal",
+            "scope": "all",
+            "amount": 6,
+            "side": "ally"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "single",
+            "side": "ally",
+            "amount": 1,
+            "name": "healingLight"
+          },
+          {
+            "action": "heal",
+            "scope": "all",
+            "amount": 8,
+            "side": "ally"
+          }
         ]
       }
     }

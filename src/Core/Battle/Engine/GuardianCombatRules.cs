@@ -259,7 +259,7 @@ internal static class GuardianCombatRules
         {
             var rescue = new List<BattleEvent>();
             int deathOrder = events.Single(e => e.Kind == BattleEventKind.ActorDeath).Order;
-            if (ClassTraitRuntime.TryRescue(ref s, updatedTarget, rescue, ref deathOrder, hitIndex))
+            if (ClassTraitRuntime.TryRescue(ref s, updatedTarget, rescue, ref deathOrder, rng, catalog, hitIndex))
             {
                 // このヒットの末尾の ActorDeath を救護・回復に置き換える。
                 events = events.Where(e => e.Kind != BattleEventKind.ActorDeath).Concat(rescue).ToArray();
