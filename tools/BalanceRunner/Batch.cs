@@ -94,6 +94,8 @@ internal static class Batch
                 firstAct = FirstActPattern.Default.Id, alchemy = "all", jobs = jobs.Select(j => j.Info)
             }, Json));
         using var runs = Open("runs.jsonl");
+        using var decisions = Open("decisions.jsonl");
+        using var battles = Open("battles.jsonl");
         int errors = 0;
         var timer = Stopwatch.StartNew();
         Parallel.ForEach(jobs, new ParallelOptions { MaxDegreeOfParallelism = workers }, job =>
@@ -112,13 +114,23 @@ internal static class Batch
             elapsed.Stop();
             var line = JsonSerializer.Serialize(new { job.Info.JobId, job.Info.CharacterId, job.Info.PolicyId,
                 job.Info.ActualSeed, result, error, reachedAct = w?.State.CurrentAct ?? 0, clearedActs = w?.Cleared ?? 0,
-                elapsedMs = elapsed.Elapsed.TotalMilliseconds }, Json);
+                final = w?.Log.Capture(w.State), checkpoints = w?.Log.Checkpoints, steps = w?.Log.Steps,
+                rewardLog = w?.State.RewardLog, elapsedMs = elapsed.Elapsed.TotalMilliseconds }, Json);
             lock (runs)
             {
+                if (w != null)
+                {
+                    foreach (var choice in w.Log.Decisions)
+                        decisions.WriteLine(JsonSerializer.Serialize(new { job.Info.JobId, job.Info.PolicyId, choice }, Json));
+                    foreach (var battle in w.Log.Battles)
+                        battles.WriteLine(JsonSerializer.Serialize(new { job.Info.JobId, battle }, Json));
+                }
                 runs.WriteLine(line);
                 if (error != null) errors++;
             }
         });
+        decisions.Flush();
+        battles.Flush();
         runs.Flush();
         Console.WriteLine($"jobs={jobs.Count} errors={errors} wallSeconds={timer.Elapsed.TotalSeconds:F3}");
         return errors == 0 ? 0 : 1;
