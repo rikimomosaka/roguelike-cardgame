@@ -121,6 +121,8 @@ dotnet test tests/BalanceRunner.Tests -c Release --artifacts-path .artifacts/bui
 - `manifest.json` は開始前の条件と出発表。`runs.jsonl` の各行は1出発で、層 n の突破数は `clearedActs >= n` の件数。累積は全行数、条件付きは `reachedAct >= n` の件数で割る。40ターン未決の `capped` は突破に含めない。`error` や `stalled` を含むバッチ（終了コード1）は原因を確認する。設定や出力先のエラーは終了コード2。
 - `battles.jsonl` と `decisions.jsonl` は `jobId` とラン内の `order` で照合する。並列でファイルの行順は変わる。層末と次層の状態は `runs.jsonl` の `checkpoints`、増減は `steps` にある。戦闘中の上限超過回復量は Core から取得できず `null`。形式と方針登録は[基盤の報告](agent-log/2027-01-01-codex-balance-foundation-result.md)を参照。
 
+- 戦闘AUTOの次ターン比較は既定で有効。別プロセスで `$env:RCG_CPU_PLAN_D="0"` と `"1"` を切り替え、同じ出発表で出力先を分ける。`manifest.json` の `cpu.nextTurnLookahead` を確認する。各戦闘の `battle` に味方・敵の計画回数 `allyPlans`・`enemyPlans`、発動・比較完了・選択変更の回数 `lookaheadAttempts`・`lookaheads`・`changedPlans` も出る。`skills` と同じ添字の `skillTurns` が主人公の技の使用ターン。[案Dの計測手順と結果](agent-log/2027-01-02-codex-auto-plan-d-result.md)。
+
 ## ランの突破率を測る（3-5）
 
 リポジトリ直下の PowerShell で実行する。出力なしの通常テストでは長い計測を省略する。

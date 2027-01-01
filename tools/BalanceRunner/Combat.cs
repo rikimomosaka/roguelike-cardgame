@@ -15,7 +15,8 @@ internal sealed record ItemAction(int Turn, string Kind, PackItem First, PackIte
 internal sealed record BattleRow(int Order, int Act, int NodeId, string EncounterId, string[] EnemyIds,
     string Tier, int Turns, string Result, int HpBefore, int HpAfter, HpFlow Hp, bool Fell,
     List<ItemAction> Items, string[] UsedPotions, List<string> Cards, List<string> Skills,
-    double AutoMs, double ElapsedMs);
+    double AutoMs, double ElapsedMs, List<int> SkillTurns, long AllyPlans, long EnemyPlans,
+    long LookaheadAttempts, long Lookaheads, long ChangedPlans);
 
 internal sealed partial class Walker
 {
@@ -29,6 +30,8 @@ internal sealed partial class Walker
         if (boss) Log.Mark("boss-before", State);
 
         var timer = Stopwatch.StartNew();
+        var stats = new CpuSearchStatistics();
+        using var measurement = CpuSearchStatistics.Collect(stats);
         var auto = new Stopwatch();
         var rng = Stream(RunRngPurpose.Battle);
         var (battle, opening) = BattleEngine.Start(State, enc.Id, rng, data);
@@ -36,6 +39,7 @@ internal sealed partial class Walker
         var items = new List<ItemAction>();
         var cards = new List<string>();
         var skills = new List<string>();
+        var skillTurns = new List<int>();
         int damage = 0, healing = 0, turns = 0;
         void Observe(IEnumerable<BattleEvent> events)
         {
@@ -61,7 +65,11 @@ internal sealed partial class Walker
             Observe(next.Events);
             foreach (var action in next.CpuActions.Where(a => a.ActorInstanceId == hero))
             {
-                if (action.SkillId != null) skills.Add(action.SkillId);
+                if (action.SkillId != null)
+                {
+                    skills.Add(action.SkillId);
+                    skillTurns.Add(action.Turn);
+                }
                 if (action.CardDefinitionId.Length > 0) cards.Add(action.CardDefinitionId);
                 if (action.BackpackInput is not { } input) continue;
                 PackItem[] products = action.StateBefore is { } a && action.StateAfter is { } b
@@ -85,7 +93,8 @@ internal sealed partial class Walker
         string result = capped ? "capped" : battle.Outcome == BattleOutcome.Victory ? "victory" : "defeat";
         Log.Battles.Add(new(step.Order, State.CurrentAct, State.CurrentNodeId, enc.Id, [.. enc.EnemyIds],
             enc.Pool.Tier.ToString(), turns, result, before.CurrentHp, hpAfter, hp, actor.CurrentHp <= 0,
-            items, [.. battle.Backpack.UsedPotions], cards, skills, auto.Elapsed.TotalMilliseconds, timer.Elapsed.TotalMilliseconds));
+            items, [.. battle.Backpack.UsedPotions], cards, skills, auto.Elapsed.TotalMilliseconds, timer.Elapsed.TotalMilliseconds,
+            skillTurns, stats.AllyPlans, stats.EnemyPlans, stats.LookaheadAttempts, stats.Lookaheads, stats.ChangedPlans));
         if (capped) return result;
         if (first) Log.Mark("first-after", State);
         if (boss) Log.Mark("boss-after", State);

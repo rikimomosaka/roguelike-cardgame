@@ -186,6 +186,8 @@ internal sealed partial class CpuTurnSearch
         }
         if (items != null && (best == null || Prefer(items, best))) best = items;
         if (carried != null && (best == null || Prefer(carried, best))) best = carried;
+        if (!_isEnemy && _limits.NextTurnLookahead && best != null)
+            best = CompareNextTurn(plans, best);
         if (_counts != null && best != null)
         {
             _counts.Outscored = plans.Count - 1;

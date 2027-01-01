@@ -79,7 +79,7 @@ internal sealed record CpuTurnPlan(
 /// - 本番の乱数を受け取らない（引数に無い）。探索用の乱数の種は、見えている物だけから作る。
 /// - 山札は「何が入っているか」だけを使う。探索を始める前に全員の山札を決まった順に並べてから探索用の乱数で混ぜるので、本当の順番は結果に影響しない。
 /// - 探索の中で引いたカードは「まだ中身を知らないカード」として、使う候補にせず、山全体の平均で点を付ける。
-/// - 先読みは次のターンの開始（ドロー・敵の次の計画）の手前で止める。
+/// - 各手はターン終了で評価。味方の最終比較だけ、公開情報から次ターンを標本化できる。
 /// </summary>
 internal sealed partial class CpuTurnSearch
 {
@@ -137,9 +137,10 @@ internal sealed partial class CpuTurnSearch
         CpuSearchLimits limits,
         int nodeBudget,
         Func<bool>? timeUp,
-        ulong rootFingerprint)
+        ulong rootFingerprint,
+        CpuEvaluationContext? comparison = null)
     {
-        if (!isEnemy && CpuSearchStatistics.Current?.OnPlan != null)
+        if (!isEnemy && comparison == null && CpuSearchStatistics.Current?.OnPlan != null)
             _counts = new(participantId, root.Turn);
         _catalog = catalog;
         _limits = limits;
@@ -178,7 +179,7 @@ internal sealed partial class CpuTurnSearch
         _nodeCap = _diveCap - (isEnemy ? 0 : Math.Min(MaxDiveSteps, _diveCap / 4));
         _timeUp = timeUp;
         _seed = CpuSearchRng.Mix(rootFingerprint, 0xC0FFEEUL);
-        _context = CpuEvaluationContext.Create(
+        _context = comparison ?? CpuEvaluationContext.Create(
             root,
             isEnemy ? ActorSide.Enemy : ActorSide.Ally,
             actorId,

@@ -40,6 +40,9 @@ public sealed record CpuSearchLimits(
     int MaxTargetVariants = 24,
     bool ThrowOnSearchError = false)
 {
+    /// <summary>味方の僅差・温存の比較に限り、次ターンの標本で順位を見直す。</summary>
+    public bool NextTurnLookahead { get; init; } = Environment.GetEnvironmentVariable("RCG_CPU_PLAN_D") != "0";
+
     // 比較実験専用。敵や3体以上の補正前の上限を変えない。
     internal int? SmallPartyTurnBudget { get; init; }
 

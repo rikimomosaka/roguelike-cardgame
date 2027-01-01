@@ -27,9 +27,22 @@ public enum CpuSearchFallbackReason
 /// <see cref="Collect"/> で囲んだ呼び出しの流れの中だけ数える。ふだん（囲んでいない時）は何も集めない。
 /// 並列に動く戦闘から同時に足されるので、数は Interlocked で足す。
 /// </summary>
-internal sealed class CpuSearchStatistics
+public sealed class CpuSearchStatistics
 {
     private static readonly AsyncLocal<CpuSearchStatistics?> Ambient = new();
+
+    private long _lookaheadAttempts, _lookaheads, _changedPlans;
+    public long LookaheadAttempts => Interlocked.Read(ref _lookaheadAttempts);
+    public long Lookaheads => Interlocked.Read(ref _lookaheads);
+    public long ChangedPlans => Interlocked.Read(ref _changedPlans);
+
+    internal void StartLookahead() => Interlocked.Increment(ref _lookaheadAttempts);
+
+    internal void RecordLookahead(bool changed)
+    {
+        Interlocked.Increment(ref _lookaheads);
+        if (changed) Interlocked.Increment(ref _changedPlans);
+    }
 
     // 大量並列の集計では明細を保持しない。戦闘別に必要な時だけ購読する。
     internal Action<PlanCounts>? OnPlan { get; init; }
