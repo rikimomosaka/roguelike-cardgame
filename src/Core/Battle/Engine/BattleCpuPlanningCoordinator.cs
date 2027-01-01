@@ -125,6 +125,37 @@ public static class BattleCpuPlanningCoordinator
                 break;
         }
 
+        // 召喚は人数に含めない。途中で合流した召喚も含め、最後に温存を選んだ時点と
+        // 全員が決め終えた時点を比べる。見直し中の行動では候補を増やさない。
+        if (stops.Count > 1 && totalPlays < MaxTotalPlays && session.Limits.SearchEnabled
+            && current.Allies.Count(IsHeroActor) >= 2)
+        {
+            var candidates = stops.GroupBy(s => s.ParticipantId)
+                .Select(group => group.Last())
+                .Where(s => s.Reason == CpuPlanningStopReason.PlanComplete
+                    && CpuStateFingerprint.Compute(s.StateAfter!, s.ParticipantId)
+                        != CpuStateFingerprint.Compute(current, s.ParticipantId))
+                .OrderBy(s => s.PlanningOrdinal)
+                .ToArray();
+            foreach (var stop in candidates)
+            {
+                if (totalPlays >= MaxTotalPlays || session.TimeUp) break;
+                var id = stop.ParticipantId;
+                // 先の見直しで新しい合法手が増え、既に即時再開した人は二重に扱わない。
+                if (stops.Last(s => s.ParticipantId == id).PlanningOrdinal != stop.PlanningOrdinal
+                    || !CanContinuePlanning(current, id)
+                    || !BattleParticipantAccess.TryGet(current, id, out var owner)
+                    || owner.CpuReviewedThisTurn || !owner.IsReady
+                    || !SearchAvailable(session, owner.CpuSearchNodesThisTurn, current)
+                    || GetLegalActionKeys(current, id, catalog).Count == 0)
+                    continue;
+
+                current = PlanParticipant(current, id, rng, catalog, session, initialized, actions,
+                    stops, playsByParticipant, fingerprintsByParticipant, ref totalPlays,
+                    ref nextPlanningOrdinal, review: true);
+            }
+        }
+
         // If the global cap interrupted the stable-order loop, every remaining
         // CPU must still become ready so Ready synchronization cannot deadlock.
         if (totalPlays >= MaxTotalPlays)
@@ -280,12 +311,13 @@ public static class BattleCpuPlanningCoordinator
         Dictionary<string, int> playsByParticipant,
         Dictionary<string, HashSet<string>> fingerprintsByParticipant,
         ref int totalPlays,
-        ref long nextPlanningOrdinal)
+        ref long nextPlanningOrdinal,
+        bool review = false)
     {
         var current = state;
         if (!BattleParticipantAccess.TryGet(current, participantId, out var participant)
             || participant.ControllerKind != BattleParticipantControllerKind.Cpu
-            || participant.IsReady)
+            || participant.IsReady != review)
             return current;
 
         var seen = fingerprintsByParticipant.GetValueOrDefault(participantId);
@@ -304,6 +336,7 @@ public static class BattleCpuPlanningCoordinator
         int searchNodes = Math.Max(0, participant.CpuSearchNodesThisTurn);
         // 探索から貪欲法へ切り替えた理由（計測用。切り替えていなければ null）。
         CpuSearchFallbackReason? fallbackReason = null;
+        BattleState? beforeReview = null;
         bool fallbackRecorded = false;
         var observe = CpuSearchStatistics.Current?.OnTurn;
         observe?.Invoke(new(participantId, current.Turn, "start",
@@ -345,6 +378,8 @@ public static class BattleCpuPlanningCoordinator
             string fingerprint = BuildPlanningFingerprint(current, participantId);
             if (!seen.Add(fingerprint))
             {
+                // 見直し前から同じ状態なら、既に READY のままにして記録を増やさない。
+                if (review && ReferenceEquals(current, state)) return state;
                 current = CommitStop(
                     current,
                     participantId,
@@ -367,9 +402,23 @@ public static class BattleCpuPlanningCoordinator
             bool stopByPlan = false;
             string debugReason = string.Empty;
             BattleParticipantAccess.TryGet(current, participantId, out var decidingNow);
+            // 見直しの入口でだけ READY を外し、残り予算で一案作る。実際の解除は
+            // 最初の追加行動に含める。読み切れない時に貪欲法で温存札を使わない。
+            bool startingReview = review && decidingNow!.IsReady;
+            if (startingReview)
+            {
+                beforeReview = current;
+                decidingNow = decidingNow! with
+                {
+                    IsReady = false,
+                    CpuReviewedThisTurn = true,
+                    CpuLegalActionKeysWhenReadied = ImmutableHashSet<string>.Empty,
+                };
+                current = BattleParticipantAccess.Replace(current, decidingNow);
+            }
             bool useSearch = decidingNow!.PendingCardPlay is null
-                && SearchAvailable(session, searchNodes, current);
-            if (!useSearch && decidingNow.PendingCardPlay is null && session.Limits.SearchEnabled)
+                && (review ? startingReview || plan != null : SearchAvailable(session, searchNodes, current));
+            if (!review && !useSearch && decidingNow.PendingCardPlay is null && session.Limits.SearchEnabled)
             {
                 fallbackReason ??= session.TimeUp
                     ? CpuSearchFallbackReason.TimeUp
@@ -379,9 +428,10 @@ public static class BattleCpuPlanningCoordinator
             {
                 if (plan is null || (planStep >= plan.Steps.Length && plan.MayContinue))
                 {
+                    if (review && (!startingReview || attempt > 0)) break;
                     if (searchNodes > 0) CpuSearchStatistics.Current?.RecordReplan();
                     plan = RunSearch(
-                        current, participantId, catalog, session, ref searchNodes, ref fallbackReason);
+                        current, participantId, catalog, session, ref searchNodes, ref fallbackReason, review);
                     planStep = 0;
                     if (plan is null)
                     {
@@ -421,6 +471,22 @@ public static class BattleCpuPlanningCoordinator
                     debugReason = $"search; value={plan.Value:0.#}; step={planStep + 1}/{plan.Steps.Length}"
                         + (skillId is null ? string.Empty : $"; skill:{skillId}");
                 }
+            }
+
+            if (review && step is null)
+            {
+                if (beforeReview != null)
+                {
+                    // 引き続き温存。公開状態はそのまま、直前の READY に内部の計数だけ反映する。
+                    current = BattleParticipantAccess.Replace(beforeReview, participant with
+                    {
+                        CpuReviewedThisTurn = true,
+                        CpuSearchNodesThisTurn = searchNodes,
+                    });
+                    stops[^1] = stops[^1] with { StateAfter = current };
+                    return current;
+                }
+                stopByPlan = true;
             }
 
             // 味方化した敵は通常札の探索後に必ず技を使う。独立ユニットの技は従来の探索。
@@ -569,7 +635,7 @@ public static class BattleCpuPlanningCoordinator
                 CpuSearchDiagnostics.Report(
                     CpuSearchFallbackReason.StepRejected, participantId, isEnemy: false, exception);
                 current = decisionState;
-                searchNodes = Math.Max(searchNodes, session.Limits.MaxNodesPerTurn);
+                if (!review) searchNodes = Math.Max(searchNodes, session.Limits.MaxNodesPerTurn);
                 fallbackReason = CpuSearchFallbackReason.StepRejected;
                 plan = null;
                 seen.Remove(fingerprint);
@@ -597,7 +663,7 @@ public static class BattleCpuPlanningCoordinator
                 {
                     selected = step.ChoiceSelections[choiceIndex];
                 }
-                else if (SearchAvailable(session, searchNodes, current))
+                else if (!review && SearchAvailable(session, searchNodes, current))
                 {
                     // 選択待ちの状態から計画し直す（選ぶ候補ごとに先を読む）。続きの手も、この計画に置き換える。
                     var choicePlan = RunSearch(
@@ -732,14 +798,16 @@ public static class BattleCpuPlanningCoordinator
                     Phase = actorBefore.Phase,
                 },
                 Turn = decisionState.Turn,
-                StateBefore = decisionState,
+                StateBefore = beforeReview ?? decisionState,
                 StateAfter = current,
-                ReopenedParticipantIds = reopenedHumans.ParticipantIds
+                ReopenedParticipantIds = (beforeReview == null
+                        ? reopenedHumans.ParticipantIds : reopenedHumans.ParticipantIds.Add(participantId))
                     .AddRange(reopened.ParticipantIds)
                     .Distinct(StringComparer.Ordinal)
                     .ToImmutableArray(),
                 PlanningOrdinal = nextPlanningOrdinal++,
             });
+            beforeReview = null;
 
             if (!newIds.IsDefaultOrEmpty)
             {
@@ -812,7 +880,8 @@ public static class BattleCpuPlanningCoordinator
     /// <summary>
     /// このキャラの、このターンの残りの計画を探索で作る。使ったノードの数は searchNodes に足す（計画し直すたびに積む）。
     /// 探索を使えない時（上限を超えた・時間切れ・1 手目を読み切れなかった・想定外の例外）は null（＝貪欲法で決める）。
-    /// その時は searchNodes を上限まで進めて、このターンの残りを貪欲法にする。状態は変えない。
+    /// 通常はその時 searchNodes を上限まで進めて、このターンの残りを貪欲法にする。
+    /// 見直しでは使った分だけ数え、追加行動を見送る。状態は変えない。
     /// </summary>
     private static CpuTurnPlan? RunSearch(
         BattleState state,
@@ -820,7 +889,8 @@ public static class BattleCpuPlanningCoordinator
         DataCatalog catalog,
         CpuPlanningSession session,
         ref int searchNodes,
-        ref CpuSearchFallbackReason? fallbackReason)
+        ref CpuSearchFallbackReason? fallbackReason,
+        bool review = false)
     {
         var limits = LimitsFor(session, state);
         if (!SearchAvailable(session, searchNodes, state))
@@ -846,7 +916,8 @@ public static class BattleCpuPlanningCoordinator
             CpuSearchDiagnostics.Report(
                 CpuSearchFallbackReason.SearchError, participantId, isEnemy: false, exception);
             fallbackReason ??= CpuSearchFallbackReason.SearchError;
-            searchNodes = Math.Max(searchNodes, session.Limits.MaxNodesPerTurn);
+            // 例外時は使用量が不明。見直しも人数補正後の残り枠を消費済みとする。
+            searchNodes = Math.Max(searchNodes, review ? limits.MaxNodesPerTurn : session.Limits.MaxNodesPerTurn);
             return null;
         }
 
@@ -862,7 +933,7 @@ public static class BattleCpuPlanningCoordinator
                 : budget < limits.MaxNodesPerPlan
                     ? CpuSearchFallbackReason.TurnNodeBudget
                     : CpuSearchFallbackReason.PlanIncomplete;
-            searchNodes = Math.Max(searchNodes, session.Limits.MaxNodesPerTurn);
+            if (!review) searchNodes = Math.Max(searchNodes, session.Limits.MaxNodesPerTurn);
             return null;
         }
         return plan;

@@ -70,6 +70,9 @@ public sealed record BattleParticipantState(
     /// </summary>
     public int CpuSearchNodesThisTurn { get; init; }
 
+    /// <summary>合法手の追加で再び計画しても、全員の計画後の見直しは各ターンに一度だけ。</summary>
+    public bool CpuReviewedThisTurn { get; init; }
+
     /// <summary>
     /// Legal actions that existed when this CPU most recently became Ready.
     /// External changes reopen it only when they add a new key, so a CPU that
