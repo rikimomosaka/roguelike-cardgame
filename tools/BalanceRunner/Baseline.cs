@@ -1,0 +1,51 @@
+using System.Text.Json;
+using RoguelikeCardGame.Core.Data;
+using RoguelikeCardGame.Core.Map;
+using RoguelikeCardGame.Core.Random;
+using RoguelikeCardGame.Core.Run.Cpu;
+
+namespace BalanceRunner;
+
+internal sealed class ChoiceRandom(ulong seed) : IChoiceRandom
+{
+    private readonly SequentialRng rng = new(seed);
+    public int NextInt(int exclusiveMax) => rng.NextInt(0, exclusiveMax);
+    public double NextDouble() => rng.NextDouble();
+}
+
+internal sealed record VisibleNode(int Id, int Row, TileKind Kind, int[] Next);
+
+internal sealed class Baseline(string name, DataCatalog data) : IRunPolicy
+{
+    public string Id { get; } = name is "Skip" or "Random" or "Highest" ? name + "/1"
+        : throw new ArgumentException($"Unknown policy: {name}");
+
+    public RunDecision Choose(VisibleRun view, DecisionPoint point, IReadOnlyList<LegalMove> options, IChoiceRandom policyRandom)
+    {
+        RunDecision Take(LegalMove move, string reason) => new(move.Id, reason, []);
+        switch (point.Kind)
+        {
+            case "route":
+                var nodes = JsonSerializer.Deserialize<VisibleNode[]>(view.MapSummary, Batch.Json)!.ToDictionary(n => n.Id);
+                var costs = new Dictionary<int, int>();
+                int Count(int id) => costs.TryGetValue(id, out int cost) ? cost :
+                    costs[id] = (nodes[id].Kind == TileKind.Elite ? 1 : 0)
+                        + nodes[id].Next.Select(Count).DefaultIfEmpty().Min();
+                return Take(options.OrderBy(o => Count(int.Parse(o.Id))).ThenBy(o => int.Parse(o.Id)).First(), "fewest-elites");
+            case "card-reward":
+                var cards = options.Where(o => o.Kind == "take-card").ToArray();
+                return name switch
+                {
+                    "Skip" => Take(options.Single(o => o.Kind == "skip"), "skip"),
+                    "Random" => Take(cards[policyRandom.NextInt(cards.Length)], "random"),
+                    _ => Take(cards.OrderByDescending(c => data.Cards[c.CardId!].Rarity).First(), "highest")
+                };
+            case "rest":
+                return view.Hp * 10 < view.MaxHp * 6 || options.Count == 1
+                    ? Take(options[0], "heal") : Take(options[^1], "upgrade-last");
+            case "event": return Take(options[^1], "last");
+            case "merchant": return Take(options.Single(o => o.Kind == "leave"), "leave");
+            default: return Take(options[0], "first");
+        }
+    }
+}
