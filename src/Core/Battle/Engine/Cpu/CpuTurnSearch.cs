@@ -1717,6 +1717,7 @@ internal sealed partial class CpuTurnSearch
         try
         {
             var ready = WithoutForeignChoices(state);
+            if (_isEnemy) ready = WithoutAllyContingencies(ready);
             // この手で READY にする場合だけ補完する。途中で召喚した味方も候補になり、実行照合の状態は変えない。
             if (_guardian) ready = GuardianCombatRules.SelectForCpu(ready, _actorId);
             previewed = _guardFinish && node != null
@@ -1787,6 +1788,25 @@ internal sealed partial class CpuTurnSearch
                         ? participant
                         : participant with { PendingCardPlay = null })
                     .ToImmutableArray(),
+        };
+    }
+
+    // 敵の先読みだけ、味方全員と旧ソロ用の root から発動待ちを隠す。
+    // 除外の実物と、本番の予約後に照合するノードの状態はそのままにする。
+    private static BattleState WithoutAllyContingencies(BattleState state)
+    {
+        var participants = state.Participants;
+        bool hasArmedParticipant = !participants.IsDefaultOrEmpty
+            && participants.Any(p => !p.ArmedContingencies.IsDefaultOrEmpty);
+        if (!hasArmedParticipant && state.ArmedContingencies.IsDefaultOrEmpty)
+            return state;
+
+        return state with
+        {
+            ArmedContingencies = [],
+            Participants = !hasArmedParticipant ? participants : participants
+                .Select(p => p.ArmedContingencies.IsDefaultOrEmpty ? p : p with { ArmedContingencies = [] })
+                .ToImmutableArray(),
         };
     }
 

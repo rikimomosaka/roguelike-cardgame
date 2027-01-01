@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using RoguelikeCardGame.Core.Battle.Definitions;
 using RoguelikeCardGame.Core.Battle.Engine;
+using RoguelikeCardGame.Core.Battle.Events;
 using RoguelikeCardGame.Core.Battle.State;
 using RoguelikeCardGame.Core.Cards;
 using RoguelikeCardGame.Core.Data;
@@ -737,6 +738,84 @@ public class CpuTurnSearchFoundationTests
     // ------------------------------------------------------------------
     // 味方も敵も同じ探索
     // ------------------------------------------------------------------
+
+    [Fact]
+    public void Ink_porter_attacks_into_Yunos_armed_contingencies_and_they_fire_only_in_battle()
+    {
+        // 1 ターン目は防御だけ。横撃ちと迎撃伏策を仕込んだまま、2 ターン目の敵の計画を迎える。
+        const string shot = "tactician_basic_flank_shot", guard = "tactician_basic_counterplan";
+        var catalog = BattlePartyStartTests.Catalog;
+        var run = EnemyCardPlannerTests.MakeRun(shot, guard) with { CharacterId = "tactician_yuno" };
+        var drawOrder = new Dictionary<string, IReadOnlyList<string>>
+        {
+            ["ink_porter"] = ["enemy_common_heavy_defend", "enemy_common_heavy_defend",
+                "enemy_common_attack", "enemy_common_defend"],
+        };
+        var options = new BattleStartOptions(KeepDeckOrder: true, EnemyDrawOrder: drawOrder);
+        var rng = new SequentialRng(7UL);
+        using var limits = CpuSearchLimits.Use(Production with { ThrowOnSearchError = true });
+        var (state, _) = BattleEngine.Start(run, "enc_e_quill", rng, catalog, out _, options);
+        state = BattleEngine.PlayCard(state, 0, null, null, rng, catalog).Item1;
+        state = BattleEngine.PlayCard(state, 0, null, null, rng, catalog).Item1;
+
+        var (planned, _) = BattleEngine.EndTurn(state, rng, catalog);
+        Assert.Equal(2, planned.Turn);
+        Assert.Equal(2, planned.Participants[0].ArmedContingencies.Length);
+        Assert.Contains(planned.Enemies[0].PlannedEffects, p => p.Effect.Action == "attack");
+
+        var (after, events) = BattleEngine.EndTurn(planned, rng, catalog);
+        Assert.Equal(new[] { shot, guard }, events.Where(e => e.Kind == BattleEventKind.ContingencyTriggered)
+            .Select(e => e.CardId));
+        Assert.Empty(after.Participants[0].ArmedContingencies);
+        Assert.True(after.Enemies[0].CurrentHp < planned.Enemies[0].CurrentHp);
+    }
+
+    [Fact]
+    public void Only_the_ally_search_sees_a_guests_lethal_contingency()
+    {
+        var catalog = GameCatalog(EnemyHit10);
+        var state = NewBattle(catalog, hand: [], enemies: new EnemySpec(5, EnemyHit10.Id));
+        var guest = BattleFixtures.Hero(slotIndex: 1) with { InstanceId = "guest", OwnerPlayerSlot = 1 };
+        var owner = state.Participants[0] with
+        {
+            ParticipantId = "player:1", ActorInstanceId = guest.InstanceId, OwnerPlayerSlot = 1,
+            ExhaustPile = [new BattleCardInstance("shot", "tactician_basic_flank_shot", false, null)],
+        };
+        BattleState WithGuest(BattleState s, bool armed) =>
+            BattleParticipantAccess.Add(s with { Allies = s.Allies.Add(guest) }, armed ? owner with
+            {
+                ArmedContingencies = [new("shot", guest.InstanceId,
+                    new ContingencyTriggerDefinition(ContingencyTriggerTiming.BeforeEnemyAttack), 1)],
+            } : owner);
+
+        // 敵が予約する直前。除外にある同じ札の発動待ちの有無だけを変える。
+        var before = Assert.Single(state.EnemyPlanningActions).StateBefore!;
+        var limits = Production with { ThrowOnSearchError = true };
+        CpuTurnPlan EnemyPlan(bool armed) => CpuTurnSearch.PlanEnemy(
+            WithGuest(before, armed), before.Enemies[0].InstanceId, catalog.Enemies[EnemyId],
+            catalog, limits, int.MaxValue);
+        var plain = EnemyPlan(false);
+        var hidden = EnemyPlan(true);
+        Assert.Equal(new[] { EnemyHit10.Id }, StepIds(hidden));
+        Assert.Equal(plain.Value, hidden.Value);
+        Assert.Equal(plain.StopValue, hidden.StopValue);
+
+        // 同じ攻撃予告を見た味方は、何もせずに終えても横撃ちで勝てると読む。
+        // 敵と同じ定義のサモンも、今の陣営に従う。
+        var summon = BattleFixtures.SummonActor("summon", EnemyId, slotIndex: 2) with
+        {
+            OwnerPlayerSlot = 0, OwnerActorInstanceId = state.Allies[0].InstanceId,
+        };
+        state = BattleCpuPlanningCoordinator.EnsureParticipants(
+            state with { Allies = state.Allies.Add(summon) }, QuietRng(), catalog);
+        Assert.Contains(state.Participants, p => p.ActorInstanceId == summon.InstanceId);
+        foreach (var ally in state.Participants)
+        {
+            double Stop(bool armed) => CpuTurnSearch.PlanAlly(
+                WithGuest(state, armed), ally.ParticipantId, catalog, limits, int.MaxValue).StopValue;
+            Assert.True(Stop(true) > Stop(false));
+        }
+    }
 
     [Fact]
     public void An_enemy_with_more_cards_than_energy_plans_with_the_same_search()
