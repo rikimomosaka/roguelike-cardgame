@@ -15,7 +15,7 @@ try
         options.Add(args[i], args[i + 1]);
     }
     if (!options.TryGetValue("--out", out var folder))
-        throw new ArgumentException("--out DIR [--workers 8] [--characters default,striker_shion] [--policies Skip,Random,Highest,Sera] [--runs 1] [--seed 7919] [--card-values FILE]");
+        throw new ArgumentException("--out DIR [--workers 8] [--characters default,striker_shion] [--policies Skip,Random,Highest,Sera,Roster] [--runs 1] [--seed 7919] [--card-values FILE]");
     bool branch = options.ContainsKey("--branches");
     if (!branch && options.Keys.Any(k => k is "--scenes" or "--candidates" or "--futures" or "--sampling" or "--include-skip"))
         throw new ArgumentException("Branch options require --branches card-reward,rest");
@@ -33,13 +33,14 @@ try
     if (options.TryGetValue("--card-values", out var cardValuesPath))
     {
         var json = File.ReadAllText(cardValuesPath);
-        void Register(string name, Func<string, DataCatalog, StandardRunPolicy> factory)
+        void Register(string name, Func<string, DataCatalog, IRunPolicy> factory)
         {
-            StandardRunPolicy? shared = null;
+            IRunPolicy? shared = null;
             registry.Register(name, catalog => shared ??= factory(json, catalog));
         }
         Register("Sera", StandardRunPolicy.Create);
         Register("Sera1", StandardRunPolicy.CreateV1);
+        Register("Roster", RosterRunPolicy.Create);
         if (branch)
         {
             var table = RunValueTable.Load(json, data);
@@ -47,8 +48,8 @@ try
             study = new(plan, new DeckWorkEstimator(table, data));
         }
     }
-    else if (policies.Any(p => p is "Sera" or "Sera1"))
-        throw new ArgumentException("Sera policy requires --card-values FILE.");
+    else if (policies.Any(p => p is "Sera" or "Sera1" or "Roster"))
+        throw new ArgumentException("Sera/Roster policy requires --card-values FILE.");
     var jobs = Batch.Prepare(data, characters, policies, count, seed, registry);
     return Batch.Execute(folder, jobs, workers, study);
 }
