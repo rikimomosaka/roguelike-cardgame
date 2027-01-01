@@ -292,7 +292,8 @@ internal static class CpuCardWorth
             // 連撃が有効な時の攻勢を4と仮定。実際に使った手は現在の攻勢・実ヒット数で評価する。
             "attackPerStrength" => StrengthAttackWorth(effect, owner) * scopeRate,
             "electricalDamage" => effect.Amount * scopeRate,
-            "blockReserve" => effect.Amount * 1.5,
+            // 予備は不足分だけを補ってジャストガードを成立させるため、通常のブロックより高く見る。
+            "blockReserve" => effect.Amount * 2.2,
             "nextAttackBlock" => effect.Amount * 0.75,
             "preserveBlock" => 4,
             "clearBlock" or "spendAllBlock" => -2,

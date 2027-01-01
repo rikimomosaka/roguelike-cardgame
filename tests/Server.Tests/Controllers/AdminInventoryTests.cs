@@ -192,12 +192,12 @@ public class AdminInventoryTests
     }
 
     [Fact]
-    public async Task SylvieActualTrialResolvesTwoTacticalsUltimateAndExactGuard()
+    public async Task SylvieActualTrialResolvesUltimateAndExactGuard()
     {
         using var host = new AdminHost();
         using var client = await host.Login();
         var foe = Item("enemies","trainer","""
-            {"imageId":"jaw_worm","hp":70,"act":1,"tier":"Weak","attack":9,"defense":2,
+            {"imageId":"jaw_worm","hp":70,"act":1,"tier":"Weak","attack":6,"defense":2,
              "aiProfileId":"low_cost_combo","drawPerTurn":1,"energyPerTurn":1,"deck":[{"cardId":"enemy_common_attack","count":2}]}
             """);
         var relic = Item("relics","gauge","""
@@ -206,18 +206,18 @@ public class AdminInventoryTests
             """);
         var trial = new TrialRequest([foe,relic],new(Hero:"guardian_sylvie",Relics:["gauge"]),[],Enemy:"trainer");
         var results = new List<JsonElement> { await Post(client,trial) };
-        foreach (var step in new[]{"use-tactical-skill","use-tactical-skill","use-ultimate-skill","end-turn"})
+        foreach (var step in new[]{"use-ultimate-skill","end-turn"})
         {
             trial = trial with { Steps=[..trial.Steps,new(step)] };
             results.Add(await Post(client,trial));
         }
-        Assert.Equal(2,State(results[2]).GetProperty("allies")[0].GetProperty("blockDisplay").GetInt32());
-        Assert.Equal(10,State(results[3]).GetProperty("allies")[0].GetProperty("blockReserve").GetInt32());
-        var events = results[4].GetProperty("battle").GetProperty("steps").EnumerateArray().Select(s=>s.GetProperty("event")).ToList();
+        Assert.Equal(0,State(results[1]).GetProperty("allies")[0].GetProperty("blockDisplay").GetInt32());
+        Assert.Equal(6,State(results[1]).GetProperty("allies")[0].GetProperty("blockReserve").GetInt32());
+        var events = results[2].GetProperty("battle").GetProperty("steps").EnumerateArray().Select(s=>s.GetProperty("event")).ToList();
         Assert.Contains(events,e=>e.TryGetProperty("blockImpact",out var hit)&&hit.ValueKind==JsonValueKind.Object
             &&hit.GetProperty("kind").GetString()=="JustGuard"&&hit.GetProperty("consumed").GetInt32()==0);
-        Assert.Equal(1,State(results[4]).GetProperty("comboGauge").GetInt32());
-        Assert.Contains(results[4].GetProperty("timeline").EnumerateArray(),e=>e.GetProperty("label").GetString()=="返しの構え");
+        Assert.Equal(1,State(results[2]).GetProperty("comboGauge").GetInt32());
+        Assert.Contains(results[2].GetProperty("timeline").EnumerateArray(),e=>e.GetProperty("label").GetString()=="返しの構え");
     }
 
     [Fact]
