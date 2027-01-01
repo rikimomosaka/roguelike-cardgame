@@ -27,7 +27,7 @@ public class ChargeTests
         var after = state.Allies[0];
         Assert.Equal(0, after.Charge);
         Assert.Equal(charge == 0 ? 0 : 1, after.AttackAll.AddCount);
-        Assert.Equal(8 * charge, after.AttackAll.Sum);
+        Assert.Equal(dynamo.Attack * charge, after.AttackAll.Sum); // 奥義は A×1.0×帯電数（敵強化で A が変わっても追従）
         Assert.Equal(2, after.GetStatus("strength"));
     }
 

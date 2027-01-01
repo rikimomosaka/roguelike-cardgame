@@ -10,7 +10,7 @@ public sealed class PolicyRegistry
 
     public PolicyRegistry()
     {
-        foreach (string name in new[] { "Skip", "Random", "Highest" })
+        foreach (string name in new[] { "Skip", "Random", "Highest", "Initial" })
             Register(name, data => new Baseline(name, data));
     }
 

@@ -164,7 +164,7 @@ public class BestiaryControllerTests : IClassFixture<TempDataFactory>
         Assert.Contains(ally.Actions, action =>
             action.Category == "行動カード"
             && action.Name == "鬼火 ×2"
-            && action.Description.Contains("[N:1]"));
+            && action.Description.Contains("[V:A30|")); // 鬼火は A 参照化済み（自身のA×0.3）
         Assert.Empty(ally.SummonCards);
         Assert.DoesNotContain("wisp_will_o_wisp", dto.AllKnownCardBaseIds);
         // 敵専用のカードはカードの一覧に並べない。呪い・基本カードは並べる（画面側で絞り込む）。

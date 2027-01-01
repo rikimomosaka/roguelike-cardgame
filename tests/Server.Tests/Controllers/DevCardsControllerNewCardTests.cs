@@ -112,7 +112,7 @@ public class DevCardsControllerNewCardTests : IDisposable
     [Fact]
     public async Task NewCard_clones_template_spec()
     {
-        // enemy_cave_bat_b_dive は manifest 経由の base に存在 (effects[0].amount=6)
+        // enemy_cave_bat_b_dive は manifest 経由の base に存在 (A 参照化済み: amount=0, amountScalePercent=100)
         var body = new { id = "strike_clone", name = "ストライククローン", templateCardId = "enemy_cave_bat_b_dive" };
         var resp = await _client.PostAsJsonAsync("/api/dev/cards", body);
         Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
@@ -127,8 +127,9 @@ public class DevCardsControllerNewCardTests : IDisposable
         Assert.NotNull(specStr);
         using var doc = JsonDocument.Parse(specStr!);
         var spec = doc.RootElement;
-        // enemy_cave_bat_b_dive の amount=6 が反映されている
-        Assert.Equal(6, spec.GetProperty("effects")[0].GetProperty("amount").GetInt32());
+        // enemy_cave_bat_b_dive の A 参照（amount=0, amountScalePercent=100）が反映されている
+        Assert.Equal(0, spec.GetProperty("effects")[0].GetProperty("amount").GetInt32());
+        Assert.Equal(100, spec.GetProperty("effects")[0].GetProperty("amountScalePercent").GetInt32());
     }
 
     [Fact]

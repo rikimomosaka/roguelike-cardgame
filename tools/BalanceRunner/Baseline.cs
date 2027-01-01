@@ -35,7 +35,7 @@ internal sealed record VisibleNode(int Id, int Row, TileKind Kind, int[] Next);
 
 internal sealed class Baseline(string name, DataCatalog data) : IRunPolicy
 {
-    public string Id { get; } = name is "Skip" or "Random" or "Highest" ? name + "/1"
+    public string Id { get; } = name is "Skip" or "Random" or "Highest" or "Initial" ? name + "/1"
         : throw new ArgumentException($"Unknown policy: {name}");
 
     public RunDecision Choose(VisibleRun view, DecisionPoint point, IReadOnlyList<LegalMove> options, IChoiceRandom policyRandom)
@@ -54,16 +54,24 @@ internal sealed class Baseline(string name, DataCatalog data) : IRunPolicy
                 var cards = options.Where(o => o.Kind == "take-card").ToArray();
                 return name switch
                 {
-                    "Skip" => Take(options.Single(o => o.Kind == "skip"), "skip"),
+                    "Skip" or "Initial" => Take(options.Single(o => o.Kind == "skip"), "skip"),
                     "Random" => Take(cards[policyRandom.NextInt(cards.Length)], "random"),
                     _ => Take(cards.OrderByDescending(c => data.Cards[c.CardId!].Rarity).First(), "highest")
                 };
             case "rest":
+                // Initial は初期デッキのみの計測用: 強化せず常に回復する。
+                if (name == "Initial")
+                    return Take(options.FirstOrDefault(o => o.Kind == "heal") ?? options[0], "heal");
                 return view.Hp * 10 < view.MaxHp * 6 || options.Count == 1
                     ? Take(options[0], "heal") : Take(options[^1], "upgrade-last");
             case "event": return Take(options[^1], "last");
             case "merchant": return Take(options.Single(o => o.Kind == "leave"), "leave");
-            default: return Take(options[0], "first");
+            default:
+                // Initial は報酬アイテム（金・ポーション・レリック・サモン）も見送る。
+                // 開始レリックのように見送りが無い選択だけ先頭を取る。
+                if (name == "Initial" && options.FirstOrDefault(o => o.Kind == "skip") is { } skip)
+                    return Take(skip, "skip");
+                return Take(options[0], "first");
         }
     }
 }

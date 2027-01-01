@@ -51,6 +51,14 @@ public class BattlePartyCpuHeroTests
     {
         var state = Start(Trio);
         state = SummonFor(state, "player:0", "wisp_a");
+        // 敵強化（2027-01-02）でボスの打点が上がり、ウィスプが次ターン前に倒れるようになった。
+        // このテストの主題は計画順なので、召喚の HP を上げて生存を固定する。
+        state = state with
+        {
+            Allies = state.Allies
+                .Select(a => a.InstanceId.StartsWith("hero_inst") ? a : a with { MaxHp = 999, CurrentHp = 999 })
+                .ToImmutableArray(),
+        };
 
         // 次のターンの計画（召喚も CPU の主人公も新しい手札で計画する）を見る。
         var result = BattleEngine.SetParticipantReadyDetailed(
