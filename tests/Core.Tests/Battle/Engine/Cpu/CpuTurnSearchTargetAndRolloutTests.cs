@@ -30,6 +30,19 @@ public class CpuTurnSearchTargetAndRolloutTests
     // ------------------------------------------------------------------
 
     [Fact]
+    public void Stops_the_attacker_when_identical_enemies_each_show_one_intent()
+    {
+        var guard = Card("e_guard", 1, CardType.Skill, Block(5));
+        var catalog = Catalog(new[] { Strike }, new[] { guard, EnemyHit10 });
+        var state = NewBattle(catalog, hand: new[] { Strike.Id },
+            enemies: new[] { new EnemySpec(6, guard.Id), new EnemySpec(6, EnemyHit10.Id) });
+        Assert.All(state.Enemies, enemy => Assert.Single(enemy.PlannedEffects));
+
+        Assert.Equal(1, Assert.Single(PlanOnce(state, catalog).Steps).TargetEnemyIndex);
+        Assert.Equal(1, Assert.Single(Targets(Plan(state, catalog))));
+    }
+
+    [Fact]
     public void Puts_all_its_attacks_on_the_enemy_that_wastes_the_least()
     {
         // 敵 A（HP 6）と敵 B（HP 12）。6 ダメージが 3 枚。単体アタックは 1 ターンに 1 体へまとめて当たる（手動と同じ。2026-12-16〜）ので、

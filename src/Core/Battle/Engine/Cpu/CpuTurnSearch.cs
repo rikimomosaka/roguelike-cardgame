@@ -2285,8 +2285,8 @@ internal sealed partial class CpuTurnSearch
     }
 
     /// <summary>
-    /// 単体を狙うカードの対象の候補（生きている敵）を、良さそうな順に並べる。見分けの付かない敵（同じ種類・同じ HP・同じ状態）は
-    /// 1 体だけ候補にする。対象を選び直すと、自分の予約済みの単体アタックも付いてくる（手動と同じ）ので、順番は
+    /// 単体を狙うカードの対象の候補（生きている敵）を、良さそうな順に並べる。
+    /// 対象を選び直すと、自分の予約済みの単体アタックも付いてくる（手動と同じ）ので、順番は
     /// 「その相手を選んだら、予約済みの分とこのカードを合わせてどうなるか」で決める（ほかの攻撃は、このノードの先読みの結果に入っている）:
     ///   アタック: 合わせて倒し切れる相手（削れる HP の多い順 = 無駄が少ない）→ まだ残る相手（残り HP の少ない順）
     ///     → ほかの攻撃だけでもう倒れる相手
@@ -2357,28 +2357,11 @@ internal sealed partial class CpuTurnSearch
             return result != 0 ? result : left.Index.CompareTo(right.Index);
         });
 
-        var result2 = new List<int?>(living.Count);
-        var signatures = new HashSet<ulong>();
+        // 予告・帯電のほか、位置だけでも残光の再選択や場の効果が変わる。別個体はまとめない。
+        var result2 = new List<int?>(Math.Min(living.Count, MaxEnemyTargets));
         foreach (var (index, _, _, _) in living)
         {
-            var enemy = projected.Enemies[index];
-            ulong signature = CpuSearchRng.Mix((ulong)enemy.CurrentHp, (ulong)enemy.MaxHp);
-            signature = CpuSearchRng.Mix(signature, (ulong)enemy.EffectiveBlock());
-            signature = CpuSearchRng.Mix(signature, (ulong)(int)enemy.Phase);
-            signature = CpuSearchRng.Mix(
-                signature, (ulong)(enemy.PlannedEffects.IsDefault ? 0 : enemy.PlannedEffects.Length));
-            ulong text = 1469598103934665603UL;
-            foreach (char c in enemy.DefinitionId) text = (text ^ c) * 1099511628211UL;
-            ulong statuses = 0;
-            foreach (var status in enemy.Statuses)
-            {
-                ulong one = (ulong)status.Value;
-                foreach (char c in status.Key) one = (one ^ c) * 1099511628211UL;
-                statuses += one;
-            }
-            signature = CpuSearchRng.Mix(signature, text ^ statuses);
-            if (signatures.Add(signature))
-                result2.Add(index);
+            result2.Add(index);
             if (result2.Count >= MaxEnemyTargets) break;
         }
         if (result2.Count == 0)
