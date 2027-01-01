@@ -2,7 +2,7 @@
   "id": "cave_bat_a",
   "name": "ケーブ・バット A",
   "imageId": "cave_bat_a",
-  "hp": 21,
+  "hp": 23,
   "act": 1,
   "heightTier": 2,
   "tier": "Normal",

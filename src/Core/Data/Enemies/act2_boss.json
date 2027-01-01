@@ -2,12 +2,12 @@
   "id": "act2_boss",
   "name": "機兵隊長",
   "imageId": "act2_boss",
-  "hp": 340,
+  "hp": 476,
   "act": 2,
   "heightTier": 10,
   "tier": "Boss",
-  "attack": 8,
-  "defense": 20,
+  "attack": 10,
+  "defense": 25,
   "initialEnergy": 0,
   "energyPerTurn": 2,
   "drawPerTurn": 2,
@@ -26,9 +26,9 @@
     "periodTurns": 5,
     "firstTurn": 5,
     "effects": [
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 10 },
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 10 },
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 10 }
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 0, "amountSource": "selfAttack", "amountScalePercent": 120 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 0, "amountSource": "selfAttack", "amountScalePercent": 120 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 0, "amountSource": "selfAttack", "amountScalePercent": 120 }
     ]
   },
   "deck": [

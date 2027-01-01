@@ -19,37 +19,49 @@
             "action": "attack",
             "scope": "all",
             "side": "enemy",
-            "amount": 6
+            "amount": 0,
+            "amountSource": "selfAttack",
+            "amountScalePercent": 300
           },
           {
             "action": "attack",
             "scope": "all",
             "side": "enemy",
-            "amount": 6
+            "amount": 0,
+            "amountSource": "selfAttack",
+            "amountScalePercent": 300
           },
           {
             "action": "attack",
             "scope": "all",
             "side": "enemy",
-            "amount": 6
+            "amount": 0,
+            "amountSource": "selfAttack",
+            "amountScalePercent": 300
           },
           {
             "action": "attack",
             "scope": "all",
             "side": "enemy",
-            "amount": 6
+            "amount": 0,
+            "amountSource": "selfAttack",
+            "amountScalePercent": 300
           },
           {
             "action": "attack",
             "scope": "all",
             "side": "enemy",
-            "amount": 6
+            "amount": 0,
+            "amountSource": "selfAttack",
+            "amountScalePercent": 300
           },
           {
             "action": "attack",
             "scope": "all",
             "side": "enemy",
-            "amount": 6
+            "amount": 0,
+            "amountSource": "selfAttack",
+            "amountScalePercent": 300
           }
         ]
       }

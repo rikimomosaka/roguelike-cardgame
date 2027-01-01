@@ -132,21 +132,22 @@ public class SummonRewardTests
     [Fact]
     public void Rest_heals_summon_cards_by_the_same_percent()
     {
-        // ジョウ・ワームは HP 46。休憩は 30% = 14（切り上げ）。
+        int maxHp = Catalog.Enemies["jaw_worm"].Hp;
+        int recovery = (int)Math.Ceiling(maxHp * 0.3m);
         var run = SoloRun();
         int first = run.Deck.Length;
         run = run with
         {
             Deck = run.Deck
                 .Add(new CardInstance("summon.jaw_worm.r1.c1.h10"))
-                .Add(new CardInstance("summon.jaw_worm.r1.c1.h40"))
+                .Add(new CardInstance($"summon.jaw_worm.r1.c1.h{maxHp - 1}"))
                 .Add(new CardInstance("summon.jaw_worm.r1.c1.hf")),
             ActiveRestPending = true,
         };
 
         var rested = RestActions.Heal(run, Catalog);
 
-        Assert.Equal("summon.jaw_worm.r1.c1.h24", rested.Deck[first].Id);
+        Assert.Equal($"summon.jaw_worm.r1.c1.h{10 + recovery}", rested.Deck[first].Id);
         Assert.Equal("summon.jaw_worm.r1.c1.hf", rested.Deck[first + 1].Id);
         Assert.Equal("summon.jaw_worm.r1.c1.hf", rested.Deck[first + 2].Id);
     }

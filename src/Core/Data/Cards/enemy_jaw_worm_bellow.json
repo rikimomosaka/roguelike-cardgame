@@ -24,7 +24,9 @@
           {
             "action": "block",
             "scope": "self",
-            "amount": 6
+            "amount": 0,
+            "amountSource": "selfDefense",
+            "amountScalePercent": 120
           }
         ]
       }

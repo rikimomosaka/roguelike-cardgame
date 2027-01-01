@@ -2,12 +2,12 @@
   "id": "slime_king",
   "name": "キング・スライム",
   "imageId": "slime_king",
-  "hp": 200,
+  "hp": 240,
   "act": 1,
   "heightTier": 10,
   "tier": "Boss",
-  "attack": 35,
-  "defense": 17,
+  "attack": 40,
+  "defense": 20,
   "initialEnergy": 0,
   "energyPerTurn": 2,
   "drawPerTurn": 2,
@@ -26,7 +26,7 @@
     "periodTurns": 5,
     "firstTurn": 5,
     "effects": [
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 24 }
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 0, "amountSource": "selfAttack", "amountScalePercent": 70 }
     ]
   },
   "deck": [

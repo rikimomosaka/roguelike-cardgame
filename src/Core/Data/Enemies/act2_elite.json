@@ -2,12 +2,12 @@
   "id": "act2_elite",
   "name": "重装機兵",
   "imageId": "act2_elite",
-  "hp": 190,
+  "hp": 266,
   "act": 2,
   "heightTier": 8,
   "tier": "Elite",
-  "attack": 19,
-  "defense": 18,
+  "attack": 25,
+  "defense": 23,
   "initialEnergy": 0,
   "energyPerTurn": 2,
   "drawPerTurn": 2,
@@ -25,7 +25,7 @@
     "periodTurns": 5,
     "firstTurn": 5,
     "effects": [
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 24 }
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 0, "amountSource": "selfAttack", "amountScalePercent": 130 }
     ]
   },
   "deck": [

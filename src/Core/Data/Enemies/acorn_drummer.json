@@ -2,7 +2,7 @@
   "id": "acorn_drummer",
   "name": "団栗の拍子取り",
   "imageId": "acorn_drummer",
-  "hp": 31,
+  "hp": 33,
   "act": 1,
   "heightTier": 3,
   "tier": "Normal",

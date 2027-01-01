@@ -2,12 +2,12 @@
   "id": "lost_registrar",
   "name": "忘名妃シルハ",
   "imageId": "lost_registrar",
-  "hp": 233,
+  "hp": 280,
   "act": 1,
   "heightTier": 10,
   "tier": "Boss",
-  "attack": 10,
-  "defense": 8,
+  "attack": 12,
+  "defense": 9,
   "initialEnergy": 0,
   "energyPerTurn": 2,
   "drawPerTurn": 2,
@@ -25,7 +25,7 @@
     "name": "名簿抹消",
     "gaugeCost": 7,
     "effects": [
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 13 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 0, "amountSource": "selfAttack", "amountScalePercent": 130 },
       { "action": "debuff", "scope": "all", "side": "enemy", "name": "weak", "amount": 1 }
     ]
   },

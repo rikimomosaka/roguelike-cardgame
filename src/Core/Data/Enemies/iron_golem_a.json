@@ -2,12 +2,12 @@
   "id": "iron_golem_a",
   "name": "アイアン・ゴーレム A",
   "imageId": "iron_golem_a",
-  "hp": 40,
+  "hp": 52,
   "act": 1,
   "heightTier": 8,
   "tier": "Elite",
-  "attack": 6,
-  "defense": 6,
+  "attack": 7,
+  "defense": 7,
   "initialEnergy": 0,
   "energyPerTurn": 1,
   "drawPerTurn": 1,
@@ -25,7 +25,7 @@
     "periodTurns": 5,
     "firstTurn": 5,
     "effects": [
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 8 }
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 0, "amountSource": "selfAttack", "amountScalePercent": 130 }
     ]
   },
   "deck": [

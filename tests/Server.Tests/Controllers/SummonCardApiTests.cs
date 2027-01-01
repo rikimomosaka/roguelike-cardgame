@@ -111,7 +111,8 @@ public sealed class SummonCardApiTests : IClassFixture<TempDataFactory>
         }
         var source = body.GetProperty("sources").GetProperty("jaw_worm");
         Assert.Equal("ジョウ・ワーム", source.GetProperty("name").GetString());
-        Assert.Equal(46, source.GetProperty("hp").GetInt32());
+        int maxHp = Catalog.Enemies["jaw_worm"].Hp;
+        Assert.Equal(maxHp, source.GetProperty("hp").GetInt32());
         Assert.True(source.GetProperty("isEnemy").GetBoolean());
         Assert.False(body.GetProperty("sources").GetProperty("wisp").GetProperty("isEnemy").GetBoolean());
 
@@ -120,7 +121,7 @@ public sealed class SummonCardApiTests : IClassFixture<TempDataFactory>
         {
             Assert.True(RoguelikeCardGame.Core.Summons.SummonCardId.TryParse(id, out var spec));
             string built = source.GetProperty("descriptionTemplate").GetString()!
-                .Replace("{hp}", (spec.CurrentHp ?? 46).ToString());
+                .Replace("{hp}", (spec.CurrentHp ?? maxHp).ToString());
             foreach (var bonusId in spec.BonusIds)
                 built += "\n" + body.GetProperty("bonuses").GetProperty(bonusId).GetString();
             Assert.True(Catalog.TryGetCard(id, out var card));

@@ -102,6 +102,12 @@ public class SummonBattleTests
         // 旧ランは保存済みの抽選列・進行中の編成をそのまま参照する。
         var old = SoloRun(HurtWorm) with { EncounterQueueEarly = ["enc_w_jaw_worm", "enc_w_cave_bats"] };
         old = BattlePlaceholder.Start(old, new EncounterPool(1, EncounterGroup.Early), Catalog, new SequentialRng(8));
+        // 調整前のジョウ・ワームが記録された進行中ラン。
+        var battle = old.ActiveBattle!;
+        old = old with { ActiveBattle = battle with
+        {
+            Enemies = [battle.Enemies[0] with { CurrentHp = 46, MaxHp = 46 }]
+        } };
         var save = System.Text.Json.Nodes.JsonNode.Parse(RunStateSerializer.Serialize(old))!.AsObject();
         Assert.True(save.Remove("firstActPatternId"));
         var loaded = RunStateSerializer.Deserialize(save.ToJsonString());
@@ -111,9 +117,14 @@ public class SummonBattleTests
         Assert.Equal("enc_w_jaw_worm", loaded.ActiveBattle!.EncounterId);
         Assert.Equal(HurtWorm, loaded.Deck[^1].Id);
         var (state, _) = BattleEngine.Start(loaded, loaded.ActiveBattle.EncounterId, new SequentialRng(9), Catalog);
-        Assert.Equal("jaw_worm", Assert.Single(state.Enemies).DefinitionId);
+        var enemy = Assert.Single(state.Enemies);
+        var definition = Catalog.Enemies["jaw_worm"];
+        Assert.Equal("jaw_worm", enemy.DefinitionId);
+        Assert.Equal((definition.Hp, definition.Attack, definition.Defense),
+            (enemy.MaxHp, enemy.AttackPower, enemy.DefensePower));
         var ally = Assert.Single(Summons(PlayDeckCard(state, "player:0", 0, loaded.Deck.Length - 1)));
         Assert.Equal(("jaw_worm", 30), (ally.DefinitionId, ally.CurrentHp));
+        Assert.Equal(definition.Hp, ally.MaxHp);
     }
 
     [Fact]
@@ -221,7 +232,7 @@ public class SummonBattleTests
 
         var summon = Assert.Single(Summons(state));
         Assert.Equal(30, summon.CurrentHp);
-        Assert.Equal(46, summon.MaxHp);
+        Assert.Equal(Catalog.Enemies["jaw_worm"].Hp, summon.MaxHp);
     }
 
     [Fact]
@@ -297,7 +308,8 @@ public class SummonBattleTests
         var run = SoloRun(HurtWorm);
         int deckIndex = run.Deck.Length - 1;
         var state = PlayDeckCard(Start(run), "player:0", 0, deckIndex);
-        state = SetHp(state, Summons(state)[0].InstanceId, 46);
+        var summon = Assert.Single(Summons(state));
+        state = SetHp(state, summon.InstanceId, summon.MaxHp);
 
         var (after, _) = BattleEngine.Finalize(Resolve(state), run);
 

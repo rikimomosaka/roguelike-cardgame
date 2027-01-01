@@ -52,8 +52,9 @@ public class BattlePartyScalingTests
     {
         var (state, _) = BattleEngine.Start(Party(size), "enc_b_oaths", new SequentialRng(7), Catalog);
         var enemy = Assert.Single(state.Enemies);
-        Assert.Equal(PartyScaling.Apply(13, percent), enemy.AttackPower);
-        Assert.Equal(13, Core.Summons.SummonCards.UnitFromEnemy(Catalog.Enemies[enemy.DefinitionId]).Attack);
+        var definition = Catalog.Enemies[enemy.DefinitionId];
+        Assert.Equal(PartyScaling.Apply(definition.Attack, percent), enemy.AttackPower);
+        Assert.Equal(definition.Attack, Core.Summons.SummonCards.UnitFromEnemy(definition).Attack);
         Assert.Equal(150, Catalog.PartyScaling.EnemyAttackPercentFor(4));
     }
 
@@ -89,7 +90,8 @@ public class BattlePartyScalingTests
         Assert.Equal(6, EffectApplier.ResolveActorStatAtExecution(Block6(), state, hero).Amount);
         // アタックなど、ほかの効果には掛けない。
         var attack = Catalog.Cards["enemy_big_slime_bounce"].Effects.First(e => e.Action == "attack");
-        Assert.Equal(attack.Amount, EffectApplier.ResolveActorStatAtExecution(attack, state, enemy).Amount);
+        Assert.Equal((enemy.AttackPower * 70 + 99) / 100,
+            EffectApplier.ResolveActorStatAtExecution(attack, state, enemy).Amount);
     }
 
     [Fact]

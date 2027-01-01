@@ -1487,10 +1487,10 @@ public class BattleStateDtoMapperTests : IClassFixture<TempDataFactory>
     }
 
     [Theory]
-    [InlineData("goblin_c", "enemy_goblin_c_throw_knife", 6, 2)]
-    [InlineData("six_ghost", "enemy_six_ghost_divider", 36, 6)]
+    [InlineData("goblin_c", "enemy_goblin_c_throw_knife", 1, 2)]
+    [InlineData("six_ghost", "enemy_six_ghost_divider", 3, 6)]
     public async Task Enemy_multihit_intent_reports_scope_total_and_real_hit_count(
-        string definitionId, string cardId, int expectedTotal, int expectedHits)
+        string definitionId, string cardId, int attackMultiplier, int expectedHits)
     {
         var (client, accountId) = await BattleControllerFixtures.SetupRunWithActiveBattleAsync(
             _factory, accountId: $"intent-enemy-{definitionId}");
@@ -1505,6 +1505,7 @@ public class BattleStateDtoMapperTests : IClassFixture<TempDataFactory>
             var enemy = session.State.Enemies[0] with
             {
                 DefinitionId = definitionId,
+                AttackPower = catalog.Enemies[definitionId].Attack,
                 CurrentMoveId = null,
                 Statuses = ImmutableDictionary<string, int>.Empty,
                 PlannedEffects = card.Effects
@@ -1526,7 +1527,7 @@ public class BattleStateDtoMapperTests : IClassFixture<TempDataFactory>
                 state!.Enemies, actor => actor.InstanceId == enemy.InstanceId).Intent;
 
             Assert.NotNull(intent);
-            Assert.Equal(expectedTotal, intent!.AttackAll);
+            Assert.Equal(enemy.AttackPower * attackMultiplier * expectedHits, intent!.AttackAll);
             Assert.Equal(expectedHits, intent.AttackHits);
             Assert.Equal(expectedHits, intent.AttackAllHits);
             Assert.Null(intent.AttackSingle);

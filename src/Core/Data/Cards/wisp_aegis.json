@@ -14,10 +14,10 @@
         "cardType": "Skill",
         "cost": 1,
         "effects": [
-          { "action": "block", "scope": "self", "amount": 3 }
+          { "action": "block", "scope": "self", "amount": 0, "amountSource": "selfDefense", "amountScalePercent": 100 }
         ],
         "upgradedEffects": [
-          { "action": "block", "scope": "self", "amount": 5 }
+          { "action": "block", "scope": "self", "amount": 0, "amountSource": "selfDefense", "amountScalePercent": 160 }
         ]
       }
     }

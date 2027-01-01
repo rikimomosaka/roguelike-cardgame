@@ -2,12 +2,12 @@
   "id": "root_gate",
   "name": "結願門アラネ",
   "imageId": "root_gate",
-  "hp": 240,
+  "hp": 288,
   "act": 1,
   "heightTier": 10,
   "tier": "Boss",
-  "attack": 12,
-  "defense": 12,
+  "attack": 14,
+  "defense": 14,
   "initialEnergy": 0,
   "energyPerTurn": 2,
   "drawPerTurn": 2,
@@ -25,8 +25,8 @@
     "name": "千願の奔流",
     "gaugeCost": 7,
     "effects": [
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 8 },
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 8 }
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 0, "amountSource": "selfAttack", "amountScalePercent": 60 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 0, "amountSource": "selfAttack", "amountScalePercent": 60 }
     ]
   },
   "deck": [

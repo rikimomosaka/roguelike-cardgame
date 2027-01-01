@@ -19,12 +19,16 @@
             "action": "attack",
             "scope": "all",
             "side": "enemy",
-            "amount": 4
+            "amount": 0,
+            "amountSource": "selfAttack",
+            "amountScalePercent": 100
           },
           {
             "action": "block",
             "scope": "self",
-            "amount": 8
+            "amount": 0,
+            "amountSource": "selfDefense",
+            "amountScalePercent": 100
           }
         ]
       }

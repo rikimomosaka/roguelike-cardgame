@@ -2,12 +2,12 @@
   "id": "guardian_golem",
   "name": "ガーディアン・ゴーレム",
   "imageId": "guardian_golem",
-  "hp": 220,
+  "hp": 264,
   "act": 1,
   "heightTier": 9,
   "tier": "Boss",
-  "attack": 16,
-  "defense": 20,
+  "attack": 18,
+  "defense": 23,
   "initialEnergy": 0,
   "energyPerTurn": 2,
   "drawPerTurn": 2,
@@ -25,8 +25,8 @@
     "name": "崩山双拳",
     "gaugeCost": 6,
     "effects": [
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 13 },
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 13 }
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 0, "amountSource": "selfAttack", "amountScalePercent": 80 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 0, "amountSource": "selfAttack", "amountScalePercent": 80 }
     ]
   },
   "deck": [

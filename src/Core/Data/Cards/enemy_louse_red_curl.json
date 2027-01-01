@@ -18,7 +18,9 @@
           {
             "action": "block",
             "scope": "self",
-            "amount": 3
+            "amount": 0,
+            "amountSource": "selfDefense",
+            "amountScalePercent": 100
           }
         ]
       }

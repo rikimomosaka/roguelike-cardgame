@@ -2,7 +2,7 @@
   "id": "moon_dormouse",
   "name": "月種抱きの山鼠",
   "imageId": "moon_dormouse",
-  "hp": 24,
+  "hp": 26,
   "act": 1,
   "heightTier": 2,
   "tier": "Normal",

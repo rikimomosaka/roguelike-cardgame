@@ -2,7 +2,7 @@
   "id": "six_ghost",
   "name": "シックスゴースト",
   "imageId": "six_ghost",
-  "hp": 250,
+  "hp": 300,
   "act": 1,
   "heightTier": 9,
   "tier": "Boss",
@@ -25,12 +25,12 @@
     "periodTurns": 5,
     "firstTurn": 5,
     "effects": [
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 3 },
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 3 },
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 3 },
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 3 },
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 3 },
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 3 }
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 0, "amountSource": "selfAttack", "amountScalePercent": 150 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 0, "amountSource": "selfAttack", "amountScalePercent": 150 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 0, "amountSource": "selfAttack", "amountScalePercent": 150 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 0, "amountSource": "selfAttack", "amountScalePercent": 150 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 0, "amountSource": "selfAttack", "amountScalePercent": 150 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 0, "amountSource": "selfAttack", "amountScalePercent": 150 }
     ]
   },
   "deck": [

@@ -2,7 +2,7 @@
   "id": "briar_dancer",
   "name": "返り棘の踊り子",
   "imageId": "briar_dancer",
-  "hp": 20,
+  "hp": 22,
   "act": 1,
   "heightTier": 4,
   "tier": "Normal",

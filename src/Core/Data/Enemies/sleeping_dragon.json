@@ -2,12 +2,12 @@
   "id": "sleeping_dragon",
   "name": "眠れる竜",
   "imageId": "dragon_sleep",
-  "hp": 110,
+  "hp": 143,
   "act": 1,
   "heightTier": 9,
   "tier": "Elite",
-  "attack": 8,
-  "defense": 4,
+  "attack": 10,
+  "defense": 5,
   "initialEnergy": 0,
   "energyPerTurn": 2,
   "drawPerTurn": 2,
@@ -25,7 +25,7 @@
     "periodTurns": 6,
     "firstTurn": 6,
     "effects": [
-      { "action": "attack", "scope": "all", "side": "enemy", "amount": 18 },
+      { "action": "attack", "scope": "all", "side": "enemy", "amount": 0, "amountSource": "selfAttack", "amountScalePercent": 220 },
       { "action": "debuff", "scope": "all", "side": "enemy", "name": "burn", "amount": 3 }
     ]
   },
