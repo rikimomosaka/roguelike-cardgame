@@ -92,6 +92,7 @@ internal sealed partial class CpuTurnSearch
     private readonly string _participantId;
     private readonly string _actorId;
     private readonly bool _enemySummon;
+    private readonly bool _guardian;
     private readonly IReadOnlyDictionary<string, int> _priorities;
     private readonly bool _cardsAllowed;
     private readonly bool _guardFinish;
@@ -145,7 +146,9 @@ internal sealed partial class CpuTurnSearch
         _turnRemaining = nodeBudget;
         if (!isEnemy && BattleParticipantAccess.TryGet(root, participantId, out var player))
         {
-            _enemySummon = root.Allies.Any(a => a.InstanceId == actorId && catalog.TryGetEnemy(a.DefinitionId, out _));
+            var actor = root.Allies.First(a => a.InstanceId == actorId);
+            _enemySummon = catalog.TryGetEnemy(actor.DefinitionId, out _);
+            _guardian = actor.CharacterClass == CharacterClass.Guardian;
             _guardFinish = CpuCardPlayPolicy.FinishesWithGuard(player.CharacterId, catalog);
             int actionsLeft = Math.Min(BattleCpuPlanningCoordinator.MaxPlaysPerActor - player.CpuCardPlaysThisTurn,
                 BattleCpuPlanningCoordinator.MaxTotalPlays - root.CpuTotalCardPlaysThisTurn);
@@ -1671,6 +1674,8 @@ internal sealed partial class CpuTurnSearch
         try
         {
             var ready = WithoutForeignChoices(state);
+            // この手で READY にする場合だけ補完する。途中で召喚した味方も候補になり、実行照合の状態は変えない。
+            if (_guardian) ready = GuardianCombatRules.SelectForCpu(ready, _actorId);
             previewed = _guardFinish && node != null
                 ? PreviewGuard(ready, rng, node)
                 : BattleEngine.PreviewQueuedTurnUntilTurnStart(ready, rng, _catalog, ChooseDuringPreview);

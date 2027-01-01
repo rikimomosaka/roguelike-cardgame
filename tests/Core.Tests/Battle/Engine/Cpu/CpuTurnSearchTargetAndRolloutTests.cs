@@ -67,6 +67,25 @@ public class CpuTurnSearchTargetAndRolloutTests
     }
 
     [Fact]
+    public void Guard_plans_for_both_hits_before_ready_even_without_a_selection()
+    {
+        var counter = Card("counter", 1, CardType.Attack, Block(10), Hit(6));
+        var wall = Card("wall", 1, CardType.Skill, Block(20));
+        var catalog = Catalog([counter, wall], [EnemyHit10]);
+        var state = NewBattle(catalog, hand: [counter.Id, wall.Id], energy: 1,
+            enemies: new EnemySpec(80, EnemyHit10.Id));
+        var guard = state.Allies[0] with { CharacterClass = RoguelikeCardGame.Core.Data.CharacterClass.Guardian };
+        var friend = BattleFixtures.Hero(slotIndex: 1) with { InstanceId = "friend" };
+        state = state with { Allies = [guard, friend] };
+
+        Assert.Equal(wall.Id, Assert.Single(StepIds(PlanOnce(state, catalog))));
+        var committed = Plan(state, catalog);
+        Assert.Equal(wall.Id, Assert.Single(Played(committed)));
+        Assert.Equal(friend.InstanceId, committed.State.Allies[0].GuardTargetInstanceId);
+        Assert.Null(state.Allies[0].GuardTargetInstanceId);
+    }
+
+    [Fact]
     public void Puts_all_its_attacks_on_the_enemy_that_wastes_the_least()
     {
         // 敵 A（HP 6）と敵 B（HP 12）。6 ダメージが 3 枚。単体アタックは 1 ターンに 1 体へまとめて当たる（手動と同じ。2026-12-16〜）ので、
