@@ -21,6 +21,11 @@ public sealed record RunFirstUse(string Tag, double Points);
 /// </summary>
 public sealed record RunTactics(string CharacterId, string PolicyId)
 {
+    /// <summary>
+    /// 同じ戦術のまま、係数だけを実測に置き換えた版（shion-standard/2）。戦術を変える時は、/1 の記録から採り直す。
+    /// </summary>
+    public string CalibratedPolicyId => PolicyId[..^1] + "2";
+
     /// <summary>ゲージ 1 の点。奥義 1 回の値打ち ÷ 必要なゲージが目安。</summary>
     public double GaugePoint { get; init; } = 2.5;
 

@@ -30,9 +30,10 @@ public sealed class StandardRunPolicy : IRunPolicy
     private readonly double _baseWork;
     private readonly RunCoefficients _coefficients;
 
-    /// <param name="coefficients">null なら、戦術と初期デッキの働きから作る。</param>
+    /// <param name="coefficients">null なら、戦術と初期デッキの働き（と、あれば較正）から作る。</param>
     private StandardRunPolicy(
-        DataCatalog catalog, RunValueTable values, RunCoefficients? coefficients, RunTactics? tactics = null)
+        DataCatalog catalog, RunValueTable values, RunCoefficients? coefficients, RunTactics? tactics = null,
+        RunCalibration? calibration = null)
     {
         _catalog = catalog;
         _values = values;
@@ -45,8 +46,10 @@ public sealed class StandardRunPolicy : IRunPolicy
             OpenerDiscount(_character.Trait));
         var deck = _character.Deck.Select((id, i) => new RunDeckCard($"start{i}", id, false)).ToList();
         _baseWork = Math.Max(1, _estimator.Work(deck, _fighter, 0, BaseSamples));
-        _coefficients = coefficients ?? RunCoefficients.For(
-            tactics ?? throw new ArgumentNullException(nameof(tactics)), _baseWork);
+        if (coefficients is null) ArgumentNullException.ThrowIfNull(tactics);
+        _coefficients = coefficients ?? (calibration is null
+            ? RunCoefficients.For(tactics!, _baseWork)
+            : RunCoefficients.Calibrated(tactics!, calibration, _baseWork));
     }
 
     // 「現在コンボが 0 なら、手札のコスト −1」の特性（カイン）。
@@ -72,16 +75,23 @@ public sealed class StandardRunPolicy : IRunPolicy
     /// 査定 JSON にそのキャラの項目が無い・キャラの定義が変わっている時も <see cref="StaleRunValuesException"/>。
     /// 戦術を持たないキャラ（チュートリアル専用など）は <see cref="NotSupportedException"/>。
     /// </summary>
-    public static StandardRunPolicy CreateFor(string cardValuesJson, DataCatalog catalog, string characterId) =>
-        CreateFor(RunValueTable.Load(cardValuesJson, catalog), catalog, characterId);
+    /// <param name="calibrated">
+    /// true なら、係数を実測に置き換えた版（shion-standard/2 など）。査定 JSON にそのキャラの較正が無い・古い時は例外。
+    /// セラは元から実測なので、どちらでも sera-standard/2。
+    /// </param>
+    public static StandardRunPolicy CreateFor(
+        string cardValuesJson, DataCatalog catalog, string characterId, bool calibrated = false) =>
+        CreateFor(RunValueTable.Load(cardValuesJson, catalog), catalog, characterId, calibrated);
 
-    internal static StandardRunPolicy CreateFor(RunValueTable values, DataCatalog catalog, string characterId)
+    internal static StandardRunPolicy CreateFor(
+        RunValueTable values, DataCatalog catalog, string characterId, bool calibrated = false)
     {
         if (characterId == Sera) return new(catalog, values, RunCoefficients.V2);
         if (!RunTactics.All.TryGetValue(characterId, out var tactics))
             throw new NotSupportedException($"標準方針に {characterId} の戦術がありません");
         values.RequireCharacter(characterId);
-        return new(catalog, values, null, tactics);
+        return new(catalog, values, null, tactics,
+            calibrated ? values.RequireCalibration(characterId, tactics.PolicyId) : null);
     }
 
     public string Id => _coefficients.PolicyId;
@@ -355,7 +365,7 @@ public sealed class StandardRunPolicy : IRunPolicy
         private (double Win, double Hp) Fight(RunProjection s, int act, TileKind kind, int row)
         {
             double loss = _coefficients.TypicalLoss(act, kind, row) * LossScale(s, Strength(s), _view.Act, _view.Row);
-            double win = _coefficients.Survive(s.Hp / s.MaxHp, loss);
+            double win = _coefficients.Win(act, kind, s.Hp / s.MaxHp, loss);
             return (win, Math.Max(1, s.Hp - loss * s.MaxHp));
         }
     }

@@ -59,10 +59,11 @@ public sealed class RunValueTable
         Dictionary<string, CharacterEntry>? Characters = null,
         Dictionary<string, double>? StatusPoints = null);
 
-    private sealed record CharacterEntry(string? Fingerprint);
+    private sealed record CharacterEntry(string? Fingerprint, RunCalibration? Calibration = null);
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
-    private static readonly Lazy<string> Embedded = new(ComputeFingerprint);
+    private static readonly Lazy<string> Embedded = new(() => ComputeFingerprint("Cards", "Potions", "Relics"));
+    private static readonly Lazy<string> EmbeddedEnemies = new(() => ComputeFingerprint("Encounters", "Enemies"));
 
     private readonly Dictionary<string, RunCardValue> _cards;
     private readonly Dictionary<string, double> _potions;
@@ -89,6 +90,16 @@ public sealed class RunValueTable
 
     /// <summary>組み込まれたカード・ポーション・レリックのデータの指紋。作り方は tools/balance-report/card-values.mjs と同じ。</summary>
     public static string DataFingerprint => Embedded.Value;
+
+    /// <summary>
+    /// 較正の土台の指紋: カードなどのデータ・査定の計算・敵と遭遇。1 つでも変わると、失う HP もデッキの働きも変わるので採り直す。
+    /// （敵を強くした後に古い較正を使い続けると、見込みだけが甘いままになる。）
+    /// </summary>
+    public string CalibrationBasis => Basis(RulesFingerprint);
+
+    /// <summary>査定の計算の指紋を渡して作る、較正の土台の指紋。作り方は card-values.mjs の calibrationBasis と同じ。</summary>
+    public static string Basis(string rulesFingerprint) =>
+        Sha256(string.Join('\n', DataFingerprint, rulesFingerprint, EmbeddedEnemies.Value));
 
     /// <summary>
     /// JSON を読む。データの指紋が違う・カタログのコストと合わない（上書きが入っている）時は例外にして、使わせない。
@@ -124,6 +135,32 @@ public sealed class RunValueTable
             throw new StaleRunValuesException($"査定 JSON を作った時の「{id}」の定義と、今の定義が違います");
     }
 
+    /// <summary>
+    /// そのキャラの較正（実測の係数）。無い・較正用ではない種から作った・採った時とデータや戦術が違う、なら例外にして使わせない。
+    /// </summary>
+    /// <param name="policyId">記録を歩いたはずの方針の版（<see cref="RunTactics.PolicyId"/>）。</param>
+    public RunCalibration RequireCalibration(string id, string policyId)
+    {
+        RequireCharacter(id);
+        if (_characters[id].Calibration is not { } calibration)
+            throw NotCalibrated(id, "の較正がありません");
+        if (calibration.Seed != RunCalibration.CalibrationSeed)
+            throw NotCalibrated(id, $"の較正は、較正用ではない種（{calibration.Seed}）の記録から作られています");
+        if (calibration.CharacterFingerprint != _characters[id].Fingerprint)
+            throw NotCalibrated(id, "の較正を採った後に、キャラの定義が変わりました");
+        if (calibration.Basis != CalibrationBasis)
+            throw NotCalibrated(id, "の較正を採った後に、カード・査定・敵のどれかが変わりました");
+        if (calibration.PolicyId != policyId)
+            throw NotCalibrated(id, $"の較正は、別の方針（{calibration.PolicyId}）の記録から作られています");
+        if (!calibration.IsUsable)
+            throw NotCalibrated(id, "の較正の値が範囲の外です");
+        return calibration;
+    }
+
+    private static StaleRunValuesException NotCalibrated(string id, string reason) =>
+        new($"「{id}」{reason}。種の基準 {RunCalibration.CalibrationSeed} の記録を採って "
+            + "`node tools/balance-report/roster-calibration.mjs` で較正してから、査定 JSON を作り直してください");
+
     /// <summary>組み込まれたキャラ定義の指紋。定義が無ければ null。</summary>
     public static string? CharacterFingerprint(string id)
     {
@@ -146,11 +183,11 @@ public sealed class RunValueTable
     public ImmutableArray<RunRelicEffectValue> Relic(string id) =>
         _relics.TryGetValue(id, out var effects) && !effects.IsDefault ? effects : [];
 
-    private static string ComputeFingerprint()
+    private static string ComputeFingerprint(params string[] folders)
     {
         var assembly = typeof(RunValueTable).Assembly;
         var lines = new List<string>();
-        foreach (string folder in new[] { "Cards", "Potions", "Relics" })
+        foreach (string folder in folders)
         {
             string prefix = ResourceRoot + folder + ".";
             foreach (string name in assembly.GetManifestResourceNames())

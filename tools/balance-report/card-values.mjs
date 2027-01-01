@@ -11,6 +11,10 @@ import { assessCardSpec, valueCard } from '../../src/Client/src/cardValue/cardVa
 export const SCHEMA = 1
 /** 指紋に入れるデータのフォルダー（点数を出す元になる物）。 */
 export const FINGERPRINT_FOLDERS = ['Cards', 'Potions', 'Relics']
+/** 実測の係数の土台に、さらに入れるフォルダー（失う HP が変わる物）。 */
+const ENEMY_FOLDERS = ['Encounters', 'Enemies']
+/** 実測の係数の置き場所。作るのは roster-calibration.mjs。無ければ、較正なしの JSON になる（方針の版 /1 は使える）。 */
+export const CALIBRATION_FILE = 'tools/balance-report/roster-calibration.json'
 
 const normalize = text => text.replace(/^﻿/, '').replace(/\r\n/g, '\n')
 const sha256 = text => createHash('sha256').update(text, 'utf8').digest('hex')
@@ -18,10 +22,28 @@ const readJson = file => JSON.parse(normalize(fs.readFileSync(file, 'utf8')))
 const jsonFiles = dir => fs.readdirSync(dir).filter(f => f.endsWith('.json'))
 
 /** データの指紋。改行（CRLF/LF）と BOM の違いでは変わらない。 */
-export function dataFingerprint(dataDir) {
-  const lines = FINGERPRINT_FOLDERS.flatMap(folder => jsonFiles(path.join(dataDir, folder))
+export function dataFingerprint(dataDir, folders = FINGERPRINT_FOLDERS) {
+  const lines = folders.flatMap(folder => jsonFiles(path.join(dataDir, folder))
     .map(file => `${folder}/${file} ${sha256(normalize(fs.readFileSync(path.join(dataDir, folder, file), 'utf8')))}`))
   return sha256(lines.sort().join('\n'))
+}
+
+/** 査定の計算（cardValue.ts）の指紋。 */
+export const rulesFingerprint = root =>
+  sha256(normalize(fs.readFileSync(path.join(root, 'src/Client/src/cardValue/cardValue.ts'), 'utf8')))
+
+/** 実測の係数の土台の指紋。カードなど・査定の計算・敵のどれかが変わると変わる。作り方は RunValueTable.Basis と同じ。 */
+export function calibrationBasis(root) {
+  const dataDir = path.join(root, 'src/Core/Data')
+  return sha256([dataFingerprint(dataDir), rulesFingerprint(root), dataFingerprint(dataDir, ENEMY_FOLDERS)].join('\n'))
+}
+
+/** キャラの項目に、実測の係数を添える。古いかどうかは、読む側（RunValueTable.RequireCalibration）が指紋で決める。 */
+export function withCalibration(characters, calibration) {
+  return Object.fromEntries(Object.entries(characters).map(([id, entry]) => {
+    const own = calibration?.characters?.[id]
+    return [id, own ? { ...entry, calibration: own } : entry]
+  }))
 }
 
 /** 遊べるキャラ（チュートリアル専用は除く）の定義の指紋。キャラの数値や初期デッキが変わったら、査定 JSON を作り直させる。 */
@@ -153,12 +175,16 @@ export function buildCardValues(root, character = null) {
       action: e.action, trigger: e.trigger ?? '', amount: e.amount ?? 0, points: points([bare(e)]),
     }))
   }
+  const calibrationFile = path.join(root, CALIBRATION_FILE)
   return {
     schema: SCHEMA,
     dataFingerprint: dataFingerprint(dataDir),
-    rulesFingerprint: sha256(normalize(fs.readFileSync(path.join(root, 'src/Client/src/cardValue/cardValue.ts'), 'utf8'))),
+    rulesFingerprint: rulesFingerprint(root),
+    // 計測に使った JSON から、どのデータで歩いた記録かを roster-calibration.mjs が確かめるための控え。
+    calibrationBasis: calibrationBasis(root),
     blockPoint: points([{ action: 'block', scope: 'self', amount: 1 }]),
-    characters: characterFingerprints(dataDir, character),
+    characters: withCalibration(characterFingerprints(dataDir, character),
+      fs.existsSync(calibrationFile) ? readJson(calibrationFile) : null),
     statusPoints: statusPoints(ownEffects, points),
     cards: outCards, potions, relics,
   }

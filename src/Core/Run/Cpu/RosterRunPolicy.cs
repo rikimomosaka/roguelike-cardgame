@@ -12,17 +12,30 @@ public sealed class RosterRunPolicy : IRunPolicy
 {
     private readonly ImmutableDictionary<string, StandardRunPolicy> _policies;
 
-    private RosterRunPolicy(ImmutableDictionary<string, StandardRunPolicy> policies) => _policies = policies;
+    private RosterRunPolicy(string id, ImmutableDictionary<string, StandardRunPolicy> policies) =>
+        (Id, _policies) = (id, policies);
 
-    /// <summary>査定 JSON（12 人分）から作る。セラは sera-standard/2 と同じ物。</summary>
-    public static RosterRunPolicy Create(string cardValuesJson, DataCatalog catalog)
+    /// <summary>較正前の版（roster-standard/1）。査定 JSON（12 人分）から作る。較正用の記録もこの版で採る。</summary>
+    public static RosterRunPolicy Create(string cardValuesJson, DataCatalog catalog) =>
+        Create("roster-standard/1", cardValuesJson, catalog, calibrated: false);
+
+    /// <summary>
+    /// 較正後の版（roster-standard/2）。11 人の係数は、査定 JSON に入っている実測を使う。
+    /// 較正の無い・古いキャラが 1 人でもいれば <see cref="StaleRunValuesException"/>（版の混ざった計測をしないため）。
+    /// </summary>
+    public static RosterRunPolicy CreateV2(string cardValuesJson, DataCatalog catalog) =>
+        Create("roster-standard/2", cardValuesJson, catalog, calibrated: true);
+
+    // セラはどちらの版でも sera-standard/2。
+    private static RosterRunPolicy Create(string id, string cardValuesJson, DataCatalog catalog, bool calibrated)
     {
         var values = RunValueTable.Load(cardValuesJson, catalog);
-        return new(RunTactics.All.Keys.Append("default").ToImmutableDictionary(
-            id => id, id => StandardRunPolicy.CreateFor(values, catalog, id), StringComparer.Ordinal));
+        return new(id, RunTactics.All.Keys.Append("default").ToImmutableDictionary(
+            character => character,
+            character => StandardRunPolicy.CreateFor(values, catalog, character, calibrated), StringComparer.Ordinal));
     }
 
-    public string Id => "roster-standard/1";
+    public string Id { get; }
 
     /// <summary>キャラの ID → 受け持つ方針の版（shion-standard/1 など）。計測の manifest に残す。</summary>
     public ImmutableDictionary<string, string> PolicyIds =>

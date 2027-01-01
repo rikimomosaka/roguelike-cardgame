@@ -168,7 +168,7 @@ public sealed class RunPathModel
                     TileKind.Elite => _conditions.Items * 0.5,
                     _ => 0,
                 };
-                double win = _coefficients.Survive(hp + items, loss);
+                double win = _coefficients.Win(_conditions.Act, kind, hp + items, loss);
                 if (kind == TileKind.Boss) return new PathOutlook(win, win, 0);
                 double left = Math.Max(0.05, hp - Math.Max(0, loss - items));
                 var after = After(left, kind == TileKind.Elite ? _act.EliteGain : _act.FightGain);
