@@ -10,6 +10,25 @@ namespace RoguelikeCardGame.Core.Tests.Battle.State;
 public class BattleParticipantAccessTests
 {
     [Fact]
+    public void Primary_projection_reuses_only_synchronized_resources()
+    {
+        var state = BattleParticipantAccess.InitializePrimary(BattleFixtures.MinimalState());
+        var id = state.Participants[0].ParticipantId;
+        Assert.Same(state, BattleParticipantAccess.ProjectToRoot(state, id));
+        Assert.Same(state, BattleParticipantAccess.CommitRootToParticipant(state, id));
+
+        var changed = state with { NextContingencyOrdinal = 17, Turn = 9 };
+        var projected = BattleParticipantAccess.ProjectToRoot(changed, id);
+        Assert.Equal(state.NextContingencyOrdinal, projected.NextContingencyOrdinal);
+        Assert.Equal(9, projected.Turn);
+        var committed = BattleParticipantAccess.CommitRootToParticipant(changed, id);
+        Assert.Equal(17, committed.Participants[0].NextContingencyOrdinal);
+        Assert.Equal(9, committed.Turn);
+        Assert.Same(committed, BattleParticipantAccess.ProjectToRoot(committed, id));
+        Assert.Equal(state.NextContingencyOrdinal, state.Participants[0].NextContingencyOrdinal);
+    }
+
+    [Fact]
     public void Legacy_state_is_exposed_as_one_synthesized_primary_participant()
     {
         var hand = ImmutableArray.Create(

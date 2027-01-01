@@ -22,21 +22,22 @@ internal static class TargetingAutoSwitch
             };
         }
 
-        var participants = ImmutableArray.CreateBuilder<BattleParticipantState>(
-            state.Participants.Length);
-        foreach (var participant in state.Participants)
+        ImmutableArray<BattleParticipantState>.Builder? changed = null;
+        for (int i = 0; i < state.Participants.Length; i++)
         {
-            participants.Add(participant with
-            {
-                TargetEnemyIndex = NormalizeTargetIndex(
-                    state.Enemies, participant.TargetEnemyIndex),
-                TargetAllyIndex = NormalizeAllyTargetIndex(
-                    state.Allies, participant.TargetAllyIndex, participant.ActorInstanceId),
-            });
+            var participant = state.Participants[i];
+            var enemy = NormalizeTargetIndex(state.Enemies, participant.TargetEnemyIndex);
+            var ally = NormalizeAllyTargetIndex(state.Allies, participant.TargetAllyIndex, participant.ActorInstanceId);
+            if (enemy == participant.TargetEnemyIndex && ally == participant.TargetAllyIndex) continue;
+            changed ??= state.Participants.ToBuilder();
+            changed[i] = participant with { TargetEnemyIndex = enemy, TargetAllyIndex = ally };
         }
 
-        var updatedParticipants = participants.MoveToImmutable();
+        var updatedParticipants = changed?.MoveToImmutable() ?? state.Participants;
         var primary = updatedParticipants[0];
+        if (changed is null && state.TargetEnemyIndex == primary.TargetEnemyIndex
+            && state.TargetAllyIndex == primary.TargetAllyIndex)
+            return state;
         return state with
         {
             Participants = updatedParticipants,
