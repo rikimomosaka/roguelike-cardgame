@@ -37,3 +37,85 @@
 - **シルヴィ**は防御の基本38回、すり抜け24回、身軽な一歩18回に、戦技で1ずつ足せる。ジャストガード43回で攻勢の付与量40、ゲージ実増37。技由来のブロックは計69だが、一致後は同じブロックで連撃を防ぎ、単純な獲得量以上に吸収した。針の一突き45回の手薄が、溜まった攻勢と重なる。奥義だけを抑えても、戦技で合わせてゲージ1を取り戻す循環が残る。
 - **バルド**は肩当て53回で攻撃しながらブロック計106相当を確保。拳固め30回も戦技のドロー条件を満たす。闘魂で被弾から攻勢19、余剰ブロックから再生19（18回）。戦技から再生33、強がりから16。再生はターン開始に現在値だけ回復し1ずつ減るため、連続供給の影響が大きい。ボス戦だけで被害99・実回復13でも最大HP130から生還。奥義は攻勢を各打に乗せるため、受けて反撃する戦術も成立している。
 - **アルル**は目利き24回、採取26回。ドロー6とコンボ更新で試薬を作り、合成53回、調合品使用55回でエナジー計+55（毎ターン平均+1.49）。暁光の神薬も7回使用。火入れ44回・ひと振り20回の毒と、煙に巻く24回の萎縮・ブロックを同時に回せた。初期札に直接の調合効果はなく、技で作った瓶が追加の手数と防御補正の共通の出所。
+
+## 実装と判断
+
+初期10枚の内訳、固有5種の重複枠、エナジー、ドロー、特性の発動条件と効果は全員維持。敵、共通札、報酬札、薬・合成レシピ、ラン方針、戦闘エンジンもそのまま。敵全体の強化はユノやセレスにも効き、同じガーディアンのミレイユは Initial 層1が0%なので、個別の技と固有初期札を選んだ。
+
+| キャラ | 最大HP・攻撃力・守備力（前 → 後） | ドロー | 特性（前後共通） | 戦技ゲージ | 奥義ゲージ・効果 |
+|---|---|---:|---|---|---|
+| シルヴィ | 110・3・7 → 100・3・6 | 5 | 返しの構え。ジャストガードごとに攻勢1、その一撃からターン末までブロック消費なし | 1 → 3、1ブロック・回数無制限 | 7 → 9、累計補充上限10 → 6 |
+| バルド | 130・3・5 → 110・3・5 | 5 | 闘魂。余剰ブロック×10%切り上げを再生に変えて消去、被弾でHPを失い生存するごとに攻勢1 | 1 → 4、再生1・ブロック1以上で1枚引き、ブロック消去 | 9 → 10、基本1を攻勢の数だけ予約 |
+| アルル | 60・4・3 → 同じ | 6 | 旅の薬箱。開戦時に上へ1行拡張、調合品使用ごとにエナジー1 | 1 → 2、試薬1本、ターン2回まで | 6 → 8、入る限り試薬を調合 |
+
+各奥義とバルドの戦技はターン1回のまま。固有初期札は以下の通常版だけ変更。全て `v1` を保ち `v2` を有効にした。
+
+| 札 | 対象 | 通常版（前 → 後） | 強化版（前後共通） |
+|---|---|---|---|
+| 針の一突き×2 | アタック | 5 → 3 | 7 |
+| 身軽な一歩 | ブロック | 3 → 2 | 5 |
+| 刃合わせ | ブロック | 3 → 1 | 3 |
+| 肩当て×2 | アタック・ブロック | 5・2 → 3・1 | 7・2 |
+| 叩き落とし | アタック | 11 → 8 | 14 |
+| 強がり | 再生 | 2 → 1 | 2 |
+
+- **シルヴィ**は戦技1回の不足調整に対しジャストガード1回で差し引き2消費。ゲージ満タンから戦技だけで補えるのは3点。奥義は同じ9消費で最大6点を補える。守備力はミレイユ8とバルド5の間に保ち、初期札を強化すると守りを厚くできる。攻勢やブロック維持に発動上限は設けていない。
+- **バルド**は余剰1～10の再生が切り上げで1なので、割合を少し下げても変化が小さい。連続して重ねやすい戦技・強がりと、攻防を兼ねる肩当てを抑えた。最大HPは引き続き全員で最も高い。かばう、被弾時の攻勢と連撃の計算は維持。戦技を使うか、上限まで貯めて奥義を使うかを選ぶ余地を残した。
+- **アルル**は調合品使用の+1を残し、調合札のピックに価値が残るよう、技から得る試薬の供給だけを抑えた。戦技で2本作るにはゲージ4、空の3×4で奥義なら8で6本まで。合成と直接使用を選べる。
+
+## 軽い確認と暫定判断
+
+全て種7919の第1層まで。Initial は変更前と第1案を各3人×1ラン、第2案をガーディアン2人×1ラン、最終のバルドを1ラン。Roster は最終値で3人×1ラン。計12回、各組は同一シードの再生で独立標本ではない。ローカルの `.artifacts/probe/` にだけ第1層で停止しイベントを出す計測用コピーを置き、製品と計測ツールのソースには入れていない。
+
+- 第1案のシルヴィはHP100・守備力6・戦技2・奥義8で補充6、針の一突き3。ジャストガード43回のままボス被害15。戦技3・奥義9にし、身軽な一歩と刃合わせの通常版を抑えた。
+- 第1案のバルドはHP110・戦技3・奥義9で肩当てと強がりを変更。奥義9回、ボス後HP20。第2案で奥義10・叩き落とし8としたが、戦技25回、実回復62。戦技を4にして、同じ49ターンで戦技20回、実回復47。戦技の使用頻度を抑えるところで止めた。
+- アルルは第1案を採用。戦技の回数は残り、奥義・合成の頻度は下がった。HPや毒への追加の下方調整は見送った。
+
+| Initial 最終 | ターン | 戦技・奥義 | ブロック獲得・吸収・消費 | 戦闘被害・実回復 | 最初の2戦後HP | 後半通常5戦の平均被害（前 → 後） | ボス被害・結果 |
+|---|---:|---|---|---|---:|---|---|
+| シルヴィ | 56 | 22・5 | 403・533・101 | 191・0 | 80 | 5.4 → 16.2 | 89・敗北 |
+| バルド | 49 | 20・6 | 287・137・137 | 182・47 | 88 | 4.8 → 12.0 | 103・HP9で突破 |
+| アルル | 39 | 52・3 | 344・290・290 | 114・0 | 47 | 6.4 → 9.6 | 53・敗北 |
+
+シルヴィはジャストガード40回・特性の攻勢37、バルドは特性の攻勢27・再生19（18回）、戦技の再生20・強がり8。アルルは合成20回・使用48回でエナジー+48、暁光4回。バルドは今回も突破した。ボス戦の余裕は減ったが、被弾からの連撃が強く、まだ突出する可能性がある。
+
+Roster は起点の `roster-standard/1` と再生成した査定JSON。全員が「樫の守り札」（最大HP+10）を選び、強敵3戦を通った。シルヴィはHP89、バルドはHP120で層1突破。アルルは3回目の強敵の後にHP5で次の通常戦に入り敗北。Initial と経路・レリックが異なる。育成時のガーディアンのボス被害は0・2と小さく、アルルは強敵経由の消耗に注意が要る。1回の結果で通常ランの安定性や下げ幅の妥当性は確定できない。
+
+## 確認範囲と受け渡し
+
+- Release の関連テストを絞って実行。Core は初回427件合格・8件失敗。調合の旧ゲージ前提や、戦技で補う経路を選べるため奥義前の在庫が異なる局面を調査した。戦技の必要量、1枚使って奥義に届く状態、戦技2回を使用済みの局面を使い分け、全枠補充・再計画・持込維持・無傷・勝利の検証を残した。修正後437件合格、スキップ0。ジャストガードの優先順位の検証を厳しくした後にも CpuJustGuardTests 5件合格。
+- Server は81件合格、スキップ0。試遊・開始・報酬・予告・サモン・保存を確認。テスト実行後に VSTEST_ARTIFACTS_DIRECTORY 未指定のため一時領域を使う旨の通知あり。
+- Core の絞り込みは `GuardianTrialTests | CpuJustGuardTests | AlchemyTests | ActorStatAmountTests | CharacterTrialTests | BrewItemTests | ClassTraitTests | CharacterAbilityText | CharacterFoundationJsonTests | ExpandedRewardCardCatalogTests | EmbeddedDataLoaderTests | EmbeddedDataCatalogValidatorTests | CardPoolRulesTests | CpuSearchContentSmokeTests | RewardGeneratorTests | RetiredCardsTests | SummonBattleTests | CombatIntentProjectorTests | TargetDamagePreviewTests | BattlePartyStartTests`。Server は `CharacterTrialApiTests | GuardianTrialApiTests | AlchemyApiTests | PlaytestRunTests | RunStartServiceTests | FileSaveRepositoryTests | BattleIntentApiTests | SummonBattleApiTests | RewardEndpointsTests`。各語を `FullyQualifiedName~` のORで指定した。
+- `node tools/card-effective.mjs show` で対象6種の有効版を変更前に確認。カード査定をUTF-8で再生成し、`node tools/card-codes.mjs --check` と `git diff --check` は合格。ID、分類、枚数、強化効果、敵・味方化した敵・サモンの行動、予告と実行の処理は変更なし。
+- **既存ラン**は `RunState` に保存済みの最大HP・現在HP・デッキ・強化状態を使用。`BattlePartySetup` の次戦生成で守備力は現行基礎値と補正から算出する。技とカードも同じIDから新しい値を参照するため、旧数値での戦闘再現は保証しない。旧最大HP110・130と編集済みデッキのまま戦闘開始でき、全札を解決できることを回帰テストに追加。実セーブには触れていない。
+- **親の再計測**では、方針係数の統合後に査定JSONを作り直す。Initial の最初の通常2戦突破（従来95～100%）・残HP、以後の通常被害、強敵・ボス到達と層1突破（他9人の0～5%に近づくか）、Roster の層1・層3累積（前回平均78.5%・28.8%）を3人別に比較する。バルドの初期突破が高止まりする場合は被弾数と奥義打点を、シルヴィは強化後の完全防御とゲージ収支を、アルルは強敵の経由数と奥義・合成の回転を確認する。新方針の効果と区別するため、初期戦力の判定はまず Initial で行う。12人通しの計測、層2以降、全件テスト、Client・E2E、統合・push・4173・公開版更新は今回の範囲外。
+- **変更ファイル**は下記と本報告書のみ。`src/Core/Run/Cpu/` は未変更。既存の統合結果の差分と未追跡の指示書は含めていない。
+
+```text
+docs/card-value-audit.md
+docs/current-backpack-spec.md
+docs/current-battle-status-spec.md
+docs/current-characters-and-class-cards.md
+docs/current-gauge-spec.md
+src/Core/Data/Cards/guardian_basic_blade_bind.json
+src/Core/Data/Cards/guardian_basic_brave_face.json
+src/Core/Data/Cards/guardian_basic_hammer_fist.json
+src/Core/Data/Cards/guardian_basic_light_step.json
+src/Core/Data/Cards/guardian_basic_needle_point.json
+src/Core/Data/Cards/guardian_basic_shoulder_ram.json
+src/Core/Data/Characters/guardian_baldo.json
+src/Core/Data/Characters/guardian_sylvie.json
+src/Core/Data/Characters/tactician_arle.json
+tests/Core.Tests/Battle/Engine/ActorStatAmountTests.cs
+tests/Core.Tests/Battle/Engine/AlchemyTests.cs
+tests/Core.Tests/Battle/Engine/Cpu/CpuAlchemyTests.cs
+tests/Core.Tests/Battle/Engine/Cpu/CpuBatchPositions.cs
+tests/Core.Tests/Battle/Engine/Cpu/CpuJustGuardTests.cs
+tests/Core.Tests/Battle/Engine/GuardianTrialTests.cs
+tests/Core.Tests/Data/ExpandedRewardCardCatalogTests.cs
+tests/Server.Tests/Controllers/AlchemyApiTests.cs
+tests/Server.Tests/Controllers/CharacterTrialApiTests.cs
+tests/Server.Tests/Controllers/GuardianTrialApiTests.cs
+```
+
+共有Gitの `index.lock` 作成が権限で拒否されたため、作業ツリー内の独立したGit管理領域で起点から調査（`42f9b7af`）、実装・仕様・テスト（`61e61892`）、本報告の順にコミット。元の作業ブランチの先端は起点のまま。受け渡しは作業ツリー直下の `initial-deck-fix-codex-20270102.bundle`、収録参照は `refs/heads/initial-deck-fix-codex-20270102`。親では起点を持つリポジトリから別名の枝へ取り込める。
