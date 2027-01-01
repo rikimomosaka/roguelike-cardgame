@@ -5,14 +5,14 @@
   "characterClass": "Guardian",
   "releaseWave": 2,
   "description": "三日月の小盾を操る軽業傭兵。ジャストガードで攻勢を得て、盾を保ったまま連撃をしのぐ。",
-  "maxHp": 110,
+  "maxHp": 100,
   "startingGold": 1000,
   "potionSlotCount": 3,
   "heightTier": 5,
   "energyPerTurn": 3,
   "drawPerTurn": 5,
   "attack": 3,
-  "defense": 7,
+  "defense": 6,
   "trait": {
     "id": "return_stance",
     "name": "返しの構え",
@@ -35,7 +35,7 @@
     {
       "id": "tactical",
       "name": "半歩の間合い",
-      "comboGaugeCost": 1,
+      "comboGaugeCost": 3,
       "oncePerTurn": false,
       "usesPerTurn": 0,
       "effects": [
@@ -49,14 +49,14 @@
     {
       "id": "ultimate",
       "name": "月輪の受け流し",
-      "comboGaugeCost": 7,
+      "comboGaugeCost": 9,
       "oncePerTurn": true,
       "usesPerTurn": 1,
       "effects": [
         {
           "action": "blockReserve",
           "scope": "self",
-          "amount": 10
+          "amount": 6
         }
       ]
     }

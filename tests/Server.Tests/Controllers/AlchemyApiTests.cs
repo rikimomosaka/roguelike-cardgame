@@ -47,7 +47,7 @@ public class AlchemyApiTests(TempDataFactory factory) : IClassFixture<TempDataFa
         var s = session.State;
         var bag = s.Backpack.Receive(Alchemy.Medicines[Alchemy.Spark], Receipt.Stored, brewed: true)
             .Move(s.Backpack.NextId, new PackPosition(0, 0));
-        var owner = s.Participants[0] with { Hand = [], ComboGauge = 1, Energy = 0, Backpack = bag };
+        var owner = s.Participants[0] with { Hand = [], ComboGauge = 2, Energy = 0, Backpack = bag };
         s = BattleParticipantAccess.Replace(s, owner);
         store.Set(account, session with
         {
@@ -198,7 +198,7 @@ public class AlchemyApiTests(TempDataFactory factory) : IClassFixture<TempDataFa
         Assert.Contains("戦闘開始時、自身のバックパックを戦闘終了まで上に[N:1]行拡張する。", description);
         Assert.Contains("「[K:brewed]」を持つ消耗品", description);
         var tactical = arle.GetProperty("skills").EnumerateArray().Single(s => s.GetProperty("id").GetString() == "tactical");
-        Assert.Equal(1, tactical.GetProperty("comboGaugeCost").GetInt32());
+        Assert.Equal(2, tactical.GetProperty("comboGaugeCost").GetInt32());
         Assert.Equal(2, tactical.GetProperty("usesPerTurn").GetInt32());
         var potions = await client.GetFromJsonAsync<JsonElement>("/api/v1/catalog/potions");
         Assert.Equal(10, potions.EnumerateObject().Count(p => p.Name.StartsWith("arle_")));

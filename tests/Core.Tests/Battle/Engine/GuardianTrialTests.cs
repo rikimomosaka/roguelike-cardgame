@@ -43,6 +43,27 @@ public class GuardianTrialTests
         });
 
     [Theory]
+    [InlineData(Sylvie, 110, 6)]
+    [InlineData(Baldo, 130, 5)]
+    public void Existing_run_keeps_saved_hp_and_deck_but_uses_current_defense(
+        string id, int savedMax, int defense)
+    {
+        var run = WithMember(PartyRun("default", id), "player:1", m => m with
+        {
+            CurrentHp = savedMax - 1, MaxHp = savedMax,
+            Deck = m.Deck.RemoveAt(0).SetItem(0, m.Deck[1] with { Upgraded = true }),
+        });
+        var s = BattleEngine.Start(AllHuman(run), Encounter, Rng(), Catalog).Item1;
+        var hero = s.Allies.Single(a => a.CharacterId == id);
+        Assert.Equal((savedMax - 1, savedMax, defense), (hero.CurrentHp, hero.MaxHp, hero.DefensePower));
+        var owner = s.Participants.Single(p => p.CharacterId == id);
+        var cards = owner.Hand.Concat(owner.DrawPile);
+        Assert.Equal(run.PartyMembers[1].Deck.Select(c => (c.Id, c.Upgraded)).Order(),
+            cards.Select(c => (c.CardDefinitionId, c.IsUpgraded)).Order());
+        Assert.All(cards, c => Assert.True(Catalog.TryGetCard(c.CardDefinitionId, out _)));
+    }
+
+    [Theory]
     [InlineData(false, 3)]
     [InlineData(true, 5)]
     public void Ally_block_defaults_to_the_only_hero(bool upgraded, int amount)
@@ -249,28 +270,29 @@ public class GuardianTrialTests
     public void Tactical_is_repeatable_and_ultimate_is_once_even_with_enough_gauge()
     {
         var s = Skill(Skill(Start(Sylvie), "tactical"), "tactical");
-        Assert.Equal(8, s.ComboGauge);
+        Assert.Equal(4, s.ComboGauge);
         Assert.Equal(2, s.Allies[0].EffectiveBlock());
-        s = Skill(s, "ultimate");
+        Assert.Throws<InvalidOperationException>(() => Skill(s, "ultimate"));
+        s = Skill(WithGauge(s, 10), "ultimate");
         Assert.Equal(1, s.ComboGauge);
         Assert.Equal(0, s.Allies[0].AttackSingle.Sum);
         Assert.Throws<InvalidOperationException>(() => Skill(WithGauge(s, 10), "ultimate"));
-        var (next, _) = BattleEngine.EndTurn(Plan(s, 12, 4, 13), Rng(), Catalog);
+        var (next, _) = BattleEngine.EndTurn(Plan(s, 8, 4, 9), Rng(), Catalog);
         Assert.Equal(s.Allies[0].CurrentHp - 1, next.Allies[0].CurrentHp);
         Assert.Equal(0, next.Allies[0].BlockReserve);
         Assert.False(next.Allies[0].PreserveBlockThisTurn);
     }
 
     [Fact]
-    public void Reserve_only_fills_actual_shortfalls_up_to_ten_total_without_phase_scaling()
+    public void Reserve_only_fills_actual_shortfalls_up_to_six_total_without_phase_scaling()
     {
         var s = WithBlock(Skill(Start(Sylvie), "ultimate"), 8);
         var hero = s.Allies[0] with { Phase = ActorPhase.Motion };
         s = Hit(s with { Allies = [hero] }, 0, 3, 9);
         Assert.Equal(9, s.Allies[0].EffectiveBlock());
-        Assert.Equal(6, s.Allies[0].BlockReserve);
-        s = Hit(s, 13, 20);
-        Assert.Equal(15, s.Allies[0].EffectiveBlock());
+        Assert.Equal(2, s.Allies[0].BlockReserve);
+        s = Hit(s, 11, 16);
+        Assert.Equal(11, s.Allies[0].EffectiveBlock());
         Assert.Equal(0, s.Allies[0].BlockReserve);
         Assert.Equal(hero.CurrentHp - 5, s.Allies[0].CurrentHp);
         Assert.Equal(2, s.Allies[0].GetStatus("strength"));
@@ -294,7 +316,7 @@ public class GuardianTrialTests
         Assert.Equal(hero.InstanceId, gain.TargetInstanceId);
         Assert.True(gain.Order < payment.Order);
         Assert.Equal(new BlockImpact(2, 2, 0), payment.BlockImpact);
-        Assert.Equal(8, s.Allies[0].BlockReserve);
+        Assert.Equal(4, s.Allies[0].BlockReserve);
         Assert.Equal(2, s.Allies[0].EffectiveBlock());
         Assert.Equal(s.Allies[1].MaxHp, s.Allies[1].CurrentHp);
         Assert.Equal(0, TurnEndProcessor.Process(s, Rng(), Catalog).Item1.Allies[0].BlockReserve);
@@ -437,7 +459,7 @@ public class GuardianTrialTests
     {
         var s = Start(Baldo);
         var empty = Skill(s, "tactical");
-        Assert.Equal(9, empty.ComboGauge);
+        Assert.Equal(6, empty.ComboGauge);
         Assert.Equal(s.Hand.Length, empty.Hand.Length);
         Assert.Equal(1, empty.Allies[0].GetStatus("regeneration"));
         Assert.Throws<InvalidOperationException>(() => Skill(empty, "tactical"));
@@ -470,7 +492,7 @@ public class GuardianTrialTests
         var s = Start(Baldo);
         var hero = s.Allies[0];
         var after = Skill(s with { Allies = [hero with { Statuses = hero.Statuses.SetItem("strength", count) }] }, "ultimate");
-        Assert.Equal(1, after.ComboGauge);
+        Assert.Equal(0, after.ComboGauge);
         Assert.Equal(count, after.Allies[0].AttackSingle.AddCount);
         Assert.All(after.Allies[0].AttackSingle.Hits, hit =>
         {

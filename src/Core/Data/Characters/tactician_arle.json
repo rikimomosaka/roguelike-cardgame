@@ -27,7 +27,7 @@
     {
       "id": "tactical",
       "name": "追い焚き",
-      "comboGaugeCost": 1,
+      "comboGaugeCost": 2,
       "usesPerTurn": 2,
       "oncePerTurn": false,
       "effects": [{ "action": "brewReagent", "scope": "self", "amount": 1 }]
@@ -35,7 +35,7 @@
     {
       "id": "ultimate",
       "name": "百花繚乱",
-      "comboGaugeCost": 6,
+      "comboGaugeCost": 8,
       "usesPerTurn": 1,
       "oncePerTurn": true,
       "effects": [{ "action": "fillReagents", "scope": "self", "amount": 1 }]
