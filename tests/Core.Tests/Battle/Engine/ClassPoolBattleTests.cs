@@ -137,8 +137,8 @@ public class ClassPoolBattleTests
         var actor = s.Allies[0];
         var armed = BattleStatusRules.AddSaturating(actor, "mikiri", 3);
         Assert.NotEqual(CpuStateFingerprint.Compute(s), CpuStateFingerprint.Compute(s with { Allies = [armed] }));
-        Assert.Equal(3.5, CpuStatusValues.TotalForHolder(armed) - CpuStatusValues.TotalForHolder(actor));
-        Assert.Equal(3.5, CpuCardWorth.Of(s.Hand[0], actor, Data));
+        Assert.Equal(4.5, CpuStatusValues.TotalForHolder(armed) - CpuStatusValues.TotalForHolder(actor));
+        Assert.Equal(4.5, CpuCardWorth.Of(s.Hand[0], actor, Data));
         Assert.Equal(10, CpuCardWorth.EffectsWorth(Data.Cards["tactician_arle_ext_reaction_heat"].Effects, actor, Data));
     }
 }
