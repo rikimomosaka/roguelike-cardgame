@@ -15,6 +15,8 @@ public static class CardKeywords
     /// <summary>調合品。消耗品の個体に付く。</summary>
     public const string Brewed = "brewed";
 
+    public const string Keigyo = "keigyo";
+
     /// <summary>双究（位相のキーワード。カードに後から付く）。</summary>
     public const string Bipolar = "bipolar";
 
@@ -63,6 +65,8 @@ public static class CardKeywords
     private static readonly Dictionary<string, KeywordMeta> _map = new()
     {
         ["storeCharge"] = new("storeCharge", "蓄電", "このカードが手札に加わるたび、自身の帯電+1。"),
+        [Keigyo] = new(Keigyo, "軽業",
+            "このカードのコスト−X（Xはこの戦闘中、自身がジャストガードした回数）。1枚引く。この戦闘中、このカードのコスト+1。"),
         [Brewed] = new(Brewed, "調合品",
             "戦闘終了時に消滅する。調合できるキャラは、専用薬を含む薬2つを材料にして新たな調合品を作れる。"),
         ["wild"] = new("wild", "ワイルド",
@@ -118,6 +122,7 @@ public static class CardKeywords
     private static readonly Dictionary<string, int> _maxCount = new()
     {
         [Bipolar] = 1,
+        [Keigyo] = 1,
     };
 
     public static int? MaxCount(string id) =>

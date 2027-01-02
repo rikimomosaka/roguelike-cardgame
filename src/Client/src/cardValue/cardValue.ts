@@ -139,7 +139,7 @@ const STATUS_NAME: Record<string, string> = {
   growth: '成長', haste: '加速', disruption: '攪乱', revive: '復活', execution: '執行', handCostReduction: '節制', continuity: '継続',
 }
 const KEYWORD_NAME: Record<string, string> = {
-  wild: 'ワイルド', superwild: 'スーパーワイルド', exhaust: '喪失', wait: '待機', bipolar: '双究', innate: '初動', ethereal: '霧散',
+  keigyo: '軽業', wild: 'ワイルド', superwild: 'スーパーワイルド', exhaust: '喪失', wait: '待機', bipolar: '双究', innate: '初動', ethereal: '霧散',
 }
 const ABILITY_NAME: Record<string, string> = { finisher: '終撃', reprise: '再演', contingency: '伏策' }
 const PHASE_NAME: Record<string, string> = { calm: '静', motion: '動', none: '解除' }
@@ -226,8 +226,13 @@ export function assessCardSpec(spec: CardValueSpec, upgraded: boolean, lookup: C
   }
   const sacrifice = keywords.filter(k => k === 'sacrifice').length
   if (sacrifice) parts.push({ text: `代償${sacrifice}`, points: POINTS.sacrifice * sacrifice })
+  // 1ドロー3点に、使用後の+1を差し引いた軽減の見込みを足す。0コストでも再使用時の加算を相殺できる。
+  if (keywords.includes('keigyo')) {
+    const cost = (upgraded ? spec.upgradedCost : null) ?? spec.cost
+    parts.push({ text: '軽業', points: cost === 0 ? 5 : 7 })
+  }
   for (const k of keywords) {
-    if (k === 'sacrifice') continue
+    if (k === 'sacrifice' || k === 'keigyo') continue
     if (k in POINTS.keyword) parts.push({ text: KEYWORD_NAME[k], points: POINTS.keyword[k] })
     else parts.push({ text: `キーワード ${KEYWORD_NAME[k] ?? k}`, points: 0, judge: true })
   }

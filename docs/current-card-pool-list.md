@@ -320,11 +320,11 @@
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
-| `G2KCA01` | 弾む小盾 | 1 | `guardian_sylvie_ext_bouncing_buckler` |
+| `G2KCA01` | 弾む小盾 | 2 | `guardian_sylvie_ext_bouncing_buckler` |
 | `G2KCS01` | 軽い足音 | 0 | `guardian_sylvie_ext_light_steps` |
-| `G2KRS01` | 風切り布 | 0 | `guardian_sylvie_ext_wind_scarf` |
+| `G2KRS01` | 風切り布 | 1 | `guardian_sylvie_ext_wind_scarf` |
 | `G2KRS02` | 鏡の月 | 2 | `guardian_sylvie_ext_mirror_moon` |
-| `G2KEA01` | 白銀の旋風 | 2 | `guardian_sylvie_ext_silver_gale` |
+| `G2KEA01` | 白銀の旋風 | 3 | `guardian_sylvie_ext_silver_gale` |
 | `G2KES01` | 月の跳躍 | 1 | `guardian_sylvie_ext_lunar_leap` |
 
 ## `G3K` 不屈闘体バルド 共有（6）
@@ -355,10 +355,10 @@
 |---|---|---|---|
 | `G2PCA01` | 月燕返し | 1 | `guardian_sylvie_swallow_turn` |
 | `G2PCS01` | 弾き上げ | 0 | `guardian_sylvie_deflect` |
-| `G2PRA01` | 月の水切り | 1 | `guardian_sylvie_skipping_stone` |
+| `G2PRA01` | 月の水切り | 2 | `guardian_sylvie_skipping_stone` |
 | `G2PRS01` | 翻る月 | 1 | `guardian_sylvie_turning_moon` |
-| `G2PEA01` | 千の切っ先 | 2 | `guardian_sylvie_thousand_points` |
-| `G2PES01` | 月光の綱渡り | 1 | `guardian_sylvie_moon_walk` |
+| `G2PEA01` | 千の切っ先 | 3 | `guardian_sylvie_thousand_points` |
+| `G2PES01` | 月光の綱渡り | 0 | `guardian_sylvie_moon_walk` |
 
 ## `G3P` 不屈闘体バルド 専用（6）
 

@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "guardian_sylvie"
   ],
-  "activeVersion": "v2",
+  "activeVersion": "v3",
   "versions": [
     {
       "version": "v1",
@@ -113,6 +113,36 @@
         ],
         "upgradedKeywords": [
           "exhaust"
+        ]
+      }
+    },
+    {
+      "version": "v3",
+      "createdAt": "2027-01-02T05:00:00Z",
+      "label": "軽業",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 0,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 2
+          }
+        ],
+        "keywords": [
+          "keigyo"
+        ],
+        "upgradedKeywords": [
+          "keigyo"
         ]
       }
     }

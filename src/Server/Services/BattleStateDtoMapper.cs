@@ -482,7 +482,8 @@ internal static class BattleStateDtoMapper
             BlockFixed: actor.Block.Fixed,
             NextAttackBlockLimit: actor.NextAttackBlockLimit,
             BlockReserve: actor.BlockReserve,
-            PreserveBlockThisTurn: actor.PreserveBlockThisTurn)
+            PreserveBlockThisTurn: actor.PreserveBlockThisTurn,
+            JustGuardCount: actor.JustGuardCount)
         {
             IntentByMember = variants,
             Gauge = gauge,
@@ -595,7 +596,7 @@ internal static class BattleStateDtoMapper
                 : BattleCardCostCalculator.Evaluate(
                     card,
                     definition,
-                    owner: null,
+                    owner,
                     isInHand: false,
                     comboReductionEligible: false);
             originalCost = cost.OriginalCost;
@@ -647,6 +648,7 @@ internal static class BattleStateDtoMapper
             cardUsageLimitReached,
             CardPlayRestricted: cardPlayRestrictionReason is not null,
             CardPlayRestrictionReason: cardPlayRestrictionReason,
+            Keigyo: definition != null && card.HasKeyword(definition, CardKeywords.Keigyo),
             StoreChargeInscriptions: card.KeywordCount("storeCharge"),
             StoresCharge: definition?.EffectiveKeywords(card.IsUpgraded)?.Contains("storeCharge") == true,
             Discharges: definition == null ? null : ChargeRules.Preview(
@@ -683,6 +685,8 @@ internal static class BattleStateDtoMapper
         BattleState state,
         DataCatalog data)
     {
+        if (change.SourceId == CardKeywords.Keigyo)
+            return change.Value > 0 ? "軽業使用" : "軽業";
         if (change.Kind == CardCostChangeKind.Combo)
             return "コンボ";
         if (change.Kind == CardCostChangeKind.Trait)

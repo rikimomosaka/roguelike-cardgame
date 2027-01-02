@@ -255,9 +255,7 @@ internal sealed class CpuEvaluationContext
             context.Boss = perspective == ActorSide.Ally && context.CanSpendItems
                 && catalog.Encounters.TryGetValue(root.EncounterId, out var encounter)
                 && encounter.Pool.Tier == Definitions.EncounterGroup.Boss;
-            context.BrewEnergy = context.CanSpendItems && catalog.TryGetCharacter(participant.CharacterId, out var hero)
-                && hero.Trait?.AllClauses().Any(c => c.Clause.Trigger == CharacterTraitTrigger.OnBrewedItemUsed
-                    && c.Clause.Effects.Any(e => e.Action == "gainEnergy" && e.Amount > 0)) == true;
+            context.BrewEnergy = context.CanSpendItems && CpuAlchemy.CanGainBrewEnergy(participant, catalog);
             context.EnergyFromItems = context.BrewEnergy || context.Boss && participant.Backpack.Items.Any(i =>
                 i.Card == null && catalog.TryGetPotion(i.DefinitionId, out var potion)
                 && potion.Effects.Any(e => e.Action == "gainEnergy" && e.Amount > 0));
@@ -274,24 +272,35 @@ internal sealed class CpuEvaluationContext
     /// （これからの発動・ユニットの働きは別に数える）。ここから外すと「場に出す = 良いカードをデッキから失う」ことになり、
     /// 待機つきのアーツを、エナジーが余っていても手札に抱えたままにする。
     /// </summary>
-    public double DeckQuality(BattleParticipantState participant)
+    public double DeckQuality(BattleParticipantState participant, CombatActor? actor = null)
     {
+        // 先読みで成立したジャストガードも反映する。敵は手札を持ち越さず、軽業のコスト差だけを見る。
+        double Value(BattleCardInstance card)
+        {
+            if (IsEnemy && card.KeigyoUses == 0 && (actor ?? _rootActor) is not { JustGuardCount: > 0 }) return 0;
+            double value = IsEnemy ? 0 : WorthOf(card) - CpuCardWorth.PerEnergy;
+            if (!IsEnemy && (actor == null || actor.JustGuardCount == _rootActor?.JustGuardCount)) return value;
+            if (!Catalog.TryGetCard(card.CardDefinitionId, out var definition)) return value;
+            var current = CpuCardWorth.KeigyoCostWorth(card, definition, actor ?? _rootActor);
+            return IsEnemy ? current : value + current - CpuCardWorth.KeigyoCostWorth(card, definition, _rootActor);
+        }
+
         double total = 0;
         foreach (var card in participant.Hand)
-            total += WorthOf(card) - CpuCardWorth.PerEnergy;
+            total += Value(card);
         foreach (var card in participant.DrawPile)
-            total += WorthOf(card) - CpuCardWorth.PerEnergy;
+            total += Value(card);
         foreach (var card in participant.DiscardPile)
-            total += WorthOf(card) - CpuCardWorth.PerEnergy;
+            total += Value(card);
         if (!participant.PowerCards.IsDefaultOrEmpty)
         {
             foreach (var card in participant.PowerCards)
-                total += WorthOf(card) - CpuCardWorth.PerEnergy;
+                total += Value(card);
         }
         if (!participant.SummonHeld.IsDefaultOrEmpty)
         {
             foreach (var card in participant.SummonHeld)
-                total += WorthOf(card) - CpuCardWorth.PerEnergy;
+                total += Value(card);
         }
         return total;
     }
@@ -322,7 +331,7 @@ internal sealed class CpuEvaluationContext
     /// <summary>カード 1 枚のおおよその価値（同じカードは 1 回だけ計算する）。</summary>
     public double WorthOf(BattleCardInstance card)
     {
-        if (!card.EffectiveAugments.IsEmpty)
+        if (card.KeigyoUses != 0 || !card.EffectiveAugments.IsEmpty)
             return CpuCardWorth.Of(card, _rootActor, Catalog);
         var key = (card.CardDefinitionId, card.IsUpgraded);
         if (!_worthCache.TryGetValue(key, out double worth))
@@ -615,10 +624,11 @@ internal static class CpuStateEvaluator
     {
         var participant = context.FindParticipant(state);
         if (participant is null) return 0;
-        // 敵は使わなかった手札を次の計画の前に捨てる。技はカード計画後に自動予約する。
-        if (context.IsEnemy) return 0;
         var weights = context.Weights;
-        double value = 0;
+        // デッキの質は計画開始時との差だけを数える。
+        double value = weights.DeckQuality *
+            (context.DeckQuality(participant, context.FindActor(state)) - context.RootDeckQuality);
+        if (context.IsEnemy) return value;
 
         value += context.GaugeValue(participant.ComboGauge);
         // 調合品を空飲みしても得にしない。規定値を超えて残る分も公開情報から見込める支払いまで。
@@ -641,9 +651,6 @@ internal static class CpuStateEvaluator
             double worth = context.WorthOf(card);
             value += worth > 0 ? weights.RetainedCard * worth : 0.3 * worth;
         }
-        // デッキの質は、計画を始めた時との差だけを数える（弱いデッキを持っているだけで点が下がると、
-        // 「本人が倒れてデッキごと消える方が得」という逆さまの比べ方になる）。
-        value += weights.DeckQuality * (context.DeckQuality(participant) - context.RootDeckQuality);
 
         foreach (var card in participant.PowerCards)
             value += context.FutureTriggerWorthOf(card);

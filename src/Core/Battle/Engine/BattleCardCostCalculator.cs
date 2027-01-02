@@ -23,6 +23,13 @@ public static class BattleCardCostCalculator
             ? definition.UpgradedCost ?? definition.Cost
             : definition.Cost;
 
+    private static int KeigyoDiscount(BattleCardInstance card, CardDefinition definition, CombatActor? owner) =>
+        owner is { JustGuardCount: > 0 } && card.HasKeyword(definition, CardKeywords.Keigyo)
+            ? owner.JustGuardCount : 0;
+
+    internal static int KeigyoDelta(BattleCardInstance card, CardDefinition definition, CombatActor? owner) =>
+        card.KeigyoUses - KeigyoDiscount(card, definition, owner);
+
     /// <summary>
     /// コンボ軽減前の現在コスト。Ultimate のsnapshot量もこの値を使う。
     /// </summary>
@@ -52,6 +59,8 @@ public static class BattleCardCostCalculator
         long value = card.CostOverride ?? original.Value;
         foreach (var modifier in card.EffectiveCostModifiers)
             value = AddSaturating(value, modifier.Amount);
+
+        value = AddSaturating(value, KeigyoDelta(card, definition, owner));
 
         if (isInHand && owner is not null)
         {
@@ -103,6 +112,12 @@ public static class BattleCardCostCalculator
                     modifier.Amount,
                     modifier.SourceId));
             }
+
+            int discount = KeigyoDiscount(card, definition, owner);
+            if (discount > 0)
+                changes.Add(new(CardCostChangeKind.Modifier, -discount, CardKeywords.Keigyo));
+            if (card.KeigyoUses > 0)
+                changes.Add(new(CardCostChangeKind.Modifier, card.KeigyoUses, CardKeywords.Keigyo));
 
             if (isInHand && owner is not null)
             {

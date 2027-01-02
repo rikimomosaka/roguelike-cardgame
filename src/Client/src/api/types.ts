@@ -482,6 +482,7 @@ export type CombatActorDto = {
   /** 確定したブロック（攻撃を受けた後の残り・持ち越し。守勢も位相の倍率も掛からない）。旧サーバーでは省略。 */
   blockFixed?: number
   nextAttackBlockLimit?: number
+  justGuardCount?: number
   blockReserve?: number
   preserveBlockThisTurn?: boolean
   attackSingleDisplay: number
@@ -607,6 +608,7 @@ export type BattleCardInstanceDto = {
   /** Core判定: 状態変化によって現在このカードを使用できない。 */
   cardPlayRestricted?: boolean
   storeChargeInscriptions?: number
+  keigyo?: boolean
   storesCharge?: boolean
   discharges?: {cost: number; missing: number}[] | null
   turnsRemaining?: number | null

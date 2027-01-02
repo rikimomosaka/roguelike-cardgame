@@ -160,7 +160,7 @@ export function applyChange(state: BattleStateDto, change: Change, final: Battle
         return next ? {
           ...actor, intent: next.intent, blockDisplay: next.blockDisplay, blockBase: next.blockBase, blockFixed: next.blockFixed,
           blockAddCount: next.blockAddCount, blockRawSum: next.blockRawSum,
-          blockReserve:next.blockReserve, preserveBlockThisTurn:next.preserveBlockThisTurn,
+          justGuardCount: next.justGuardCount, blockReserve:next.blockReserve, preserveBlockThisTurn:next.preserveBlockThisTurn,
           nextAttackBlockLimit: next.nextAttackBlockLimit,
         } : actor
       }

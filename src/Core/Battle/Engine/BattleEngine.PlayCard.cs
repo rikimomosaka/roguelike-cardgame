@@ -204,6 +204,8 @@ public static partial class BattleEngine
         // コスト変更は領域移動時ではなく、プレイが受理された時点で消費する。
         // choose pause中も既にプレイ済みなので、Hand上の同一個体を書き換えておく。
         var playedCard = card.ConsumeCostChangesOnPlay();
+        bool keigyo = card.HasKeyword(def, CardKeywords.Keigyo);
+        if (keigyo) playedCard = playedCard with { KeigyoUses = card.KeigyoUses + 1 };
         var s = state with
         {
             Energy = comboWasBroken && actingActor.GetStatus(BattleStatusIds.Distress) > 0
@@ -316,6 +318,17 @@ public static partial class BattleEngine
                     events.Add(energyEvent with { Order = order++, Note = CardKeywords.Bipolar });
             }
             s = PhaseRules.MarkExitOnUse(s, actingActor.InstanceId, def.CardType);
+        }
+
+        // 使用時のドローは敵も即時。選択再開・伏策発動・再演で重ねて引かない。
+        if (keigyo)
+        {
+            var (drawn, drawEvents) = EffectApplier.Apply(
+                s, FindParticipantCaster(s, actingActor.InstanceId) ?? updatedActor,
+                new CardEffect("draw", EffectScope.Self, null, 1), rng, catalog, cardSource);
+            s = drawn;
+            foreach (var drawEvent in drawEvents)
+                events.Add(drawEvent with { Order = order++ });
         }
 
         if (planEnemyEffects)

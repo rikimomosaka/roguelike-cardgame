@@ -8,7 +8,7 @@
   ],
   "poolClass": "Guardian",
   "eligibleCharacterIds": [],
-  "activeVersion": "v3",
+  "activeVersion": "v4",
   "versions": [
     {
       "version": "v1",
@@ -97,6 +97,50 @@
             "amount": 4,
             "side": "ally"
           }
+        ]
+      }
+    },
+    {
+      "version": "v4",
+      "createdAt": "2027-01-02T05:00:00Z",
+      "label": "軽業",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Attack",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "random",
+            "amount": 5,
+            "side": "enemy"
+          },
+          {
+            "action": "block",
+            "scope": "single",
+            "amount": 2,
+            "side": "ally"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "random",
+            "amount": 7,
+            "side": "enemy"
+          },
+          {
+            "action": "block",
+            "scope": "single",
+            "amount": 3,
+            "side": "ally"
+          }
+        ],
+        "keywords": [
+          "keigyo"
+        ],
+        "upgradedKeywords": [
+          "keigyo"
         ]
       }
     }

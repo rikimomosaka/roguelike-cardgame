@@ -581,7 +581,7 @@ internal static class BattleActionJournalComposer
             ? BattleCardCostCalculator.EvaluateForHand(
                 projected, card, definition, owner)
             : BattleCardCostCalculator.Evaluate(
-                card, definition, owner: null, isInHand: false,
+                card, definition, owner, isInHand: false,
                 comboReductionEligible: false);
         var context = owner is null
             ? CardActorContext.Empty with { Catalog = catalog }
@@ -610,7 +610,7 @@ internal static class BattleActionJournalComposer
             CurrentCost: breakdown.PayableCost ?? Math.Max(0, paidCost),
             PaidCost: Math.Max(0, paidCost),
             Description: CardTextFormatter.FormatWithUsageCount(
-                definition, card.IsUpgraded, context, uses, consumable: card.Consumable),
+                definition, card.IsUpgraded, context, uses, card.AugmentedKeywords(), consumable: card.Consumable),
             CostChanges: breakdown.Changes.Select(change =>
                 new BattleCardCostChangeSnapshot(
                     change.Kind.ToString(),
@@ -658,7 +658,7 @@ internal static class BattleActionJournalComposer
             CurrentCost: breakdown.PayableCost ?? Math.Max(0, action.PaidEnergy),
             PaidCost: Math.Max(0, action.PaidEnergy),
             Description: CardTextFormatter.FormatWithUsageCount(
-                definition, card.IsUpgraded, context, action.UsesBefore, consumable: card.Consumable),
+                definition, card.IsUpgraded, context, action.UsesBefore, card.AugmentedKeywords(), consumable: card.Consumable),
             CostChanges: breakdown.Changes.Select(change =>
                 new BattleCardCostChangeSnapshot(
                     change.Kind.ToString(),

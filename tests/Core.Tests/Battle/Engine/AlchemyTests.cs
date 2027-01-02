@@ -196,7 +196,7 @@ public class AlchemyTests
     }
 
     [Fact]
-    public void Only_the_user_gains_energy_for_each_brewed_item_even_when_another_ally_is_targeted()
+    public void Only_the_user_gains_energy_for_the_first_brewed_item_even_when_another_ally_is_targeted()
     {
         var s = Start("default", Character);
         Assert.Empty(s.Backpack.Items);
@@ -209,7 +209,10 @@ public class AlchemyTests
         var third = BattleEngine.UsePotion(second, "player:1", 3, null, 0, Rng(), Catalog).Item1;
         Assert.Equal(s.Energy, third.Energy);
         Assert.Equal(s.Participants[1].Energy, first.Participants[1].Energy);
-        Assert.Equal(s.Participants[1].Energy + 2, third.Participants[1].Energy);
+        Assert.Equal(first.Participants[1].Energy + 1, second.Participants[1].Energy);
+        Assert.Equal(second.Participants[1].Energy, third.Participants[1].Energy);
+        Assert.True(CpuAlchemy.CanGainBrewEnergy(first.Participants[1], Catalog));
+        Assert.False(CpuAlchemy.CanGainBrewEnergy(second.Participants[1], Catalog));
         Assert.Equal(2, third.Allies[0].GetStatus("strength"));
         Assert.Equal(2, third.Allies[0].GetStatus("sparkRecoil"));
         var ended = TurnEndProcessor.Process(third, Rng(), Catalog).Item1;

@@ -1383,6 +1383,7 @@ public static class BattleCpuPlanningCoordinator
         {
             builder.Append(actor.InstanceId).Append(':')
                 .Append(actor.CurrentHp).Append(':')
+                .Append(actor.JustGuardCount).Append(':')
                 .Append(actor.Block.Sum).Append(':')
                 .AppendJoin(',', actor.AttackSingle.HitAmounts).Append(':')
                 .AppendJoin(',', actor.AttackRandom.HitAmounts).Append(':')
@@ -1445,6 +1446,7 @@ public static class BattleCpuPlanningCoordinator
             builder.Append(card.InstanceId).Append('/')
                 .Append(card.CardDefinitionId).Append('/')
                 .Append(card.IsUpgraded).Append('/')
+                .Append(card.KeigyoUses).Append('/')
                 .Append(card.CostOverride).Append('/')
                 .Append(card.PoolClassOverride).Append('/');
             foreach (var modifier in card.EffectiveCostModifiers)

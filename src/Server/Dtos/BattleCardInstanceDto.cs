@@ -48,7 +48,8 @@ public sealed record BattleCardInstanceDto(
     bool Consumable = false, int? TurnsRemaining = null,
     int StoreChargeInscriptions = 0,
     bool StoresCharge = false,
-    IReadOnlyList<RoguelikeCardGame.Core.Battle.Engine.DischargePreview>? Discharges = null);
+    IReadOnlyList<RoguelikeCardGame.Core.Battle.Engine.DischargePreview>? Discharges = null,
+    bool Keigyo = false);
 
 /// <summary>
 /// Ordered, authoritative step in the payable-cost calculation.

@@ -1252,6 +1252,7 @@ internal sealed partial class CpuTurnSearch
         // 既知の有効札にあと1だけ足りない場合。使用後は実際に払える札を列挙し直す。
         if (allowBrewed && _context.BrewEnergy && participant != null && _cardsAllowed
             && participant.Backpack.Items.Any(i => i.Brewed) && participant.Energy < int.MaxValue
+            && CpuAlchemy.CanGainBrewEnergy(participant, _context.Catalog)
             && _context.FindActor(probe.State) is { } actor)
         {
             var projected = BattleParticipantAccess.ProjectToRoot(probe.State, _participantId);
@@ -2199,9 +2200,10 @@ internal sealed partial class CpuTurnSearch
 
     private static string CardSignature(BattleCardInstance card)
     {
-        if (!card.IntrinsicExhaust && card.CostOverride is null && card.EffectiveCostModifiers.IsEmpty && card.EffectiveAugments.IsEmpty)
+        if (card.KeigyoUses == 0 && !card.IntrinsicExhaust && card.CostOverride is null && card.EffectiveCostModifiers.IsEmpty && card.EffectiveAugments.IsEmpty)
             return card.IsUpgraded ? card.CardDefinitionId + "+" : card.CardDefinitionId;
         var builder = new System.Text.StringBuilder(card.CardDefinitionId);
+        if (card.KeigyoUses > 0) builder.Append("|keigyo:").Append(card.KeigyoUses);
         if (card.IntrinsicExhaust) builder.Append("|exhaust");
         builder.Append(card.IsUpgraded ? '+' : '-').Append(card.CostOverride).Append('|');
         foreach (var modifier in card.EffectiveCostModifiers)

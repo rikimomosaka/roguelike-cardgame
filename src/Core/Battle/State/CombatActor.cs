@@ -54,6 +54,8 @@ public sealed record CombatActor(
     /// <summary>このターンの次の正の被アタックに限り、ブロックの不足を補う上限。バフではない。</summary>
     public int NextAttackBlockLimit { get; init; }
 
+    /// <summary>本人がこの戦闘で成立させた回数。ゲージ獲得の可否とは独立。</summary>
+    public int JustGuardCount { get; init; }
     /// <summary>このターンに不足分の補充へ使える残量。肩代わりも同じ枠を使う。</summary>
     public int BlockReserve { get; init; }
     public bool PreserveBlockThisTurn { get; init; }

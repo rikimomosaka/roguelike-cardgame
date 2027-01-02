@@ -115,7 +115,8 @@ internal static class GuardianCombatRules
             var impact = DealDamageHelper.MeasureBlock(actor, incoming);
             if (context.DamageType == DamageType.Attack && impact.Kind == GuardKind.JustGuard)
             {
-                s = s with { Allies = s.Allies.SetItem(FindAllyIndex(s, actor.InstanceId), actor) };
+                s = s with { Allies = s.Allies.SetItem(FindAllyIndex(s, actor.InstanceId),
+                    actor with { JustGuardCount = actor.JustGuardCount + 1 }) };
                 s = AwardJustGuard(s, actor, hitIndex, reactions, ref reactionOrder);
                 s = CharacterTraitRuntime.FireForActor(s, actor.InstanceId, CharacterTraitTrigger.OnJustGuard,
                     catalog, rng, reactions, ref reactionOrder);

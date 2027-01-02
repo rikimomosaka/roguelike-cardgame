@@ -157,7 +157,7 @@
 カードで一覧の時は絞り込みを横に並べる。カードの並び順は「標準（クラス別 → 共通 → カースなどのプール外 → 敵のカード、同じ組の中はレアリティ・コスト・名前）」・レアリティ順・コスト順・名前順・ID順。
 
 刻印（augmentCards）の編集（2026-12-02〜）: 効果の先頭に「刻印の設定」欄を出す。
-- 刻むもの: キーワード（ワイルド・スーパーワイルド・待機・喪失・双究・反転だけ。数は付けない）か、効果（アタック・ブロック・ドローなど、どの効果でも）。切り替えると使わない方は外す。
+- 刻むもの: キーワード（ワイルド・スーパーワイルド・待機・喪失・双究・軽業・反転だけ。数は付けない）か、効果（アタック・ブロック・ドローなど、どの効果でも）。切り替えると使わない方は外す。
 - 効果を刻む時は「乗勢」にチェックすると、刻んだ効果に乗勢X（このターンの最大コンボが X 以上の時だけ発動）を付けられる。数は「同じ効果を何回分刻むか」。
 - 乗勢・終撃・再演・伏策はカードの固有能力（abilities）なので、キーワードとしては刻めない（エンジンも受け付けない）。
 
@@ -314,7 +314,7 @@ URL の `?dev=` と同じく開発用のビルドの時だけ効く（本番の�
   実効ブロックが指定値以上なら `selfBlockAtLeast` を使う。ブロックの無条件リセットは `clearBlock`、攻勢の数だけ攻撃する効果は `attackPerStrength`、山札先頭に刻印して引く効果は `drawWithWild`。
   満たした時だけ実行し、文にも条件が出る。位相ごとの効果にも付く。「使っているカード自身」は無いので、手札の枚数を見る条件は手札の全部を数える。
 - セレスの奥義は味方全体への `buff`（`healingLight` 1）、`heal` 9、`buff`（`regeneration` 3）の順。回復の前に付けることで、奥義自身の回復から[癒光](current-battle-status-spec.md#セレスの癒光)が働く。
-- アルルの特性は戦闘開始時に `expandBattleBackpackUp`（戦闘中だけ上に1行拡張）、調合品の使用時に `gainEnergy` を自身に適用する。戦技は `brewReagent`（試薬1本）、奥義は `fillReagents`（入るだけ）。専用薬は通常のポーションの登録一覧に含めない。
+- アルルの特性は戦闘開始時に `expandBattleBackpackUp`（戦闘中だけ上に1行拡張）、そのターン最初の調合品の使用時に `gainEnergy` を自身に適用する。追加条件 `OnBrewedItemUsed` にだけ `usesPerTurn: 1` を設定する。戦技は `brewReagent`（試薬1本）、奥義は `fillReagents`（入るだけ）。専用薬は通常のポーションの登録一覧に含めない。
 - シルヴィは `OnJustGuard` で攻勢1（`buff`）と `preserveBlock`（その一撃からターン終了までダメージでブロックを消費しない）を適用する。戦技は `block` 1、`oncePerTurn: false`、`usesPerTurn: 0`。奥義は `blockReserve` で `amount` が補充量の累計上限。どちらの新効果も `scope: "self"`。管理画面の候補・自動説明・試遊で同じ定義を使う。
 - バルドは `OnEnemyAttackHpLoss` で攻勢を得る。戦技の `spendAllBlock` はブロック1以上が必要で、奥義は回復より前に `selfHpLost` を参照する。
 - ユノは `searchContingency` で山札から伏策を探し、`copyContingencies` で待機札をコピーする。テオは `drawWithWild` で引いた札だけを刻印し、奥義は `comboCount` の300%のアタックの後に `resetCombo`。リリスの `healAttackDamagePercent` は `OnAttackHpLossDealt` で減らしたHPの割合（amount は50、対象は味方全体）。`stealBuff` は敵単体が対象。

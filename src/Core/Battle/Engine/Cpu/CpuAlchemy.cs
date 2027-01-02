@@ -36,6 +36,12 @@ internal readonly record struct CpuItemHistory(int Uses, int Transfers, int Mate
 /// <summary>計画ごとの在庫見積もり。ここでは戦闘を進めず、抽選もしない。</summary>
 internal sealed class CpuAlchemy
 {
+    internal static bool CanGainBrewEnergy(BattleParticipantState owner, DataCatalog catalog) =>
+        catalog.TryGetCharacter(owner.CharacterId, out var hero)
+        && hero.Trait?.AllClauses().Any(c => c.Clause.Trigger == CharacterTraitTrigger.OnBrewedItemUsed
+            && (c.Clause.UsesPerTurn <= 0 || owner.CharacterTraitUsesThisTurn.GetValueOrDefault(c.Key) < c.Clause.UsesPerTurn)
+            && c.Clause.Effects.Any(e => e.Action == "gainEnergy" && e.Amount > 0)) == true;
+
     private readonly DataCatalog _catalog;
     private readonly Dictionary<(string Stock, double Copy, bool Generated), double> _cache = new();
     private readonly Dictionary<(string Id, bool Generated), double> _worth = new();
@@ -273,7 +279,7 @@ internal sealed class CpuAlchemy
         double remaining = preview.Enemies.Sum(a => Math.Max(0, a.CurrentHp));
         double continuation = Math.Min(1, remaining / Math.Max(1, _hits * _actor.AttackPower));
         if (generated) return continuation * (used ? Math.Min(8, best) : best);
-        bool energyUseful = owner.Hand.Any(c => _knownHand.Contains(c.InstanceId)
+        bool energyUseful = CanGainBrewEnergy(owner, _catalog) && owner.Hand.Any(c => _knownHand.Contains(c.InstanceId)
             && _catalog.TryGetCard(c.CardDefinitionId, out var def)
             && CpuCardWorth.CostOf(c, def, _actor) == owner.Energy + 1);
         return continuation * Math.Min(8, best + (best > 0 && energyUseful ? 1 : 0));
