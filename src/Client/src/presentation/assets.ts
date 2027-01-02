@@ -29,11 +29,8 @@ export const background = (kind: BackgroundKind, id: string) => `${ROOT}/backgro
 
 // ---- アイコン ----
 const sharedStatusIcons: Record<string, string> = { healingLight: 'regeneration' }
-/** PNG ではなく、ドット単位の SVG で描いた絵（30×30。1 ドット = 1）。build-assets は通さず、public に直接置く。 */
-const svgStatusIcons: ReadonlySet<string> = new Set(['mikiri'])
 /** 状態（バフ・デバフ）アイコン。30×30（block・on_hit・status_unknown は16×16）。ID は camelCase のままでよい。 */
-export const statusIcon = (statusId: string) =>
-  `${ROOT}/icons/status/${toAssetName(sharedStatusIcons[statusId] ?? statusId)}.${svgStatusIcons.has(statusId) ? 'svg' : 'png'}`
+export const statusIcon = (statusId: string) => `${ROOT}/icons/status/${toAssetName(sharedStatusIcons[statusId] ?? statusId)}.png`
 /** 敵の行動予測アイコン。16×16。 */
 export type IntentIconId = 'attack' | 'attack_all' | 'attack_random' | 'block' | 'buff' | 'debuff' | 'heal' | 'engrave_charge'
 export const intentIcon = (id: IntentIconId) => `${ROOT}/icons/intent/${id}.png`

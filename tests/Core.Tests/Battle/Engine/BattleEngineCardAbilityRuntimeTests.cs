@@ -74,6 +74,13 @@ public sealed class BattleEngineCardAbilityRuntimeTests
         var (afterFinisher, events) = BattleEngine.PlayCard(
             afterOpening, 0, 0, 0, Rng(), catalog);
 
+        var owner = afterOpening.Allies[0];
+        var stalled = afterOpening with { Allies = [owner with { Statuses = owner.Statuses.Add("stagnation", 1) }] };
+        var (afterStalled, blockedEvents) = BattleEngine.PlayCard(stalled, 0, 0, 0, Rng(), catalog);
+        Assert.Equal(afterOpening.ComboGauge, afterStalled.ComboGauge);
+        Assert.DoesNotContain(blockedEvents, e => e.Kind == BattleEventKind.ComboGaugeChanged);
+        Assert.Equal(0, afterStalled.ComboCount);
+
         // 終撃（2026-11-29）: ゲージ+1、現在コンボを 0。保存は特性（セラ）が行うので、ここでは最後のアタックだけ。
         // コンボを続けたカードの使用で +1、終撃で +1。
         Assert.Equal(afterOpening.ComboGauge + 2, afterFinisher.ComboGauge);

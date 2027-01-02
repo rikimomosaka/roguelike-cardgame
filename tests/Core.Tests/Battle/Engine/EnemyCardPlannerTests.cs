@@ -122,7 +122,8 @@ public class EnemyCardPlannerTests
     [InlineData(1, 2, false)]
     [InlineData(2, 0, true)]
     [InlineData(9, 7, true)]
-    public void EnemySkill_spends_once_after_card_gain_and_only_planned_hits_resolve(
+    [InlineData(10, 8, true)]
+    public void EnemySkill_spends_once_around_card_gain_and_only_planned_hits_resolve(
         int start, int remaining, bool fires)
     {
         var catalog = Catalog(CardGoblin() with { TacticalSkill = Hit(3) });
@@ -137,7 +138,9 @@ public class EnemyCardPlannerTests
             Assert.Equal("一閃", action.Events[0].SkillName);
             Assert.Equal(BattleEventKind.ComboGaugeChanged, action.Events[1].Kind);
             Assert.Equal(-3, action.Events[1].Amount);
-            Assert.Equal($"remaining={remaining}", action.Events[1].Note);
+            int afterPayment = start == 10 ? start - 3 : remaining;
+            Assert.Equal($"remaining={afterPayment}", action.Events[1].Note);
+            Assert.Equal(start == 10, plan.EnemyPlanningActions[0].SkillId == "tactical");
         }
 
         var changed = plan with
@@ -203,6 +206,45 @@ public class EnemyCardPlannerTests
         }
         Assert.Equal(70 - (intent.AttackSingle ?? 0), after.Allies[0].CurrentHp);
         if (expected.Contains(',')) Assert.Equal(60, after.Allies[0].CurrentHp);
+    }
+
+    [Fact]
+    public void EnemySkill_avoids_only_actual_overflow_and_preserves_the_skill_pair_and_replay()
+    {
+        var catalog = Catalog(CardGoblin() with { TacticalSkill = Hit(3), UltimateSkill = Hit(6) });
+        var before = WithGauge(10, "e_guard");
+        var (plan, _) = EnemyCardPlanner.StartTurnAndPlan(before, Rng(), catalog);
+        Assert.Equal(["tactical", "ultimate", "e_guard"],
+            plan.EnemyPlanningActions.Select(a => a.SkillId ?? a.CardDefinitionId));
+        Assert.Equal([7, 1, 2], plan.EnemyPlanningActions.Select(a => Participant(a.StateAfter!).ComboGauge));
+        Assert.Equal([0, 1, 2], plan.EnemyPlanningActions.Select(a => a.PlanningOrdinal));
+        var actor = before.Enemies[0];
+        var stalled = before with { Enemies = [actor with { Statuses = actor.Statuses.Add("stagnation", 1) }] };
+        var (blocked, _) = EnemyCardPlanner.StartTurnAndPlan(stalled, Rng(), catalog);
+        Assert.Equal(["e_guard", "tactical", "ultimate"],
+            blocked.EnemyPlanningActions.Select(a => a.SkillId ?? a.CardDefinitionId));
+        Assert.Equal(1, Participant(blocked).ComboGauge);
+    }
+
+    [Fact]
+    public void EnemySkill_can_spend_between_reaching_the_cap_and_the_next_combo()
+    {
+        var catalog = Catalog(CardGoblin() with { UltimateSkill = Hit(10) });
+        var (plan, _) = EnemyCardPlanner.StartTurnAndPlan(WithGauge(9, "e_rage", "e_strike"), Rng(), catalog);
+        Assert.Equal(["e_rage", "ultimate", "e_strike"],
+            plan.EnemyPlanningActions.Select(a => a.SkillId ?? a.CardDefinitionId));
+        Assert.Equal([10, 0, 1], plan.EnemyPlanningActions.Select(a => Participant(a.StateAfter!).ComboGauge));
+    }
+
+    [Fact]
+    public void EnemySkill_does_not_lose_a_combo_condition_to_save_gauge()
+    {
+        var skill = Hit(3) with { Effects = [Hit(3).Effects[0] with { ComboMin = 1 }] };
+        var catalog = Catalog(CardGoblin() with { TacticalSkill = skill });
+        var (plan, _) = EnemyCardPlanner.StartTurnAndPlan(WithGauge(10, "e_guard"), Rng(), catalog);
+        Assert.Equal("e_guard", plan.EnemyPlanningActions[0].CardDefinitionId);
+        Assert.Equal(7, Participant(plan).ComboGauge);
+        Assert.Equal(8, CombatIntentProjector.Project(plan, plan.Enemies[0], catalog)!.AttackSingle);
     }
 
     [Fact]

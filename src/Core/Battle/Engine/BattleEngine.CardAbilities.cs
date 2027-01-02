@@ -4,6 +4,7 @@ using System.Collections.Immutable;
 using System.Linq;
 using RoguelikeCardGame.Core.Battle.Events;
 using RoguelikeCardGame.Core.Battle.State;
+using RoguelikeCardGame.Core.Battle.Statuses;
 using RoguelikeCardGame.Core.Cards;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Random;
@@ -196,7 +197,8 @@ public static partial class BattleEngine
             events.Add(traitEvent with { Order = order++ });
 
         int gaugeBefore = Math.Clamp(state.ComboGauge, 0, MaxComboGauge);
-        int gaugeAfter = Math.Min(MaxComboGauge, gaugeBefore + 1);
+        int gaugeAfter = FindParticipantCaster(state, casterActorInstanceId)?.GetStatus(BattleStatusIds.Stagnation) > 0
+            ? gaugeBefore : Math.Min(MaxComboGauge, gaugeBefore + 1);
         if (gaugeAfter != gaugeBefore)
         {
             events.Add(new BattleEvent(

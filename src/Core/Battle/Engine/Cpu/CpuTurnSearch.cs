@@ -5,6 +5,7 @@ using System.Linq;
 using RoguelikeCardGame.Core.Battle.Definitions;
 using RoguelikeCardGame.Core.Battle.Events;
 using RoguelikeCardGame.Core.Battle.State;
+using RoguelikeCardGame.Core.Battle.Statuses;
 using RoguelikeCardGame.Core.Cards;
 using RoguelikeCardGame.Core.Data;
 
@@ -571,6 +572,8 @@ internal sealed partial class CpuTurnSearch
             reassigned |= node.FromPolish;
         }
         steps.Reverse();
+        if (_isEnemy || _enemySummon || _guardFinish)
+            TrySpendBeforeOverflow(best, steps);
         return new CpuTurnPlan(
             steps.ToImmutableArray(),
             best.StopValue,
@@ -2368,6 +2371,10 @@ internal sealed partial class CpuTurnSearch
                 }
             }
         }
+        // 停滞中は技で空きを作る意味がない。同点なら札を先にし、有利な技先行は比較に残す。
+        if (result.Count > 1 && result[0].Kind == CpuPlannedStepKind.Skill
+            && actor.GetStatus(BattleStatusIds.Stagnation) > 0)
+            result = result.OrderBy(a => a.Kind == CpuPlannedStepKind.Skill).ToList();
         // 使用は対象拡幅と独立に一度だけ。無傷時の扱いは個体ごとに判定する。
         if (!includeItems) return result;
         node.DeferredItems = cardsFirst && result.Count != 0 && !participant.Backpack.Items.IsEmpty;

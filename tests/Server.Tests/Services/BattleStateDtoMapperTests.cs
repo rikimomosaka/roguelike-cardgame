@@ -343,19 +343,48 @@ public class BattleStateDtoMapperTests : IClassFixture<TempDataFactory>
             {
                 Statuses = session.State.Allies[0].Statuses
                     .SetItem(BattleStatusIds.Bind, 1)
-                    .SetItem(BattleStatusIds.Seal, 1),
+                    .SetItem(BattleStatusIds.Seal, 3),
             };
             var state = session.State with
             {
                 Allies = session.State.Allies.SetItem(0, hero),
             };
 
+            var other = hero with
+            {
+                InstanceId = "silenced", SlotIndex = 1, OwnerPlayerSlot = 1,
+                Statuses = ImmutableDictionary<string, int>.Empty.Add(BattleStatusIds.Silence, 2),
+            };
+            state = BattleParticipantAccess.Add(state with { Allies = state.Allies.Add(other) },
+                BattleParticipantAccess.GetPrimary(state) with
+                {
+                    ParticipantId = "player:1", ActorInstanceId = other.InstanceId, OwnerPlayerSlot = 1,
+                    Hand = [new("hit", "universal_basic_attack", false, null),
+                            new("guard", "universal_basic_defense", false, null)],
+                });
             var dto = BattleStateDtoMapper.ToDto(state, catalog);
 
             Assert.True(dto.CharacterSkillsRestricted);
             Assert.True(dto.Hand[attackIndex].CardPlayRestricted);
             Assert.Equal(BattleStatusIds.Bind,
                 dto.Hand[attackIndex].CardPlayRestrictionReason);
+            var primary = Assert.Single(dto.Participants!, p => p.ActorInstanceId == hero.InstanceId);
+            Assert.True(primary.CharacterSkillsRestricted);
+            Assert.Equal("bind", primary.Hand[attackIndex].CardPlayRestrictionReason);
+            Assert.Equal(3, dto.Allies.Single(a => a.InstanceId == primary.ActorInstanceId).Statuses["seal"]);
+            var secondary = Assert.Single(dto.Participants!, p => p.ActorInstanceId == other.InstanceId);
+            Assert.False(secondary.CharacterSkillsRestricted);
+            Assert.Equal(2, dto.Allies.Single(a => a.InstanceId == secondary.ActorInstanceId).Statuses["silence"]);
+            Assert.False(secondary.Hand[0].CardPlayRestricted);
+            Assert.True(secondary.Hand[1].CardPlayRestricted);
+            Assert.Equal("silence", secondary.Hand[1].CardPlayRestrictionReason);
+
+            var asleep = other with { Statuses = other.Statuses.Add(BattleStatusIds.Sleep, 1) };
+            var sleeping = BattleStateDtoMapper.ToDto(state with { Allies = state.Allies.Replace(other, asleep) }, catalog);
+            var restricted = Assert.Single(sleeping.Participants!, p => p.ActorInstanceId == other.InstanceId);
+            Assert.True(restricted.CharacterSkillsRestricted);
+            Assert.False(sleeping.Allies.Single(a => a.InstanceId == other.InstanceId).Statuses.ContainsKey("seal"));
+            Assert.All(restricted.Hand, card => Assert.Equal("sleep", card.CardPlayRestrictionReason));
         }
         finally
         {

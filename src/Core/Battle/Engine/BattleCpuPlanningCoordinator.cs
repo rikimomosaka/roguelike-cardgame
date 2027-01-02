@@ -489,22 +489,7 @@ public static class BattleCpuPlanningCoordinator
                 stopByPlan = true;
             }
 
-            // 味方化した敵は通常札の探索後に必ず技を使う。独立ユニットの技は従来の探索。
-            string? AutoSkill()
-            {
-                if (!catalog.TryGetEnemy(decidingNow.CharacterId, out _)
-                    || !catalog.TryGetUnit(decidingNow.CharacterId, out var unit)) return null;
-                var actor = current.Allies.First(a => a.InstanceId == decidingNow.ActorInstanceId);
-                if (SleepRules.CharacterSkillsRestricted(actor)) return null;
-                var view = BattleParticipantAccess.ProjectToRoot(current, participantId);
-                var usable = unit.EffectiveSkills.Where(s =>
-                    !view.UsedCharacterSkillIdsThisTurn.Contains(s.Id)
-                    && view.ComboGauge >= s.Cost.ComboGauge
-                    && BattleEngine.SkillEffectRestriction(view, actor, s, catalog) == null).ToArray();
-                var ultimate = usable.FirstOrDefault(s => s.Id == BattleEngine.UltimateSkillId);
-                return usable.FirstOrDefault(s => s.Id == BattleEngine.TacticalSkillId
-                    && view.ComboGauge >= s.Cost.ComboGauge + (ultimate?.Cost.ComboGauge ?? 0))?.Id ?? ultimate?.Id;
-            }
+            string? AutoSkill() => CpuCardPlayPolicy.SummonedEnemySkill(current, decidingNow, catalog);
             if (stopByPlan) skillId = AutoSkill();
             if (stopByPlan && skillId == null)
             {

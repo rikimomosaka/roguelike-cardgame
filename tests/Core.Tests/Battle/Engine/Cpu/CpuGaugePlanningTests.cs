@@ -11,7 +11,10 @@ namespace RoguelikeCardGame.Core.Tests.Battle.Engine;
 
 public class CpuGaugePlanningTests
 {
-    private static readonly DataCatalog Game = GameCatalog(Card("nine", 1, CardType.Attack, Hit(9)));
+    private static readonly DataCatalog Game = GameCatalog(
+        Card("nine", 1, CardType.Attack, Hit(9)),
+        Card("charge", 1, CardType.Attack, Hit(5), new CardEffect("gainComboGauge", EffectScope.Self, null, 2)),
+        Card("boost", 1, CardType.Skill, Buff("strength", 5)));
     private const string Attack = "universal_basic_attack";
 
     [Fact]
@@ -60,8 +63,63 @@ public class CpuGaugePlanningTests
         var context = CpuEvaluationContext.Create(state, ActorSide.Ally, state.Allies[0].InstanceId, Hero, catalog);
         // 上乗せは各11点。5.5なら1つに5、もう1つに0.5だけ回せる。10なら2つぶん。
         Assert.Equal(3 + 11 + 11 * 0.01, context.GaugeValue(3), 6);
-        Assert.Equal(7.5 + 22, context.GaugeValue(8), 6);
-        Assert.Equal(context.GaugeValue(8), context.GaugeValue(10));
+        Assert.Equal(7.5 + 0.05 + 22, context.GaugeValue(8), 6);
+        Assert.Equal(7.5 + 0.25 + 22, context.GaugeValue(10), 6);
+        Assert.Equal(context.GaugeValue(10), context.GaugeValue(11));
+    }
+
+    private static DataCatalog WithSkill(string id, int cost, CardEffect effect)
+    {
+        var skill = new CharacterSkillDefinition(id, id, new ResourceCost(ComboGauge: cost), true, [effect]);
+        var hero = Game.Characters["default"] with { Skills = [skill] };
+        return Game with { Characters = Game.Characters.ToDictionary(p => p.Key, p => p.Key == hero.Id ? hero : p.Value) };
+    }
+
+    [Theory]
+    [InlineData("tactical", 10, "nine", 1, 10)]
+    [InlineData("ultimate", 10, "charge", 6, 7)]
+    [InlineData("tactical", 9, "charge", 3, 9)]
+    public void Uses_skill_before_combo_or_effect_would_overflow(string id, int start, string card, int cost, int remaining)
+    {
+        var catalog = WithSkill(id, cost, Hit(14));
+        var state = NewCharacterBattle(catalog, "default", [card], gauge: start, enemies: new EnemySpec(200));
+        var result = Plan(state, catalog);
+        Assert.Equal(["skill:" + id, card], Played(result));
+        Assert.Equal(remaining, result.State.Participants[0].ComboGauge);
+        var human = BattleParticipantAccess.Replace(state, state.Participants[0] with
+            { ControllerKind = BattleParticipantControllerKind.Human });
+        var auto = BattleEngine.AutoPlayTurn(human, Hero, QuietRng(), catalog);
+        Assert.Equal(id, auto.CpuActionsBeforeResolution.First().SkillId);
+        Assert.Equal(remaining, auto.CpuActionsBeforeResolution.Last().StateAfter!.Participants[0].ComboGauge);
+    }
+
+    [Fact]
+    public void Does_not_spend_for_an_unused_block_or_move_a_hit_ahead_of_strength()
+    {
+        var guard = WithSkill("tactical", 1, Block(2));
+        var safe = NewCharacterBattle(guard, "default", [], gauge: 10);
+        Assert.Empty(StepIds(PlanOnce(safe, guard)));
+        var costly = WithSkill("ultimate", 6, Block(12));
+        var full = NewCharacterBattle(costly, "default", ["charge"], gauge: 10);
+        Assert.Equal(["charge"], StepIds(PlanOnce(full, costly)));
+        // 攻勢の有無を技の発動時に見る。単なるアタック補正はターン末の解決時に掛かる。
+        var attack = WithSkill("ultimate", 3, Hit(14) with
+            { Condition = new EffectCondition(EffectConditions.SelfHasStatus, Name: "strength") });
+        var state = NewCharacterBattle(attack, "default", ["boost"], gauge: 10, enemies: new EnemySpec(200));
+        Assert.Equal(["boost", "skill:ultimate"], StepIds(PlanOnce(state, attack)));
+    }
+
+    [Fact]
+    public void Stagnation_blocks_both_gains_and_removes_the_reason_to_spend()
+    {
+        var catalog = WithSkill("tactical", 2, Block(2));
+        var s = NewCharacterBattle(catalog, "default", ["charge"], gauge: 10);
+        var stalled = s with { Allies = [s.Allies[0] with { Statuses = s.Allies[0].Statuses.Add("stagnation", 1) }] };
+        var result = Plan(stalled, catalog);
+        Assert.Equal(["charge"], Played(result));
+        Assert.Equal(10, result.State.Participants[0].ComboGauge);
+        var attack = WithSkill("tactical", 2, Hit(14));
+        Assert.Equal(["charge", "skill:tactical"], StepIds(PlanOnce(stalled, attack)));
     }
 
     [Fact]

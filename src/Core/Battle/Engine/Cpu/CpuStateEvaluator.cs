@@ -444,12 +444,16 @@ internal sealed class CpuEvaluationContext
         }
     }
 
-    /// <summary>見込み収入を含めて上限を超える分は残す価値がない。戦技と奥義で使える量を分け合う。</summary>
+    /// <summary>次の収入で埋まる見込みの分も、今確保している実残量ならわずかに評価する。</summary>
     public double GaugeValue(int gauge)
     {
         double income = Math.Clamp(Weights.ExpectedGaugeIncome, 0, BattleEngine.MaxComboGauge);
-        double available = Math.Min(BattleEngine.MaxComboGauge, Math.Max(0, gauge) + income);
+        // 予想収入を先に引くと、残量8～10が同点になり、実際に拾える分を捨ててしまう。
+        double actual = Math.Clamp(gauge, 0, BattleEngine.MaxComboGauge);
+        double available = Math.Min(BattleEngine.MaxComboGauge, actual + income);
+        // 見込みと重なる分は1割。1手の加点(0.05)で空撃ちせず、技の温存価値は過大にしない。
         double held = available - income;
+        held += (actual - held) * 0.1;
         if (_gaugeSkills.Count == 0)
             return Weights.GaugePointWithoutSkill * held;
 
