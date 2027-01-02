@@ -104,7 +104,7 @@ export function PowerConsole({ state, skills, stage, theme, onSkill, onTrace, ow
   const actor = owner ?? heroOf(state)
   const phase = theme.kit.vessel === 'orb' ? actor?.phase : undefined
   const guards = actor?.justGuardCount ?? 0
-  const keigyo = [state.hand, state.drawPile, state.discardPile, state.exhaustPile, state.summonHeld, state.powerCards]
+  const hasKeigyo: boolean = [state.hand, state.drawPile, state.discardPile, state.exhaustPile, state.summonHeld, state.powerCards]
     .some(pile => pile?.some(card => card.keigyo))
     || Object.values(state.backpack.cards ?? {}).some(card => card.keigyo)
   const aura = phase === 'calm' || phase === 'motion' ? phase : undefined
@@ -119,10 +119,10 @@ export function PowerConsole({ state, skills, stage, theme, onSkill, onTrace, ow
   // 停滞の間は増えないので、枠を今のゲージと同じ数に縮める（解けると 10 に戻る）。
   const slots = gaugeSlots(comboGauge, actor)
   const stopped = (actor?.statuses.stagnation ?? 0) > 0
-  const gaugeTip = useTooltipTarget(useMemo<TooltipContent>(() => ({
+  const gaugeTip = useTooltipTarget({
     name: 'ゲージ', statusLine: `(現在${comboGauge}/${COMBO_GAUGE_MAX}${stopped ? '・停滞中' : ''})`,
-    desc: `${keigyo ? `[K:keigyo]：この戦闘中のジャストガードは[N:${guards}]回。\n` : ''}戦技と奥義に使う。${COMBO_GAUGE_DESCRIPTION}${stopped ? '\n[S:stagnation]の間は増えないので、枠は今のゲージの数だけになる。' : ''}${traced ? '\n押すと、前のターンに何で増えたか・減ったかをたどれる。' : ''}`,
-  }), [comboGauge, traced, keigyo, guards, stopped]))
+    desc: `${hasKeigyo ? `[K:keigyo]：この戦闘中のジャストガードは[N:${guards}]回。\n` : ''}戦技と奥義に使う。${COMBO_GAUGE_DESCRIPTION}${stopped ? '\n[S:stagnation]の間は増えないので、枠は今のゲージの数だけになる。' : ''}${traced ? '\n押すと、前のターンに何で増えたか・減ったかをたどれる。' : ''}`,
+  })
   const gaugeText = [stopped ? '停滞中' : '', spend > 0 ? `使うと${comboGauge - spend}` : ''].filter(Boolean).join('・')
   return (
     <div className="kv-power" style={at(fieldLayout(stage).left)}>
