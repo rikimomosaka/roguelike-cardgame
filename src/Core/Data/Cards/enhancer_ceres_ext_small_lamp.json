@@ -8,7 +8,7 @@
   ],
   "poolClass": "Enhancer",
   "eligibleCharacterIds": [],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -36,6 +36,48 @@
             "action": "heal",
             "scope": "single",
             "amount": 4,
+            "side": "ally"
+          },
+          {
+            "action": "gainComboGauge",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "heal",
+            "scope": "single",
+            "amount": 4,
+            "side": "ally"
+          },
+          {
+            "action": "gainComboGauge",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "heal",
+            "scope": "single",
+            "amount": 6,
             "side": "ally"
           },
           {

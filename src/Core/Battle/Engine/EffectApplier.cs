@@ -150,7 +150,7 @@ internal static partial class EffectApplier
             "blockReserve" => (ReplaceActor(state, caster.InstanceId,
                 caster with { BlockReserve = resolved.Amount }), Array.Empty<BattleEvent>()),
             "nextAttackBlock" => (ReplaceActor(state, caster.InstanceId,
-                caster with { NextAttackBlockLimit = resolved.Amount }), Array.Empty<BattleEvent>()),
+                caster with { NextAttackBlockLimit = caster.NextAttackBlockLimit + resolved.Amount }), Array.Empty<BattleEvent>()),
             "spendAllBlock" or "clearBlock" => (ReplaceActor(state, caster.InstanceId,
                 caster with { Block = BlockPool.Empty }),
                 new[] { new BattleEvent(BattleEventKind.BlockSpent, Order: 0,

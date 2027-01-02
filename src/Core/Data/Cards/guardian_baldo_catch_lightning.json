@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "guardian_baldo"
   ],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -46,6 +46,62 @@
             "scope": "self",
             "amount": 3,
             "name": "reflect"
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "strength"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 3,
+            "name": "reflect"
+          },
+          {
+            "action": "block",
+            "scope": "single",
+            "amount": 6,
+            "side": "ally"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "strength"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 3,
+            "name": "reflect"
+          },
+          {
+            "action": "block",
+            "scope": "single",
+            "amount": 10,
+            "side": "ally"
           }
         ],
         "keywords": [

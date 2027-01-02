@@ -8,7 +8,7 @@
   ],
   "poolClass": "Tactician",
   "eligibleCharacterIds": [],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -36,6 +36,48 @@
             "action": "block",
             "scope": "self",
             "amount": 5
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "insight"
+          }
+        ],
+        "keywords": [
+          "wild"
+        ],
+        "upgradedKeywords": [
+          "superwild"
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 2
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "insight"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 3
           },
           {
             "action": "buff",

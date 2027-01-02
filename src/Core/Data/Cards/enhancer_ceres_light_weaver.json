@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "enhancer_ceres"
   ],
-  "activeVersion": "v2",
+  "activeVersion": "v3",
   "versions": [
     {
       "version": "v1",
@@ -99,6 +99,64 @@
         ],
         "upgradedKeywords": [
           "exhaust"
+        ]
+      }
+    },
+    {
+      "version": "v3",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "dispelDebuff",
+            "scope": "single",
+            "amount": 1,
+            "side": "ally"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 11,
+            "side": "enemy"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 5,
+            "side": "enemy",
+            "condition": {
+              "type": "selfHasStatus",
+              "name": "regeneration"
+            }
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "dispelDebuff",
+            "scope": "single",
+            "amount": 1,
+            "side": "ally"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 13,
+            "side": "enemy"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 7,
+            "side": "enemy",
+            "condition": {
+              "type": "selfHasStatus",
+              "name": "regeneration"
+            }
+          }
         ]
       }
     }

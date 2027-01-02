@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "tactician_arle"
   ],
-  "activeVersion": "v2",
+  "activeVersion": "v3",
   "versions": [
     {
       "version": "v1",
@@ -153,6 +153,74 @@
             "action": "brewItem",
             "scope": "self",
             "amount": 1,
+            "cardRefId": "arle_star"
+          }
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1
+      }
+    },
+    {
+      "version": "v3",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 4,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "all",
+            "side": "enemy",
+            "statusChanges": [
+              {
+                "name": "weak",
+                "amount": 1
+              },
+              {
+                "name": "vulnerable",
+                "amount": 1
+              }
+            ]
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
+          },
+          {
+            "action": "brewItem",
+            "scope": "self",
+            "amount": 2,
+            "cardRefId": "arle_star"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "debuff",
+            "scope": "all",
+            "side": "enemy",
+            "statusChanges": [
+              {
+                "name": "weak",
+                "amount": 2
+              },
+              {
+                "name": "vulnerable",
+                "amount": 2
+              }
+            ]
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
+          },
+          {
+            "action": "brewItem",
+            "scope": "self",
+            "amount": 2,
             "cardRefId": "arle_star"
           }
         ],

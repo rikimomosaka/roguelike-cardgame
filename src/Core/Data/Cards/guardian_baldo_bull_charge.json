@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "guardian_baldo"
   ],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -41,6 +41,48 @@
             "action": "attack",
             "scope": "single",
             "amount": 17,
+            "side": "enemy"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 0,
+            "side": "enemy",
+            "amountSource": "selfHpLost",
+            "amountScalePercent": 40
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 11,
+            "side": "enemy"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 0,
+            "side": "enemy",
+            "amountSource": "selfHpLost",
+            "amountScalePercent": 30
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 13,
             "side": "enemy"
           },
           {

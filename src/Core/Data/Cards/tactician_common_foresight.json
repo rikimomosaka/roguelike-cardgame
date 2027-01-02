@@ -8,7 +8,7 @@
   ],
   "poolClass": "Tactician",
   "eligibleCharacterIds": [],
-  "activeVersion": "v2",
+  "activeVersion": "v3",
   "versions": [
     {
       "version": "v1",
@@ -70,6 +70,36 @@
             "amount": 2,
             "scope": "self",
             "side": "enemy"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v3",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "gainEnergy",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "gainEnergy",
+            "scope": "self",
+            "amount": 1
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "insight"
           }
         ]
       }

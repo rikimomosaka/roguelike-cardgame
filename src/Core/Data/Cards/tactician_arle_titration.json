@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "tactician_arle"
   ],
-  "activeVersion": "v2",
+  "activeVersion": "v3",
   "versions": [
     {
       "version": "v1",
@@ -80,6 +80,42 @@
             "amount": 3,
             "side": "enemy",
             "name": "poison"
+          },
+          {
+            "action": "brewItem",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "arle_smoke"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v3",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 2
+          },
+          {
+            "action": "brewItem",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "arle_smoke"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 4
           },
           {
             "action": "brewItem",

@@ -8,7 +8,7 @@
   ],
   "poolClass": "Tactician",
   "eligibleCharacterIds": [],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -40,6 +40,56 @@
             "action": "gainComboGauge",
             "scope": "self",
             "amount": 1
+          }
+        ],
+        "abilities": [
+          {
+            "type": "contingency",
+            "trigger": {
+              "timing": "TurnStart"
+            }
+          }
+        ],
+        "upgradedAbilities": [
+          {
+            "type": "contingency",
+            "trigger": {
+              "timing": "TurnStart"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 2
+          },
+          {
+            "action": "gainComboGauge",
+            "scope": "self",
+            "amount": 2
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 4
+          },
+          {
+            "action": "gainComboGauge",
+            "scope": "self",
+            "amount": 2
           }
         ],
         "abilities": [

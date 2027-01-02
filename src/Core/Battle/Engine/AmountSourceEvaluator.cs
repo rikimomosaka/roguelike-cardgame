@@ -11,6 +11,14 @@ namespace RoguelikeCardGame.Core.Battle.Engine;
 /// </summary>
 internal static class AmountSourceEvaluator
 {
+    // 手札や技の概算用。実プレイと探索中の効果解決は Evaluate で実数を読む。
+    public static int? Estimate(string source) => source switch
+    {
+        "backpackPotionCount" or "comboCount" => 3,
+        "backpackOccupiedCells" or "backpackFreeCells" => 6,
+        _ => null,
+    };
+
     /// <summary>
     /// AmountSource を runtime 値に評価する。
     /// 副作用なし、state 不変。未知 source は InvalidOperationException で typo 早期検出。
@@ -21,6 +29,7 @@ internal static class AmountSourceEvaluator
         {
             "backpackFreeCells" => state.Backpack.FreeCells,
             "backpackOccupiedCells" => state.Backpack.OccupiedCells,
+            "backpackPotionCount" => state.Backpack.PotionCount,
             "handCount"        => state.Hand.Length,
             "drawPileCount"    => state.DrawPile.Length,
             "discardPileCount" => state.DiscardPile.Length,

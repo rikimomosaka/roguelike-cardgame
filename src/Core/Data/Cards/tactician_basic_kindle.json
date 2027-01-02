@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "tactician_arle"
   ],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -48,6 +48,48 @@
             "amount": 2,
             "side": "enemy",
             "name": "poison"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 3,
+            "side": "enemy"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 0,
+            "side": "enemy",
+            "amountSource": "backpackPotionCount",
+            "amountScalePercent": 100
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 5,
+            "side": "enemy"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 0,
+            "side": "enemy",
+            "amountSource": "backpackPotionCount",
+            "amountScalePercent": 100
           }
         ]
       }

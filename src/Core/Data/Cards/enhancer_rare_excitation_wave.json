@@ -1,6 +1,6 @@
 {
   "id": "enhancer_rare_excitation_wave",
-  "code": "EXWRS03",
+  "code": "EXWRA02",
   "name": "励起波",
   "displayName": null,
   "poolKinds": [
@@ -8,7 +8,7 @@
   ],
   "poolClass": "Enhancer",
   "eligibleCharacterIds": [],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -39,6 +39,44 @@
         ],
         "upgradedKeywords": [
           "exhaust"
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Attack",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "vigor"
+          },
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 10,
+            "side": "enemy"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "vigor"
+          },
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 13,
+            "side": "enemy"
+          }
         ]
       }
     }

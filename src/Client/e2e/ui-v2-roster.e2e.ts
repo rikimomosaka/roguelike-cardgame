@@ -120,6 +120,9 @@ test('the pixel-fantasy archive and character select list everyone in order, and
   await page.getByRole('searchbox', { name: '用語を探す' }).fill('癒光')
   await expect(page.getByRole('region', { name: '用語の一覧' })).toContainText('攻勢・守勢・元気・耐性')
 
+  await page.getByRole('searchbox', { name: '用語を探す' }).fill('薬の本数')
+  await expect(page.getByRole('region', { name: '用語の一覧' })).toContainText('持ち込んだ薬と調合品')
+
   // キャラクター選択: 同じ並び。4 つの欄は「ゲームを開始する」より上に収まる。
   await page.getByRole('button', { name: '戻る', exact: true }).click()
   await menu.getByRole('button', { name: /^新しい旅/ }).click()

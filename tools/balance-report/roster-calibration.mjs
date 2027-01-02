@@ -24,7 +24,11 @@ const ROSTER = 'roster-standard/1'
 /** この道具が作る較正で動く方針の版（RunCalibration.Version）。 */
 export const VERSION = 3
 /** 記録を歩いた、そのキャラの方針。roster-standard/1 の中でも、セラだけは較正済みの /2 で歩く。 */
-const walkedBy = id => id === 'default' ? 'sera-standard/2' : `${id.split('_')[1]}-standard/1`
+function walkedBy(id) {
+  if (id === 'default') return 'sera-standard/2'
+  const revised = !id.startsWith('striker_')
+  return id.split('_')[1] + (revised ? '-standard/1.1' : '-standard/1')
+}
 // RunCoefficients.V2 の StrengthPower・SpreadRate・SpreadFloor。
 const POWER = 0.7, SPREAD = 0.4, SPREAD_FLOOR = 0.035
 const MAX_LOSS = 3, MAX_RISK = 0.95

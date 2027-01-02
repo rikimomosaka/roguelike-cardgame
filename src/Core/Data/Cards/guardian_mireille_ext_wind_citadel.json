@@ -8,7 +8,7 @@
   ],
   "poolClass": "Guardian",
   "eligibleCharacterIds": [],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -44,6 +44,62 @@
             "scope": "self",
             "amount": 3,
             "name": "steadfast"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Power",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "dexterity"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 3,
+            "name": "steadfast"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 0,
+            "side": "enemy",
+            "amountSource": "selfBlock",
+            "amountScalePercent": 80,
+            "trigger": "OnTurnStart"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "dexterity"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 3,
+            "name": "steadfast"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 0,
+            "side": "enemy",
+            "amountSource": "selfBlock",
+            "amountScalePercent": 120,
+            "trigger": "OnTurnStart"
           }
         ]
       }

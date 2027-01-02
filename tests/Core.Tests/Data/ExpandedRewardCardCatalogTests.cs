@@ -394,11 +394,10 @@ public sealed class ExpandedRewardCardCatalogTests
         var cards = EmbeddedDataLoader.LoadCatalog().Cards.Values
             .Where(c => c.Effects.Concat(c.UpgradedEffects ?? []).Any(GrantsCarryover)).ToArray();
         Assert.All(cards, c => Assert.Equal(CardPoolClass.Tactician, c.PoolClass));
-        Assert.Equal(["tactician_basic_recursive_plan",
-            "tactician_epic_bind_time",
+        Assert.Equal(["tactician_epic_bind_time",
             "tactician_epic_star_reading",
+            "tactician_rare_chain_plan",
             "tactician_rare_dawn_scheme",
-            "tactician_theo_curtain_call",
             "tactician_theo_ext_endless_ring",
             "tactician_theo_legend_grand_orbit"],
             cards.Select(c => c.Id).Order());
@@ -451,22 +450,24 @@ public sealed class ExpandedRewardCardCatalogTests
     }
 
     [Fact]
-    public void Virulent_shot_applies_two_separate_legal_virulent_stacks()
+    public void Arle_has_no_direct_poison_or_burn_in_starters_or_any_reward()
     {
-        var card = EmbeddedDataLoader.LoadCatalog().Cards["tactician_rare_virulent_shot"];
+        var catalog = EmbeddedDataLoader.LoadCatalog();
+        var arle = catalog.Characters["tactician_arle"];
+        var pool = catalog.Cards.Values.Where(c => arle.Deck.Contains(c.Id)
+            || CardPoolRules.IsClassRewardFor(c, arle) || CardPoolRules.IsUniversalRewardFor(c, arle)
+            || CardPoolRules.IsLegendRewardFor(c, arle)).ToArray();
+        Assert.Equal(100, pool.Length);
+        foreach (var card in pool)
+        foreach (var effect in card.Effects.Concat(card.UpgradedEffects ?? []))
+            Assert.False(Direct(effect), card.Id);
 
-        AssertVirulentPair(card.Effects);
-        AssertVirulentPair(card.UpgradedEffects!);
-        Assert.Contains(
-            "[S:virulentPoison][N:2]",
-            CardTextFormatter.Format(card, upgraded: false));
-        Assert.Contains(
-            "[S:virulentPoison][N:2]",
-            CardTextFormatter.Format(card, upgraded: true));
-        Assert.DoesNotContain(
-            "[S:virulentPoison][N:1]",
-            CardTextFormatter.Format(card, upgraded: false));
+        static bool Direct(CardEffect e) =>
+            e.Action == "debuff" && e.EffectiveStatusChanges().Any(c => c.Name is
+                BattleStatusIds.Poison or BattleStatusIds.VirulentPoison or BattleStatusIds.Burn)
+            || e.AugmentEffect is { } child && Direct(child);
     }
+
 
     [Fact]
     public void Player_relic_catalog_does_not_grant_lifesteal()
@@ -500,14 +501,14 @@ public sealed class ExpandedRewardCardCatalogTests
     }
 
     [Theory]
-    [InlineData("guardian_rare_covering_hand", 7, 9)]
-    [InlineData("guardian_basic_cover_line", 9, 13)]
-    [InlineData("guardian_common_support_posture", 3, 5)]
+    [InlineData("guardian_rare_covering_hand", 5, 7)]
+    [InlineData("guardian_basic_cover_line", 12, 16)]
+    [InlineData("guardian_common_support_posture", 2, 3)]
     [InlineData("guardian_sylvie_deflect", 2, 3)]
-    [InlineData("guardian_baldo_catch_lightning", 10, 14)]
-    [InlineData("guardian_baldo_ext_temper", 6, 6)]
+    [InlineData("guardian_baldo_catch_lightning", 6, 10)]
+    [InlineData("guardian_baldo_ext_temper", 6, 10)]
     [InlineData("guardian_sylvie_ext_silver_gale", 6, 6)]
-    [InlineData("guardian_epic_guarding_zone", 9, 11)]
+    [InlineData("guardian_epic_guarding_zone", 6, 8)]
     [InlineData("guardian_legend_bastion", 30, 40)]
     public void Guardian_support_block_targets_one_ally_in_both_forms_and_descriptions(
         string id, int normal, int upgraded)
@@ -516,7 +517,7 @@ public sealed class ExpandedRewardCardCatalogTests
         foreach (var plus in new[] { false, true })
         {
             var effects = plus ? card.UpgradedEffects! : card.Effects;
-            var block = Assert.Single(effects, e => e.Action == "block");
+            var block = Assert.Single(effects, e => e.Action == "block" && e.Condition is null);
             Assert.Equal(EffectScope.Single, block.Scope);
             Assert.Equal(EffectSide.Ally, block.Side);
             Assert.Equal(plus ? upgraded : normal, block.Amount);
@@ -541,37 +542,34 @@ public sealed class ExpandedRewardCardCatalogTests
                     guardianBlocks++;
             }
         }
-        Assert.Equal(15 * 2, guardianBlocks);
+        Assert.Equal(12 * 2, guardianBlocks);
     }
 
     [Fact]
-    public void Outside_guardian_single_ally_block_is_paired_with_an_enemy_effect()
+    public void Non_guardian_support_without_an_enemy_target_matches_the_redesigned_pool()
     {
-        var catalog = EmbeddedDataLoader.LoadCatalog();
-        var normalCards = ApprovedBasicIds.Concat(ApprovedRewardIds)
-            .Select(id => catalog.Cards[id]);
-
-        // 連環の計（タクティシャン）は味方全体ブロック版を採用（2026-11-30 にローカル上書きから反映）。
-        Assert.DoesNotContain(normalCards, card =>
-            card.PoolClass != CardPoolClass.Guardian &&
-            card.Id != "tactician_rare_chain_plan" &&
-            !card.Effects.Any(e => e.Side == EffectSide.Enemy && e.Scope != EffectScope.Self) &&
-            card.Effects.Concat(card.UpgradedEffects!)
-                .Any(effect =>
-                    effect.Action == "block" &&
-                    effect.Scope != EffectScope.Self &&
-                    effect.Side == EffectSide.Ally));
+        var support = EmbeddedDataLoader.LoadCatalog().Cards.Values
+            .Where(c => c.PoolClass is not (null or CardPoolClass.Guardian) && !c.IsEnemyCard)
+            .Where(c => !c.Effects.Any(e => e.Side == EffectSide.Enemy && e.Scope != EffectScope.Self))
+            .Where(c => c.Effects.Concat(c.UpgradedEffects ?? []).Any(e =>
+                e.Action == "block" && e.Side == EffectSide.Ally && e.Scope != EffectScope.Self));
+        Assert.Equal([
+            "enhancer_basic_afterglow_hymn", "enhancer_ceres_ext_lily_lantern",
+            "enhancer_common_sprout", "enhancer_epic_blessed_rain", "enhancer_epic_lifeline",
+            "enhancer_epic_sun_seed", "tactician_arle_ext_crystal_tree",
+            "tactician_arle_ext_separation", "tactician_rare_chain_plan"
+        ], support.Select(c => c.Id).Order());
     }
 
     [Theory]
-    [InlineData("guardian_basic_needle_point", "attack", 3, 7)]
+    [InlineData("guardian_basic_needle_point", "attack", 3, 5)]
     [InlineData("guardian_basic_light_step", "block", 2, 5)]
-    [InlineData("guardian_basic_blade_bind", "block", 1, 3)]
-    [InlineData("guardian_basic_shoulder_ram", "attack", 3, 7)]
-    [InlineData("guardian_basic_shoulder_ram", "block", 1, 2)]
-    [InlineData("guardian_basic_hammer_fist", "attack", 8, 14)]
-    [InlineData("guardian_basic_brave_face", "buff", 1, 2)]
-    public void Guardian_starters_recover_their_full_effect_when_upgraded(
+    [InlineData("guardian_basic_blade_bind", "nextAttackBlock", 2, 3)]
+    [InlineData("guardian_basic_shoulder_ram", "attack", 3, 5)]
+    [InlineData("guardian_basic_shoulder_ram", "block", 1, 1)]
+    [InlineData("guardian_basic_hammer_fist", "attack", 7, 10)]
+    [InlineData("guardian_basic_brave_face", "buff", 1, 1)]
+    public void Guardian_starters_have_the_revised_normal_and_upgraded_values(
         string id, string action, int basic, int upgraded)
     {
         var card = EmbeddedDataLoader.LoadCatalog().Cards[id];
@@ -613,7 +611,7 @@ public sealed class ExpandedRewardCardCatalogTests
         Assert.DoesNotContain("superwild", preparation.EffectiveKeywords(true) ?? []);
 
         var hymn = catalog.Cards["enhancer_basic_afterglow_hymn"];
-        Assert.Equal(3, hymn.Cost);
+        Assert.Equal(2, hymn.Cost);
         Assert.Null(hymn.UpgradedCost);
         Assert.Contains("wild", hymn.EffectiveKeywords(false) ?? []);
         Assert.Contains("superwild", hymn.EffectiveKeywords(true) ?? []);
@@ -642,16 +640,4 @@ public sealed class ExpandedRewardCardCatalogTests
         effects.Any(effect =>
             (effect.Action is "draw" or "drawCards") &&
             string.IsNullOrEmpty(effect.Trigger));
-
-    private static void AssertVirulentPair(IReadOnlyList<CardEffect> effects)
-    {
-        var applications = effects
-            .Where(effect => effect.Action == "debuff")
-            .SelectMany(effect => effect.EffectiveStatusChanges())
-            .Where(change => change.Name == BattleStatusIds.VirulentPoison)
-            .ToArray();
-
-        Assert.Equal(2, applications.Length);
-        Assert.All(applications, change => Assert.Equal(1, change.Amount));
-    }
 }

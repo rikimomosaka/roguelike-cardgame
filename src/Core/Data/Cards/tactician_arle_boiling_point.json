@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "tactician_arle"
   ],
-  "activeVersion": "v2",
+  "activeVersion": "v3",
   "versions": [
     {
       "version": "v1",
@@ -100,6 +100,48 @@
             "scope": "self",
             "amount": 1,
             "cardRefId": "arle_spark"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v3",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Attack",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "brewItem",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "arle_spark"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 0,
+            "side": "enemy",
+            "amountSource": "backpackOccupiedCells",
+            "amountScalePercent": 120
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "brewItem",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "arle_spark"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 0,
+            "side": "enemy",
+            "amountSource": "backpackOccupiedCells",
+            "amountScalePercent": 160
           }
         ]
       }

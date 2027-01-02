@@ -1,14 +1,14 @@
 {
   "id": "tactician_epic_venomous_finale",
   "code": "TXWES01",
-  "name": "毒計終幕",
+  "name": "妙計終幕",
   "displayName": null,
   "poolKinds": [
     "Reward"
   ],
   "poolClass": "Tactician",
   "eligibleCharacterIds": [],
-  "activeVersion": "v3",
+  "activeVersion": "v4",
   "versions": [
     {
       "version": "v1",
@@ -140,6 +140,56 @@
             "scope": "self",
             "pile": "hand",
             "select": "choose"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v4",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 1,
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1,
+        "effects": [
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 2
+          },
+          {
+            "action": "exhaustCard",
+            "scope": "self",
+            "amount": 1,
+            "pile": "hand",
+            "select": "choose"
+          },
+          {
+            "action": "gainComboGauge",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 2
+          },
+          {
+            "action": "exhaustCard",
+            "scope": "self",
+            "amount": 2,
+            "pile": "hand",
+            "select": "choose"
+          },
+          {
+            "action": "gainComboGauge",
+            "scope": "self",
+            "amount": 2
           }
         ]
       }

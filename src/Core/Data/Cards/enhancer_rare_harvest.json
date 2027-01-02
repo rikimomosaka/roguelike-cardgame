@@ -1,6 +1,6 @@
 {
   "id": "enhancer_rare_harvest",
-  "code": "EXWRS06",
+  "code": "EXWRS05",
   "name": "豊穣",
   "displayName": null,
   "poolKinds": [
@@ -8,7 +8,7 @@
   ],
   "poolClass": "Enhancer",
   "eligibleCharacterIds": [],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -44,6 +44,52 @@
             "action": "buff",
             "scope": "all",
             "amount": 1,
+            "side": "ally",
+            "name": "insight"
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "heal",
+            "scope": "all",
+            "amount": 4,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 2,
+            "side": "ally",
+            "name": "insight"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "heal",
+            "scope": "all",
+            "amount": 6,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 2,
             "side": "ally",
             "name": "insight"
           }

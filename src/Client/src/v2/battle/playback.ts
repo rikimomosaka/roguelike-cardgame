@@ -24,6 +24,7 @@ import { echoStep, type EchoStep } from './keeps'
 export type Change =
   | { kind: 'hp'; actorId: string; delta: number }
   | { kind: 'gainBlock'; actorId: string; amount: number; settled?: boolean }
+  | { kind: 'nextAttackUsed'; actorId: string }
   | { kind: 'reserveUsed'; actorId:string; amount:number }
   | { kind: 'preserveBlock'; actorId:string }
   | { kind: 'spendBlock'; actorId: string; amount: number }
@@ -82,6 +83,8 @@ function changeActor(actor: CombatActorDto, change: Change, final: BattleStateDt
       return { ...actor, currentHp: Math.max(0, Math.min(actor.maxHp, actor.currentHp + change.delta)) }
     case 'gainBlock':
       return withBlock(actor, gainAnimatedBlock(blockStateOf(actor), change.amount, change.settled))
+    case 'nextAttackUsed':
+      return { ...actor, nextAttackBlockLimit: 0 }
     case 'reserveUsed':
       return { ...actor, blockReserve: Math.max(0,(actor.blockReserve??0)-change.amount) }
     case 'preserveBlock':
@@ -158,6 +161,7 @@ export function applyChange(state: BattleStateDto, change: Change, final: Battle
           ...actor, intent: next.intent, blockDisplay: next.blockDisplay, blockBase: next.blockBase, blockFixed: next.blockFixed,
           blockAddCount: next.blockAddCount, blockRawSum: next.blockRawSum,
           blockReserve:next.blockReserve, preserveBlockThisTurn:next.preserveBlockThisTurn,
+          nextAttackBlockLimit: next.nextAttackBlockLimit,
         } : actor
       }
       return { ...final, allies: state.allies.map(settle), enemies: state.enemies.map(settle) }
@@ -525,6 +529,11 @@ export function buildBeats(steps: readonly BattleEventStepDto[], context: BeatCo
       }
       for (const other of steps.slice(i, hit.nextStepIndex)) {
         const {kind,note,casterInstanceId,targetInstanceId,amount}=other.event
+        // 補充が不要でも、本人への最初の正のアタックで枠を使い切る。
+        if (kind === 'AttackFire' && (amount ?? 0) > 0 && targetInstanceId
+          && (other.event.damageType == null || other.event.damageType === 'Attack')
+          && findActor(before, targetInstanceId)?.nextAttackBlockLimit)
+          beat.changes.push({ kind: 'nextAttackUsed', actorId: targetInstanceId })
         if(kind==='GainBlock' && note==='blockReserve' && targetInstanceId)
           beat.changes.push({kind:'reserveUsed',actorId:targetInstanceId,amount:amount??0})
         if(kind==='CharacterTraitTriggered' && note==='return_stance' && casterInstanceId)

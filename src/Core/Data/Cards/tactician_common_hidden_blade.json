@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "tactician_yuno"
   ],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -34,6 +34,48 @@
             "scope": "random",
             "side": "enemy",
             "amount": 14
+          }
+        ],
+        "abilities": [
+          {
+            "type": "contingency",
+            "trigger": {
+              "timing": "BeforeEnemyAttack"
+            }
+          }
+        ],
+        "upgradedAbilities": [
+          {
+            "type": "contingency",
+            "trigger": {
+              "timing": "BeforeEnemyAttack"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "random",
+            "amount": 12,
+            "side": "enemy"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "random",
+            "amount": 15,
+            "side": "enemy"
           }
         ],
         "abilities": [

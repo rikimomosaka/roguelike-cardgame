@@ -65,8 +65,8 @@ public sealed record RunTactics(string CharacterId, string PolicyId)
     /// 調合 1 つ = 3 は戦闘 CPU の試薬の点と同じ。復活は量（復活する HP）に掛ける。
     /// </summary>
     public static ImmutableDictionary<string, double> Common { get; } = Map(
-        ("action:brewItem", 3), ("action:dispelDebuff", 3), ("action:gatherMarks", 1),
-        ("buff:defensiveStance", 2.5), ("buff:haste", 6), ("buff:revive", 1.5), ("buff:reflect", 2),
+        ("action:nextAttackBlock", 1), ("action:searchContingency", 5), ("action:brewItem", 3), ("action:dispelDebuff", 3), ("action:gatherMarks", 1),
+        ("buff:defensiveStance", 2.5), ("buff:haste", 6), ("buff:growth", 30), ("buff:revive", 1.5), ("buff:reflect", 2),
         ("buff:continuity", 2), ("buff:handCostReduction", 5), ("buff:execution", 8));
 
     /// <summary>護衛は、守る味方がいない 1 人のランでは誰にも意味がない。</summary>
@@ -98,7 +98,7 @@ public sealed record RunTactics(string CharacterId, string PolicyId)
 
         // ---- ガーディアン ----
         // ミレイユ: 堅持で残したブロックを、ブロック参照のアタックと鉄壁反攻で返す。火力不足で第 1 層のボスに負けるので、アタックを重く見る。
-        new("guardian_mireille", "mireille-standard/1")
+        new("guardian_mireille", "mireille-standard/1.1")
         {
             GaugePoint = 2.1, AttackRate = 1.25, AttackShare = 0.35, BlockShare = 0.3, BlockKept = 1.5,
             // 堅持は毎ターン特性で 1 付くので、重ねても長さが延びるだけ。
@@ -107,7 +107,7 @@ public sealed record RunTactics(string CharacterId, string PolicyId)
             NormalLoss = 0.9, BossLoss = 1.2, FinalBossLoss = 1.3,
         },
         // シルヴィ: 小刻みなブロックでジャストガードを狙い、攻勢とゲージを得て多段で返す。大きな 1 枚のブロックより枚数。
-        new("guardian_sylvie", "sylvie-standard/1")
+        new("guardian_sylvie", "sylvie-standard/1.1")
         {
             GaugePoint = 2.1, AttackShare = 0.35, BlockShare = 0.3,
             Tags = Map(("attack:hits", 0.8), ("buff:steadfast", -1)),
@@ -116,7 +116,7 @@ public sealed record RunTactics(string CharacterId, string PolicyId)
             NormalLoss = 0.6, BossLoss = 0.6, FinalBossLoss = 1.0,
         },
         // バルド: ターン終了でブロックは 0 になり再生に変わる。攻勢をためて多段の奥義で殴る。持ち越し（堅持・堅牢）は働かない。
-        new("guardian_baldo", "baldo-standard/1")
+        new("guardian_baldo", "baldo-standard/1.1")
         {
             GaugePoint = 2.2, AttackShare = 0.35, BlockShare = 0.2, BlockRate = 1.1, HpLost = 40,
             Tags = Map(("buff:strength", 2), ("buff:regeneration", 0.5)),
@@ -127,7 +127,7 @@ public sealed record RunTactics(string CharacterId, string PolicyId)
 
         // ---- タクティシャン ----
         // ユノ: 伏策を毎ターン 1 枚は発動させて加速を得る。奥義で伏策を写すので、伏策の質と枚数が要る。
-        new("tactician_yuno", "yuno-standard/1")
+        new("tactician_yuno", "yuno-standard/1.1")
         {
             GaugePoint = 2, AttackShare = 0.3,
             Tags = Map(("ability:contingency", 1.5)),
@@ -137,7 +137,7 @@ public sealed record RunTactics(string CharacterId, string PolicyId)
             NormalLoss = 1.15, BossLoss = 0.85, FinalBossLoss = 1.15,
         },
         // テオ: 毎ターン最初のワイルドで連環とドロー。コンボを伸ばして大車輪（全体にコンボ × 3）。
-        new("tactician_theo", "theo-standard/1")
+        new("tactician_theo", "theo-standard/1.1")
         {
             GaugePoint = 2.8, AttackShare = 0.3, MaxCombo = 4,
             Tags = Map(("wild", 0.5), ("buff:comboCarryover", 2)),
@@ -145,19 +145,18 @@ public sealed record RunTactics(string CharacterId, string PolicyId)
             First = new("wild", 5),
             NormalLoss = 1.15, BossLoss = 0.75, FinalBossLoss = 1.1,
         },
-        // アルル: 調合品を使うたびエナジー +1。調合の札が燃料で、毒・萎縮で時間を稼ぐ。
-        new("tactician_arle", "arle-standard/1")
+        // アルル: 調合品を使うたびエナジー +1。本数・占有・空きによる打点は参照元の見込みで数える。
+        new("tactician_arle", "arle-standard/1.1")
         {
             GaugePoint = 3, AttackShare = 0.3,
-            Tags = Map(("action:brewItem", 3), ("debuff:poison", 0.5)),
+            Tags = Map(("action:brewItem", 3)),
             Worthless = [Cover],
-            Axes = [new("毒 × 猛毒", 3, Map(("debuff:poison", 0.5)), Map(("debuff:virulentPoison", 1)))],
             NormalLoss = 0.95, BossLoss = 0.65, FinalBossLoss = 1.0,
         },
 
         // ---- エンハンサー ----
         // リラ: 共鳴で自己強化を 2 回分にし、余韻で元気を残す。本人の HP が 54 なので第 3 層のボスは短く終わらせる。
-        new("enhancer_lyra", "lyra-standard/1")
+        new("enhancer_lyra", "lyra-standard/1.1")
         {
             GaugePoint = 2.5, AttackRate = 1.1, AttackShare = 0.35,
             Tags = Map(("buff:resonance", 2)),
@@ -173,16 +172,22 @@ public sealed record RunTactics(string CharacterId, string PolicyId)
             NormalLoss = 0.75, BossLoss = 0.8, FinalBossLoss = 1.5,
         },
         // セレス: 回復でランを通して HP を保つ。火力が無いとボスが長引いて負けるので、アタックの枚数を保つ。
-        new("enhancer_ceres", "ceres-standard/1")
+        new("enhancer_ceres", "ceres-standard/1.1")
         {
             GaugePoint = 3, AttackRate = 1.3, AttackShare = 0.4,
             Tags = Map(("action:heal", 0.2), ("buff:regeneration", 0.3), ("buff:vigor", 1)),
             Worthless = [Cover],
-            Axes = [new("攻勢・元気 × 撃数", 1.5, Map(("buff:strength", 1), ("buff:vigor", 1)), Map(("attack:hits", 1)))],
+            // 癒光自体は査定の17点に含まれる。回復する手段と組み合わせた分だけを加点する。
+            Axes =
+            [
+                new("攻勢・元気 × 撃数", 1.5, Map(("buff:strength", 1), ("buff:vigor", 1)), Map(("attack:hits", 1))),
+                new("再生 × 再生中の追加効果", 3, Map(("buff:regeneration", 1)), Map(("requires:regeneration", 1))),
+                new("癒光 × 回復機会", 3, Map(("buff:healingLight", 1)), Map(("buff:regeneration", 1), ("action:heal", 0.2))),
+            ],
             NormalLoss = 0.75, BossLoss = 1.4, FinalBossLoss = 1.5,
         },
         // リリス: 減らした HP の半分を回復するので、アタックが守りも兼ねる。手薄・全体・多段で吸う量を増やす。
-        new("enhancer_lilith", "lilith-standard/1")
+        new("enhancer_lilith", "lilith-standard/1.1")
         {
             GaugePoint = 2, AttackRate = 1.35, AttackShare = 0.4, BlockShare = 0.2,
             Tags = Map(("attack:all", 1)),

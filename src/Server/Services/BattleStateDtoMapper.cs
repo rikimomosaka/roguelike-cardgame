@@ -416,8 +416,7 @@ internal static class BattleStateDtoMapper
                 AttackPower = hero.AttackPower,
                 DefensePower = hero.DefensePower,
                 ExhaustCount = exhaustCount,
-                BackpackFreeCells = bag?.FreeCells,
-                BackpackOccupiedCells = bag?.OccupiedCells,
+                Backpack = bag,
                 Vigor = hero.GetStatus("vigor"),
                 Phase = hero.Phase,
             };

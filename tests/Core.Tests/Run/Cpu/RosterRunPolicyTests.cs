@@ -107,9 +107,10 @@ public class RosterRunPolicyTests
         Assert.Equal("sera-standard/2", RosterV2.PolicyIds["default"]);
         foreach (var tactics in RunTactics.All.Values)
         {
-            Assert.EndsWith("/1", tactics.PolicyId);
+            bool revised = !tactics.CharacterId.StartsWith("striker_", StringComparison.Ordinal);
+            Assert.EndsWith(revised ? "/1.1" : "/1", tactics.PolicyId);
             Assert.Equal(tactics.PolicyId, Roster.PolicyIds[tactics.CharacterId]);
-            Assert.Equal(tactics.PolicyId.Replace("/1", "/2"), RosterV2.PolicyIds[tactics.CharacterId]);
+            Assert.Equal(tactics.PolicyId.Split('/')[0] + "/2", RosterV2.PolicyIds[tactics.CharacterId]);
         }
     }
 
@@ -289,7 +290,7 @@ public class RosterRunPolicyTests
     // 守勢より攻勢
     [InlineData("guardian_baldo", "guardian_baldo_ext_temper", "guardian_rare_groundwork")]
     // ブロックは 0 に戻るので、持ち越しの札は要らない
-    [InlineData("guardian_baldo", "universal_basic_defense", "guardian_mireille_ext_polish_shield")]
+    [InlineData("guardian_baldo", "universal_basic_defense", "guardian_basic_brace_bridge")]
     // 伏策・ワイルド・調合
     [InlineData("tactician_yuno", "tactician_common_prepared_shield", "universal_basic_defense")]
     [InlineData("tactician_theo", "tactician_theo_ext_puzzle_ring", "universal_basic_attack")]

@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "guardian_sylvie"
   ],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -58,6 +58,56 @@
             "scope": "single",
             "amount": 3,
             "side": "enemy"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 3,
+            "side": "enemy"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 2,
+            "side": "enemy"
+          },
+          {
+            "action": "block",
+            "scope": "single",
+            "amount": 1,
+            "side": "ally"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 4,
+            "side": "enemy"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 3,
+            "side": "enemy"
+          },
+          {
+            "action": "block",
+            "scope": "single",
+            "amount": 1,
+            "side": "ally"
           }
         ]
       }

@@ -181,6 +181,16 @@ public static class CardTextFormatter
                 }
             }
             sentences.Add(DescribeGroup(effect, count, context));
+            // 後続の可変効果にだけ反映する。空き不足・形状も本番と同じ規則で判定する。
+            if (effect.Action == "brewItem" && i + 1 < grouped.Count && context.Backpack is { } bag)
+            {
+                context = context with
+                {
+                    Backpack = effect.Condition is null && context.Catalog is { } catalog
+                        ? Potions.Alchemy.BrewItem(bag, effect.CardRefId, effect.Amount * count, catalog)
+                        : null,
+                };
+            }
         }
         return string.Join("\n", sentences);
     }
@@ -865,8 +875,9 @@ public static class CardTextFormatter
                 "selfAttack" => context.AttackPower,
                 "selfDefense" => context.DefensePower,
                 // 攻撃力と除外の枚数が両方わかる時（戦闘中）は、今の値を出す。
-                "backpackFreeCells" => context.BackpackFreeCells,
-                "backpackOccupiedCells" => context.BackpackOccupiedCells,
+                "backpackFreeCells" => context.Backpack?.FreeCells,
+                "backpackOccupiedCells" => context.Backpack?.OccupiedCells,
+                "backpackPotionCount" => context.Backpack?.PotionCount,
                 "selfAttackTimesExhaustCount" =>
                     context.AttackPower is { } attackPower && context.ExhaustCount is { } exhaustCount
                         ? (int)System.Math.Min(int.MaxValue, (long)attackPower * exhaustCount)
@@ -941,6 +952,7 @@ public static class CardTextFormatter
         "discardPileCount" => "捨札の数",
         "backpackFreeCells" => "バックパックの空きマス数",
         "backpackOccupiedCells" => "バックパックの占有マス数",
+        "backpackPotionCount" => "バックパックの薬の本数",
         "exhaustPileCount" => "除外の数",
         "selfHp" => "自身のHP",
         "selfHpLost" => "自身の失ったHP",

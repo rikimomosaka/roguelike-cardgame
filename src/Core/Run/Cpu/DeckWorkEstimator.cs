@@ -300,7 +300,7 @@ public sealed class DeckWorkEstimator
                     "exhaustPileCount" => rates.Exile,
                     "selfHpLost" => tactics.HpLost,
                     "maxComboThisTurn" => tactics.MaxCombo,
-                    _ => UnknownSource,
+                    _ => Battle.Engine.AmountSourceEvaluator.Estimate(r.Source) ?? UnknownSource,
                 }));
             double attackRef = Referenced(true), blockRef = Referenced(false) * _values.BlockPoint;
             double attackAll = (side.FixedAttack + attack + attackRef) * tactics.AttackRate;
@@ -360,7 +360,7 @@ public sealed class DeckWorkEstimator
             keywords.Contains("wild"),
             keywords.Contains("superwild"),
             def.EffectiveAbilities(upgraded).Any(a => a.Kind == CardAbilityKind.Finisher),
-            effects.Any(e => e.Action == "block"),
+            tags.ContainsKey("block:cards"),
             effects.Any(e => e.Action == "attack" && e.Scope == EffectScope.All),
             points,
             _values.Card(def.Id, upgraded))

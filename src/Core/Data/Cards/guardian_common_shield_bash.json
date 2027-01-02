@@ -8,7 +8,7 @@
   ],
   "poolClass": "Guardian",
   "eligibleCharacterIds": [],
-  "activeVersion": "v3",
+  "activeVersion": "v4",
   "versions": [
     {
       "version": "v1",
@@ -86,6 +86,57 @@
             "action": "block",
             "amount": 5,
             "scope": "single",
+            "side": "ally"
+          },
+          {
+            "action": "discard",
+            "amount": 1,
+            "scope": "self",
+            "select": "choose"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v4",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 4,
+            "side": "enemy"
+          },
+          {
+            "action": "block",
+            "scope": "single",
+            "amount": 3,
+            "side": "ally"
+          },
+          {
+            "action": "discard",
+            "amount": 1,
+            "scope": "single",
+            "side": "enemy",
+            "select": "random"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 5,
+            "side": "enemy"
+          },
+          {
+            "action": "block",
+            "scope": "single",
+            "amount": 4,
             "side": "ally"
           },
           {

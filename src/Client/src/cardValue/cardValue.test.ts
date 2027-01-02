@@ -28,6 +28,18 @@ describe('cardValue（カードの査定。監査ツールと管理画面が同�
     expect(valueCard(spec, true, noCards)).toMatchObject({ isArts: true, points: upgraded, extras: [] })
   })
 
+  it('薬の本数と倍率を表示し、固定攻撃と区別して要判断に残す', () => {
+    const spec = embeddedSpec('tactician_arle_ext_reaction_heat')
+    expect(valueCard(spec, false, noCards)).toMatchObject({ points: 4, extras: ['単体（薬の本数×2）'] })
+  })
+
+  it('条件付きの追撃とターン開始時のアタックを通常の連撃と区別する', () => {
+    const strike = valueCard(embeddedSpec('guardian_baldo_headbutt'), false, noCards)
+    expect(strike.parts.map(p => p.text)).toEqual(['単体4', '条件付き 単体4'])
+    const fort = valueCard(embeddedSpec('guardian_mireille_ext_wind_citadel'), false, noCards)
+    expect(fort.extras).toContain('[OnTurnStart] 単体（自身のブロック×0.8）')
+  })
+
   it('prices a block and a momentum effect, and keeps the momentum calculation visible', () => {
     const spec: CardValueSpec = {
       rarity: 1, cardType: 'Skill', cost: 1,

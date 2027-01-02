@@ -16,6 +16,10 @@ export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
   battleOnly: { name: '戦闘中', desc: '戦闘中のみ使用できる。' },
   // 表示名は「調合品」（2026-12-27 に 調合 から改名）。ID は brewed のまま。「調合する」は、効果で薬を手に入れる動作の方を指す。
   brewed: { name: '調合品', desc: '戦闘終了後に消滅する。' },
+  backpackPotionCount: { name: '薬の本数', desc: '自分のバックパックに置いた薬の数。持ち込んだ薬と調合品を数え、収納カード・1マス品・廃棄欄の品は数えない。' },
+  backpackOccupiedCells: { name: '占有マス数', desc: '自分のバックパックで品が覆うマスの合計。薬以外の品も数える。' },
+  backpackFreeCells: { name: '空きマス数', desc: '自分のバックパックの全マスから占有マス数を引いた数。拡張した分も含む。' },
+  nextAttackBlock: { name: '次のアタックへの備え', desc: 'このターン、次に直接受けるアタックに足りない分だけブロックを補う。上限は加算し、一撃で消える。かばう・護衛では使わない。' },
   consumable: { name: '消耗', desc: 'バトル終了時に消滅する。' },
   bipolar: {
     name: '双究',

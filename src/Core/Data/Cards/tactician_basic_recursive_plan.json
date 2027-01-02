@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "tactician_yuno"
   ],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -52,6 +52,68 @@
                 "amount": 1
               }
             ]
+          }
+        ],
+        "abilities": [
+          {
+            "type": "reprise",
+            "filter": {
+              "cardTypes": [
+                "Attack",
+                "Skill"
+              ],
+              "maxOriginalCost": 2
+            }
+          }
+        ],
+        "upgradedAbilities": [
+          {
+            "type": "reprise",
+            "filter": {
+              "cardTypes": [
+                "Attack",
+                "Skill"
+              ],
+              "maxOriginalCost": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 2,
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "insight"
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 3
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 2,
+            "name": "insight"
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 5
           }
         ],
         "abilities": [

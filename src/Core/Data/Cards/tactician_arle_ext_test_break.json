@@ -8,7 +8,7 @@
   ],
   "poolClass": "Tactician",
   "eligibleCharacterIds": [],
-  "activeVersion": "v2",
+  "activeVersion": "v3",
   "versions": [
     {
       "version": "v1",
@@ -92,6 +92,44 @@
             "amount": 1,
             "side": "enemy",
             "name": "weak"
+          },
+          {
+            "action": "brewItem",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "arle_smoke"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v3",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 5,
+            "side": "enemy"
+          },
+          {
+            "action": "brewItem",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "arle_smoke"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 7,
+            "side": "enemy"
           },
           {
             "action": "brewItem",

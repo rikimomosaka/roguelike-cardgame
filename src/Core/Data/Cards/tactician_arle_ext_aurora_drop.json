@@ -8,7 +8,7 @@
   ],
   "poolClass": "Tactician",
   "eligibleCharacterIds": [],
-  "activeVersion": "v2",
+  "activeVersion": "v3",
   "versions": [
     {
       "version": "v1",
@@ -102,6 +102,84 @@
             "amount": 1,
             "side": "enemy",
             "name": "weak"
+          },
+          {
+            "action": "brewItem",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "arle_eclipse"
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ]
+      }
+    },
+    {
+      "version": "v3",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 0,
+            "side": "enemy",
+            "amountSource": "backpackFreeCells",
+            "amountScalePercent": 100
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "side": "enemy",
+            "statusChanges": [
+              {
+                "name": "weak",
+                "amount": 1
+              },
+              {
+                "name": "vulnerable",
+                "amount": 1
+              }
+            ]
+          },
+          {
+            "action": "brewItem",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "arle_eclipse"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 0,
+            "side": "enemy",
+            "amountSource": "backpackFreeCells",
+            "amountScalePercent": 150
+          },
+          {
+            "action": "debuff",
+            "scope": "all",
+            "side": "enemy",
+            "statusChanges": [
+              {
+                "name": "weak",
+                "amount": 1
+              },
+              {
+                "name": "vulnerable",
+                "amount": 1
+              }
+            ]
           },
           {
             "action": "brewItem",

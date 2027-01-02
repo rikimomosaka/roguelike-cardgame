@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "enhancer_ceres"
   ],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -53,6 +53,52 @@
         ],
         "upgradedKeywords": [
           "exhaust"
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "vigor",
+            "condition": {
+              "type": "selfHasStatus",
+              "name": "regeneration"
+            }
+          },
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 12,
+            "side": "enemy"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "vigor",
+            "condition": {
+              "type": "selfHasStatus",
+              "name": "regeneration"
+            }
+          },
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 15,
+            "side": "enemy"
+          }
         ]
       }
     }

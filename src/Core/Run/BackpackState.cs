@@ -68,6 +68,7 @@ public sealed record BackpackState(int Width, int Height, int NextId, ImmutableA
 {
     public static readonly BackpackState Empty = new(3, 3, 1, []);
     [JsonIgnore] public ImmutableArray<string> UsedPotions { get; init; } = [];
+    [JsonIgnore] public int PotionCount => Items.Count(i => i.Position is not null && i.IsPotion);
     [JsonIgnore] public int OccupiedCells => Items.Sum(i => i.Position is null ? 0 : i.Shape.Count(c => c == '#'));
     [JsonIgnore] public int FreeCells => Width * Height - OccupiedCells;
     [JsonIgnore] public bool HasOutside => Items.Any(i => i.Position is null);

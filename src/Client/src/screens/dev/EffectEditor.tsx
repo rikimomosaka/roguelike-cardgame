@@ -671,6 +671,7 @@ function amountSourceJp(s: string): string {
     case 'discardPileCount': return '捨札の数'
     case 'backpackFreeCells': return 'バックパックの空きマス数'
     case 'backpackOccupiedCells': return 'バックパックの占有マス数'
+    case 'backpackPotionCount': return 'バックパックの薬の本数'
     case 'exhaustPileCount': return '除外の数'
     case 'selfHp': return '自身のHP'
     case 'selfHpLost': return '失った HP'

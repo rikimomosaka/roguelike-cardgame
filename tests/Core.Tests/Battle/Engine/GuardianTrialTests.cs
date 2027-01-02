@@ -42,6 +42,19 @@ public class GuardianTrialTests
             ComboGauge = 0,
         });
 
+    [Fact]
+    public void Next_attack_supplements_stack_for_one_hit_only_and_expire()
+    {
+        var s = Start("guardian_mireille");
+        foreach (var id in new[] { "guardian_sylvie_turning_moon", "guardian_sylvie_ext_light_steps" })
+            s = BattleEngine.PlayCard(WithCard(s, 0, id), 0, null, null, Rng(), Catalog).Item1;
+        Assert.Equal(9, s.Allies[0].NextAttackBlockLimit);
+        Assert.Equal(0, TurnEndProcessor.Process(s, Rng(), Catalog).Item1.Allies[0].NextAttackBlockLimit);
+        var after = Hit(s, 7, 3).Allies[0];
+        Assert.Equal(0, after.NextAttackBlockLimit);
+        Assert.Equal(s.Allies[0].CurrentHp - 3, after.CurrentHp);
+    }
+
     [Theory]
     [InlineData(Sylvie, 110, 6)]
     [InlineData(Baldo, 130, 5)]
@@ -64,8 +77,8 @@ public class GuardianTrialTests
     }
 
     [Theory]
-    [InlineData(false, 3)]
-    [InlineData(true, 5)]
+    [InlineData(false, 2)]
+    [InlineData(true, 3)]
     public void Ally_block_defaults_to_the_only_hero(bool upgraded, int amount)
     {
         var s = WithCard(Start("guardian_mireille"), 0, "guardian_common_support_posture", upgraded);
@@ -81,25 +94,25 @@ public class GuardianTrialTests
         s = BattleEngine.SetTarget(s, caster, ActorSide.Ally, 0);
         var (next, _) = BattleEngine.PlayCard(s, caster, 0, null, null, Rng(), Catalog);
 
-        Assert.Equal(13, next.Allies[0].EffectiveBlock());
+        Assert.Equal(16, next.Allies[0].EffectiveBlock());
         Assert.Equal(0, next.Allies[0].GetStatus("cover"));
         Assert.Equal(0, next.Allies[1].EffectiveBlock());
-        Assert.Equal(2, next.Allies[1].GetStatus("cover"));
+        Assert.Equal(1, next.Allies[1].GetStatus("cover"));
         Assert.Equal(next.Allies[0].InstanceId, next.Allies[1].GuardTargetInstanceId);
     }
 
     [Fact]
     public void Sylvie_keeps_block_received_from_another_guardian_on_just_guard()
     {
-        var s = WithCard(WithGauge(Start("guardian_mireille", Sylvie), 0, 1), 0, "guardian_common_sand_dike");
+        var s = WithCard(WithGauge(Start("guardian_mireille", Sylvie), 0, 1), 0, "guardian_rare_layered_wall");
         var (next, _) = BattleEngine.PlayCard(s, s.Participants[0].ParticipantId, 0, null, 1, Rng(), Catalog);
         Assert.Null(next.Allies[0].GuardTargetInstanceId);
         Assert.Equal(0, next.Allies[0].EffectiveBlock());
         Assert.Equal(2, next.Allies[1].Block.AddCount);
-        Assert.Equal(5, next.Allies[1].EffectiveBlock());
+        Assert.Equal(13, next.Allies[1].EffectiveBlock());
 
-        var after = Hit(next, 5, 4);
-        Assert.Equal(5, after.Allies[1].EffectiveBlock());
+        var after = Hit(next, 13, 4);
+        Assert.Equal(13, after.Allies[1].EffectiveBlock());
         Assert.Equal(next.Allies[1].CurrentHp, after.Allies[1].CurrentHp);
         Assert.Equal(1, after.Allies[1].GetStatus("strength"));
         Assert.Equal(next.Participants[1].ComboGauge + 1, after.Participants[1].ComboGauge);

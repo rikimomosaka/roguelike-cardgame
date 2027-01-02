@@ -33,9 +33,11 @@ public sealed record CardActorContext(
     /// <summary>使用者の守備力（分かる場合）。"selfDefense" 参照の効果量を具体値で表示する。</summary>
     public int? DefensePower { get; init; }
 
-    /// <summary>使用者の除外にあるカードの枚数（分かる場合）。"selfAttackTimesExhaustCount" の今の値を出す。</summary>
-    public int? BackpackFreeCells { get; init; }
-    public int? BackpackOccupiedCells { get; init; }
+    /// <summary>調合に続く効果は、調合後の配置を使って表示する。</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public BackpackState? Backpack { get; init; }
+
+    /// <summary>使用者の除外にあるカードの枚数。</summary>
     public int? ExhaustCount { get; init; }
 
     /// <summary>使用者の元気（アタック 1.5 倍）。2026-12-03〜、カードの数値にも反映する。</summary>

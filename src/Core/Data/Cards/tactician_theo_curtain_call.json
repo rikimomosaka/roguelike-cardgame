@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "tactician_theo"
   ],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -56,6 +56,54 @@
             "action": "gainComboGauge",
             "scope": "self",
             "amount": 2
+          }
+        ],
+        "keywords": [
+          "wild"
+        ],
+        "upgradedKeywords": [
+          "superwild"
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 7,
+            "side": "enemy"
+          },
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 0,
+            "side": "enemy",
+            "amountSource": "comboCount",
+            "amountScalePercent": 200
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 9,
+            "side": "enemy"
+          },
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 0,
+            "side": "enemy",
+            "amountSource": "comboCount",
+            "amountScalePercent": 250
           }
         ],
         "keywords": [

@@ -8,7 +8,7 @@
   ],
   "poolClass": "Guardian",
   "eligibleCharacterIds": [],
-  "activeVersion": "v2",
+  "activeVersion": "v4",
   "versions": [
     {
       "version": "v1",
@@ -96,6 +96,54 @@
             "amount": 15,
             "scope": "single",
             "side": "enemy"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v4",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 9,
+            "side": "enemy"
+          },
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 2,
+            "side": "enemy",
+            "name": "vulnerable",
+            "condition": {
+              "type": "selfBlockAtLeast",
+              "value": 10
+            }
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 12,
+            "side": "enemy"
+          },
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 2,
+            "side": "enemy",
+            "name": "vulnerable",
+            "condition": {
+              "type": "selfBlockAtLeast",
+              "value": 10
+            }
           }
         ]
       }

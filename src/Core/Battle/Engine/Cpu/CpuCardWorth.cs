@@ -112,7 +112,8 @@ internal static class CpuStatusValues
 
     private static double Total(CombatActor actor, bool opponent)
     {
-        double total = 0;
+        // 解決前の一撃分だけ。補充済み・ターン終了後は枠が消え、結果のHPとブロックだけを数える。
+        double total = CpuCardWorth.NextAttackBlockWorth(actor.NextAttackBlockLimit);
         foreach (var status in actor.Statuses)
         {
             if (status.Value <= 0) continue;
@@ -157,6 +158,8 @@ internal static class CpuCardWorth
 {
     /// <summary>1 エナジー分の標準の価値（固定アタック 7）。デッキの質を測る基準にも使う。</summary>
     public const double PerEnergy = 7.0;
+
+    internal static double NextAttackBlockWorth(int limit) => 0.75 * limit;
 
     /// <summary>使えないカード（コストなし）が手札・山札にある損。</summary>
     public const double DeadCardPenalty = 3.0;
@@ -315,7 +318,7 @@ internal static class CpuCardWorth
             "electricalDamage" => effect.Amount * scopeRate,
             // 予備は不足分だけを補ってジャストガードを成立させるため、通常のブロックより高く見る。
             "blockReserve" => effect.Amount * 2.2,
-            "nextAttackBlock" => effect.Amount * 0.75,
+            "nextAttackBlock" => NextAttackBlockWorth(effect.Amount),
             "preserveBlock" => 4,
             "clearBlock" or "spendAllBlock" => -2,
             "block" or "temporaryBlock" => Math.Max(0, Amount(effect, owner, fallback: 5)
@@ -388,7 +391,7 @@ internal static class CpuCardWorth
         {
             "selfAttack" => owner?.AttackPower ?? fallback,
             "selfDefense" => owner?.DefensePower ?? fallback,
-            _ => effect.Amount > 0 ? effect.Amount : fallback,
+            _ => AmountSourceEvaluator.Estimate(effect.AmountSource) ?? (effect.Amount > 0 ? effect.Amount : fallback),
         };
         return AmountSourceEvaluator.Scale(baseValue, effect.AmountScalePercent);
     }

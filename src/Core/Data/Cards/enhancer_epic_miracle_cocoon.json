@@ -1,6 +1,6 @@
 {
   "id": "enhancer_epic_miracle_cocoon",
-  "code": "EXWES05",
+  "code": "EXWES04",
   "name": "奇跡の繭",
   "displayName": null,
   "poolKinds": [
@@ -8,7 +8,7 @@
   ],
   "poolClass": "Enhancer",
   "eligibleCharacterIds": [],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -46,6 +46,66 @@
             "amount": 1,
             "side": "ally",
             "name": "barrier"
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "heal",
+            "scope": "single",
+            "amount": 8,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "single",
+            "amount": 2,
+            "side": "ally",
+            "name": "barrier"
+          },
+          {
+            "action": "buff",
+            "scope": "single",
+            "amount": 1,
+            "side": "ally",
+            "name": "resistance"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "heal",
+            "scope": "single",
+            "amount": 12,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "single",
+            "amount": 2,
+            "side": "ally",
+            "name": "barrier"
+          },
+          {
+            "action": "buff",
+            "scope": "single",
+            "amount": 1,
+            "side": "ally",
+            "name": "resistance"
           }
         ],
         "keywords": [

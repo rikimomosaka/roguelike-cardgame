@@ -148,6 +148,7 @@ public static class ContentAuthoringCatalog
             ["triggers:Passive"] = "常時",
 
             ["amountSources:handCount"] = "手札枚数", ["amountSources:drawPileCount"] = "山札枚数",
+            ["amountSources:backpackPotionCount"] = "バックパックの薬の本数",
             ["amountSources:backpackFreeCells"] = "バックパックの空きマス数", ["amountSources:backpackOccupiedCells"] = "バックパックの占有マス数",
             ["amountSources:discardPileCount"] = "捨札枚数", ["amountSources:exhaustPileCount"] = "除外枚数",
             ["amountSources:selfHp"] = "自身の現在HP", ["amountSources:selfHpLost"] = "自身の減少HP",
@@ -253,7 +254,7 @@ public static class ContentAuthoringCatalog
 
     public static IReadOnlyList<string> AmountSources { get; } = Array.AsReadOnly(new[]
     {
-        "handCount", "drawPileCount", "discardPileCount", "exhaustPileCount", "backpackFreeCells", "backpackOccupiedCells",
+        "handCount", "drawPileCount", "discardPileCount", "exhaustPileCount", "backpackFreeCells", "backpackOccupiedCells", "backpackPotionCount",
         "selfHp", "selfHpLost", "selfBlock", "comboCount", "maxComboThisTurn", "energy", "powerCardCount",
         "selfAttack", "selfDefense", "selfAttackTimesExhaustCount",
         // modifyCardCost only: resolve once per selected card so "set cost to zero"

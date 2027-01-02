@@ -135,7 +135,10 @@ internal static class GuardianCombatRules
             blockEvents.Add(new BattleEvent(BattleEventKind.GainBlock, Order: 0,
                 CasterInstanceId: actor.InstanceId, TargetInstanceId: actor.InstanceId,
                 Amount: gain, Note: note, HitIndex: hitIndex,
-                Source: BattleEngine.CharacterSkillSource(actor, BattleEngine.UltimateSkillId)));
+                Source: note == "blockReserve"
+                    ? BattleEngine.CharacterSkillSource(actor, BattleEngine.UltimateSkillId)
+                    : new CombatSource(CombatSourceKind.CardEffect, actor.OwnerPlayerSlot ?? actor.SlotIndex,
+                        actor.OwnerActorInstanceId ?? actor.InstanceId, actor.InstanceId)));
             return actor with { Block = actor.Block with { Fixed = actor.Block.Fixed + gain } };
         }
 

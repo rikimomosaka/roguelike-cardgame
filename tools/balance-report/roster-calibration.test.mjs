@@ -98,6 +98,11 @@ test('セラも実測を持つ。記録を歩いた方針は sera-standard/2', (
   assert.ok(sera.acts[0].bossLoss > 0)
 }))
 
+test('再設計した戦術の記録には採取時の方針の版を付ける', () => withRecord({ characterId: 'tactician_arle' }, async folder => {
+  const { tactician_arle: arle } = await calibrate(folder, buildCardValues(ROOT), ROOT)
+  assert.equal(arle.policyId, 'arle-standard/1.1')
+}))
+
 test('差し替えつきの記録は受け付けない', () => withRecord({}, folder =>
   assert.rejects(calibrate(folder, buildCardValues(ROOT), ROOT), /--overrides/), { overridesSha256: 'AB' }))
 

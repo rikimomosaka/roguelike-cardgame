@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "guardian_mireille"
   ],
-  "activeVersion": "v2",
+  "activeVersion": "v3",
   "versions": [
     {
       "version": "v1",
@@ -81,6 +81,56 @@
         ],
         "upgradedKeywords": [
           "superwild"
+        ]
+      }
+    },
+    {
+      "version": "v3",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 6
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 0,
+            "amountSource": "selfBlock",
+            "amountScalePercent": 50
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "steadfast"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 8
+          },
+          {
+            "action": "block",
+            "scope": "self",
+            "amount": 0,
+            "amountSource": "selfBlock",
+            "amountScalePercent": 60
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "steadfast"
+          }
         ]
       }
     }

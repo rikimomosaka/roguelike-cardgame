@@ -407,7 +407,7 @@ export function toBuffs(actor: CombatActorDto): BuffDemo[] {
   if (limit > 0) {
     buffs.push({
       kind: 'buff', icon: statusIcon('defensive_stance'), num: limit, name: '次のアタックへの備え',
-      desc: `このターン、次に自身が受けるアタックの直前に、不足分だけ自身に最大[N:${limit}]ブロック。かばう・護衛の肩代わりでは消費しない。`,
+      desc: `このターン、次に自身が受けるアタックの直前に、不足分だけ自身に最大[N:${limit}]ブロック。重ねると上限が増え、一撃で消える。かばう・護衛の肩代わりでは消費しない。`,
     })
   }
   return buffs

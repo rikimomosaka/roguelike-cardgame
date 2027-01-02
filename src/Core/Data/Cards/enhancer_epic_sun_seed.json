@@ -1,6 +1,6 @@
 {
   "id": "enhancer_epic_sun_seed",
-  "code": "EXWES06",
+  "code": "EXWES05",
   "name": "太陽の種",
   "displayName": null,
   "poolKinds": [
@@ -8,7 +8,7 @@
   ],
   "poolClass": "Enhancer",
   "eligibleCharacterIds": [],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -48,6 +48,46 @@
             "amount": 3,
             "side": "ally",
             "name": "regeneration"
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "single",
+            "amount": 1,
+            "side": "ally",
+            "name": "growth"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "single",
+            "amount": 1,
+            "side": "ally",
+            "name": "growth"
+          },
+          {
+            "action": "block",
+            "scope": "single",
+            "amount": 6,
+            "side": "ally"
           }
         ],
         "keywords": [

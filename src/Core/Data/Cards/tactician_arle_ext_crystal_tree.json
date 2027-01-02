@@ -8,7 +8,7 @@
   ],
   "poolClass": "Tactician",
   "eligibleCharacterIds": [],
-  "activeVersion": "v2",
+  "activeVersion": "v3",
   "versions": [
     {
       "version": "v1",
@@ -96,6 +96,48 @@
             "scope": "self",
             "amount": 1,
             "cardRefId": "arle_ice"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v3",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "brewItem",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "arle_ice"
+          },
+          {
+            "action": "block",
+            "scope": "single",
+            "amount": 0,
+            "side": "ally",
+            "amountSource": "backpackOccupiedCells",
+            "amountScalePercent": 80
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "brewItem",
+            "scope": "self",
+            "amount": 1,
+            "cardRefId": "arle_ice"
+          },
+          {
+            "action": "block",
+            "scope": "single",
+            "amount": 0,
+            "side": "ally",
+            "amountSource": "backpackOccupiedCells",
+            "amountScalePercent": 130
           }
         ]
       }

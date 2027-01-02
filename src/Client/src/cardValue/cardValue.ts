@@ -20,6 +20,7 @@ export type CardValueEffect = {
   maxComboMin?: number | null
   comboMin?: number | null
   trigger?: string | null
+  condition?: { type?: string; name?: string; value?: number } | null
   statusChanges?: { name: string; amount: number }[] | null
   cardRefId?: string | null
   pile?: string | null
@@ -135,7 +136,7 @@ const STATUS_NAME: Record<string, string> = {
   poison: '毒', virulentPoison: '猛毒', barrier: 'バリア', regeneration: '再生', healingLight: '癒光', thorns: '棘', fortify: '堅牢',
   cover: '護衛', steadfast: '堅持', defensiveStance: '堅陣', omnistrike: '拡散', lifesteal: '吸血', reflect: '反射',
   afterglow: '余韻', resonance: '共鳴', insight: '洞察', resistance: '耐性', buffLock: '強化封じ', debuffWard: '弱体無効', comboCarryover: '連環',
-  disruption: '攪乱', revive: '復活', execution: '執行', handCostReduction: '節制', continuity: '継続',
+  growth: '成長', haste: '加速', disruption: '攪乱', revive: '復活', execution: '執行', handCostReduction: '節制', continuity: '継続',
 }
 const KEYWORD_NAME: Record<string, string> = {
   wild: 'ワイルド', superwild: 'スーパーワイルド', exhaust: '喪失', wait: '待機', bipolar: '双究', innate: '初動', ethereal: '霧散',
@@ -197,9 +198,9 @@ export function assessCardSpec(spec: CardValueSpec, upgraded: boolean, lookup: C
   // 連続攻撃: 同じ対象範囲・同じ種類（固定/可変）・乗勢なしのアタックはまとめる。
   const groups = new Map<string, CardValueEffect[]>()
   for (const e of effects) {
-    if (e.action !== 'attack' || e.maxComboMin || e.comboMin) continue
-    const variable = e.amountSource === 'selfAttack'
-    const key = `${e.scope}|${variable}|${variable ? e.amountScalePercent ?? 100 : e.amount}`
+    if (e.action !== 'attack' || e.maxComboMin || e.comboMin || e.condition || e.trigger) continue
+    const variable = e.amountSource || 'fixed'
+    const key = `${e.scope}|${variable}|${e.amountSource ? e.amountScalePercent ?? 100 : e.amount}`
     groups.set(key, [...(groups.get(key) ?? []), e])
   }
   const counted = new Set<CardValueEffect>()
@@ -217,6 +218,7 @@ export function assessCardSpec(spec: CardValueSpec, upgraded: boolean, lookup: C
         part.text = `乗勢${momentum}: ${part.text}`
         part.points *= rate
       }
+      if (e.condition) part.text = '条件付き ' + part.text
       // 使った時以外に起きる効果（毎ターン開始時など）は、何回起きるかで値が変わるので数えない。
       if (e.trigger && e.trigger !== 'OnPlayCard') { part.text = `[${e.trigger}] ${part.text}`; part.judge = true }
       parts.push(part)
@@ -241,6 +243,15 @@ export function assessCardSpec(spec: CardValueSpec, upgraded: boolean, lookup: C
   return { points, parts, extras }
 }
 
+function reference(e: CardValueEffect): string {
+  const sources: Record<string, string> = {
+    backpackPotionCount: '薬の本数', backpackOccupiedCells: '占有マス数', backpackFreeCells: '空きマス数',
+    comboCount: '現在コンボ', selfBlock: '自身のブロック', selfHpLost: '自身の失ったHP',
+  }
+  const source = e.amountSource ?? ''
+  return source in sources ? sources[source] + '×' + (e.amountScalePercent ?? 100) / 100 : source + ' 参照'
+}
+
 const judge = (text: string): CardValuePart => ({ text, points: 0, judge: true })
 
 // 効果 1 つを査定の部品にする（乗勢・発動タイミングの補正は呼ぶ側で掛ける）。刻印する効果の査定にも使う。
@@ -258,7 +269,7 @@ function effectParts(e: CardValueEffect, lookup: CardValueLookup): CardValuePart
         return [{ text: `${to}ブロック 守備力×${m}`, points: ATK_PER_COST * m, formula: `${ATK_PER_COST}×${m}` }]
       }
       if (!e.amountSource) return [{ text: `${to}ブロック${e.amount}`, points: amount * BLOCK_TO_POINTS }]
-      return [judge(`${to}ブロック（${e.amountSource} 参照）`)]
+      return [judge(`${to}ブロック（${reference(e)}）`)]
     }
     case 'draw': return [{ text: `${e.amount}枚引く`, points: drawPoints(amount) }]
     case 'gainEnergy': return [{ text: `エナジー+${e.amount}`, points: POINTS.energy * amount }]
@@ -366,7 +377,7 @@ function attackPart(e: CardValueEffect, n: number): CardValuePart {
       formula: `${ATK_PER_COST}×${m}${rates}`,
     }
   }
-  if (e.amountSource) return { text: `${scopeText}（${e.amountSource} 参照）${hits}`, points: 0, judge: true }
+  if (e.amountSource) return { text: `${scopeText}（${reference(e)}）${hits}`, points: 0, judge: true }
   const part: CardValuePart = { text: `${scopeText}${e.amount}${hits}`, points: (e.amount as number) * n / scopeRate / MULTI_RATE(n) }
   if (rates) part.formula = `${e.amount}${rates}`
   return part
@@ -374,6 +385,9 @@ function attackPart(e: CardValueEffect, n: number): CardValuePart {
 
 function describeOther(e: CardValueEffect): string {
   switch (e.action) {
+    case 'nextAttackBlock': return '次のアタックへの備え' + e.amount
+    case 'brewItem': return '調合 ' + e.cardRefId + '×' + e.amount
+    case 'searchContingency': return '山札から伏策を1枚手札へ'
     case 'dispelDebuff': return 'デバフ全解除'
     case 'gatherMarks': return '標的を集める'
     case 'selfDamage': return `自傷${e.amount}`

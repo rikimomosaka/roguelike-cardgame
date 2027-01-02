@@ -8,7 +8,7 @@
   ],
   "poolClass": "Guardian",
   "eligibleCharacterIds": [],
-  "activeVersion": "v2",
+  "activeVersion": "v3",
   "versions": [
     {
       "version": "v1",
@@ -62,6 +62,50 @@
             "scope": "single",
             "side": "ally",
             "amount": 11
+          }
+        ]
+      }
+    },
+    {
+      "version": "v3",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "single",
+            "amount": 6,
+            "side": "ally"
+          },
+          {
+            "action": "gainEnergy",
+            "scope": "self",
+            "amount": 1,
+            "condition": {
+              "type": "selfBlockAtLeast",
+              "value": 10
+            }
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "single",
+            "amount": 8,
+            "side": "ally"
+          },
+          {
+            "action": "gainEnergy",
+            "scope": "self",
+            "amount": 1,
+            "condition": {
+              "type": "selfBlockAtLeast",
+              "value": 10
+            }
           }
         ]
       }

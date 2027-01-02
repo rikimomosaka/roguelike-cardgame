@@ -88,6 +88,24 @@ describe('buildBeats: エンジンの判定（blockImpact.kind）のとおりに
     expect(findActor(shown, 'hero')).toMatchObject({ currentHp: 40, blockDisplay: 0 })
   })
 
+  it('次の一撃への備えは補充した時点で余りも消える', () => {
+    const before = guarding(2)
+    before.allies[0].nextAttackBlockLimit = 9
+    const [fire, damage] = judged(0, 9, 9, 0)
+    const [hit] = attacks(before, [fire,
+      step('GainBlock', { casterInstanceId: 'hero', targetInstanceId: 'hero', note: 'nextAttackBlock', amount: 7, hitIndex: 0 }),
+      damage,
+    ])
+    expect(applyChanges(before, hit.changes, before).allies[0].nextAttackBlockLimit).toBe(0)
+  })
+
+  it('既に十分なブロックがあり補充がなくても備えを消費する', () => {
+    const before = guarding(10)
+    before.allies[0].nextAttackBlockLimit = 3
+    const [hit] = attacks(before, judged(0, 8, 10))
+    expect(applyChanges(before, hit.changes, before).allies[0].nextAttackBlockLimit).toBe(0)
+  })
+
   it('月輪で補充した一撃は、返しの構えと補充残量を命中時に反映する', () => {
     const before = guarding(2, { comboGauge:0 })
     before.allies[0].blockReserve = 10

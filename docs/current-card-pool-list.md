@@ -387,7 +387,7 @@
 | `T1DCA01` | 攪乱射撃 | 0 | `tactician_basic_disrupting_shot` |
 | `T1DCA02` | 横撃ち | 1 | `tactician_basic_flank_shot` |
 | `T1DCS01` | 迎撃伏策 | 2 | `tactician_basic_counterplan` |
-| `T1DCS02` | 反復計画 | 3 | `tactician_basic_recursive_plan` |
+| `T1DCS02` | 反復計画 | 2 | `tactician_basic_recursive_plan` |
 | `T1DCS03` | 風読み | 1 | `tactician_basic_read_wind` |
 
 ## `T2D` 錬成術師アルル 初期デッキ（5）
@@ -425,7 +425,7 @@
 | `TXWCS07` | 順繰り | 1 | `tactician_common_relay` |
 | `TXWCS08` | 脚止め | 1 | `tactician_common_tripwire` |
 | `TXWCS09` | 風向き | 1 | `tactician_common_wind_shift` |
-| `TXWRA01` | 猛毒射撃 | 3 | `tactician_rare_virulent_shot` |
+| `TXWRA01` | 貫き射ち | 3 | `tactician_rare_virulent_shot` |
 | `TXWRA02` | 急所 | 1 | `tactician_rare_vital_point` |
 | `TXWRA03` | 夜襲の刻 | 2 | `tactician_rare_night_raid` |
 | `TXWRA04` | 双方向 | 2 | `tactician_rare_two_way` |
@@ -440,7 +440,7 @@
 | `TXWEA02` | 決めの一手 | 2 | `tactician_epic_decisive_move` |
 | `TXWEA03` | 遠雷の合図 | 2 | `tactician_epic_distant_thunder` |
 | `TXWEA04` | 雷の回路 | 3 | `tactician_epic_storm_circuit` |
-| `TXWES01` | 毒計終幕 | 1 | `tactician_epic_venomous_finale` |
+| `TXWES01` | 妙計終幕 | 1 | `tactician_epic_venomous_finale` |
 | `TXWES02` | 時を束ねる | 2 | `tactician_epic_bind_time` |
 | `TXWES03` | 封鎖 | 2 | `tactician_epic_blockade` |
 | `TXWES04` | 未来の扉 | 2 | `tactician_epic_future_door` |
@@ -493,7 +493,7 @@
 | `T1PRA01` | 跳弾 | 2 | `tactician_yuno_ricochet` |
 | `T1PRS01` | 夜明けの策 | 1 | `tactician_rare_dawn_scheme` |
 | `T1PEA01` | 一斉射 | 3 | `tactician_yuno_volley` |
-| `T1PES01` | 計略回収 | 3 | `tactician_epic_recover_scheme` |
+| `T1PES01` | 計略回収 | 1 | `tactician_epic_recover_scheme` |
 
 ## `T2P` 錬成術師アルル 専用（6）
 
@@ -533,7 +533,7 @@
 | `E1DCA01` | 朝の一音 | 1 | `enhancer_basic_morning_note` |
 | `E1DCA02` | 花の舞 | 2 | `enhancer_basic_petal_dance` |
 | `E1DCS01` | 予備調律 | 0 | `enhancer_basic_preparation` |
-| `E1DCS02` | 余韻の賛歌 | 3 | `enhancer_basic_afterglow_hymn` |
+| `E1DCS02` | 余韻の賛歌 | 2 | `enhancer_basic_afterglow_hymn` |
 | `E1DCP01` | 自己調律 | 2 | `enhancer_basic_self_attunement` |
 
 ## `E2D` 癒光聖女セレス 初期デッキ（5）
@@ -560,37 +560,37 @@
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
+| `EXWCA01` | 恵みの風 | 1 | `enhancer_common_fresh_wind` |
 | `EXWCS01` | 余韻の護り | 1 | `enhancer_common_afterglow_guard` |
 | `EXWCS02` | 応急処置 | 1 | `enhancer_common_first_aid` |
 | `EXWCS03` | 活力注入 | 1 | `enhancer_common_vitality_infusion` |
 | `EXWCS04` | 澄んだ音 | 0 | `enhancer_common_clear_tone` |
 | `EXWCS05` | 深呼吸 | 0 | `enhancer_common_deep_breath` |
-| `EXWCS06` | 恵みの風 | 1 | `enhancer_common_fresh_wind` |
-| `EXWCS07` | 潤い | 1 | `enhancer_common_moisture` |
-| `EXWCS08` | 休息 | 1 | `enhancer_common_repose` |
-| `EXWCS09` | 芽吹き | 1 | `enhancer_common_sprout` |
-| `EXWCS10` | ぬくもり | 1 | `enhancer_common_warmth` |
-| `EXWCS11` | 滋養 | 2 | `enhancer_common_nourishment` |
+| `EXWCS06` | 潤い | 1 | `enhancer_common_moisture` |
+| `EXWCS07` | 休息 | 1 | `enhancer_common_repose` |
+| `EXWCS08` | 芽吹き | 1 | `enhancer_common_sprout` |
+| `EXWCS09` | ぬくもり | 1 | `enhancer_common_warmth` |
+| `EXWCS10` | 滋養 | 2 | `enhancer_common_nourishment` |
 | `EXWRA01` | 燃え移り | 1 | `enhancer_rare_spread_flame` |
+| `EXWRA02` | 励起波 | 2 | `enhancer_rare_excitation_wave` |
 | `EXWRS01` | 再生処置 | 1 | `enhancer_rare_regeneration_treatment` |
 | `EXWRS02` | 残響結界 | 2 | `enhancer_rare_afterglow_barrier` |
-| `EXWRS03` | 励起波 | 2 | `enhancer_rare_excitation_wave` |
-| `EXWRS04` | 接ぎ木 | 1 | `enhancer_rare_graft` |
-| `EXWRS05` | 渡り蝶 | 1 | `enhancer_rare_migrating_wings` |
-| `EXWRS06` | 豊穣 | 2 | `enhancer_rare_harvest` |
-| `EXWRS07` | 命の水 | 2 | `enhancer_rare_living_water` |
-| `EXWRS08` | 清めの泉 | 2 | `enhancer_rare_pure_spring` |
-| `EXWRS09` | 目覚めの風 | 2 | `enhancer_rare_waking_wind` |
+| `EXWRS03` | 接ぎ木 | 1 | `enhancer_rare_graft` |
+| `EXWRS04` | 渡り蝶 | 1 | `enhancer_rare_migrating_wings` |
+| `EXWRS05` | 豊穣 | 2 | `enhancer_rare_harvest` |
+| `EXWRS06` | 命の水 | 2 | `enhancer_rare_living_water` |
+| `EXWRS07` | 清めの泉 | 2 | `enhancer_rare_pure_spring` |
+| `EXWRS08` | 目覚めの風 | 2 | `enhancer_rare_waking_wind` |
 | `EXWRP01` | 重奏 | 2 | `enhancer_rare_duet` |
+| `EXWEA01` | 満ち潮 | 2 | `enhancer_epic_high_tide` |
 | `EXWES01` | 不滅の余韻 | 2 | `enhancer_epic_immortal_afterglow` |
 | `EXWES02` | 命綱 | 2 | `enhancer_epic_lifeline` |
 | `EXWES03` | 永遠の春 | 2 | `enhancer_epic_eternal_spring` |
-| `EXWES04` | 満ち潮 | 2 | `enhancer_epic_high_tide` |
-| `EXWES05` | 奇跡の繭 | 2 | `enhancer_epic_miracle_cocoon` |
-| `EXWES06` | 太陽の種 | 2 | `enhancer_epic_sun_seed` |
-| `EXWES07` | 恵みの雨 | 3 | `enhancer_epic_blessed_rain` |
-| `EXWES08` | 大地の鼓動 | 3 | `enhancer_epic_heartbeat` |
-| `EXWES09` | 天地の息吹 | 3 | `enhancer_epic_world_breath` |
+| `EXWES04` | 奇跡の繭 | 2 | `enhancer_epic_miracle_cocoon` |
+| `EXWES05` | 太陽の種 | 3 | `enhancer_epic_sun_seed` |
+| `EXWES06` | 恵みの雨 | 3 | `enhancer_epic_blessed_rain` |
+| `EXWES07` | 大地の鼓動 | 3 | `enhancer_epic_heartbeat` |
+| `EXWES08` | 天地の息吹 | 3 | `enhancer_epic_world_breath` |
 | `EXWEP01` | 共鳴槽 | 3 | `enhancer_epic_resonance_chamber` |
 | `EXWEP02` | 星の継承 | 2 | `enhancer_epic_star_legacy` |
 

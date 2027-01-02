@@ -1,6 +1,6 @@
 {
   "id": "enhancer_epic_blessed_rain",
-  "code": "EXWES07",
+  "code": "EXWES06",
   "name": "恵みの雨",
   "displayName": null,
   "poolKinds": [
@@ -8,7 +8,7 @@
   ],
   "poolClass": "Enhancer",
   "eligibleCharacterIds": [],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -38,6 +38,64 @@
             "action": "heal",
             "scope": "all",
             "amount": 9,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 1,
+            "side": "ally",
+            "name": "insight"
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "heal",
+            "scope": "all",
+            "amount": 8,
+            "side": "ally"
+          },
+          {
+            "action": "block",
+            "scope": "all",
+            "amount": 8,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 1,
+            "side": "ally",
+            "name": "insight"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "heal",
+            "scope": "all",
+            "amount": 11,
+            "side": "ally"
+          },
+          {
+            "action": "block",
+            "scope": "all",
+            "amount": 8,
             "side": "ally"
           },
           {

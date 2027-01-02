@@ -23,6 +23,23 @@ public class BackpackBattleTests
         });
 
     [Fact]
+    public void PotionCountOnlyIncludesStoredBottlesRegardlessOfOrigin()
+    {
+        var bag = Packed("strike").Expand(true)
+            .Receive("potion", PackShape.Bottle, true, Receipt.Stored).Move(2, new(2, 0))
+            .Receive("arle_spark", PackShape.Bottle, true, Receipt.Stored).Move(3, new(3, 0))
+            .Receive("stone", "#", false, Receipt.Stored).Move(4, new(2, 2))
+            .Receive("outside", PackShape.Bottle, true, Receipt.Event);
+        bag = bag with { Items = bag.Items.SetItem(2, bag.Items[2] with { Brewed = true }) };
+        var catalog = Catalog([BattleFixtures.Strike()]);
+        var s = WithBag(NewBattle(catalog, ["strike"]), bag);
+        int Amount(string source) => AmountSourceEvaluator.Evaluate(source, s, s.Allies[0]);
+        Assert.Equal(2, Amount("backpackPotionCount"));
+        Assert.Equal(11, Amount("backpackOccupiedCells"));
+        Assert.Equal(1, Amount("backpackFreeCells"));
+    }
+
+    [Fact]
     public void StoredCardPaysOnceAndExhaustsAfterChoosing()
     {
         var def = Card("choice", 2, CardType.Skill, ["exhaust"],

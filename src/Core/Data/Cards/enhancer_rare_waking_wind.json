@@ -1,6 +1,6 @@
 {
   "id": "enhancer_rare_waking_wind",
-  "code": "EXWRS09",
+  "code": "EXWRS08",
   "name": "目覚めの風",
   "displayName": null,
   "poolKinds": [
@@ -8,7 +8,7 @@
   ],
   "poolClass": "Enhancer",
   "eligibleCharacterIds": [],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -44,6 +44,56 @@
             "action": "gainComboGauge",
             "scope": "self",
             "amount": 3
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 2,
+            "side": "ally",
+            "name": "insight"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "haste"
+          },
+          {
+            "action": "gainComboGauge",
+            "scope": "self",
+            "amount": 2
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 2,
+            "side": "ally",
+            "name": "insight"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "haste"
+          },
+          {
+            "action": "gainComboGauge",
+            "scope": "self",
+            "amount": 4
           }
         ]
       }

@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "guardian_mireille"
   ],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -46,6 +46,64 @@
             "scope": "single",
             "amount": 2,
             "side": "ally"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "block",
+            "scope": "single",
+            "amount": 2,
+            "side": "ally"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 3,
+            "side": "enemy"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 3,
+            "side": "enemy",
+            "condition": {
+              "type": "selfBlockAtLeast",
+              "value": 8
+            }
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "block",
+            "scope": "single",
+            "amount": 2,
+            "side": "ally"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 4,
+            "side": "enemy"
+          },
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 4,
+            "side": "enemy",
+            "condition": {
+              "type": "selfBlockAtLeast",
+              "value": 8
+            }
           }
         ]
       }

@@ -1,6 +1,6 @@
 {
   "id": "enhancer_epic_world_breath",
-  "code": "EXWES09",
+  "code": "EXWES08",
   "name": "天地の息吹",
   "displayName": null,
   "poolKinds": [
@@ -8,7 +8,7 @@
   ],
   "poolClass": "Enhancer",
   "eligibleCharacterIds": [],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -46,6 +46,66 @@
             "amount": 1,
             "side": "ally",
             "name": "haste"
+          }
+        ],
+        "keywords": [
+          "exhaust"
+        ],
+        "upgradedKeywords": [
+          "exhaust"
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Skill",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "heal",
+            "scope": "all",
+            "amount": 6,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 1,
+            "side": "ally",
+            "name": "haste"
+          },
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 2,
+            "side": "ally",
+            "name": "insight"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "heal",
+            "scope": "all",
+            "amount": 9,
+            "side": "ally"
+          },
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 1,
+            "side": "ally",
+            "name": "haste"
+          },
+          {
+            "action": "buff",
+            "scope": "all",
+            "amount": 2,
+            "side": "ally",
+            "name": "insight"
           }
         ],
         "keywords": [

@@ -15,11 +15,11 @@ public class BrewItemTests
         new("brewItem", EffectScope.Self, null, count, CardRefId: id);
 
     [Fact]
-    public void Brew_rewards_make_one_bottle_in_both_forms_without_expanding_any_pool()
+    public void Brew_cards_make_the_listed_bottles_in_both_forms_without_expanding_any_pool()
     {
         string[] expected = [
-            "SXWCS06", "GXWCS06", "EXWRS07", "TXWCS03", "UXWRS03",
-            "T1KES01", "T3KRA01", "T2KCA01", "T2KRS01", "T2KRA01", "T2KES02", "T2KES01",
+            "SXWCS06", "GXWCS06", "EXWRS06", "TXWCS03", "UXWRS03",
+            "T1KES01", "T3KRA01", "T2KCA01", "T2KRS01", "T2DCA02", "T2PCA01", "T2KES02", "T2KES01",
             "T2PCS01", "T2PRA01", "T2PRS01", "T2PES01", "T2PEA01", "TXVLS02"
         ];
         var cards = Data.Cards.Values.Where(c => c.Effects.Any(e => e.Action == "brewItem")).ToArray();
@@ -27,10 +27,10 @@ public class BrewItemTests
         foreach (var card in cards)
         {
             var brew = Assert.Single(card.Effects, e => e.Action == "brewItem");
-            Assert.Equal(1, brew.Amount);
+            Assert.Equal(card.Code == "TXVLS02" ? 2 : 1, brew.Amount);
             Assert.Equal(brew, Assert.Single(card.UpgradedEffects!, e => e.Action == "brewItem"));
             foreach (bool plus in new[] { false, true })
-                Assert.Contains("を1つ調合する。", CardTextFormatter.Format(card, plus));
+                Assert.Contains($"を{brew.Amount}つ調合する。", CardTextFormatter.Format(card, plus));
         }
         foreach (var hero in Data.Characters.Values.Where(c => !c.Hidden))
         {

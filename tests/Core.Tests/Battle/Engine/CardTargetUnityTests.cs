@@ -23,7 +23,7 @@ namespace RoguelikeCardGame.Core.Tests.Battle.Engine;
 public class CardTargetUnityTests
 {
     [Theory]
-    [InlineData("guardian_basic_return_cut", 2, 4)]
+    [InlineData("guardian_basic_return_cut", 2, 3)]
     [InlineData("tactician_rare_two_way", 7, 8)]
     public void Support_is_immediate_but_attack_follows_the_last_enemy(string id, int block, int attack)
     {
@@ -48,7 +48,7 @@ public class CardTargetUnityTests
         (state, _) = BattleEngine.PlayCard(state, Hero, 0, 1, 1, QuietRng(), data);
         state = BattleEngine.SetTarget(state, Hero, ActorSide.Ally, 0);
         state = BattleEngine.SetTarget(state, Hero, ActorSide.Enemy, 0);
-        Assert.Equal(4, state.Allies[1].EffectiveBlock());
+        Assert.Equal(3, state.Allies[1].EffectiveBlock());
         Assert.Equal(0, state.Enemies[0].GetStatus("weak"));
         Assert.Equal(1, state.Enemies[1].GetStatus("weak"));
     }
@@ -67,7 +67,7 @@ public class CardTargetUnityTests
             TargetAllyIndex = null, TargetEnemyIndex = null,
         };
         (state, _) = BattleEngine.PlayCard(state, Hero, 0, null, null, QuietRng(), data);
-        Assert.Equal(4, state.Allies[1].EffectiveBlock());
+        Assert.Equal(3, state.Allies[1].EffectiveBlock());
         Assert.Equal(0, state.Allies[0].EffectiveBlock());
         Assert.Equal(1, state.Enemies[1].GetStatus("weak"));
     }

@@ -57,8 +57,8 @@ export function characterFingerprints(dataDir, character = null) {
 }
 
 const minCombo = e => e.maxComboMin ?? e.comboMin ?? 0
-/** 使った時ではなく、後で起きる効果。条件なしのアタックは、査定が発動タイミングを見ずに数えるので含めない。 */
-const isLate = e => !!e.trigger && e.trigger !== 'OnPlayCard' && !(e.action === 'attack' && !minCombo(e))
+/** 使った時ではなく、後で起きる効果。アタックも査定と同じく発動タイミングで分ける。 */
+const isLate = e => !!e.trigger && e.trigger !== 'OnPlayCard'
 const bare = e => ({ ...e, trigger: null, maxComboMin: null, comboMin: null })
 
 /** 残光を付ける部分だけを、1 つずつの効果に分ける。 */

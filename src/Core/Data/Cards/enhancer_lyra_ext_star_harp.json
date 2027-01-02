@@ -8,7 +8,7 @@
   ],
   "poolClass": "Enhancer",
   "eligibleCharacterIds": [],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -43,6 +43,40 @@
             "action": "buff",
             "scope": "self",
             "amount": 1,
+            "name": "insight"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-02T00:10:00Z",
+      "label": "クラス別プール再設計",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Power",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "vigor",
+            "trigger": "OnTurnStart"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 1,
+            "name": "vigor",
+            "trigger": "OnTurnStart"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 2,
             "name": "insight"
           }
         ]

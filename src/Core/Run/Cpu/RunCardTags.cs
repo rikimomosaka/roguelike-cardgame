@@ -30,6 +30,8 @@ internal static class RunCardTags
         foreach (var effect in Effects(card, upgraded))
         {
             double weight = Weight(effect, laterTriggers);
+            if (effect.Condition is { Type: EffectConditions.SelfHasStatus, Name: { } name })
+                Add("requires:" + name, weight);
             switch (effect.Action)
             {
                 case "buff":
@@ -57,7 +59,7 @@ internal static class RunCardTags
                     break;
             }
         }
-        if (Effects(card, upgraded).Any(e => e.Action == "block")) Add("block:cards", 1);
+        if (Effects(card, upgraded).Any(e => e.Action is "block" or "nextAttackBlock")) Add("block:cards", 1);
         foreach (string keyword in card.EffectiveKeywords(upgraded) ?? [])
         {
             Add("keyword:" + keyword, 1);
