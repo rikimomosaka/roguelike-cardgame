@@ -1,11 +1,14 @@
 // チュートリアルの声の対応表（ステップ ID → ファイル）。
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { VOICE_DIR, VOICE_LINES, voiceSrc } from './voiceLines'
 
 const folder = resolve(process.cwd(), 'public', VOICE_DIR.replace(/^\//, ''))
 const numbers = [...VOICE_LINES.values()]
+// MP3 は Git 管理外。1 件でもあれば、一部の欠落も含めて全件を検査する。
+const files = existsSync(folder) ? readdirSync(folder) : []
+const hasVoice = files.some(file => /\.mp3$/i.test(file))
 
 describe('声の対応表', () => {
   it('78 件あり、番号は 001〜078 が 1 つずつ（同じファイルを 2 つの台詞に使わない）', () => {
@@ -23,11 +26,11 @@ describe('声の対応表', () => {
     expect([at('notnow-relic'), at('notnow-leave'), at('react-auto'), at('react-shout')]).toEqual(['069', '073', '074', '078'])
   })
 
-  it('どの番号にも、声のファイルがある。表に無いファイルは置いていない', () => {
-    expect(readdirSync(folder).sort()).toEqual(numbers.map(number => `${number}.mp3`))
+  it.runIf(hasVoice)('どの番号にも、声のファイルがある。表に無いファイルは置いていない', () => {
+    expect(files.sort()).toEqual(numbers.map(number => `${number}.mp3`))
   })
 
-  it('ファイルは、どれも中身のある MP3', () => {
+  it.runIf(hasVoice)('ファイルは、どれも中身のある MP3', () => {
     for (const number of numbers) {
       const file = readFileSync(resolve(folder, `${number}.mp3`))
       expect(file.length, number).toBeGreaterThan(4000)
