@@ -125,6 +125,7 @@ dotnet test tests/BalanceRunner.Tests -c Release --artifacts-path .artifacts/bui
   較正の指紋は組込データだけを見るので、差し替えで測る間は係数を採り直さなくてよい。組込データへ取り込むと、較正つきの方針は始まらなくなる（採り直す）。
 - 差し替えのフォルダーは `node tools/balance-report/make-overrides.mjs --out <新しいフォルダー> <変更>...` で作る。例: `--set characters/tactician_yuno "maxHp*1.15"`、`--set enemies/act:3:Boss "hp*0.85"`、`--deck <キャラ> <元のカード> <替えるカード>`、`--card <カード> v1`、`--git <版> characters/<ID>`。書き方の全部はファイルの先頭。
 - 2 つの計測の差は `node tools/balance-report/compare.mjs <基準のフォルダー> <変更後のフォルダー> --out <報告.md>` で、同じキャラ・同じ種の出発どうしを突き合わせて出す（1 つの計測に方針は 1 つ。出発がそろわない・失敗したランがあれば止まる）。12 人の基準と 1 人だけの計測を比べる時は `--characters <ID>` を付ける。
+  種やラン数が違う計測どうしは `--independent` を付ける（組にしない差と z。対の比較より幅が広く、間に変わった物の合計しか分からない。同じ種の出発が混ざっていれば止まる）。
 - 1 つの計測の表は `node tools/balance-report/report.mjs <フォルダー> --out <報告.md>`。先頭に全員の突破率、キャラごとに「負けた・止まった戦闘」（終焉の王の敗北が 10 ターン目なら時間制限 = 火力不足）が出る。
 - `--enemy-weights hero` は、敵の点の付け方を 2027-01-02 より前に戻す比較用（既定は `enemy`。[CPU のカード使用ルール](current-cpu-card-play-policy.md) §5.5）。
 
