@@ -410,8 +410,16 @@ describe('BattleScreen character skill integration', () => {
     await waitFor(() => expect(skill).toBeEnabled())
   })
 
-  async function activateTactical(characterId: string, classTraitNotice?: string) {
-    const initial = battleState({ participants: [participant({ characterId, comboGauge: 10 })] })
+  async function activateTactical(
+    characterId: string,
+    classTraitNotice?: string,
+    used: Partial<BattleActionResponseDto['steps'][number]['event']> = {},
+    allies: CombatActorDto[] = [],
+  ) {
+    const initial = battleState({
+      allies: [actor('hero-1', 'hero', 'Ally'), ...allies],
+      participants: [participant({ characterId, comboGauge: 10 })],
+    })
     fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
       const url = String(input)
       if (url.endsWith('/runs/current/battle')) return new Response(JSON.stringify(initial))
@@ -421,7 +429,7 @@ describe('BattleScreen character skill integration', () => {
           steps: [{
             event: {
               kind: 'UseCharacterSkill', order: 0, casterInstanceId: 'hero-1', targetInstanceId: null,
-              amount: 2, cardId: null, note: 'tactical', blockedAmount: null, hitIndex: null,
+              amount: 2, cardId: null, note: 'tactical', blockedAmount: null, hitIndex: null, ...used,
             },
             snapshotAfter: initial,
           }, ...(classTraitNotice ? [{
@@ -445,6 +453,23 @@ describe('BattleScreen character skill integration', () => {
     await waitFor(() => expect(container.querySelector('.battle__side--player .slot-action-label'))
       .toHaveTextContent('号令 味方に洞察1'), { timeout: 3500 })
   }, 6000)
+
+  it.each([
+    ['敵', '.battle__side--enemy', { casterInstanceId: 'enemy-1', skillName: '金棒の構え' }, '金棒の構え'],
+    ['呼んだ仲間', '.battle__side--player', { casterInstanceId: 'wisp-1', note: 'ultimate' }, '星火爆発'],
+  ] as const)('%sの技では、操作しているキャラのカットインを出さず、使った本人の頭上に名前を出す', async (_who, side, used, name) => {
+    const container = await activateTactical(
+      'striker_cain', undefined, used, [{ ...actor('wisp-1', 'wisp', 'Ally'), slotIndex: 1 }])
+    let cutinSeen = false
+    const look = () => { if (container.querySelector('.character-skill-burst')) cutinSeen = true }
+    const observer = new MutationObserver(look)
+    observer.observe(container, { childList: true, subtree: true })
+    look()
+    await waitFor(() => expect(container.querySelector(`${side} .slot-action-label`)).toHaveTextContent(name), { timeout: 3500 })
+    await waitFor(() => expect(container.querySelector('.slot-action-label')).toBeNull(), { timeout: 3500 })
+    observer.disconnect()
+    expect(cutinSeen).toBe(false)
+  }, 8000)
 
   it('uses Tsukasa’s HD pick portrait for her tactical cut-in and falls back to the original portrait', async () => {
     const container = await activateTactical('tutorial_tsukasa')

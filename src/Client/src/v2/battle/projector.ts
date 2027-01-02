@@ -13,7 +13,7 @@ export class Projector extends BattleDirector {
   /** 流している物が、止まり切るまで。 */
   private screening: Promise<void> | null = null
 
-  constructor(deps: Pick<DirectorDeps, 'accountId' | 'sound' | 'motion' | 'cardInfo'>) {
+  constructor(deps: Pick<DirectorDeps, 'accountId' | 'sound' | 'motion' | 'cardInfo' | 'skillName'>) {
     super({ ...deps, fx: null, onHp: () => {}, onReady: () => {}, onResolved: () => {} })
   }
 

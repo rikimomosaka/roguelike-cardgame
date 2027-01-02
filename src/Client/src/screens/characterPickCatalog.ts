@@ -1,20 +1,12 @@
 import type { CardCatalog, CharacterCatalog } from '../api/catalog'
 import type { BestiaryCharacterDto } from '../api/types'
 import { skillText } from '../components/skillUsage'
+import { orderStarterDeck } from '../components/starterDeck'
 
-/** 一覧と拡大表示だけを種類・コスト・レアリティ・名前順に揃える。練習のドロー順は変えない。 */
+/** 一覧と拡大表示だけを、初期デッキの並び順（コストの低い順・同じコストなら ID 順）に揃える。練習のドロー順は変えない。 */
 export function charactersForPick(characters: CharacterCatalog, cards: CardCatalog): CharacterCatalog {
-  const compare = (a: string, b: string) => {
-    const x = cards[a]
-    const y = cards[b]
-    return (x?.cardType ?? '').localeCompare(y?.cardType ?? '')
-      || (x?.cost ?? Infinity) - (y?.cost ?? Infinity)
-      || (x?.rarity ?? 0) - (y?.rarity ?? 0)
-      || (x?.displayName ?? x?.name ?? a).localeCompare(y?.displayName ?? y?.name ?? b, 'ja')
-      || a.localeCompare(b)
-  }
   return Object.fromEntries(Object.entries(characters).map(([id, hero]) =>
-    [id, { ...hero, deck: hero.deck?.slice().sort(compare) }]))
+    [id, { ...hero, deck: hero.deck && orderStarterDeck(hero.deck, cards) }]))
 }
 
 export function toArchiveCharacter(character: CharacterCatalog[string]): BestiaryCharacterDto {

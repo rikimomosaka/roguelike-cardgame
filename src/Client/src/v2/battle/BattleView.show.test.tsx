@@ -30,6 +30,12 @@ vi.mock('../ui/kvHooks', async original => {
   const sound = { se: vi.fn(), bgm: vi.fn(), stop: vi.fn(), duck: vi.fn(), combo: vi.fn() }
   return { ...await original<typeof import('../ui/kvHooks')>(), useKvSound: () => sound }
 })
+/** 「演出を省略」のボタンは、今は出さない設定。残してある働きを確かめるテストだけ、true にして出す。 */
+const skipButton = vi.hoisted(() => ({ force: false }))
+vi.mock('../../screens/battleScreen/skipButton', async original => {
+  const real = await original<typeof import('../../screens/battleScreen/skipButton')>()
+  return { get SHOW_SKIP_BUTTON() { return skipButton.force || real.SHOW_SKIP_BUTTON } }
+})
 const mocked = vi.mocked(api)
 
 const SNAPSHOT = { run: { characterId: 'default', deck: [], relics: [] } } as unknown as RunSnapshotDto
@@ -79,6 +85,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   cleanup()
+  skipButton.force = false
   document.body.replaceChildren()
   vi.useRealTimers()
   vi.restoreAllMocks()
@@ -114,7 +121,15 @@ describe('セラの残光', () => {
     expect(saved()).toEqual([])
   })
 
+  it('「演出を省略」のボタンは、流している間も出さない（2027-01-02〜）。READY は元の場所のまま', async () => {
+    await run()
+    expect(screen.queryByRole('button', { name: '演出を省略' })).toBeNull()
+    expect(all('.kv-turnbox__skip')).toEqual([])
+    expect(all('.kv-turnbox .kv-ready')).toHaveLength(1)
+  })
+
   it('演出を省略したら、分身はすぐ消えて、本人が戻る', async () => {
+    skipButton.force = true
     await run()
     fireEvent.click(screen.getByRole('button', { name: '演出を省略' }))
     await pass(0)
@@ -132,7 +147,7 @@ describe('曲の様子', () => {
     await pass(0)
     expect(moodNow().acting).toBe(true)
     // 自分の番に戻っても、少しの間は鳴り続ける（続けてカードを使う人の曲を、途切れさせない）。
-    await until(() => screen.queryByRole('button', { name: '演出を省略' }) === null)
+    await until(() => all('.kv-battle')[0].dataset.turn !== 'show')
     expect(moodNow().acting).toBe(true)
     await pass(6000)
     expect(moodNow().acting).toBe(false)

@@ -4,6 +4,7 @@ import type { AudioSettingsDto } from '../../api/types'
 import { CARD_FEEL, CardFeel, seatSide, touchVolume, type CardFeelSound } from './cardFeel'
 import { CUE_LEVEL, kvCue, playCue, type KvCue } from './cues'
 import { PixelAudioEngine } from './pixelAudio'
+import { RATE, grainSample } from './samples'
 import type { Synth } from './synth'
 
 /** 自分で進める時計と、それで動く決まり。 */
@@ -183,12 +184,13 @@ describe('札を持ち上げる・戻す・使う', () => {
 describe('札の音の作り', () => {
   /** 紙の札の音（使う・触れる・持ち上げる・戻す・引く）。 */
   const PAPER: KvCue[] = ['cardPlay', 'cardTouch', 'cardPick', 'cardDown', 'draw']
-  type Part = { kind: 'noise' | 'chip' | 'drum' | 'note'; name?: string; from: number; end: number }
+  /** name = 太鼓・楽器・雑音の種類。q = 雑音の帯の狭さ。 */
+  type Part = { kind: 'noise' | 'chip' | 'drum' | 'note'; name?: string; q?: number; from: number; end: number }
   /** その音が、楽器に頼んだ物（雑音・矩形波・太鼓・楽器の音）。 */
   const parts = (cue: KvCue, lift = 0) => {
     const made: Part[] = []
     const synth = {
-      noise: (_out: unknown, t: number, { from, dur }: { from: number; dur: number }) => { made.push({ kind: 'noise', from, end: t + dur }) },
+      noise: (_out: unknown, t: number, { grain = 'air', q = 0.9, from, dur }: { grain?: string; q?: number; from: number; dur: number }) => { made.push({ kind: 'noise', name: grain, q, from, end: t + dur }) },
       chip: (_out: unknown, t: number, { from, dur }: { from: number; dur: number }) => { made.push({ kind: 'chip', from, end: t + dur }) },
       drum: (_out: unknown, name: string, t: number, _vel: number, pitch = 1) => { made.push({ kind: 'drum', name, from: pitch, end: t + 0.12 }) },
       note: (_out: unknown, name: string, t: number, seconds: number) => { made.push({ kind: 'note', name, from: 0, end: t + seconds }) },
@@ -209,6 +211,32 @@ describe('札の音の作り', () => {
     }
     expect(random).not.toHaveBeenCalled()
     random.mockRestore()
+  })
+
+  it('触れる音・持ち上げる音は、紙が擦れる雑音だけ。音程に聞こえる物（木の芯・矩形波・粗い雑音・狭い帯）を混ぜない', () => {
+    for (const cue of ['cardTouch', 'cardPick'] as const) {
+      const made = parts(cue)
+      expect(made.every(({ kind }) => kind === 'noise'), cue).toBe(true)
+      expect(made.some(({ name }) => name === 'crunch'), cue).toBe(false)
+      // 擦る音は 2 回（シャ・カ）。
+      expect(made.filter(({ name }) => name === 'paper'), cue).toHaveLength(2)
+      expect(Math.max(...made.map(({ q }) => q ?? 0)), cue).toBeLessThan(1)
+    }
+  })
+
+  it('紙の雑音は、強い所と弱い所がふぞろいに並ぶ（のっぺりした風の音にしない）。大きさは、ふつうの雑音と同じで、いつも同じ波になる', () => {
+    const size = (data: Float32Array) => Math.sqrt(data.reduce((sum, value) => sum + value * value, 0) / data.length)
+    /** 2 ミリ秒ごとの大きさの、ばらつき（平均との比）。 */
+    const uneven = (data: Float32Array) => {
+      const span = RATE * 0.002
+      const sizes = Array.from({ length: Math.floor(data.length / span) }, (_, i) => size(data.subarray(i * span, (i + 1) * span)))
+      const mean = sizes.reduce((sum, value) => sum + value, 0) / sizes.length
+      return Math.sqrt(sizes.reduce((sum, value) => sum + (value - mean) ** 2, 0) / sizes.length) / mean
+    }
+    const [paper, air] = [grainSample('paper').data, grainSample('air').data]
+    expect(size(paper)).toBeCloseTo(size(air), 1)
+    expect(uneven(paper)).toBeGreaterThan(uneven(air) * 2)
+    expect(grainSample('paper').data).toEqual(paper)
   })
 
   it('触れる音・持ち上げる音は、lift で高さが変わる（12 半音で、雑音の通る高さが倍）。置く音・使う音は変わらない', () => {

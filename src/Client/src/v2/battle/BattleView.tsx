@@ -15,6 +15,8 @@ import { usePresentationSettings } from '../../presentation'
 import { cardArtOwnerOf, toCharacterDemo } from '../../screens/battleScreen/dtoAdapter'
 import { findParticipantForActor, findPrimaryParticipant } from '../../screens/battleScreen/participantPresentation'
 import { isCpuOnlyBattle, unreadyControllable } from '../../screens/battleScreen/partyControl'
+import { findCaster, isHeroActor } from '../../screens/battleScreen/skillCaster'
+import { SHOW_SKIP_BUTTON } from '../../screens/battleScreen/skipButton'
 import { USUAL, moodNow, setMood } from '../audio/mood'
 import { FxCanvas } from '../fx/FxCanvas'
 import type { PixelFx } from '../fx/pixelFx'
@@ -145,6 +147,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
     const entry = cards?.[id]
     return entry && { type: entry.cardType.toLowerCase(), legendary: entry.rarity === 4 }
   }, [cards])
+  const skillName = useCallback((definitionId: string, skill: SkillId) => units?.[definitionId]?.skills?.find(entry => entry.id === skill)?.name, [units])
   const onSettled = guide?.onSettled
   const room = company?.room ?? null
   const tie = useMemo(() => room && { me: room.me, nameOf: room.nameOf }, [room])
@@ -153,12 +156,12 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   const onControl = company?.onControl
   const onGone = room?.onGone
   const [director] = useState(() => new BattleDirector({
-    accountId, sound, motion, cardInfo, fx: null, room: tie, first: company?.first, onControl, onHp, onReady, onResolved, onGone, onSettled,
+    accountId, sound, motion, cardInfo, skillName, fx: null, room: tie, first: company?.first, onControl, onHp, onReady, onResolved, onGone, onSettled,
   }))
   const snap = useSyncExternalStore(director.subscribe, director.getSnapshot)
   const { state, playing } = snap
   // 行動の記録を見せ直している間は、戦場にはそちらを映す（手元の札や操作は、今の戦いのまま）。
-  const [projector] = useState(() => new Projector({ accountId, sound, motion, cardInfo }))
+  const [projector] = useState(() => new Projector({ accountId, sound, motion, cardInfo, skillName }))
   const film = useSyncExternalStore(projector.subscribe, projector.getSnapshot)
   const shown = film.state ? film : snap
   const scene = shown.state
@@ -171,9 +174,9 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   const lessonArt = useLessonArt()
   useEffect(() => preloadCloseups(cast.split('|'), lessonArt), [cast, lessonArt])
   useEffect(() => {
-    director.configure({ accountId, sound, motion, cardInfo, room: tie, onControl, onHp, onReady, onResolved, onGone, onSettled })
-    projector.configure({ accountId, sound, motion, cardInfo })
-  }, [accountId, cardInfo, director, motion, onControl, onGone, onHp, onReady, onResolved, onSettled, projector, sound, tie])
+    director.configure({ accountId, sound, motion, cardInfo, skillName, room: tie, onControl, onHp, onReady, onResolved, onGone, onSettled })
+    projector.configure({ accountId, sound, motion, cardInfo, skillName })
+  }, [accountId, cardInfo, director, motion, onControl, onGone, onHp, onReady, onResolved, onSettled, projector, skillName, sound, tie])
   // ルーム: ほかの人が何かした時・つなぎ直した時・ほかの人が結果を受け取った時に、サーバーの状態へ合わせる。
   const subscribe = room?.subscribe
   useEffect(() => subscribe?.(director.signal), [director, subscribe])
@@ -681,9 +684,13 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
   }
   const hand = handInView(table, desk)
   const flying = new Set(desk.flights.flatMap(flight => flight.packItem ?? []))
-  const casting = snap.beat?.skill ? skills.find(skill => skill.id === snap.beat?.skill) : undefined
+  // 名乗り（画面いっぱいの絵）は、技を使った主人公の物を出す。操作している人の物で代用しない（敵・呼んだ仲間の技は、playback.ts が頭上の名前だけにする）。
+  const caster = snap.beat?.skill ? findCaster(snap.beat.casterId, state) : undefined
+  const castId = caster && isHeroActor(caster) ? characterOf(state, caster.instanceId) ?? characterId : null
+  const casting = castId === null ? undefined : characters?.[castId]?.skills?.find(skill => skill.id === snap.beat?.skill)
+  const castPlace = caster && caster.currentHp > 0 ? places.get(caster.instanceId) : undefined
   const legend = snap.beat?.kind === 'legend' && snap.beat.cardId ? snap.beat : null
-  // 自分の技の名前は、名乗り（Cutins）が出す。頭上に出すのは、敵が使っているカードと、ほかの人が使った技の名前だけ。
+  // 主人公の技の名前は、名乗り（Cutins）が出す。頭上に出すのは、敵が使っているカードと、敵・呼んだ仲間・ルームのほかの人が使った技の名前だけ。
   const { ui, tag } = metricsOf(stage)
   const actionText = shown.action?.text ?? (shown.action?.cardId ? names[shown.action.cardId] ?? shown.action.cardId : null)
   const vialName = vial && (potions?.[vial.definitionId]?.name ?? vial.definitionId)
@@ -783,7 +790,7 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
         {!taking && (
           <TurnControls stage={stage} ready={ready} playing={showing} disabled={!myTurn || choosing || cpu || fallen}
             calling={open && !hasPlayableCard(state)} autoReserved={snap.autoReserved} autoRunning={playing === 'auto'}
-            advance={advance} warning={warning} onReady={pressReady} onAuto={showAuto(accountId) ? pressAuto : undefined} onSkip={director.skip} />
+            advance={advance} warning={warning} onReady={pressReady} onAuto={showAuto(accountId) ? pressAuto : undefined} onSkip={SHOW_SKIP_BUTTON ? director.skip : undefined} />
         )}
         <Hand cards={hand} guest={taking ? null : guest} energy={table.energy} charge={(taking ? watchedActor : hero)?.charge ?? null} sparks={desk.sparks} stage={stage} arrivals={desk.arrivals} locked={!open || taking} onPlay={playCard} targetAt={targetAt} onAim={aimCard} />
         <Flights flights={shown.flights} state={scene} legend={legend !== null} />
@@ -819,9 +826,9 @@ export function BattleView({ accountId, snapshot, kind, onReady, onHp, onResolve
         )}
 
         {flashesEnabled && heroHit?.kind === 'hurt' && <span key={heroHit.key} className="kv-hurt" data-heavy={heroHit.heavy ? 'true' : undefined} aria-hidden="true" />}
-        {casting && snap.beat && (casting.id === 'tactical'
-          ? <TacticalCutin key={snap.beat.id} characterId={characterId} theme={theme} name={casting.name} stage={stage} ms={snap.beat.realMs} />
-          : <UltimateCutin key={snap.beat.id} characterId={characterId} theme={theme} name={casting.name} stage={stage} from={heroPlace ? bodyOf(heroPlace) : null}
+        {casting && castId !== null && snap.beat && (casting.id === 'tactical'
+          ? <TacticalCutin key={snap.beat.id} characterId={castId} theme={themeOf(castId)} name={casting.name} stage={stage} ms={snap.beat.realMs} />
+          : <UltimateCutin key={snap.beat.id} characterId={castId} theme={themeOf(castId)} name={casting.name} stage={stage} from={castPlace ? bodyOf(castPlace) : null}
               ms={snap.beat.realMs * ULTIMATE_RELEASE_AT / snap.beat.ms} />)}
         {legend?.cardId && <LegendCutin key={legend.id} cardId={legend.cardId} stage={stage} ms={legend.realMs} />}
         <BannerLayer banner={snap.banner} kind={kind} foes={foes.map(view => view.demo.name)} stage={stage} theme={theme} />

@@ -19,6 +19,7 @@ vi.mock('../../hooks/useCardCatalog', () => {
     card('cut', '斬る', { code: 'SXWCA01' }), card('flash', '一閃', { code: 'S1PCA01', eligibleCharacterIds: ['default'] }),
     card('turn', '転身', { code: 'S2PRA01', rarity: 2, eligibleCharacterIds: ['shion'] }), card('wall', '鉄壁', { code: 'GXWCS01', cardType: 'Skill', poolClass: 'Guardian' }),
     card('jab', '小突き', { code: 'UXWCA01', poolClass: 'Universal' }), card('bite', 'かみつき', { poolClass: 'Enemy' }),
+    card('zero', '構え', { poolClass: 'Enemy', cost: 0 }), card('big', '大振り', { poolClass: 'Enemy', cost: 2 }),
   ])
   const names = Object.fromEntries(Object.values(catalog).map(({ id, name }) => [id, name]))
   return { useCardCatalog: () => ({ names, catalog }), usePotionCatalog: () => ({ names: {}, catalog: {} }) }
@@ -308,6 +309,14 @@ describe('ユニット', () => {
     expect(page().textContent).toContain('ストライカー')
     expect(page().textContent).toContain('セラの説明')
     expect(document.querySelector('.kv-exhibit')).not.toHaveAttribute('data-unmet')
+  })
+
+  it('初期デッキは、コストの低い順・同じコストなら ID 順に並ぶ', async () => {
+    const bestiary = books.bestiary as BestiaryDto
+    books.bestiary = { ...bestiary, playerCharacters: [{ ...bestiary.playerCharacters[0], deck: ['big', 'jab', 'cut', 'jab', 'zero'] }] }
+    await open('ユニット')
+    click(within(page()).getByRole('button', { name: /^初期デッキ/ }))
+    expect([...document.querySelectorAll<HTMLElement>('.kv-startdeck [data-card]')].map(node => node.dataset.card)).toEqual(['zero', 'cut', 'jab', 'jab', 'big'])
   })
 
   it('まだ出会っていないユニットは、選んでも、姿は影のままで、名前・クラス・説明・能力値・技を伏せる', async () => {

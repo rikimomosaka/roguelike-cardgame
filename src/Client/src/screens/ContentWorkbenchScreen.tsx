@@ -26,6 +26,7 @@ import { StructuredJsonEditor, type ReferenceCatalog } from './dev/StructuredJso
 import { CardArtPanel } from './dev/CardArtPanel'
 import { CardValuePanel } from './dev/CardValuePanel'
 import { cardDisplay } from '../components/cardDisplay'
+import { orderStarterDeck } from '../components/starterDeck'
 import { useCardCatalog } from '../hooks/useCardCatalog'
 import { actorSheet, potionIcon, relicIcon } from '../presentation/assets'
 import { resolveCharacterPortrait } from '../presentation/playableCharacterVisuals'
@@ -710,15 +711,18 @@ function ContentPreview({ kind, id, displayName, document, meta, references }: {
     return () => { cancelled = true; window.clearTimeout(timer) }
   }, [documentKey, kind]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const { catalog: cardCatalog } = useCardCatalog()
   const source = activeSpec ?? document
   const cardNames = referenceNames(references.cards)
   const unitNames = referenceNames(references.units)
   const classification = authoringClassification(kind, document, meta, references)
     ?? preview.classification
-  const initialDeck = preview.initialDeck
+  const writtenDeck = preview.initialDeck
     ?? (kind === 'characters' && Array.isArray(document.deck)
       ? document.deck.filter((value): value is string => typeof value === 'string')
       : undefined)
+  // ゲームの中と同じ並びで見せる（編集欄の順は、書いてある順のまま）。
+  const initialDeck = writtenDeck && orderStarterDeck(writtenDeck, cardCatalog)
   if (kind === 'cards') {
     const rarity = rarityCode(number(source.rarity))
     const cardType = cardTypeCode(String(source.cardType ?? 'Skill'))

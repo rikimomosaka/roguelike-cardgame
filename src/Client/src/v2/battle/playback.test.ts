@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { BattleEventStepDto, BattleStateDto } from '../../api/types'
+import type { BattleEventStepDto, BattleStateDto, CombatActorDto } from '../../api/types'
 import { applyChanges, buildBeats, commandBaseline, echoMs, findActor, parsePhaseNote, type Beat, type BeatContext } from './playback'
 import { actor, card, intent, state, step } from './testBattle'
 
@@ -295,6 +295,37 @@ describe('buildBeats: 召喚・技', () => {
     expect(beats[1].ms).toBeGreaterThan(beats[0].ms)
     // 戦技は、目元の帯が走る音から始まる。
     expect(beats.map(beat => beat.startCues)).toEqual([['cutin', 'skill'], ['ultimate']])
+  })
+
+  describe('主人公でない人の技は、画面いっぱいの名乗りにしない。本人の頭の上に、技の名前を出す', () => {
+    const foe = actor('e1', { tacticalSkill: { name: '粘液の壁' }, ultimateSkill: { name: '大津波' } } as unknown as Partial<CombatActorDto>)
+    const field = state({ allies: [actor('hero', { definitionId: 'hero' }), actor('wisp-1', { definitionId: 'wisp', slotIndex: 1 })], enemies: [foe] })
+    const cast = (over: Partial<BattleEventStepDto['event']>, context: Partial<BeatContext> = {}) =>
+      buildBeats([step('UseCharacterSkill', over)], { before: field, after: field, ...context })[0]
+
+    it.each(['tactical', 'ultimate'])('敵の %s', (note) => {
+      const beat = cast({ casterInstanceId: 'e1', note, skillName: '金棒の構え' })
+      expect(beat).toMatchObject({ kind: 'effect', casterId: 'e1', say: '金棒の構え', motion: 'cast', startCues: ['skill'] })
+      expect(beat.skill).toBeUndefined()
+    })
+
+    it('名前が届かない時は、本人に書いてある技の名前。行動の記録では、note に名前が入っている', () => {
+      expect(cast({ casterInstanceId: 'e1', note: 'ultimate' }).say).toBe('大津波')
+      expect(cast({ casterInstanceId: 'e1', note: '金棒の構え' }).say).toBe('金棒の構え')
+    })
+
+    it('呼んだ仲間の技は、図鑑の名前。引けなければ「戦技」「奥義」', () => {
+      const skillName: BeatContext['skillName'] = (id, skill) => id === 'wisp' && skill === 'ultimate' ? '星火爆発' : undefined
+      expect(cast({ casterInstanceId: 'wisp-1', note: 'ultimate' }, { skillName }).say).toBe('星火爆発')
+      expect(cast({ casterInstanceId: 'wisp-1', note: 'tactical' }, { skillName }).say).toBe('戦技')
+      // この返事の中で呼ばれた仲間（前の状態には、まだいない）も、主人公と取り違えない。
+      expect(cast({ casterInstanceId: 'wisp-1', note: 'ultimate' }, { before: state() })).toMatchObject({ kind: 'effect', say: '奥義' })
+    })
+
+    it('同じ返事の中でも、主人公の技は今までどおり名乗る', () => {
+      expect(cast({ casterInstanceId: 'hero', note: 'ultimate' })).toMatchObject({ kind: 'skill', skill: 'ultimate', startCues: ['ultimate'] })
+      expect(cast({ casterInstanceId: 'hero', note: 'ultimate' }).say).toBeUndefined()
+    })
   })
 
   it('知らない出来事が混ざっても落ちない', () => {

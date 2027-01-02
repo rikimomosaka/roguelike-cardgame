@@ -35,7 +35,7 @@ import { armedTraps, trapsDuring, type EchoStep, type Trap } from './keeps'
 import { CARD, centerPose, fanLayout, metricsOf, pilePose, type PileId, type Point, type Pose } from './layout'
 import { packItemOf, packPose } from './packRow'
 import {
-  LEGEND_HOLD_MS, applyChanges, buildBeats, commandBaseline, findActor, type Beat, type BeatContext, type FloatSpec,
+  LEGEND_HOLD_MS, applyChanges, buildBeats, commandBaseline, findActor, quietSkill, type Beat, type BeatContext, type FloatSpec,
 } from './playback'
 
 // ---------------------------------------------------------------- 画面に出す物
@@ -167,6 +167,7 @@ export type DirectorDeps = {
   sound: Pick<KvSound, 'se' | 'combo' | 'duck' | 'stop'>
   motion: 'full' | 'reduced' | 'off'
   cardInfo: BeatContext['cardInfo']
+  skillName?: BeatContext['skillName']
   fx: StageFx | null
   /** キャラの体の真ん中（品を投げる先・仲間の札が出てくる所）。step = 残光の札は、横に残してある印の所から出る。 */
   whereIs?: (actorId: string, step?: EchoStep) => Point | null
@@ -217,9 +218,8 @@ const PACK_ERROR = '整理できません。最新の状態で再度お試しく
 const READY_ERROR = 'READY にできませんでした。もう一度お試しください。'
 /** 操作する人を替えた時に、その人の手札が上がって来る所（舞台の下端より下）。 */
 const HAND_BELOW = 140
-/** ほかの人が使った札の大きさと、技の名前を頭の上に出しておく長さ。 */
+/** ほかの人が使った札の大きさ。 */
 const ASIDE_SCALE = 0.62
-const ASIDE_SKILL_MS = 620
 /** 作った品が出て来る、体の真ん中から見た手元（主人公は右を向いている）と、出て来た時・列に着いた時の大きさ（列の絵は 32px、飛ぶ絵は 48px）。 */
 const HANDS = { x: 26, y: -6 } as const
 const STOW_FROM = 0.85
@@ -268,8 +268,7 @@ const softly = (sound: DirectorDeps['sound']): DirectorDeps['sound'] => ({
 
 /** ほかの人の行動は、画面いっぱいの名乗りを出さない。技は、使った人の頭の上に名前だけを出す。 */
 const asideBeats = (beats: readonly Beat[], ability: string | undefined): Beat[] => beats.flatMap((beat): Beat[] =>
-  beat.kind === 'legend' ? []
-    : beat.skill ? [{ ...beat, kind: 'effect', skill: undefined, ms: ASIDE_SKILL_MS, contactMs: 0, motion: 'cast', startCues: ['skill'], say: ability }] : [beat])
+  beat.kind === 'legend' ? [] : beat.skill ? [quietSkill(beat, ability)] : [beat])
 
 const isResolution = (entry: BattleReplayEntryDto): boolean => entry.isResolution || entry.viewKind === 'resolution'
 
@@ -884,7 +883,7 @@ export class BattleDirector {
     this.reshuffled = response.steps.some(step => step.event.kind === 'Shuffle')
     const resolving = isResolving(shown, response)
     const record = this.jot(response)
-    const beats = buildBeats(response.steps, { before: shown, after: response.state, cardInfo: this.deps.cardInfo, echoing: this.snap.echo ?? undefined })
+    const beats = buildBeats(response.steps, { before: shown, after: response.state, cardInfo: this.deps.cardInfo, skillName: this.deps.skillName, echoing: this.snap.echo ?? undefined })
     this.hold(beats)
     if (!resolving) {
       this.show(commandBaseline(shown, response.state), true)
@@ -990,7 +989,7 @@ export class BattleDirector {
     await this.wait(420)
     const at = response.initialState ? response.steps.findIndex(step => step.event.kind === 'OpeningAction') : -1
     const known = shownOnly(buildBeats(at < 0 ? response.steps : response.steps.slice(0, at), { before: first, after: first }))
-    const opening = at < 0 ? [] : buildBeats(response.steps.slice(at), { before: first, after: response.state, cardInfo: this.deps.cardInfo }).filter(beat => beat.kind !== 'banner')
+    const opening = at < 0 ? [] : buildBeats(response.steps.slice(at), { before: first, after: response.state, cardInfo: this.deps.cardInfo, skillName: this.deps.skillName }).filter(beat => beat.kind !== 'banner')
     if (field) await this.callField(known.length + opening.length > 0)
     await this.roll(known, first, 'start')
     if (at >= 0) await this.roll(opening, response.state, 'start')
@@ -1208,7 +1207,7 @@ export class BattleDirector {
     const [before, after] = [this.view(entry.stateBefore), this.view(entry.stateAfter)]
     const { card, actorInstanceId } = entry
     const effects = replayEntryToActionResponse(entry, before, after).steps
-    const beats = buildBeats(card ? [playedStep(entry, card, after), ...effects] : effects, { before, after, cardInfo: this.deps.cardInfo })
+    const beats = buildBeats(card ? [playedStep(entry, card, after), ...effects] : effects, { before, after, cardInfo: this.deps.cardInfo, skillName: this.deps.skillName })
     this.reshuffled = effects.some(step => step.event.kind === 'Shuffle')
     this.show(before)
     this.hold(beats)
@@ -1585,7 +1584,7 @@ export class BattleDirector {
     // 記録には「カードを使った」が入っていないので、足してから拍に分ける（使った人の動きとレジェンダリーの名乗りは、これで決まる）。
     const played = card ? [playedStep(entry, card, after)] : []
     const steps = [...played, ...replayEntryToActionResponse(entry, before, after).steps]
-    const all = buildBeats(steps, { before, after, cardInfo: this.deps.cardInfo })
+    const all = buildBeats(steps, { before, after, cardInfo: this.deps.cardInfo, skillName: this.deps.skillName })
     const beats = again ? asideBeats(all, ability?.displayName) : all
     this.reshuffled = steps.some(step => step.event.kind === 'Shuffle')
     this.hold(beats)

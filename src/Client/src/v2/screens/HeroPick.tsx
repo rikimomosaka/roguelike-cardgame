@@ -3,6 +3,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { CardArtHeroProvider } from '../../components/CardArtOwner'
 import { FitText } from '../../components/FitText'
+import { orderStarterDeck } from '../../components/starterDeck'
+import { useCardCatalog } from '../../hooks/useCardCatalog'
 import { GLOW } from '../fx/glow'
 import { Ability } from '../ui/Ability'
 import { CardFace } from '../ui/CardFace'
@@ -259,9 +261,10 @@ function AbilityTabs({ traits, skills }: { traits: ReactNode; skills: ReactNode 
   )
 }
 
-/** 初期デッキの窓（キャラクター選択・ルームの待合・図鑑の人物）。 */
+/** 初期デッキの窓（キャラクター選択・ルームの待合・図鑑の人物）。札はコストの低い順（components/starterDeck.ts）。 */
 export function StartDeck({ hero, onClose }: { hero: { id: string; name: string; deck?: readonly string[] | null }; onClose: () => void }) {
-  const deck = hero.deck ?? []
+  const { catalog } = useCardCatalog()
+  const deck = orderStarterDeck(hero.deck ?? [], catalog)
   return (
     <CardArtHeroProvider heroId={hero.id}>
       <Sheet title={`${hero.name}の初期デッキ（${deck.length}枚）`} onClose={onClose} className="kv-startdeck">
