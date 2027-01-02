@@ -69,6 +69,23 @@ public static class CpuCardPlayPolicy
             allyTarget);
     }
 
+    // 味方化した敵の自動使用。前倒しの試行と本番で奥義の取り分・使用条件を揃える。
+    internal static string? SummonedEnemySkill(BattleState state, BattleParticipantState participant, DataCatalog catalog)
+    {
+        if (!catalog.TryGetEnemy(participant.CharacterId, out _)
+            || !catalog.TryGetUnit(participant.CharacterId, out var unit)) return null;
+        var actor = state.Allies.First(a => a.InstanceId == participant.ActorInstanceId);
+        if (SleepRules.CharacterSkillsRestricted(actor)) return null;
+        var view = BattleParticipantAccess.ProjectToRoot(state, participant.ParticipantId);
+        var usable = unit.EffectiveSkills.Where(s =>
+            !view.UsedCharacterSkillIdsThisTurn.Contains(s.Id)
+            && view.ComboGauge >= s.Cost.ComboGauge
+            && BattleEngine.SkillEffectRestriction(view, actor, s, catalog) == null).ToArray();
+        var ultimate = usable.FirstOrDefault(s => s.Id == BattleEngine.UltimateSkillId);
+        return usable.FirstOrDefault(s => s.Id == BattleEngine.TacticalSkillId
+            && view.ComboGauge >= s.Cost.ComboGauge + (ultimate?.Cost.ComboGauge ?? 0))?.Id ?? ultimate?.Id;
+    }
+
     // ジャストガードで特性が発動し、防御の調整だけを行う技は、札を使った後の先読みで回数を決める。
     internal static bool FinishesWithGuard(string characterId, DataCatalog catalog) =>
         catalog.TryGetCharacter(characterId, out var hero)

@@ -131,9 +131,10 @@ public class SummonActsAtOnceTests
         var answer = BattleCpuPlanningCoordinator.PlanUntilReady(BattleParticipantAccess.Replace(after, part), rng, Catalog);
         var actions = answer.Actions.Where(a => a.ActorInstanceId == actor.InstanceId).ToArray();
         Assert.NotEmpty(actions);
-        Assert.Contains(actions, action => action.SkillId == "tactical");
+        Assert.Equal("tactical", actions[0].SkillId);
+        Assert.Single(actions, action => action.SkillId == "tactical");
         Assert.DoesNotContain(actions, action => action.SkillId == "ultimate");
-        Assert.Equal(7, PartOf(answer.State, actor).ComboGauge);
+        Assert.Equal(8, PartOf(answer.State, actor).ComboGauge);
         var later = PartOf(answer.State, actor) with
         {
             IsReady = false, UsedCharacterSkillIdsThisTurn = [], CharacterSkillUsesThisTurn = ImmutableDictionary<string, int>.Empty

@@ -28,7 +28,7 @@ export type BackgroundKind = 'battle' | 'map' | 'events'
 export const background = (kind: BackgroundKind, id: string) => `${ROOT}/backgrounds/${kind}/${id}.png`
 
 // ---- アイコン ----
-const sharedStatusIcons: Record<string, string> = { healingLight: 'regeneration', mikiri: 'defensive_stance' }
+const sharedStatusIcons: Record<string, string> = { healingLight: 'regeneration' }
 /** 状態（バフ・デバフ）アイコン。30×30（block・on_hit・status_unknown は16×16）。ID は camelCase のままでよい。 */
 export const statusIcon = (statusId: string) => `${ROOT}/icons/status/${toAssetName(sharedStatusIcons[statusId] ?? statusId)}.png`
 /** 敵の行動予測アイコン。16×16。 */

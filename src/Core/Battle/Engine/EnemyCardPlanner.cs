@@ -210,7 +210,7 @@ internal static class EnemyCardPlanner
     internal static BattleState PreviewSkills(BattleState state, string enemyId, EnemyDefinition def) =>
         PlanSkills(state, enemyId, def, [], ImmutableArray.CreateBuilder<CpuCommittedAction>());
 
-    private static BattleState PlanSkills(
+    internal static BattleState PlanSkills(
         BattleState state, string enemyId, EnemyDefinition def,
         List<BattleEvent> events, ImmutableArray<CpuCommittedAction>.Builder actions)
     {
@@ -220,6 +220,8 @@ internal static class EnemyCardPlanner
             || !TryGetParticipant(state, enemyId, out var participant))
             return state;
 
+        // 前倒しで予約済みなら、カードで再びゲージが溜まっても二重に判定しない。
+        if (!participant.UsedCharacterSkillIdsThisTurn.IsEmpty) return state;
         // カードの計画で得たゲージまで使える。奥義の分を先に確保し、予約順は戦技→奥義。
         bool Available(string id, EnemySkillDefinition skill, int reserved = 0) =>
             participant.ComboGauge - reserved >= (skill.GaugeCost ?? 0)
@@ -408,6 +410,11 @@ internal static class EnemyCardPlanner
                 if (planStep >= plan.Steps.Length)
                     break;
                 var candidate = plan.Steps[planStep];
+                if (candidate.Kind == CpuPlannedStepKind.Skill)
+                {
+                    step = candidate;
+                    break;
+                }
                 handIndex = IndexOfCard(participant.Hand, candidate.CardInstanceId);
                 if (handIndex < 0)
                 {
@@ -417,6 +424,19 @@ internal static class EnemyCardPlanner
                 }
                 step = candidate;
                 debugReason = $"search; value={plan.Value:0.#}; step={planStep + 1}/{plan.Steps.Length}";
+            }
+            if (step?.Kind == CpuPlannedStepKind.Skill)
+            {
+                // 探索で確認した戦技→奥義の組を通常と同じ処理でまとめて予約する。
+                int count = actions.Count;
+                result = PlanSkills(result, enemyId, def, events, actions);
+                int reserved = actions.Count - count;
+                planStep += reserved;
+                if (reserved == 0 || planStep > plan!.Steps.Length
+                    || CpuStateFingerprint.Compute(result) != plan.Steps[planStep - 1].PredictedFingerprint)
+                    plan = null;
+                plays--; // 通常札の上限には数えない。
+                continue;
             }
             if (greedy)
             {

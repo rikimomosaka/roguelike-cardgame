@@ -56,6 +56,16 @@ public class CpuJustGuardTests
     }
 
     [Fact]
+    public void Pays_for_a_needed_guard_first_only_when_the_combo_will_leave_more_gauge()
+    {
+        var state = Board(0, 10, [6], "strike1");
+        Assert.Equal(["ultimate", "strike1"], Auto(state));
+        var stalled = state with { Allies = [state.Allies[0] with
+            { Statuses = state.Allies[0].Statuses.Add("stagnation", 1) }] };
+        Assert.Equal(["strike1", "ultimate"], Auto(stalled));
+    }
+
+    [Fact]
     public void Prefers_no_damage_over_partial_just_guard_then_partial_over_plain_block()
     {
         // 守勢込みの戦技1回で初撃をジャスト。温存した見切で次もジャスト。
