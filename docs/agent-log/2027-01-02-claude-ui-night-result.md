@@ -113,4 +113,12 @@ npx playwright test ui-v2 content-workbench admin-scene-jump
 
 ## 8. 受け渡し
 
-コミットと bundle の結果は、この節の下に書く。
+- 実装のコミットは `1be00774`（detached HEAD。親は `198c5b74`）。この節を書き足したコミットがその上に 1 つ乗り、それが先端（`git -C tmp/ui-night-claude-20270102 rev-parse HEAD`）。push はしていない。
+- **bundle は作れていない。** `git bundle create` が権限で拒否された。作るなら、この作業ツリーで次を流す:
+
+```
+git bundle create ../ui-night-claude-20270102.bundle 198c5b74..HEAD
+```
+
+- ここは独立したクローンで（`.git` がこのフォルダーの中にある）、**コミットはこのフォルダーにしか無い**。取り込むまで消さないこと。
+  bundle を使わないなら、cti本体で `git fetch tmp/ui-night-claude-20270102 HEAD` を流すと `FETCH_HEAD` に入る（試していない）。
