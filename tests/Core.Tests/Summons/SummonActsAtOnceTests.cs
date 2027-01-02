@@ -70,7 +70,7 @@ public class SummonActsAtOnceTests
         var (before, after) = Summon("summon.kyoshoku_c22.r1.c1.hf");
         var state = Answer(before, after).State;
         var id = UnitOf(state).InstanceId;
-        Assert.Contains(state.ChargeEvents, e => e.Kind == "inscribe" && e.ActorId == id && e.Amount == 3);
+        Assert.Contains(state.ChargeEvents, e => e.Kind == "inscribe" && e.ActorId == id && e.Amount == 1);
         Assert.DoesNotContain(state.DrawPile, c => c.KeywordCount("storeCharge") > 0);
     }
 

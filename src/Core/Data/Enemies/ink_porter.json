@@ -2,7 +2,7 @@
   "id": "ink_porter",
   "name": "積読の墨担ぎ",
   "imageId": "ink_porter",
-  "hp": 151,
+  "hp": 145,
   "act": 1,
   "heightTier": 8,
   "tier": "Elite",

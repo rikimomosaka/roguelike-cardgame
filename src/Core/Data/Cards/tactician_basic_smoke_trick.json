@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "tactician_arle"
   ],
-  "activeVersion": "v2",
+  "activeVersion": "v3",
   "versions": [
     {
       "version": "v1",
@@ -87,6 +87,46 @@
             "action": "block",
             "scope": "single",
             "amount": 15,
+            "side": "ally"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v3",
+      "createdAt": "2027-01-02T03:40:00Z",
+      "label": "初期デッキの突破力調整",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 1,
+            "side": "enemy",
+            "name": "weak"
+          },
+          {
+            "action": "block",
+            "scope": "single",
+            "amount": 9,
+            "side": "ally"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "debuff",
+            "scope": "single",
+            "amount": 1,
+            "side": "enemy",
+            "name": "weak"
+          },
+          {
+            "action": "block",
+            "scope": "single",
+            "amount": 12,
             "side": "ally"
           }
         ]

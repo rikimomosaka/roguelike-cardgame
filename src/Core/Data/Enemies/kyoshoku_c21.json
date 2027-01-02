@@ -6,16 +6,20 @@
   "act": 2,
   "heightTier": 10,
   "tier": "Boss",
-  "attack": 11,
+  "attack": 13,
   "defense": 16,
   "initialEnergy": 0,
   "energyPerTurn": 2,
   "drawPerTurn": 2,
   "handLimit": 5,
   "aiProfileId": "low_cost_combo",
-  "description": "奇数ターンは青信号、偶数ターンは赤信号で全体を攻撃する。",
-  "summonRole": "奇数ターンは青信号、偶数ターンは赤信号で全体を攻撃する。",
+  "description": "登場時に強防御し、相手全体に萎縮を与える。奇数ターンは青信号、偶数ターンは赤信号で全体を攻撃する。",
+  "summonRole": "登場時に強防御し、相手全体に萎縮を与える。奇数ターンは青信号、偶数ターンは赤信号で全体を攻撃する。",
   "usesCharge": false,
+  "openingActions": [
+    "enemy_common_heavy_defend",
+    "enemy_common_weaken"
+  ],
   "deck": [
     {
       "cardId": "enemy_kyoshoku_c21_route",
@@ -41,7 +45,7 @@
         "side": "enemy",
         "amount": 0,
         "amountSource": "selfAttack",
-        "amountScalePercent": 150
+        "amountScalePercent": 160
       }
     ]
   },

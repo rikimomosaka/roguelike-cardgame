@@ -124,8 +124,8 @@
 | 大喝 <br><small>guardian_basic_war_cry</small> | 初期・コモン（guardian_baldo専用） | スキル | 1 | 萎縮1、ワイルド | 4 / 7 | -43% ▲ | ゲージ+1 | ×1.25※ |
 | 強がり <br><small>guardian_basic_brave_face</small> | 初期・コモン（guardian_baldo専用） | スキル | 2 | ブロック6、自身に再生1、喪失 | 10 / 14 | -29% ▲ |  | ×1.35 |
 | 堅陣構え <br><small>guardian_basic_defensive_form</small> | 初期・コモン（guardian_mireille専用） | スキル | 2 | ブロック7、ワイルド | 10.2 / 14 | -27% ▲ | 自身に堅陣1 | ×1.44 |
-| 足払い <br><small>guardian_basic_leg_sweep</small> | 初期・コモン（guardian_sylvie専用） | アタック | 2 | 単体9、萎縮1 | 11 / 14 | -21% △ |  | ×1.27 |
-| 刃合わせ <br><small>guardian_basic_blade_bind</small> | 初期・コモン（guardian_sylvie専用） | アタック | 3 | 単体11 | 11 / 21 | -48% ▲ | 次のアタックへの備え4 | ×1.27※ |
+| 足払い <br><small>guardian_basic_leg_sweep</small> | 初期・コモン（guardian_sylvie専用） | アタック | 2 | 単体7、萎縮1 | 9 / 14 | -36% ▲ |  | ×1.33 |
+| 刃合わせ <br><small>guardian_basic_blade_bind</small> | 初期・コモン（guardian_sylvie専用） | アタック | 3 | 単体11 | 11 / 21 | -48% ▲ | 次のアタックへの備え3 | ×1.27※ |
 | 護衛線 <br><small>guardian_basic_cover_line</small> | 初期・コモン（guardian_mireille専用） | スキル | 3 | 味方単体にブロック12、自身に護衛1 | 16 / 21 | -24% △ |  | ×1.29 |
 | 叩き落とし <br><small>guardian_basic_hammer_fist</small> | 初期・コモン（guardian_baldo専用） | アタック | 3 | 単体13、手薄1 | 15 / 21 | -29% ▲ |  | ×1.27 |
 | 足場 <br><small>guardian_common_footing</small> | 報酬・コモン | スキル | 0 | 味方単体にブロック1、自身に堅持1 | 4.2 / 4 | +4% |  | ×1.28 |
@@ -213,7 +213,7 @@
 | 攪乱射撃 <br><small>tactician_basic_disrupting_shot</small> | 初期・コモン（tactician_yuno専用） | アタック | 0 | 単体3、攪乱1 | 6 / 4 | +50% ▲ |  | ×1.50 |
 | 鈴鳴らし <br><small>tactician_basic_jingle</small> | 初期・コモン（tactician_theo専用） | スキル | 0 | ブロック2、自身に洞察1 | 4.3 / 4 | +8% |  | ×1.27 |
 | 横撃ち <br><small>tactician_basic_flank_shot</small> | 初期・コモン（tactician_yuno専用） | アタック | 1 | 単体6、手薄1、伏策 | 8 / 7 | +14% △ |  | ×1.25 |
-| 採取 <br><small>tactician_basic_gather_herbs</small> | 初期・コモン（tactician_arle専用） | スキル | 1 | ブロック4、ワイルド | 6.7 / 7 | -5% | ゲージ+1 | ×1.50 |
+| 採取 <br><small>tactician_basic_gather_herbs</small> | 初期・コモン（tactician_arle専用） | スキル | 1 | ブロック3、ワイルド | 5.5 / 7 | -21% △ | ゲージ+1 | ×1.61 |
 | 幕間 <br><small>tactician_basic_interlude</small> | 初期・コモン（tactician_theo専用） | スキル | 1 | ブロック3、エナジー+1、伏策 | 10.5 / 7 | +50% ▲ |  | ×1.22 |
 | 火入れ <br><small>tactician_basic_kindle</small> | 初期・コモン（tactician_arle専用） | アタック | 1 | 単体3 | 3 / 7 | -57% ▲ | 単体（薬の本数×1） | ×1.67 |
 | 風読み <br><small>tactician_basic_read_wind</small> | 初期・コモン（tactician_yuno専用） | スキル | 1 | 1枚引く、自身に洞察1、伏策 | 5 / 7 | -29% ▲ |  | ×1.80 |
@@ -223,7 +223,7 @@
 | ひと振り <br><small>tactician_basic_quick_shake</small> | 初期・コモン（tactician_arle専用） | アタック | 2 | 単体7 | 7 / 14 | -50% ▲ | 調合 arle_spark×1 | ×1.43 |
 | 反復計画 <br><small>tactician_basic_recursive_plan</small> | 初期・コモン（tactician_yuno専用） | スキル | 3 | 自身に洞察1、ブロック8、再演 | 16.3 / 21 | -22% △ |  | ×1.34 |
 | 早業 <br><small>tactician_basic_sleight_of_hand</small> | 初期・コモン（tactician_theo専用） | アタック | 3 | 単体13、ワイルド | 15 / 21 | -29% ▲ |  | ×1.33 |
-| 煙に巻く <br><small>tactician_basic_smoke_trick</small> | 初期・コモン（tactician_arle専用） | スキル | 3 | 萎縮1、味方単体にブロック12 | 16 / 21 | -24% △ |  | ×1.22 |
+| 煙に巻く <br><small>tactician_basic_smoke_trick</small> | 初期・コモン（tactician_arle専用） | スキル | 3 | 萎縮1、味方単体にブロック9 | 12.5 / 21 | -40% ▲ |  | ×1.28 |
 | 泡の色 <br><small>tactician_arle_ext_bubble_hue</small> | 報酬・コモン | スキル | 0 | ブロック2 | 2.3 / 4 | -42% ▲ | ゲージ+1 | ×1.50 |
 | 目印 <br><small>tactician_common_marker</small> | 報酬・コモン | スキル | 0 | 標的1 | 4 / 4 | +0% |  | ×1.50 |
 | 抜け道 <br><small>tactician_common_shortcut</small> | 報酬・コモン | スキル | 0 | 1枚引く、伏策 | 3 / 4 | -25% △ |  | ×1.00※ |
@@ -309,15 +309,15 @@
 | 誘い火 <br><small>enhancer_basic_lure_flame</small> | 初期・コモン（enhancer_lilith専用） | アタック | 0 | 単体2、手薄1 | 4 / 4 | +0% |  | ×1.25 |
 | 予備調律 <br><small>enhancer_basic_preparation</small> | 初期・コモン（enhancer_lyra専用） | スキル | 0 | ブロック2、自身に洞察1 | 4.3 / 4 | +8% |  | ×1.54 |
 | 花の祈り <br><small>enhancer_basic_flower_prayer</small> | 初期・コモン（enhancer_ceres専用） | スキル | 1 | HP3回復、味方単体に耐性1、喪失 | 5 / 7 | -29% ▲ |  | ×1.40 |
-| 灯火 <br><small>enhancer_basic_lamplight</small> | 初期・コモン（enhancer_ceres専用） | アタック | 1 | 単体5 | 5 / 7 | -29% ▲ | ゲージ+1 | ×1.40 |
+| 灯火 <br><small>enhancer_basic_lamplight</small> | 初期・コモン（enhancer_ceres専用） | アタック | 1 | 単体4 | 4 / 7 | -43% ▲ |  | ×1.75 |
 | 朝の一音 <br><small>enhancer_basic_morning_note</small> | 初期・コモン（enhancer_lyra専用） | アタック | 1 | 単体5、自身に洞察1 | 7 / 7 | +0% |  | ×1.29 |
 | 夜の帳 <br><small>enhancer_basic_night_veil</small> | 初期・コモン（enhancer_lilith専用） | スキル | 1 | 味方単体にブロック3、萎縮1、ワイルド | 7.5 / 7 | +7% |  | ×1.29 |
 | 爪先の火 <br><small>enhancer_basic_spark_kick</small> | 初期・コモン（enhancer_lilith専用） | アタック | 1 | 単体4、単体2 | 6 / 7 | -14% △ |  | ×1.33 |
 | 余韻の賛歌 <br><small>enhancer_basic_afterglow_hymn</small> | 初期・コモン（enhancer_lyra専用） | スキル | 2 | 自身に余韻1、味方単体にブロック6、ワイルド | 12 / 14 | -14% △ |  | ×1.28 |
 | 宵待ち <br><small>enhancer_basic_dusk_vigil</small> | 初期・コモン（enhancer_lilith専用） | スキル | 2 | ブロック8 | 9.3 / 14 | -33% ▲ | ゲージ+1 | ×1.38 |
 | 自己調律 <br><small>enhancer_basic_self_attunement</small> | 初期・コモン（enhancer_lyra専用） | アーツ | 2 | 自身に元気1、自身に攻勢1 | 14 / 14 | （アーツ） |  | ×1.71 |
-| 陽だまり <br><small>enhancer_basic_sunshine</small> | 初期・コモン（enhancer_ceres専用） | スキル | 2 | ブロック7、味方単体に再生1、喪失 | 11.2 / 14 | -20% △ |  | ×1.31 |
-| 朝露払い <br><small>enhancer_basic_clear_path</small> | 初期・コモン（enhancer_ceres専用） | アタック | 3 | 単体12、萎縮1、ワイルド | 16 / 21 | -24% △ |  | ×1.31 |
+| 陽だまり <br><small>enhancer_basic_sunshine</small> | 初期・コモン（enhancer_ceres専用） | スキル | 2 | ブロック7、味方単体に再生1、喪失、ワイルド | 13.2 / 14 | -6% |  | ×1.34 |
+| 朝露払い <br><small>enhancer_basic_clear_path</small> | 初期・コモン（enhancer_ceres専用） | アタック | 3 | 単体12、萎縮1 | 14 / 21 | -33% ▲ |  | ×1.29 |
 | 花の舞 <br><small>enhancer_basic_petal_dance</small> | 初期・コモン（enhancer_lyra専用） | アタック | 3 | 全体10、自身に余韻1 | 16.3 / 21 | -22% △ |  | ×1.24 |
 | 尾の一振り <br><small>enhancer_basic_tail_sweep</small> | 初期・コモン（enhancer_lilith専用） | アタック | 3 | 全体11 | 14.7 / 21 | -30% ▲ |  | ×1.27 |
 | 白い息 <br><small>enhancer_ceres_white_breath</small> | 報酬・コモン（enhancer_ceres専用） | スキル | 0 | HP2回復、喪失 | 1 / 4 | -75% ▲ | ゲージ+1 | ×2.00 |
@@ -437,9 +437,9 @@
 
 ## 大きくずれているカード（±25% 超）
 
-査定の対象は 397 枚（うちアーツ 17 枚は別査定）。要判断の効果が残るカードは 107 枚。
+査定の対象は 397 枚（うちアーツ 17 枚は別査定）。要判断の効果が残るカードは 106 枚。
 
-### 要判断の効果なし（38 枚）
+### 要判断の効果なし（42 枚）
 
 全部の効果に点数が付いているので、基準とそのまま比べられるカード。調整候補。
 
@@ -473,8 +473,12 @@
 | 風読み | タクティシャン | コモン | 1 | 1枚引く、自身に洞察1、伏策 | 5 / 7 | -29% |
 | 早業 | タクティシャン | コモン | 3 | 単体13、ワイルド | 15 / 21 | -29% |
 | 尾の一振り | エンハンサー | コモン | 3 | 全体11 | 14.7 / 21 | -30% |
+| 朝露払い | エンハンサー | コモン | 3 | 単体12、萎縮1 | 14 / 21 | -33% |
+| 足払い | ガーディアン | コモン | 2 | 単体7、萎縮1 | 9 / 14 | -36% |
 | 静動一如 | ストライカー | レア | 1 | 手札の1枚に効果刻印（位相を動に）、位相を静に、1枚引く | 5.4 / 8.8 | -38% |
 | 肩当て | ガーディアン | コモン | 1 | 単体3、味方単体にブロック1 | 4.2 / 7 | -40% |
+| 煙に巻く | タクティシャン | コモン | 3 | 萎縮1、味方単体にブロック9 | 12.5 / 21 | -40% |
+| 灯火 | エンハンサー | コモン | 1 | 単体4 | 4 / 7 | -43% |
 | 応急処置 | エンハンサー | コモン | 1 | HP5回復、喪失 | 4 / 7 | -43% |
 | 型写し | ストライカー | エピック | 2 | 2枚引く、再演 | 12 / 21 | -43% |
 | 自由連結 | ユニバーサル | エピック | 1 | 1枚引く、スーパーワイルド | 6 / 10.5 | -43% |
@@ -484,7 +488,7 @@
 | 怨念の鎖 | ストライカー | レア | 1 | カース「断絶」2枚を手札へ、喪失 | 1 / 8.8 | -89% |
 | 流転の構え | ストライカー | コモン | 0 | 位相を反転 | 0 / 4 | -100% |
 
-### 要判断の効果あり（73 枚・参考）
+### 要判断の効果あり（72 枚・参考）
 
 点数に入っていない効果があるので、ずれは「数えられた分だけ」の値。マイナスは、要判断の効果がその分の値を持つ、という読み方をする。
 
@@ -495,7 +499,6 @@
 | 月の跳躍 | ガーディアン | エピック | 1 | 味方単体にブロック4、1枚引く | ゲージ+2 | 7.7 / 10.5 | -27% |
 | 森の眼 | タクティシャン | エピック | 1 | ブロック4、1枚引く、伏策 | 調合 insight_potion×1 | 7.7 / 10.5 | -27% |
 | 堅陣構え | ガーディアン | コモン | 2 | ブロック7、ワイルド | 自身に堅陣1 | 10.2 / 14 | -27% |
-| 灯火 | エンハンサー | コモン | 1 | 単体5 | ゲージ+1 | 5 / 7 | -29% |
 | 重み | ガーディアン | コモン | 2 | 単体10 | 自身に堅陣1 | 10 / 14 | -29% |
 | 首狩り | ストライカー | コモン | 1 | 単体5 | 単体（exhaustPileCount 参照） | 5 / 7 | -29% |
 | 試し割り | タクティシャン | コモン | 1 | 単体5 | 調合 arle_smoke×1 | 5 / 7 | -29% |
@@ -530,7 +533,7 @@
 | 衝撃吸収 | ガーディアン | レア | 1 | 味方単体にブロック4 | 自身に堅陣1、ゲージ+1 | 4.7 / 8.8 | -47% |
 | 備え | ユニバーサル | レア | 1 | ブロック4 | 調合 insight_potion×1 | 4.7 / 8.8 | -47% |
 | 猛牛の突進 | ガーディアン | エピック | 2 | 単体11 | 単体（自身の失ったHP×0.3） | 11 / 21 | -48% |
-| 刃合わせ | ガーディアン | コモン | 3 | 単体11 | 次のアタックへの備え4 | 11 / 21 | -48% |
+| 刃合わせ | ガーディアン | コモン | 3 | 単体11 | 次のアタックへの備え3 | 11 / 21 | -48% |
 | 魂の火種 | エンハンサー | コモン | 0 | 単体2 | ゲージ+1 | 2 / 4 | -50% |
 | 硬化 | ガーディアン | コモン | 1 | 味方単体にブロック3 | 自身に堅陣1 | 3.5 / 7 | -50% |
 | 雨宿り | ガーディアン | コモン | 1 | 味方単体にブロック3 | 調合 arle_frost×1 | 3.5 / 7 | -50% |

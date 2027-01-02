@@ -5,7 +5,7 @@
   "displayName": null,
   "poolKinds": [],
   "poolClass": "Enemy",
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -20,6 +20,24 @@
             "action": "inscribeCharge",
             "scope": "self",
             "amount": 3,
+            "pile": "drawThenDiscard"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-02T03:40:00Z",
+      "label": "同層の敵編成の調整",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "inscribeCharge",
+            "scope": "self",
+            "amount": 1,
             "pile": "drawThenDiscard"
           }
         ]
