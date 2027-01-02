@@ -444,7 +444,7 @@ public class CpuTurnSearchGimmickTests
             Game, Cain,
             hand: new[] { Beheading, BladeOfGuilt, Defense, ReapingSweep, Severance },
             exhaustPile: new[] { Severance },
-            energy: 2,
+            energy: 3,
             enemies: new[] { new EnemySpec(28), new EnemySpec(20), new EnemySpec(32) });
         var limits = CpuSearchLimits.Default with
         {
@@ -474,7 +474,7 @@ public class CpuTurnSearchGimmickTests
     public void Aims_every_single_attack_at_one_enemy_that_wastes_none_of_them(int nodesPerPlan)
     {
         // 探索が上限で途中までしか読めなかった時（上限 60・150）も、単体アタックは 1 体にまとまる（手動と同じ）。
-        // B（いちばん HP が少ない）を狙えば 10 余るので、受け止められる HP のある敵を選ぶ。B は刈り払いの 7 だけ減る。
+        // B（いちばん HP が少ない）では余るので、受け止められる HP のある敵を選ぶ。B は刈り払いの 7 だけ減る。
         var (end, singleTargets, line) = ThreeEnemiesTwoSingleAttacks(nodesPerPlan);
 
         Assert.True(singleTargets.Length >= 2, line);

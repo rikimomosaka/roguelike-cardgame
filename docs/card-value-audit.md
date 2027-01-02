@@ -17,19 +17,19 @@
 
 | カード | 区分 | 種別 | コスト | 数値効果 | 点数 / 予算 | ずれ | 要判断の効果 | 強化率 |
 |---|---|---|---|---|---|---|---|---|
+| 怨嗟の帳 <br><small>striker_basic_grudge_veil</small> | 初期・コモン（striker_cain専用） | スキル | 0 | ブロック2、カース「断絶」1枚を手札へ | 3.3 / 4 | -17% △ |  | ×1.35 |
 | 寸勁 <br><small>striker_basic_inch_strike</small> | 初期・コモン（striker_shion専用） | アタック | 0 | 単体2、ワイルド | 4 / 4 | +0% |  | ×1.25 |
 | 抜き打ち <br><small>striker_basic_quickdraw</small> | 初期・コモン（default専用） | アタック | 0 | 単体2、ワイルド | 4 / 4 | +0% |  | ×1.25 |
 | 罪科の刃 <br><small>striker_basic_blade_of_guilt</small> | 初期・コモン（striker_cain専用） | アタック | 1 | 単体10、代償1 | 8 / 7 | +14% △ |  | ×1.38 |
 | 静の型 <br><small>striker_basic_calm_form</small> | 初期・コモン（striker_shion専用） | スキル | 1 | ブロック4、位相を静に | 5.7 / 7 | -19% △ |  | ×1.41 |
 | 死出の構え <br><small>striker_basic_deathly_stance</small> | 初期・コモン（striker_cain専用） | スキル | 1 | ブロック5、1枚引く | 8.8 / 7 | +26% ▲ |  | ×1.40 |
-| 怨嗟の帳 <br><small>striker_basic_grudge_veil</small> | 初期・コモン（striker_cain専用） | スキル | 1 | ブロック8、カース「断絶」1枚を手札へ | 10.3 / 7 | +48% ▲ |  | ×1.34 |
 | 動の型 <br><small>striker_basic_motion_form</small> | 初期・コモン（striker_shion専用） | アタック | 1 | 単体4、位相を動に | 6 / 7 | -14% △ |  | ×1.33 |
 | 見切り <br><small>striker_basic_parry</small> | 初期・コモン（default専用） | スキル | 1 | ブロック4、1枚引く | 7.7 / 7 | +10% |  | ×1.30 |
-| 断頭 <br><small>striker_basic_beheading</small> | 初期・コモン（striker_cain専用） | アタック | 2 | 単体12、終撃 | 12 / 14 | -14% △ | 単体（exhaustPileCount 参照） | ×1.33 |
 | 崩拳 <br><small>striker_basic_crushing_fist</small> | 初期・コモン（striker_shion専用） | アタック | 2 | 単体13 | 13 / 14 | -7% |  | ×1.23 |
 | 袈裟斬り <br><small>striker_basic_kesa_slash</small> | 初期・コモン（default専用） | アタック | 2 | 単体15 | 15 / 14 | +7% |  | ×1.27 |
 | 刈り払い <br><small>striker_basic_reaping_sweep</small> | 初期・コモン（striker_cain専用） | アタック | 2 | 全体7、カース「断絶」1枚を捨札へ | 7.3 / 14 | -48% ▲ |  | ×1.55 |
 | 踏み込み <br><small>striker_basic_step</small> | 初期・コモン（default専用） | スキル | 2 | ブロック6、エナジー+1 | 14 / 14 | +0% |  | ×1.25 |
+| 断頭 <br><small>striker_basic_beheading</small> | 初期・コモン（striker_cain専用） | アタック | 3 | 単体16、終撃 | 16 / 21 | -24% △ | 単体（exhaustPileCount 参照） | ×1.25 |
 | 決着斬り <br><small>striker_basic_finishing_slash</small> | 初期・コモン（default専用） | アタック | 3 | 単体15、乗勢4: 単体6、終撃 | 17.1 / 21 | -19% △ |  | ×1.22 |
 | 双掌打 <br><small>striker_basic_twin_palm</small> | 初期・コモン（striker_shion専用） | アタック | 3 | 単体8×2、終撃 | 17.8 / 21 | -15% △ |  | ×1.37 |
 | 速突き <br><small>striker_common_step_in</small> | 報酬・コモン | アタック | 0 | 単体4 | 4 / 4 | +0% |  | ×1.25 |
@@ -116,18 +116,18 @@
 | 足固め <br><small>guardian_basic_foothold</small> | 初期・コモン（guardian_mireille専用） | スキル | 0 | ブロック3 | 3.5 / 4 | -12% △ |  | ×1.67 |
 | 拳固め <br><small>guardian_basic_set_fist</small> | 初期・コモン（guardian_baldo専用） | スキル | 0 | ブロック2、自身に洞察1 | 4.3 / 4 | +8% |  | ×1.27 |
 | すり抜け <br><small>guardian_basic_slip_past</small> | 初期・コモン（guardian_sylvie専用） | スキル | 0 | ブロック1、1枚引く | 4.2 / 4 | +4% |  | ×1.28 |
-| 刃合わせ <br><small>guardian_basic_blade_bind</small> | 初期・コモン（guardian_sylvie専用） | アタック | 1 | 単体3 | 3 / 7 | -57% ▲ | 次のアタックへの備え2 | ×1.33※ |
 | 踏み留まり <br><small>guardian_basic_brace_bridge</small> | 初期・コモン（guardian_mireille専用） | スキル | 1 | ブロック3、自身に堅持1 | 6.5 / 7 | -7% |  | ×1.36 |
-| 強がり <br><small>guardian_basic_brave_face</small> | 初期・コモン（guardian_baldo専用） | スキル | 1 | ブロック3、自身に再生1、喪失 | 6.5 / 7 | -7% |  | ×1.36 |
 | 身軽な一歩 <br><small>guardian_basic_light_step</small> | 初期・コモン（guardian_sylvie専用） | スキル | 1 | ブロック2、ワイルド | 4.3 / 7 | -38% ▲ | ゲージ+1 | ×2.04 |
 | 針の一突き <br><small>guardian_basic_needle_point</small> | 初期・コモン（guardian_sylvie専用） | アタック | 1 | 単体3、手薄1 | 5 / 7 | -29% ▲ |  | ×1.40 |
 | 返し斬り <br><small>guardian_basic_return_cut</small> | 初期・コモン（guardian_mireille専用） | アタック | 1 | 単体3、味方単体にブロック2、条件付き 単体3 | 8.3 / 7 | +19% △ |  | ×1.24 |
 | 肩当て <br><small>guardian_basic_shoulder_ram</small> | 初期・コモン（guardian_baldo専用） | アタック | 1 | 単体3、味方単体にブロック1 | 4.2 / 7 | -40% ▲ |  | ×1.48 |
 | 大喝 <br><small>guardian_basic_war_cry</small> | 初期・コモン（guardian_baldo専用） | スキル | 1 | 萎縮1、ワイルド | 4 / 7 | -43% ▲ | ゲージ+1 | ×1.25※ |
+| 強がり <br><small>guardian_basic_brave_face</small> | 初期・コモン（guardian_baldo専用） | スキル | 2 | ブロック6、自身に再生1、喪失 | 10 / 14 | -29% ▲ |  | ×1.35 |
 | 堅陣構え <br><small>guardian_basic_defensive_form</small> | 初期・コモン（guardian_mireille専用） | スキル | 2 | ブロック7、ワイルド | 10.2 / 14 | -27% ▲ | 自身に堅陣1 | ×1.44 |
-| 叩き落とし <br><small>guardian_basic_hammer_fist</small> | 初期・コモン（guardian_baldo専用） | アタック | 2 | 単体7、手薄1 | 9 / 14 | -36% ▲ |  | ×1.33 |
 | 足払い <br><small>guardian_basic_leg_sweep</small> | 初期・コモン（guardian_sylvie専用） | アタック | 2 | 単体9、萎縮1 | 11 / 14 | -21% △ |  | ×1.27 |
+| 刃合わせ <br><small>guardian_basic_blade_bind</small> | 初期・コモン（guardian_sylvie専用） | アタック | 3 | 単体11 | 11 / 21 | -48% ▲ | 次のアタックへの備え4 | ×1.27※ |
 | 護衛線 <br><small>guardian_basic_cover_line</small> | 初期・コモン（guardian_mireille専用） | スキル | 3 | 味方単体にブロック12、自身に護衛1 | 16 / 21 | -24% △ |  | ×1.29 |
+| 叩き落とし <br><small>guardian_basic_hammer_fist</small> | 初期・コモン（guardian_baldo専用） | アタック | 3 | 単体13、手薄1 | 15 / 21 | -29% ▲ |  | ×1.27 |
 | 足場 <br><small>guardian_common_footing</small> | 報酬・コモン | スキル | 0 | 味方単体にブロック1、自身に堅持1 | 4.2 / 4 | +4% |  | ×1.28 |
 | 援護姿勢 <br><small>guardian_common_support_posture</small> | 報酬・コモン（guardian_mireille専用） | スキル | 0 | 味方単体にブロック2、条件付き 味方単体にブロック2 | 4.7 / 4 | +17% △ |  | ×1.25 |
 | 青い結び目 <br><small>guardian_mireille_ext_blue_knot</small> | 報酬・コモン | スキル | 0 | 味方単体にブロック1、自身に耐性1 | 4.2 / 4 | +4% |  | ×1.28 |
@@ -218,12 +218,12 @@
 | 火入れ <br><small>tactician_basic_kindle</small> | 初期・コモン（tactician_arle専用） | アタック | 1 | 単体3 | 3 / 7 | -57% ▲ | 単体（薬の本数×1） | ×1.67 |
 | 風読み <br><small>tactician_basic_read_wind</small> | 初期・コモン（tactician_yuno専用） | スキル | 1 | 1枚引く、自身に洞察1、伏策 | 5 / 7 | -29% ▲ |  | ×1.80 |
 | 輪くぐり <br><small>tactician_basic_ring_dive</small> | 初期・コモン（tactician_theo専用） | アタック | 1 | 単体4、ワイルド | 6 / 7 | -14% △ | ゲージ+1 | ×1.50 |
-| 早業 <br><small>tactician_basic_sleight_of_hand</small> | 初期・コモン（tactician_theo専用） | アタック | 1 | 単体5、ワイルド | 7 / 7 | +0% |  | ×1.43 |
-| 煙に巻く <br><small>tactician_basic_smoke_trick</small> | 初期・コモン（tactician_arle専用） | スキル | 1 | 萎縮1、味方単体にブロック4 | 6.7 / 7 | -5% |  | ×1.35 |
 | 迎撃伏策 <br><small>tactician_basic_counterplan</small> | 初期・コモン（tactician_yuno専用） | スキル | 2 | ブロック8、ワイルド、伏策 | 11.3 / 14 | -19% △ |  | ×1.40 |
 | 逆立ち <br><small>tactician_basic_handstand</small> | 初期・コモン（tactician_theo専用） | スキル | 2 | ブロック8、1枚引く | 12.3 / 14 | -12% △ |  | ×1.28 |
 | ひと振り <br><small>tactician_basic_quick_shake</small> | 初期・コモン（tactician_arle専用） | アタック | 2 | 単体7 | 7 / 14 | -50% ▲ | 調合 arle_spark×1 | ×1.43 |
-| 反復計画 <br><small>tactician_basic_recursive_plan</small> | 初期・コモン（tactician_yuno専用） | スキル | 2 | 自身に洞察1、ブロック3、再演 | 10.5 / 14 | -25% △ |  | ×1.41 |
+| 反復計画 <br><small>tactician_basic_recursive_plan</small> | 初期・コモン（tactician_yuno専用） | スキル | 3 | 自身に洞察1、ブロック8、再演 | 16.3 / 21 | -22% △ |  | ×1.34 |
+| 早業 <br><small>tactician_basic_sleight_of_hand</small> | 初期・コモン（tactician_theo専用） | アタック | 3 | 単体13、ワイルド | 15 / 21 | -29% ▲ |  | ×1.33 |
+| 煙に巻く <br><small>tactician_basic_smoke_trick</small> | 初期・コモン（tactician_arle専用） | スキル | 3 | 萎縮1、味方単体にブロック12 | 16 / 21 | -24% △ |  | ×1.22 |
 | 泡の色 <br><small>tactician_arle_ext_bubble_hue</small> | 報酬・コモン | スキル | 0 | ブロック2 | 2.3 / 4 | -42% ▲ | ゲージ+1 | ×1.50 |
 | 目印 <br><small>tactician_common_marker</small> | 報酬・コモン | スキル | 0 | 標的1 | 4 / 4 | +0% |  | ×1.50 |
 | 抜け道 <br><small>tactician_common_shortcut</small> | 報酬・コモン | スキル | 0 | 1枚引く、伏策 | 3 / 4 | -25% △ |  | ×1.00※ |
@@ -308,18 +308,18 @@
 | 道しるべ <br><small>enhancer_basic_guiding_light</small> | 初期・コモン（enhancer_ceres専用） | スキル | 0 | ブロック2、自身に洞察1 | 4.3 / 4 | +8% |  | ×1.27 |
 | 誘い火 <br><small>enhancer_basic_lure_flame</small> | 初期・コモン（enhancer_lilith専用） | アタック | 0 | 単体2、手薄1 | 4 / 4 | +0% |  | ×1.25 |
 | 予備調律 <br><small>enhancer_basic_preparation</small> | 初期・コモン（enhancer_lyra専用） | スキル | 0 | ブロック2、自身に洞察1 | 4.3 / 4 | +8% |  | ×1.54 |
-| 宵待ち <br><small>enhancer_basic_dusk_vigil</small> | 初期・コモン（enhancer_lilith専用） | スキル | 1 | ブロック4 | 4.7 / 7 | -33% ▲ | ゲージ+1 | ×1.50 |
 | 花の祈り <br><small>enhancer_basic_flower_prayer</small> | 初期・コモン（enhancer_ceres専用） | スキル | 1 | HP3回復、味方単体に耐性1、喪失 | 5 / 7 | -29% ▲ |  | ×1.40 |
 | 灯火 <br><small>enhancer_basic_lamplight</small> | 初期・コモン（enhancer_ceres専用） | アタック | 1 | 単体5 | 5 / 7 | -29% ▲ | ゲージ+1 | ×1.40 |
 | 朝の一音 <br><small>enhancer_basic_morning_note</small> | 初期・コモン（enhancer_lyra専用） | アタック | 1 | 単体5、自身に洞察1 | 7 / 7 | +0% |  | ×1.29 |
 | 夜の帳 <br><small>enhancer_basic_night_veil</small> | 初期・コモン（enhancer_lilith専用） | スキル | 1 | 味方単体にブロック3、萎縮1、ワイルド | 7.5 / 7 | +7% |  | ×1.29 |
 | 爪先の火 <br><small>enhancer_basic_spark_kick</small> | 初期・コモン（enhancer_lilith専用） | アタック | 1 | 単体4、単体2 | 6 / 7 | -14% △ |  | ×1.33 |
-| 陽だまり <br><small>enhancer_basic_sunshine</small> | 初期・コモン（enhancer_ceres専用） | スキル | 1 | ブロック4、味方単体に再生1、喪失 | 7.7 / 7 | +10% |  | ×1.30 |
 | 余韻の賛歌 <br><small>enhancer_basic_afterglow_hymn</small> | 初期・コモン（enhancer_lyra専用） | スキル | 2 | 自身に余韻1、味方単体にブロック6、ワイルド | 12 / 14 | -14% △ |  | ×1.28 |
-| 朝露払い <br><small>enhancer_basic_clear_path</small> | 初期・コモン（enhancer_ceres専用） | アタック | 2 | 単体9、萎縮1、ワイルド | 13 / 14 | -7% |  | ×1.31 |
-| 花の舞 <br><small>enhancer_basic_petal_dance</small> | 初期・コモン（enhancer_lyra専用） | アタック | 2 | 全体7、自身に余韻1 | 12.3 / 14 | -12% △ |  | ×1.22 |
+| 宵待ち <br><small>enhancer_basic_dusk_vigil</small> | 初期・コモン（enhancer_lilith専用） | スキル | 2 | ブロック8 | 9.3 / 14 | -33% ▲ | ゲージ+1 | ×1.38 |
 | 自己調律 <br><small>enhancer_basic_self_attunement</small> | 初期・コモン（enhancer_lyra専用） | アーツ | 2 | 自身に元気1、自身に攻勢1 | 14 / 14 | （アーツ） |  | ×1.71 |
-| 尾の一振り <br><small>enhancer_basic_tail_sweep</small> | 初期・コモン（enhancer_lilith専用） | アタック | 2 | 全体7 | 9.3 / 14 | -33% ▲ |  | ×1.43 |
+| 陽だまり <br><small>enhancer_basic_sunshine</small> | 初期・コモン（enhancer_ceres専用） | スキル | 2 | ブロック7、味方単体に再生1、喪失 | 11.2 / 14 | -20% △ |  | ×1.31 |
+| 朝露払い <br><small>enhancer_basic_clear_path</small> | 初期・コモン（enhancer_ceres専用） | アタック | 3 | 単体12、萎縮1、ワイルド | 16 / 21 | -24% △ |  | ×1.31 |
+| 花の舞 <br><small>enhancer_basic_petal_dance</small> | 初期・コモン（enhancer_lyra専用） | アタック | 3 | 全体10、自身に余韻1 | 16.3 / 21 | -22% △ |  | ×1.24 |
+| 尾の一振り <br><small>enhancer_basic_tail_sweep</small> | 初期・コモン（enhancer_lilith専用） | アタック | 3 | 全体11 | 14.7 / 21 | -30% ▲ |  | ×1.27 |
 | 白い息 <br><small>enhancer_ceres_white_breath</small> | 報酬・コモン（enhancer_ceres専用） | スキル | 0 | HP2回復、喪失 | 1 / 4 | -75% ▲ | ゲージ+1 | ×2.00 |
 | 澄んだ音 <br><small>enhancer_common_clear_tone</small> | 報酬・コモン | スキル | 0 | 味方単体に耐性1 | 3 / 4 | -25% △ |  | ×1.00※ |
 | 深呼吸 <br><small>enhancer_common_deep_breath</small> | 報酬・コモン | スキル | 0 | ブロック2 | 2.3 / 4 | -42% ▲ | ゲージ+1 | ×1.50 |
@@ -439,7 +439,7 @@
 
 査定の対象は 397 枚（うちアーツ 17 枚は別査定）。要判断の効果が残るカードは 107 枚。
 
-### 要判断の効果なし（37 枚）
+### 要判断の効果なし（38 枚）
 
 全部の効果に点数が付いているので、基準とそのまま比べられるカード。調整候補。
 
@@ -454,7 +454,6 @@
 | 攪乱射撃 | タクティシャン | コモン | 0 | 単体3、攪乱1 | 6 / 4 | +50% |
 | 幕間 | タクティシャン | コモン | 1 | ブロック3、エナジー+1、伏策 | 10.5 / 7 | +50% |
 | 宵闇の渦 | エンハンサー | レジェンダリー | 3 | 全体10×3、敵全体に手薄2 | 55.1 / 36.8 | +50% |
-| 怨嗟の帳 | ストライカー | コモン | 1 | ブロック8、カース「断絶」1枚を手札へ | 10.3 / 7 | +48% |
 | 咎人の祈り | ストライカー | エピック | 1 | エナジー+1、2枚引く、カース「断絶」1枚を手札へ | 15 / 10.5 | +43% |
 | 双気掌 | ストライカー | コモン | 1 | 単体3×2、位相を反転、1枚引く | 9.7 / 7 | +38% |
 | 紅蓮抜刀 | ストライカー | コモン | 0 | 単体2、乗勢3: 2枚引く | 5.5 / 4 | +38% |
@@ -467,11 +466,13 @@
 | 再生処置 | エンハンサー | レア | 1 | 味方単体に再生3、喪失 | 11 / 8.8 | +26% |
 | 総力防御 | ユニバーサル | エピック | 3 | ブロック18、自身に耐性1、喪失 | 23 / 31.5 | -27% |
 | 花の祈り | エンハンサー | コモン | 1 | HP3回復、味方単体に耐性1、喪失 | 5 / 7 | -29% |
+| 強がり | ガーディアン | コモン | 2 | ブロック6、自身に再生1、喪失 | 10 / 14 | -29% |
+| 叩き落とし | ガーディアン | コモン | 3 | 単体13、手薄1 | 15 / 21 | -29% |
 | 針の一突き | ガーディアン | コモン | 1 | 単体3、手薄1 | 5 / 7 | -29% |
 | 奔流の構え | ストライカー | コモン | 1 | 1枚引く、位相を動に | 5 / 7 | -29% |
 | 風読み | タクティシャン | コモン | 1 | 1枚引く、自身に洞察1、伏策 | 5 / 7 | -29% |
-| 尾の一振り | エンハンサー | コモン | 2 | 全体7 | 9.3 / 14 | -33% |
-| 叩き落とし | ガーディアン | コモン | 2 | 単体7、手薄1 | 9 / 14 | -36% |
+| 早業 | タクティシャン | コモン | 3 | 単体13、ワイルド | 15 / 21 | -29% |
+| 尾の一振り | エンハンサー | コモン | 3 | 全体11 | 14.7 / 21 | -30% |
 | 静動一如 | ストライカー | レア | 1 | 手札の1枚に効果刻印（位相を動に）、位相を静に、1枚引く | 5.4 / 8.8 | -38% |
 | 肩当て | ガーディアン | コモン | 1 | 単体3、味方単体にブロック1 | 4.2 / 7 | -40% |
 | 応急処置 | エンハンサー | コモン | 1 | HP5回復、喪失 | 4 / 7 | -43% |
@@ -505,7 +506,7 @@
 | 魂の鏡 | エンハンサー | レア | 1 | ブロック6、喪失 | 自身に反射2 | 6 / 8.8 | -31% |
 | 絶壁の都 | ガーディアン | エピック | 3 | 味方全体にブロック15、自身に護衛2 | ゲージ+3 | 21.5 / 31.5 | -32% |
 | 鏡の月 | ガーディアン | レア | 2 | 味方単体にブロック11、喪失 | 自身に反射3 | 11.8 / 17.5 | -32% |
-| 宵待ち | エンハンサー | コモン | 1 | ブロック4 | ゲージ+1 | 4.7 / 7 | -33% |
+| 宵待ち | エンハンサー | コモン | 2 | ブロック8 | ゲージ+1 | 9.3 / 14 | -33% |
 | 防火線 | ガーディアン | レア | 1 | 味方全体にブロック5 | ゲージ+1 | 5.8 / 8.8 | -33% |
 | 分離 | タクティシャン | レア | 1 | 味方単体にブロック5 | 調合 arle_frost×1 | 5.8 / 8.8 | -33% |
 | 銀河の奏で | エンハンサー | レジェンダリー | 2 | 自身に共鳴2、自身に元気2 | 自身に加速2 | 16 / 24.5 | -35% |
@@ -529,6 +530,7 @@
 | 衝撃吸収 | ガーディアン | レア | 1 | 味方単体にブロック4 | 自身に堅陣1、ゲージ+1 | 4.7 / 8.8 | -47% |
 | 備え | ユニバーサル | レア | 1 | ブロック4 | 調合 insight_potion×1 | 4.7 / 8.8 | -47% |
 | 猛牛の突進 | ガーディアン | エピック | 2 | 単体11 | 単体（自身の失ったHP×0.3） | 11 / 21 | -48% |
+| 刃合わせ | ガーディアン | コモン | 3 | 単体11 | 次のアタックへの備え4 | 11 / 21 | -48% |
 | 魂の火種 | エンハンサー | コモン | 0 | 単体2 | ゲージ+1 | 2 / 4 | -50% |
 | 硬化 | ガーディアン | コモン | 1 | 味方単体にブロック3 | 自身に堅陣1 | 3.5 / 7 | -50% |
 | 雨宿り | ガーディアン | コモン | 1 | 味方単体にブロック3 | 調合 arle_frost×1 | 3.5 / 7 | -50% |
@@ -542,7 +544,6 @@
 | 極彩の一滴 | タクティシャン | レジェンダリー | 2 | 敵全体に萎縮1、敵全体に手薄1、1枚引く | 調合 arle_star×2 | 11 / 24.5 | -55% |
 | 星の鉄床 | ガーディアン | エピック | 2 | 味方単体にブロック8 | 単体（自身のブロック×0.8） | 9.3 / 21 | -56% |
 | 小さな灯 | エンハンサー | コモン | 1 | HP4回復、喪失 | ゲージ+1 | 3 / 7 | -57% |
-| 刃合わせ | ガーディアン | コモン | 1 | 単体3 | 次のアタックへの備え2 | 3 / 7 | -57% |
 | 朝露の活力 | ストライカー | コモン | 1 | 1枚引く | 調合 arle_spark×1 | 3 / 7 | -57% |
 | 火入れ | タクティシャン | コモン | 1 | 単体3 | 単体（薬の本数×1） | 3 / 7 | -57% |
 | 命綱 | エンハンサー | エピック | 2 | 味方単体にブロック8、喪失 | 味方単体に復活8 | 8.3 / 21 | -60% |
@@ -571,19 +572,19 @@
 
 | クラス | 0 コスト | 1 コスト | 2 コスト | 3 コスト | 4 以上 |
 |---|---|---|---|---|---|
-| ストライカー | 4 | 17 | 17 | 11 | 0 |
-| ガーディアン | 0 | 15 | 13 | 4 | 0 |
-| タクティシャン | 2 | 15 | 17 | 5 | 0 |
-| エンハンサー | 2 | 9 | 11 | 3 | 0 |
+| ストライカー | 4 | 17 | 16 | 12 | 0 |
+| ガーディアン | 0 | 14 | 12 | 6 | 0 |
+| タクティシャン | 2 | 14 | 17 | 6 | 0 |
+| エンハンサー | 2 | 9 | 8 | 6 | 0 |
 | ユニバーサル | 1 | 4 | 5 | 2 | 0 |
 
 ### ブロック
 
 | クラス | 0 コスト | 1 コスト | 2 コスト | 3 コスト | 4 以上 |
 |---|---|---|---|---|---|
-| ストライカー | 0 | 18 | 4 | 1 | 0 |
-| ガーディアン | 9 | 28 | 22 | 5 | 0 |
-| タクティシャン | 3 | 17 | 12 | 0 | 0 |
-| エンハンサー | 3 | 15 | 4 | 1 | 0 |
+| ストライカー | 1 | 17 | 4 | 1 | 0 |
+| ガーディアン | 9 | 27 | 23 | 5 | 0 |
+| タクティシャン | 3 | 16 | 11 | 2 | 0 |
+| エンハンサー | 3 | 13 | 6 | 1 | 0 |
 | ユニバーサル | 2 | 8 | 2 | 2 | 0 |
 

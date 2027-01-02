@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "enhancer_lilith"
   ],
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -33,6 +33,32 @@
             "action": "attack",
             "scope": "all",
             "amount": 10,
+            "side": "enemy"
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-02T00:40:00Z",
+      "label": "初期デッキのコスト調整",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Attack",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 11,
+            "side": "enemy"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "all",
+            "amount": 14,
             "side": "enemy"
           }
         ]

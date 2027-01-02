@@ -23,8 +23,8 @@ public class FinisherCardPowerTests
     [InlineData("striker_basic_twin_palm", true, new[] { 11, 11 })]         // （前は 8×2）
     [InlineData("striker_sera_ext_blade_gale", false, new[] { 11 })]        // 刃風
     [InlineData("striker_sera_ext_blade_gale", true, new[] { 14 })]         // （前は 10）
-    [InlineData("striker_basic_beheading", false, new[] { 12 })]            // 断頭（前は 10）
-    [InlineData("striker_basic_beheading", true, new[] { 16 })]             // （前は 13）
+    [InlineData("striker_basic_beheading", false, new[] { 16 })]            // 断頭（3コスト）
+    [InlineData("striker_basic_beheading", true, new[] { 20 })]
     [InlineData("striker_cain_condemnation", false, new[] { 24 })]          // 断罪（前は 20）
     [InlineData("striker_cain_condemnation", true, new[] { 31 })]           // （前は 26）
     [InlineData("striker_cain_ext_funeral_march", false, new[] { 11 })]     // 葬送
@@ -68,14 +68,14 @@ public class FinisherCardPowerTests
     }
 
     [Fact]
-    public void Costs_and_rarities_are_unchanged()
+    public void Finishers_have_the_expected_costs_and_rarities()
     {
         (string Id, int Cost, CardRarity Rarity)[] expected =
         {
             ("striker_basic_finishing_slash", 3, CardRarity.Common),
             ("striker_basic_twin_palm", 3, CardRarity.Common),
             ("striker_sera_ext_blade_gale", 2, CardRarity.Rare),
-            ("striker_basic_beheading", 2, CardRarity.Common),
+            ("striker_basic_beheading", 3, CardRarity.Common),
             ("striker_cain_condemnation", 3, CardRarity.Epic),
             ("striker_cain_ext_funeral_march", 2, CardRarity.Epic),
         };

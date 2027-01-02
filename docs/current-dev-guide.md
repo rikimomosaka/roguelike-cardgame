@@ -123,7 +123,7 @@ dotnet test tests/BalanceRunner.Tests -c Release --artifacts-path .artifacts/bui
 - 対照実験（2027-01-02〜）: `--overrides <フォルダー>` は、組込データの一部だけを差し替えて同じ種で走らせる。形は `data-local/dev-overrides` と同じで、使えるのは `cards`・`relics`・`potions`・`enemies`・`units`・`encounters`・`characters`（カードは版を合成、ほかは定義全体を置き換え）。読めないファイル・知らない ID・ほかのフォルダーがあれば始めない。`manifest.json` の `overridesSha256` と `overrideFiles` に残る（`dataSha256` は組込データの指紋のまま）。
   Sera・Roster 系の方針は組込データの査定 JSON で選ぶので、コストを変えたカードや新しいカードは差し替えでは測れない（組込データを直して査定を作り直す）。
   較正の指紋は組込データだけを見るので、差し替えで測る間は係数を採り直さなくてよい。組込データへ取り込むと、較正つきの方針は始まらなくなる（採り直す）。
-  2027-01-02 のプール調整後は `node tools/card-value-audit.mjs --json <出力先>` で素点を更新し、統合段階の最後に12人分を `Roster` で再較正してから `Roster3` で比較する。変更前の `Roster2` の値は[比較用](agent-log/2027-01-02-codex-pool-data-result.md)に残す。
+  2027-01-02 のプール調整と[初期札のコスト調整](agent-log/2027-01-02-codex-initial-deck-cost-result.md)を取り込んだら、`node tools/card-value-audit.mjs --json <出力先>` で素点を更新する。統合段階の最後に12人分を `Roster` で再較正してから `Roster3` で比較する。変更前の `Roster2` の値は[比較用](agent-log/2027-01-02-codex-pool-data-result.md)に残す。
 - 差し替えのフォルダーは `node tools/balance-report/make-overrides.mjs --out <新しいフォルダー> <変更>...` で作る。例: `--set characters/tactician_yuno "maxHp*1.15"`、`--set enemies/act:3:Boss "hp*0.85"`、`--deck <キャラ> <元のカード> <替えるカード>`、`--card <カード> v1`、`--git <版> characters/<ID>`。書き方の全部はファイルの先頭。
 - 2 つの計測の差は `node tools/balance-report/compare.mjs <基準のフォルダー> <変更後のフォルダー> --out <報告.md>` で、同じキャラ・同じ種の出発どうしを突き合わせて出す（1 つの計測に方針は 1 つ。出発がそろわない・失敗したランがあれば止まる）。12 人の基準と 1 人だけの計測を比べる時は `--characters <ID>` を付ける。
 - 1 つの計測の表は `node tools/balance-report/report.mjs <フォルダー> --out <報告.md>`。先頭に全員の突破率、キャラごとに「負けた・止まった戦闘」（終焉の王の敗北が 10 ターン目なら時間制限 = 火力不足）が出る。

@@ -113,10 +113,10 @@
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
 | `S3DCA01` | 罪科の刃 | 1 | `striker_basic_blade_of_guilt` |
-| `S3DCA02` | 断頭 | 2 | `striker_basic_beheading` |
+| `S3DCA02` | 断頭 | 3 | `striker_basic_beheading` |
 | `S3DCA03` | 刈り払い | 2 | `striker_basic_reaping_sweep` |
 | `S3DCS01` | 死出の構え | 1 | `striker_basic_deathly_stance` |
-| `S3DCS02` | 怨嗟の帳 | 1 | `striker_basic_grudge_veil` |
+| `S3DCS02` | 怨嗟の帳 | 0 | `striker_basic_grudge_veil` |
 
 ## `SXW` ストライカー 汎用（33）
 
@@ -248,7 +248,7 @@
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
-| `G2DCA01` | 刃合わせ | 1 | `guardian_basic_blade_bind` |
+| `G2DCA01` | 刃合わせ | 3 | `guardian_basic_blade_bind` |
 | `G2DCA02` | 針の一突き | 1 | `guardian_basic_needle_point` |
 | `G2DCA03` | 足払い | 2 | `guardian_basic_leg_sweep` |
 | `G2DCS01` | すり抜け | 0 | `guardian_basic_slip_past` |
@@ -259,9 +259,9 @@
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
 | `G3DCA01` | 肩当て | 1 | `guardian_basic_shoulder_ram` |
-| `G3DCA02` | 叩き落とし | 2 | `guardian_basic_hammer_fist` |
+| `G3DCA02` | 叩き落とし | 3 | `guardian_basic_hammer_fist` |
 | `G3DCS01` | 拳固め | 0 | `guardian_basic_set_fist` |
-| `G3DCS02` | 強がり | 1 | `guardian_basic_brave_face` |
+| `G3DCS02` | 強がり | 2 | `guardian_basic_brave_face` |
 | `G3DCS03` | 大喝 | 1 | `guardian_basic_war_cry` |
 
 ## `GXW` ガーディアン 汎用（33）
@@ -387,7 +387,7 @@
 | `T1DCA01` | 攪乱射撃 | 0 | `tactician_basic_disrupting_shot` |
 | `T1DCA02` | 横撃ち | 1 | `tactician_basic_flank_shot` |
 | `T1DCS01` | 迎撃伏策 | 2 | `tactician_basic_counterplan` |
-| `T1DCS02` | 反復計画 | 2 | `tactician_basic_recursive_plan` |
+| `T1DCS02` | 反復計画 | 3 | `tactician_basic_recursive_plan` |
 | `T1DCS03` | 風読み | 1 | `tactician_basic_read_wind` |
 
 ## `T2D` 錬成術師アルル 初期デッキ（5）
@@ -398,14 +398,14 @@
 | `T2DCA02` | ひと振り | 2 | `tactician_basic_quick_shake` |
 | `T2DCS01` | 目利き | 0 | `tactician_basic_appraisal` |
 | `T2DCS02` | 採取 | 1 | `tactician_basic_gather_herbs` |
-| `T2DCS03` | 煙に巻く | 1 | `tactician_basic_smoke_trick` |
+| `T2DCS03` | 煙に巻く | 3 | `tactician_basic_smoke_trick` |
 
 ## `T3D` 連環道化テオ 初期デッキ（5）
 
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
 | `T3DCA01` | 輪くぐり | 1 | `tactician_basic_ring_dive` |
-| `T3DCA02` | 早業 | 1 | `tactician_basic_sleight_of_hand` |
+| `T3DCA02` | 早業 | 3 | `tactician_basic_sleight_of_hand` |
 | `T3DCS01` | 鈴鳴らし | 0 | `tactician_basic_jingle` |
 | `T3DCS02` | 幕間 | 1 | `tactician_basic_interlude` |
 | `T3DCS03` | 逆立ち | 2 | `tactician_basic_handstand` |
@@ -531,7 +531,7 @@
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
 | `E1DCA01` | 朝の一音 | 1 | `enhancer_basic_morning_note` |
-| `E1DCA02` | 花の舞 | 2 | `enhancer_basic_petal_dance` |
+| `E1DCA02` | 花の舞 | 3 | `enhancer_basic_petal_dance` |
 | `E1DCS01` | 予備調律 | 0 | `enhancer_basic_preparation` |
 | `E1DCS02` | 余韻の賛歌 | 2 | `enhancer_basic_afterglow_hymn` |
 | `E1DCP01` | 自己調律 | 2 | `enhancer_basic_self_attunement` |
@@ -541,10 +541,10 @@
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
 | `E2DCA01` | 灯火 | 1 | `enhancer_basic_lamplight` |
-| `E2DCA02` | 朝露払い | 2 | `enhancer_basic_clear_path` |
+| `E2DCA02` | 朝露払い | 3 | `enhancer_basic_clear_path` |
 | `E2DCS01` | 道しるべ | 0 | `enhancer_basic_guiding_light` |
 | `E2DCS02` | 花の祈り | 1 | `enhancer_basic_flower_prayer` |
-| `E2DCS03` | 陽だまり | 1 | `enhancer_basic_sunshine` |
+| `E2DCS03` | 陽だまり | 2 | `enhancer_basic_sunshine` |
 
 ## `E3D` 吸魂妖魔リリス 初期デッキ（5）
 
@@ -552,8 +552,8 @@
 |---|---|---|---|
 | `E3DCA01` | 誘い火 | 0 | `enhancer_basic_lure_flame` |
 | `E3DCA02` | 爪先の火 | 1 | `enhancer_basic_spark_kick` |
-| `E3DCA03` | 尾の一振り | 2 | `enhancer_basic_tail_sweep` |
-| `E3DCS01` | 宵待ち | 1 | `enhancer_basic_dusk_vigil` |
+| `E3DCA03` | 尾の一振り | 3 | `enhancer_basic_tail_sweep` |
+| `E3DCS01` | 宵待ち | 2 | `enhancer_basic_dusk_vigil` |
 | `E3DCS02` | 夜の帳 | 1 | `enhancer_basic_night_veil` |
 
 ## `EXW` エンハンサー 汎用（33）

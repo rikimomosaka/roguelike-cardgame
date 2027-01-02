@@ -564,10 +564,12 @@ public sealed class ExpandedRewardCardCatalogTests
     [Theory]
     [InlineData("guardian_basic_needle_point", "attack", 3, 5)]
     [InlineData("guardian_basic_light_step", "block", 2, 5)]
-    [InlineData("guardian_basic_blade_bind", "nextAttackBlock", 2, 3)]
+    [InlineData("guardian_basic_blade_bind", "attack", 11, 14)]
+    [InlineData("guardian_basic_blade_bind", "nextAttackBlock", 4, 5)]
     [InlineData("guardian_basic_shoulder_ram", "attack", 3, 5)]
     [InlineData("guardian_basic_shoulder_ram", "block", 1, 1)]
-    [InlineData("guardian_basic_hammer_fist", "attack", 7, 10)]
+    [InlineData("guardian_basic_hammer_fist", "attack", 13, 17)]
+    [InlineData("guardian_basic_brave_face", "block", 6, 9)]
     [InlineData("guardian_basic_brave_face", "buff", 1, 1)]
     public void Guardian_starters_have_the_revised_normal_and_upgraded_values(
         string id, string action, int basic, int upgraded)
@@ -575,6 +577,29 @@ public sealed class ExpandedRewardCardCatalogTests
         var card = EmbeddedDataLoader.LoadCatalog().Cards[id];
         Assert.Equal(basic, Assert.Single(card.Effects, e => e.Action == action).Amount);
         Assert.Equal(upgraded, Assert.Single(card.UpgradedEffects!, e => e.Action == action).Amount);
+    }
+
+    [Theory]
+    [InlineData("default")]
+    [InlineData("striker_shion")]
+    [InlineData("striker_cain")]
+    [InlineData("guardian_mireille")]
+    [InlineData("guardian_sylvie")]
+    [InlineData("guardian_baldo")]
+    [InlineData("tactician_yuno")]
+    [InlineData("tactician_theo")]
+    [InlineData("tactician_arle")]
+    [InlineData("enhancer_lyra")]
+    [InlineData("enhancer_ceres")]
+    [InlineData("enhancer_lilith")]
+    public void Starter_deck_covers_original_costs_zero_through_three(string characterId)
+    {
+        var catalog = EmbeddedDataLoader.LoadCatalog();
+        var cards = catalog.Characters[characterId].Deck.Select(id => catalog.Cards[id]).ToArray();
+        // コンボが参照する元コスト。特性の軽減や戦闘中に生成する札は数えない。
+        Assert.Equal(new int?[] { 0, 1, 2, 3 }, cards.Select(c => c.Cost).Distinct().Order());
+        Assert.Single(cards, c => c.Cost == 3);
+        Assert.All(cards, c => Assert.Equal(c.Cost, c.UpgradedCost ?? c.Cost));
     }
 
     [Fact]

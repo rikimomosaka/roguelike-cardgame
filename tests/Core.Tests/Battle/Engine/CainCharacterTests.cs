@@ -95,19 +95,40 @@ public sealed class CainCharacterTests
     {
         var state = CainState(hand: new[]
         {
-            Card("striker_basic_beheading", "a"),
+            Card("striker_basic_deathly_stance", "a"),
             Card("striker_basic_reaping_sweep", "b"),
         });
 
-        // コンボ 0: どちらも 2 → 1。
-        Assert.Equal(1, PayableCost(state, 0));
+        // コンボ 0: 死出の構えは 1 → 0、刈り払いは 2 → 1。
+        Assert.Equal(0, PayableCost(state, 0));
         Assert.Equal(1, PayableCost(state, 1));
 
         // 刈り払い（終撃なし）を使うとコンボ 1 になり、残りは元のコストに戻る。
         var (after, _) = BattleEngine.PlayCard(state, 1, 0, null, Rng(), Catalog);
         Assert.Equal(2, after.Energy);
         Assert.Equal(1, after.ComboCount);
-        Assert.Equal(2, PayableCost(after, 0));
+        Assert.Equal(1, PayableCost(after, 0));
+    }
+
+    [Fact]
+    public void Grudge_veil_supplies_the_curse_for_a_free_sacrifice_before_beheading()
+    {
+        var state = CainState(hand: new[]
+        {
+            Card("striker_basic_grudge_veil", "veil"),
+            Card("striker_basic_blade_of_guilt", "blade"),
+            Card("striker_basic_beheading", "finisher"),
+        });
+        var (veil, _) = BattleEngine.PlayCard(state, 0, 0, null, Rng(), Catalog);
+        Assert.Equal(0, veil.LastPlayedOrigCost);
+        Assert.Equal(0, PayableCost(veil, 0));
+        var (blade, _) = BattleEngine.PlayCard(veil, 0, 0, null, Rng(), Catalog);
+        Assert.Equal("curse_severance", Assert.Single(blade.ExhaustPile).CardDefinitionId);
+        Assert.Equal(0, blade.ComboCount);
+        Assert.Equal(2, PayableCost(blade, 0));
+        var (end, _) = BattleEngine.PlayCard(blade, 0, 0, null, Rng(), Catalog);
+        Assert.Equal(1, end.Energy);
+        Assert.Equal(10 + 16 + 1, end.Allies[0].AttackSingle.Sum);
     }
 
     [Fact]
@@ -131,7 +152,7 @@ public sealed class CainCharacterTests
             Allies = ImmutableArray.Create(BattleFixtures.Hero()),
         };
 
-        Assert.Equal(2, PayableCost(state, 0));
+        Assert.Equal(3, PayableCost(state, 0));
     }
 
     [Fact]

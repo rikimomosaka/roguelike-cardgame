@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
+using RoguelikeCardGame.Core.Cards;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Run;
 using RoguelikeCardGame.Server.Dtos;
@@ -55,6 +56,24 @@ public class CatalogControllerTests : IClassFixture<TempDataFactory>
         Assert.Equal("敵単体に[V:A100|自身のA]アタック。", strike.GetProperty("description").GetString());
         // upgraded: 攻撃力の 1.5 倍
         Assert.Equal("敵単体に[V:A130|自身のA×1.3]アタック。", strike.GetProperty("upgradedDescription").GetString());
+    }
+
+    [Fact]
+    public async Task GetCards_Starter_costs_and_both_descriptions_match_active_versions()
+    {
+        var client = _factory.CreateClient();
+        var cards = await client.GetFromJsonAsync<JsonElement>("/api/v1/catalog/cards");
+        var catalog = _factory.Services.GetRequiredService<DataCatalog>();
+        var context = CardActorContext.Empty with { Catalog = catalog };
+        var ids = catalog.Characters.Values.Where(c => !c.Hidden).SelectMany(c => c.Deck).Distinct();
+        foreach (var id in ids)
+        {
+            var card = catalog.Cards[id];
+            var entry = cards.GetProperty(id);
+            Assert.Equal(card.Cost, entry.GetProperty("cost").GetInt32());
+            Assert.Equal(CardTextFormatter.Format(card, false, context), entry.GetProperty("description").GetString());
+            Assert.Equal(CardTextFormatter.Format(card, true, context), entry.GetProperty("upgradedDescription").GetString());
+        }
     }
 
     [Fact]
