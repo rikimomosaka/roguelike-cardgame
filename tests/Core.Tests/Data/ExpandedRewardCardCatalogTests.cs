@@ -565,18 +565,38 @@ public sealed class ExpandedRewardCardCatalogTests
     [InlineData("guardian_basic_needle_point", "attack", 3, 5)]
     [InlineData("guardian_basic_light_step", "block", 2, 5)]
     [InlineData("guardian_basic_blade_bind", "attack", 11, 14)]
-    [InlineData("guardian_basic_blade_bind", "nextAttackBlock", 4, 5)]
+    [InlineData("guardian_basic_blade_bind", "nextAttackBlock", 3, 4)]
+    [InlineData("guardian_basic_leg_sweep", "attack", 7, 10)]
     [InlineData("guardian_basic_shoulder_ram", "attack", 3, 5)]
     [InlineData("guardian_basic_shoulder_ram", "block", 1, 1)]
     [InlineData("guardian_basic_hammer_fist", "attack", 13, 17)]
     [InlineData("guardian_basic_brave_face", "block", 6, 9)]
     [InlineData("guardian_basic_brave_face", "buff", 1, 1)]
-    public void Guardian_starters_have_the_revised_normal_and_upgraded_values(
+    [InlineData("tactician_basic_gather_herbs", "block", 3, 5)]
+    [InlineData("tactician_basic_smoke_trick", "block", 9, 12)]
+    [InlineData("enhancer_basic_lamplight", "attack", 4, 7)]
+    public void Starters_have_the_revised_normal_and_upgraded_values(
         string id, string action, int basic, int upgraded)
     {
         var card = EmbeddedDataLoader.LoadCatalog().Cards[id];
         Assert.Equal(basic, Assert.Single(card.Effects, e => e.Action == action).Amount);
         Assert.Equal(upgraded, Assert.Single(card.UpgradedEffects!, e => e.Action == action).Amount);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Ceres_starts_without_extra_gauge_or_healing_light_and_exhausts_her_wild(bool upgraded)
+    {
+        var data = EmbeddedDataLoader.LoadCatalog();
+        var cards = data.Characters["enhancer_ceres"].Deck.Select(id => data.Cards[id]).ToArray();
+        foreach (var card in cards)
+            Assert.DoesNotContain(upgraded ? card.UpgradedEffects ?? card.Effects : card.Effects,
+                e => e.Action == "gainComboGauge" || e.Name == "healingLight");
+        var wild = Assert.Single(cards, c =>
+            c.EffectiveKeywords(upgraded)?.Contains(upgraded ? "superwild" : "wild") == true);
+        Assert.Equal("enhancer_basic_sunshine", wild.Id);
+        Assert.Contains("exhaust", wild.EffectiveKeywords(upgraded)!);
     }
 
     [Theory]

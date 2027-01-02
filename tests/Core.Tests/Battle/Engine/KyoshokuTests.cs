@@ -1,4 +1,5 @@
 using RoguelikeCardGame.Core.Battle.Engine;
+using RoguelikeCardGame.Core.Battle.Projection;
 using RoguelikeCardGame.Core.Battle.State;
 using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Random;
@@ -97,8 +98,49 @@ public class KyoshokuTests
     public void Dynamo_inscribes_its_own_deck_before_the_first_draw()
     {
         var s = Start("boss_3");
-        Assert.Contains(s.ChargeEvents, e => e.ActorId == s.Enemies[0].InstanceId && e.Kind == "inscribe" && e.Amount == 3);
+        Assert.Contains(s.ChargeEvents, e => e.ActorId == s.Enemies[0].InstanceId && e.Kind == "inscribe" && e.Amount == 1);
+        Assert.Equal(1, Assert.Single(Data.Cards["enemy_kyoshoku_c22_plant"].Effects, e => e.Action == "inscribeCharge").Amount);
         Assert.DoesNotContain(s.DrawPile, c => c.KeywordCount("storeCharge") > 0);
+    }
+
+    [Theory]
+    [InlineData(28, 1)]
+    [InlineData(27, 0)]
+    public void Dynamo_can_be_survived_with_block_even_on_the_turn_of_full_discharge(int block, int hp)
+    {
+        var state = Start("boss_3");
+        var rng = new SystemRng(42);
+        const string cell = "enemy_kyoshoku_c22_cell";
+        // 雷雨適用済み。電池2枚で帯電4→6、通常札の後にゲージ7で全能放電。
+        state = state with
+        {
+            Turn = 7,
+            Enemies = [state.Enemies[0] with { Charge = 4, PlannedEffects = [] }],
+            EnemyParticipants = [state.EnemyParticipants[0] with
+            {
+                ComboGauge = 6, Hand = [], DrawPile = [MakeBattleCard(cell, "a"), MakeBattleCard(cell, "b")]
+            }],
+            Allies = [state.Allies[0] with { MaxHp = 70, CurrentHp = 70, Charge = 7, Block = BlockPool.Settled(block) }]
+        };
+        var (plan, _) = EnemyCardPlanner.StartTurnAndPlan(state, rng, Data);
+        Assert.Equal(0, plan.Enemies[0].Charge);
+        Assert.Equal(0, plan.EnemyParticipants[0].ComboGauge);
+        // (9+2)×2 + (11×6+2) = 90、さらに落雷7。
+        Assert.Equal(90, CombatIntentProjector.Project(plan, plan.Enemies[0], Data)!.AttackAll);
+        var (hit, _) = EnemyAttackingResolver.Resolve(plan with { Phase = BattlePhase.EnemyAttacking }, rng, Data);
+        int order = 0;
+        var after = FieldRules.End(hit, [], ref order, rng, Data);
+        Assert.Equal(hp, after.Allies[0].CurrentHp);
+    }
+
+    [Theory]
+    [InlineData("enc_b_gate", 35, 0)]
+    [InlineData("enc_city_boss_2", 24, 1)]
+    public void Opening_protection_is_in_place_before_the_first_player_attack(string encounter, int block, int weak)
+    {
+        var state = BattleEngine.Start(TestRunStates.FreshDefault(Data), encounter, new SystemRng(42), Data).Item1;
+        Assert.Equal(block, Assert.Single(state.Enemies).EffectiveBlock());
+        Assert.Equal(weak, Assert.Single(state.Allies).GetStatus("weak"));
     }
 
     [Fact]

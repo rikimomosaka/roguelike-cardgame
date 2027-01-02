@@ -5,7 +5,7 @@
   "displayName": null,
   "poolKinds": [],
   "poolClass": "Enemy",
-  "activeVersion": "v1",
+  "activeVersion": "v2",
   "versions": [
     {
       "version": "v1",
@@ -21,6 +21,33 @@
             "side": "enemy",
             "name": "burn",
             "amount": 6
+          },
+          {
+            "action": "attack",
+            "scope": "all",
+            "side": "enemy",
+            "amount": 0,
+            "amountSource": "selfAttack",
+            "amountScalePercent": 80
+          }
+        ]
+      }
+    },
+    {
+      "version": "v2",
+      "createdAt": "2027-01-02T03:40:00Z",
+      "label": "同層の敵編成の調整",
+      "spec": {
+        "rarity": 3,
+        "cardType": "Attack",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "debuff",
+            "scope": "single",
+            "side": "enemy",
+            "name": "burn",
+            "amount": 3
           },
           {
             "action": "attack",

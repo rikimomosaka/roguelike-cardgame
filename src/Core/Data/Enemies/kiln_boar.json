@@ -6,7 +6,7 @@
   "act": 1,
   "heightTier": 5,
   "tier": "Normal",
-  "attack": 12,
+  "attack": 11,
   "defense": 6,
   "initialEnergy": 0,
   "energyPerTurn": 1,

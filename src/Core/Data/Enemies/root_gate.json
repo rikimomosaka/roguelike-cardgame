@@ -6,7 +6,7 @@
   "act": 1,
   "heightTier": 10,
   "tier": "Boss",
-  "attack": 14,
+  "attack": 15,
   "defense": 14,
   "initialEnergy": 0,
   "energyPerTurn": 2,
@@ -52,8 +52,9 @@
     }
   ],
   "openingActions": [
-    "enemy_root_gate_root"
+    "enemy_root_gate_root",
+    "enemy_common_heavy_defend"
   ],
-  "description": "登場時から根を張り、堅牢で守りを残す。HPが半分以下で門叩きに攻勢、願の実落としに全体の追い打ちが加わる。",
-  "summonRole": "堅牢で守りを残す。HPが半分以下で攻勢を得る技と全体二連撃が使える。"
+  "description": "登場時に根を張って強防御し、堅牢で守りを残す。HPが半分以下で門叩きに攻勢、願の実落としに全体の追い打ちが加わる。",
+  "summonRole": "登場時に根締めと強防御を使い、堅牢で守りを残す。HPが半分以下で攻勢を得る技と全体二連撃が使える。"
 }

@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "guardian_sylvie"
   ],
-  "activeVersion": "v4",
+  "activeVersion": "v5",
   "versions": [
     {
       "version": "v1",
@@ -156,6 +156,42 @@
             "action": "nextAttackBlock",
             "scope": "self",
             "amount": 5
+          }
+        ]
+      }
+    },
+    {
+      "version": "v5",
+      "createdAt": "2027-01-02T03:40:00Z",
+      "label": "初期デッキの突破力調整",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Attack",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 11,
+            "side": "enemy"
+          },
+          {
+            "action": "nextAttackBlock",
+            "scope": "self",
+            "amount": 3
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 14,
+            "side": "enemy"
+          },
+          {
+            "action": "nextAttackBlock",
+            "scope": "self",
+            "amount": 4
           }
         ]
       }

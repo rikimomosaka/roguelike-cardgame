@@ -56,7 +56,7 @@ public class EnemySkillDtoTests
         var enemy = Assert.Single(dto.Enemies);
         Assert.True(enemy.UsesCharge);
         Assert.True(enemy.Charge > 0);
-        Assert.True(enemy.InscribedThisTurn >= 3);
+        Assert.InRange(enemy.InscribedThisTurn, 1, 2); // 始動1、初手に発電があればさらに1
         Assert.DoesNotContain("charge", enemy.Statuses.Keys);
         Assert.True(enemy.UltimateSkill!.Effects[0].DrainAll);
         Assert.Equal("全能放電", enemy.UltimateSkill.Name);
