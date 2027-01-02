@@ -27,6 +27,7 @@ export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
     desc: '位相が[P:calm]の時、手札にある限り、次のターンに持ち越される。\n位相が[P:motion]の時、発動時にエナジーを+[N:X]する。',
   },
   // 表示名は「刻印」（2026-11-28 に エンハンス から改名）。ID は enhance のまま。
+  keigyo: { name: '軽業', desc: 'このカードのコスト−X（Xはこの戦闘中、自身がジャストガードした回数）。1枚引く。この戦闘中、このカードのコスト+1。' },
   storeCharge: { name: '蓄電', desc: 'このカードが手札に加わるたび、自身の[K:electricity]+1。' },
   enhance: {
     name: '刻印',

@@ -217,10 +217,10 @@ export function counterpart(demo: HandCardDemo, entry: Pick<CardCatalogEntry, 'c
   return { ...demo, upgraded, cost, costOriginal, costOrig: demo.costOrig == null || costOriginal === cost ? null : costOriginal }
 }
 
-/** コストが変わった訳の 1 行。 */
-/** コストが、元の数から変わっているか。訳があっても、0 のまま・差し引き 0 なら、書くことは無い。 */
+/** 軽業は差し引き0でも、ジャストガードと使用による内訳を見せる。 */
 export const costMoved = (demo: Pick<HandCardDemo, 'cost' | 'costOriginal' | 'costChanges'>): boolean =>
-  !!demo.costChanges?.length && String(demo.costOriginal ?? '') !== String(demo.cost)
+  !!demo.costChanges?.length && (String(demo.costOriginal ?? '') !== String(demo.cost)
+    || demo.costChanges.some(change => change.sourceId === 'keigyo'))
 
 const STATUS_BY_NAME = new Map(Object.entries(STATUS_DEFS).map(([id, { name }]) => [name, id]))
 /** 状態の説明に出てくる、その状態自身の補足は出さない（同じ文が 2 つ並ぶ）。 */
@@ -230,7 +230,8 @@ export function statusRef(name: string): { kind: 'status'; id: string } | undefi
 }
 
 export function costChangeLine({ kind, value, sourceName, sourceId }: CardCostChangeDto): string {
-  const source = kind === 'combo' ? 'コンボ' : sourceName ?? sourceId ?? '効果'
+  const source = sourceId === 'keigyo' ? (value > 0 ? '軽業使用' : '軽業')
+    : kind === 'combo' ? 'コンボ' : sourceName ?? sourceId ?? '効果'
   return kind === 'fixed' ? `${source}により ${value} になる` : `${source} ${value > 0 ? '＋' : '−'}${Math.abs(value)}`
 }
 

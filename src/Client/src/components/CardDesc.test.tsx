@@ -10,6 +10,13 @@ it('図鑑の蓄電・放電・帯電・標的には共通の説明を使う', (
   expect(cardDescPlainText(STATUS_DEFS.marked.desc)).toBe('アタックによって受けるダメージがX%増加する(Xは標的×50)。アタックを受けたターン終了時、標的が全て消滅する。')
 })
 
+it('軽業は刻印にも同じ説明を出し、ドローを0コストに限定しない', () => {
+  expect(cardDescPlainText('[K:keigyo]')).toBe('軽業')
+  expect(extractCardDescRefs('[K:keigyo|+]')).toMatchObject([
+    { name: '軽業', desc: 'このカードのコスト−X（Xはこの戦闘中、自身がジャストガードした回数）。1枚引く。この戦闘中、このカードのコスト+1。' },
+  ])
+})
+
 it('蓄電の刻印だけに強調と個数を付ける', () => {
   const text = '[K:storeCharge]/[K:storeCharge|+2]'
   const { container } = render(<CardDesc text={text} />)
@@ -26,7 +33,7 @@ describe('キーワード「調合品」と、効果「調合する」の文', (
     expect(extractCardDescRefs('[K:brewed]')).toEqual([
       { kind: 'keyword', id: 'brewed', name: '調合品', desc: '戦闘終了後に消滅する。' },
     ])
-    expect(cardDescPlainText('自身が「[K:brewed]」を持つ消耗品を使用した時、')).toBe('自身が「調合品」を持つ消耗品を使用した時、')
+    expect(cardDescPlainText('このターン初めて、自身が「[K:brewed]」を持つ消耗品を使用した時、')).toBe('このターン初めて、自身が「調合品」を持つ消耗品を使用した時、')
   })
 
   // 効果 brewItem の文は、サーバー（Core の CardTextFormatter）が品の名前まで入れて作る。画面は、届いた文をそのまま出す。

@@ -286,7 +286,7 @@ public class RosterRunPolicyTests
     // 自分のブロックで殴る札
     [InlineData("guardian_mireille", "guardian_mireille_ext_lightning_sword", "guardian_mireille_ext_sword_oath")]
     // ブロックつきの多段
-    [InlineData("guardian_sylvie", "guardian_sylvie_skipping_stone", "guardian_rare_elasticity")]
+    [InlineData("guardian_sylvie", "guardian_sylvie_skipping_stone", "guardian_mireille_ext_sword_oath")]
     // 守勢より攻勢
     [InlineData("guardian_baldo", "guardian_baldo_ext_temper", "guardian_rare_groundwork")]
     // ブロックは 0 に戻るので、持ち越しの札は要らない

@@ -58,6 +58,11 @@ internal static class CpuStateFingerprint
         Add(ref hash, actor.DefinitionId);
         if (actor.GuardTargetInstanceId is { } guarded) Add(ref hash, guarded);
         // 追加前の戦闘では公開情報から作る探索用シードも変えない。
+        if (actor.JustGuardCount > 0)
+        {
+            Add(ref hash, "justGuard");
+            Add(ref hash, actor.JustGuardCount);
+        }
         if (actor.Charge > 0) Add(ref hash, actor.Charge);
         if (actor.MarkTriggered) Add(ref hash, "markHit");
         Add(ref hash, actor.CurrentHp);
@@ -251,6 +256,11 @@ internal static class CpuStateFingerprint
         ulong hash = OffsetBasis;
         Add(ref hash, card.InstanceId);
         Add(ref hash, card.CardDefinitionId);
+        if (card.KeigyoUses > 0)
+        {
+            Add(ref hash, "keigyo");
+            Add(ref hash, card.KeigyoUses);
+        }
         if (card.IntrinsicExhaust) Add(ref hash, "exhaust");
         if (card.Consumable) Add(ref hash, 1);
         Add(ref hash, card.IsUpgraded ? 1 : 0);

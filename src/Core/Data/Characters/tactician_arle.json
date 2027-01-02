@@ -20,6 +20,7 @@
     "effects": [{ "action": "expandBattleBackpackUp", "scope": "self", "amount": 1 }],
     "clauses": [{
       "trigger": "OnBrewedItemUsed",
+      "usesPerTurn": 1,
       "effects": [{ "action": "gainEnergy", "scope": "self", "amount": 1 }]
     }]
   },

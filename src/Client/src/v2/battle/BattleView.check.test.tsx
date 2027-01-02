@@ -126,9 +126,18 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+it.each([0, 3])('手札に軽業がなくても、山札にあれば本人のジャストガード%d回を示す', async guards => {
+  await open({ current: battle({
+    allies: [actor('hero', { justGuardCount: guards })],
+    drawPile: [card('d1', { cardDefinitionId: 'slash', keigyo: true })],
+  }) })
+  expect(all('.kv-gauge__keigyo')[0].textContent).toBe(`軽業 ${guards}`)
+})
+
 describe('「行動確認」のボタン', () => {
   it('操作中の主人公には出ず、選択中の敵にだけ出る', async () => {
     await open()
+    expect(all('.kv-gauge__keigyo')).toHaveLength(0)
     expect(checks()).toEqual(['スライムの行動確認'])
     expect(all('.kv-actor[data-actor-id="e2"] .kv-actor__check')).toHaveLength(0)
   })

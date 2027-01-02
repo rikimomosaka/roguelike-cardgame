@@ -286,6 +286,26 @@ public class EnemyCardPlannerTests
     }
 
     [Fact]
+    public void Enemy_uses_its_own_keigyo_discount_and_draws_during_planning()
+    {
+        var state = StateWithEnemyDeck("e_strike", "e_rage");
+        var participant = Participant(state) with { DrawPerTurn = 1, EnergyPerTurn = 1 };
+        var catalog = Catalog(CardGoblin(1, 1));
+        var cards = catalog.Cards.ToDictionary();
+        cards[Strike.Id] = Strike with { Cost = 3, Keywords = [CardKeywords.Keigyo] };
+        var (plan, _) = EnemyCardPlanner.StartTurnAndPlan(state with
+        {
+            EnemyParticipants = [participant],
+            Enemies = [state.Enemies[0] with { JustGuardCount = 2 }],
+        }, Rng(), catalog with { Cards = cards });
+        var after = Participant(plan);
+        Assert.Equal(0, after.Energy);
+        Assert.Empty(after.DrawPile);
+        Assert.Equal(1, Assert.Single(after.DiscardPile, c => c.CardDefinitionId == Strike.Id).KeigyoUses);
+        Assert.Equal(state.Hand, plan.Hand);
+    }
+
+    [Fact]
     public void Planning_reserves_battlefield_effects_without_applying_them()
     {
         var state = StateWithEnemyDeck("e_rage", "e_strike", "e_guard");

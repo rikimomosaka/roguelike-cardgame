@@ -2,6 +2,7 @@ using RoguelikeCardGame.Core.Battle.Engine;
 using RoguelikeCardGame.Core.Battle.Events;
 using RoguelikeCardGame.Core.Battle.State;
 using RoguelikeCardGame.Core.Cards;
+using RoguelikeCardGame.Core.Data;
 using RoguelikeCardGame.Core.Random;
 using static RoguelikeCardGame.Core.Tests.Battle.Engine.BattlePartyStartTests;
 
@@ -239,11 +240,114 @@ public class GuardianTrialTests
     }
 
     [Fact]
+    public void Keigyo_is_on_seven_guardian_rewards_in_both_forms_without_a_turn_cap()
+    {
+        var cards = Catalog.Cards.Values.Where(c => c.Keywords?.Contains(CardKeywords.Keigyo) == true).ToArray();
+        Assert.Equal(7, cards.Length);
+        Assert.Equal("guardian_sylvie_moon_walk", Assert.Single(cards, c => c.Cost == 0).Id);
+        Assert.All(cards, def =>
+        {
+            Assert.Equal(CardPoolClass.Guardian, def.PoolClass);
+            Assert.Contains(CardKeywords.Keigyo, def.UpgradedKeywords!);
+            foreach (bool upgraded in new[] { false, true })
+            {
+                Assert.False(def.EffectiveUsesPerTurn(upgraded) > 0);
+                Assert.Contains("[K:keigyo]", CardTextFormatter.Format(def, upgraded));
+            }
+        });
+    }
+
+    [Fact]
+    public void Keigyo_cpu_values_draw_discount_and_individual_reuse_cost()
+    {
+        var owner = Start(Sylvie).Allies[0];
+        var card = new BattleCardInstance("test", "guardian_common_parry", false, null);
+        var def = Catalog.Cards[card.CardDefinitionId];
+        var plain = def with { Keywords = [] };
+        double score = CpuCardWorth.Of(card, plain, owner, Catalog);
+        Assert.Equal(score + CpuCardWorth.DrawPoints(1), CpuCardWorth.Of(card, def, owner, Catalog));
+        foreach (var side in new[] { ActorSide.Ally, ActorSide.Enemy })
+        {
+            var actor = owner with { Side = side, JustGuardCount = 2 };
+            double discounted = CpuCardWorth.Of(card, def, actor, Catalog);
+            Assert.Equal(score + 3 + 2 * CpuCardWorth.PerEnergy, discounted);
+            Assert.Equal(discounted - CpuCardWorth.PerEnergy,
+                CpuCardWorth.Of(card with { KeigyoUses = 1 }, def, actor, Catalog));
+        }
+    }
+
+    [Fact]
+    public void Keigyo_discount_applies_to_a_late_backpack_card_and_generated_copy_even_after_confusion()
+    {
+        var s = Hit(WithBlock(Start(Sylvie), 5), 5, 5);
+        var p = s.Participants[0];
+        const string id = "guardian_sylvie_ext_silver_gale";
+        var bag = BackpackState.Empty.ReceiveCard(new(id, true)).Move(1, new(0, 0)).Close([]);
+        s = BattleParticipantAccess.Replace(s, p with { Hand = [], Backpack = bag });
+        var after = BattleEngine.AddBackpackCardToHand(s, p.ParticipantId, 1, Rng(), Catalog);
+        var card = Assert.Single(after.Hand);
+        var owner = after.Allies[0];
+        Assert.Equal(1, BattleCardCostCalculator.EvaluateForHand(after, card, Catalog.Cards[id], owner).PayableCost);
+        var generated = new BattleCardInstance("token", id, false, 2) { KeigyoUses = 1 };
+        Assert.Equal(1, BattleCardCostCalculator.GetCostBeforeCombo(generated, Catalog.Cards[id], owner, false));
+        Assert.Equal(0, Start(Sylvie).Allies[0].JustGuardCount);
+    }
+
+    [Fact]
+    public void Keigyo_counts_previous_guards_even_when_inscribed_later_and_leaves_only_the_surcharge()
+    {
+        var state = WithCard(Hit(WithBlock(Start(Sylvie), 5), 5, 5), 0, "universal_basic_defense");
+        var card = state.Hand[0].AddKeyword(CardKeywords.Keigyo, 2);
+        state = BattleParticipantAccess.Replace(state, state.Participants[0] with { Hand = [card] });
+        var def = Catalog.Cards[card.CardDefinitionId];
+        Assert.Equal(2, state.Allies[0].JustGuardCount); // ゲージ満タン
+        Assert.Equal(0, BattleCardCostCalculator.GetCostBeforeCombo(card, def, state.Allies[0], false));
+        var after = BattleEngine.PlayCard(state, 0, null, null, Rng(), Catalog).Item1;
+        Assert.Equal(state.Energy, after.Energy);
+        Assert.Single(after.Hand);
+        var used = Assert.Single(after.DiscardPile, c => c.InstanceId == card.InstanceId);
+        Assert.False(used.HasKeyword(def, CardKeywords.Keigyo));
+        Assert.Equal(2, BattleCardCostCalculator.GetCostBeforeCombo(used, def, after.Allies[0], false));
+        Assert.Equal(0, BattleCardCostCalculator.GetCostBeforeCombo(
+            used.AddKeyword(CardKeywords.Keigyo, 1), def, after.Allies[0], false));
+    }
+
+    [Fact]
+    public void Keigyo_draws_at_positive_cost_and_repeated_play_only_increases_this_copy()
+    {
+        var state = WithCard(WithBlock(Start(Sylvie), 5), 0, "guardian_common_parry");
+        var original = state.Hand[0];
+        var def = Catalog.Cards[original.CardDefinitionId];
+        var first = BattleEngine.PlayCard(state, 0, null, null, Rng(), Catalog).Item1;
+        Assert.Equal(state.Energy - 2, first.Energy);
+        Assert.Single(first.Hand);
+        var used = Assert.Single(first.DiscardPile, c => c.InstanceId == original.InstanceId);
+        Assert.Equal(3, BattleCardCostCalculator.GetCostBeforeCombo(used, def, first.Allies[0], false));
+        var guarded = Hit(WithBlock(first, 5), 5, 5);
+        var hero = guarded.Allies[0];
+        Assert.Equal(1, BattleCardCostCalculator.GetCostBeforeCombo(used, def, hero, false));
+        Assert.Equal(0, BattleCardCostCalculator.GetCostBeforeCombo(original, def, hero, false));
+        var again = BattleParticipantAccess.Replace(guarded, guarded.Participants[0] with
+        {
+            Hand = [used], DiscardPile = [], DrawPile = first.Hand,
+        });
+        var second = BattleEngine.PlayCard(again, 0, null, null, Rng(), Catalog).Item1;
+        Assert.Equal(again.Energy - 1, second.Energy);
+        Assert.Single(second.Hand);
+        Assert.Equal(2, second.LastPlayedOrigCost);
+        var cost = BattleCardCostCalculator.Evaluate(Assert.Single(second.DiscardPile), def, hero, false, false);
+        Assert.Equal(2, cost.PayableCost);
+        Assert.Equal(new long[] { -2, 2 }, cost.Changes.Select(c => c.Value));
+    }
+
+    [Fact]
     public void Sylvie_repeats_just_guard_even_when_the_gauge_cannot_increase()
     {
         var s = WithBlock(WithGauge(Start(Sylvie), 0), 15);
         var (next, events) = EnemyAttackingResolver.Resolve(Plan(s, 15, 15), Rng(), Catalog);
         Assert.Equal(2, next.ComboGauge);
+        Assert.Equal(2, next.Allies[0].JustGuardCount);
+        Assert.Equal(2, TurnEndProcessor.Process(next, Rng(), Catalog).Item1.Allies[0].JustGuardCount);
         Assert.Equal(2, next.Allies[0].GetStatus("strength"));
         Assert.Equal(15, next.Allies[0].EffectiveBlock());
         Assert.Equal(new int?[] { 0, 1 }, events.Where(e => e.BlockImpact?.Kind == GuardKind.JustGuard)
@@ -251,6 +355,7 @@ public class GuardianTrialTests
         var stopped = Hit(s with { Allies = [s.Allies[0] with
             { Statuses = s.Allies[0].Statuses.Add("stagnation", 1) }] }, 15);
         Assert.Equal(0, stopped.ComboGauge);
+        Assert.Equal(1, stopped.Allies[0].JustGuardCount);
         Assert.Equal(1, stopped.Allies[0].GetStatus("strength"));
         Assert.Equal(10, Hit(WithGauge(s, 9), 15, 15).ComboGauge);
     }
@@ -276,6 +381,8 @@ public class GuardianTrialTests
         Assert.Equal(12, next.Allies[1].EffectiveBlock());
         Assert.Equal(3, next.Allies[1].GetStatus("strength"));
         Assert.Equal(3, next.Participants[1].ComboGauge);
+        Assert.Equal(3, next.Allies[1].JustGuardCount);
+        Assert.Equal(0, next.Allies[0].JustGuardCount);
         Assert.Equal(s.ComboGauge, next.ComboGauge);
     }
 

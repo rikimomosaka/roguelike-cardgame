@@ -780,10 +780,12 @@ internal static class PlayerAttackingResolver
             hitIndex: hitIndex,
             context: context);
 
+        bool justGuard = damageEvents.Any(e => e.BlockImpact?.Kind == GuardKind.JustGuard);
+        if (justGuard) updated = updated with { JustGuardCount = updated.JustGuardCount + 1 };
         state = state with { Enemies = state.Enemies.SetItem(targetIndex, updated) };
         events.AddRange(damageEvents);
         order += damageEvents.Count;
-        if (damageEvents.Any(e => e.BlockImpact?.Kind == GuardKind.JustGuard))
+        if (justGuard)
             state = GuardianCombatRules.AwardJustGuard(state, updated, hitIndex, events, ref order);
         pending = new PendingEnemyHitReaction(
             attacker.InstanceId,

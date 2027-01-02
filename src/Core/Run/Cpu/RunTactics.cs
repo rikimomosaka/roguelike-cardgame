@@ -145,7 +145,7 @@ public sealed record RunTactics(string CharacterId, string PolicyId)
             First = new("wild", 5),
             NormalLoss = 1.15, BossLoss = 0.75, FinalBossLoss = 1.1,
         },
-        // アルル: 調合品を使うたびエナジー +1。本数・占有・空きによる打点は参照元の見込みで数える。
+        // アルル: ターン最初の調合品使用でエナジー +1。本数・占有・空きによる打点は参照元の見込みで数える。
         new("tactician_arle", "arle-standard/1.1")
         {
             GaugePoint = 3, AttackShare = 0.3,

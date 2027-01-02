@@ -18,6 +18,16 @@ function embeddedSpec(cardId: string): CardValueSpec {
 
 const noCards: CardValueLookup = { isCurse: () => false, cardName: id => id }
 
+it('軽業は通常・強化ともドロー込み。0コストでブロック1ならエピック相当', () => {
+  for (const upgraded of [false, true]) {
+    expect(valueCard(embeddedSpec('guardian_common_parry'), upgraded, noCards).parts)
+      .toContainEqual({ text: '軽業', points: 7 })
+    const moon = valueCard(embeddedSpec('guardian_sylvie_moon_walk'), upgraded, noCards)
+    expect(moon.parts).toContainEqual({ text: '軽業', points: 5 })
+    expect(moon.points).toBeCloseTo(5 + (upgraded ? 2 : 1) * 7 / 6)
+  }
+})
+
 describe('cardValue（カードの査定。監査ツールと管理画面が同じ物を使う）', () => {
   it.each([
     ['enhancer_ceres_flower_light', 17, 21],

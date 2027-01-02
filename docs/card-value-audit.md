@@ -146,14 +146,13 @@
 | 盾の手入れ <br><small>guardian_mireille_ext_polish_shield</small> | 報酬・コモン | スキル | 1 | 味方単体にブロック3、手札1枚を強化 | 6.5 / 7 | -7% |  | ×1.36 |
 | 見張り台 <br><small>guardian_mireille_ext_watchtower</small> | 報酬・コモン | スキル | 1 | 味方単体にブロック4、自身に洞察1 | 6.7 / 7 | -5% |  | ×1.35 |
 | 盾の一押し <br><small>guardian_mireille_shield_shove</small> | 報酬・コモン（guardian_mireille専用） | アタック | 1 | 味方単体にブロック3 | 3.5 / 7 | -50% ▲ | 単体（自身のブロック×0.3） | ×1.00※ |
-| 弾む小盾 <br><small>guardian_sylvie_ext_bouncing_buckler</small> | 報酬・コモン | アタック | 1 | 単体4 | 4 / 7 | -43% ▲ | 次のアタックへの備え3 | ×1.25※ |
 | 月燕返し <br><small>guardian_sylvie_swallow_turn</small> | 報酬・コモン（guardian_sylvie専用） | アタック | 1 | 単体3、単体2、味方単体にブロック1 | 6.2 / 7 | -12% △ |  | ×1.32 |
 | 重み <br><small>guardian_baldo_ext_weight</small> | 報酬・コモン | アタック | 2 | 単体10 | 10 / 14 | -29% ▲ | 自身に堅陣1 | ×1.30 |
 | 仁王立ち <br><small>guardian_baldo_towering_stance</small> | 報酬・コモン（guardian_baldo専用） | スキル | 2 | ブロック9、自身に護衛1 | 12.5 / 14 | -11% △ |  | ×1.28 |
-| 受け流し <br><small>guardian_common_parry</small> | 報酬・コモン | アタック | 2 | ランダム9、味方単体にブロック3 | 13.5 / 14 | -4% |  | ×1.25 |
+| 受け流し <br><small>guardian_common_parry</small> | 報酬・コモン | アタック | 2 | ランダム5、味方単体にブロック2、軽業 | 14.9 / 14 | +6% |  | ×1.23 |
 | 石積み <br><small>guardian_common_stone_stack</small> | 報酬・コモン | スキル | 2 | 味方単体にブロック8、自身に堅持1 | 12.3 / 14 | -12% △ |  | ×1.28 |
+| 弾む小盾 <br><small>guardian_sylvie_ext_bouncing_buckler</small> | 報酬・コモン | アタック | 2 | 単体5、軽業 | 12 / 14 | -14% △ | 次のアタックへの備え3 | ×1.17※ |
 | 反攻 <br><small>guardian_rare_counteroffensive</small> | 報酬・レア | スキル | 0 | 味方単体にブロック3、1枚引く、喪失 | 5.5 / 5 | +10% △ |  | ×1.21 |
-| 風切り布 <br><small>guardian_sylvie_ext_wind_scarf</small> | 報酬・レア | スキル | 0 | 味方単体にブロック2、1枚引く | 5.3 / 5 | +7% |  | ×1.22 |
 | 鉄の呼吸 <br><small>guardian_baldo_iron_breath</small> | 報酬・レア（guardian_baldo専用） | スキル | 1 | 自身に再生2、喪失 | 7 / 8.8 | -20% △ | ゲージ+1 | ×1.00※ |
 | 蒼の行路 <br><small>guardian_mireille_ext_azure_route</small> | 報酬・レア | スキル | 1 | 味方単体にブロック5、自身に護衛1 | 7.8 / 8.8 | -10% △ | ゲージ+1 | ×1.30 |
 | 白羽の光 <br><small>guardian_mireille_ext_feather_light</small> | 報酬・レア | スキル | 1 | 味方単体にブロック5、味方単体に耐性1 | 8.8 / 8.8 | +1% |  | ×1.26 |
@@ -164,7 +163,7 @@
 | 横陣 <br><small>guardian_rare_shield_line</small> | 報酬・レア | アタック | 1 | 単体6、1枚引く | 9 / 8.8 | +3% |  | ×1.22 |
 | 衝撃吸収 <br><small>guardian_rare_shock_absorber</small> | 報酬・レア | スキル | 1 | 味方単体にブロック4 | 4.7 / 8.8 | -47% ▲ | 自身に堅陣1、ゲージ+1 | ×1.50 |
 | 鋼の鎖 <br><small>guardian_rare_steel_chain</small> | 報酬・レア | アタック | 1 | 単体5、自身に護衛1 | 7 / 8.8 | -20% △ | 自身に堅陣1 | ×1.29 |
-| 月の水切り <br><small>guardian_sylvie_skipping_stone</small> | 報酬・レア（guardian_sylvie専用） | アタック | 1 | 単体2×3、味方単体にブロック2 | 9.4 / 8.8 | +7% |  | ×1.31 |
+| 風切り布 <br><small>guardian_sylvie_ext_wind_scarf</small> | 報酬・レア | スキル | 1 | 味方単体にブロック2、軽業 | 9.3 / 8.8 | +7% |  | ×1.25 |
 | 翻る月 <br><small>guardian_sylvie_turning_moon</small> | 報酬・レア（guardian_sylvie専用） | スキル | 1 | 1枚引く | 3 / 8.8 | -66% ▲ | 次のアタックへの備え6 | ×1.00※ |
 | 岩を穿つ <br><small>guardian_baldo_ext_pierce_rock</small> | 報酬・レア | アタック | 2 | 単体12、手薄2 | 16 / 17.5 | -9% |  | ×1.19 |
 | 焼き入れ <br><small>guardian_baldo_ext_temper</small> | 報酬・レア | アーツ | 2 | 自身に攻勢1、味方単体にブロック6 | 17 / 17.5 | （アーツ） |  | ×1.27 |
@@ -176,10 +175,11 @@
 | 重ね壁 <br><small>guardian_rare_layered_wall</small> | 報酬・レア | スキル | 2 | 味方単体にブロック6、味方単体にブロック7 | 15.2 / 17.5 | -13% △ | 自身に堅陣1 | ×1.31 |
 | 雪囲い <br><small>guardian_rare_snow_fence</small> | 報酬・レア | スキル | 2 | 味方単体にブロック10、味方単体に耐性2 | 17.7 / 17.5 | +1% |  | ×1.20 |
 | 鏡の月 <br><small>guardian_sylvie_ext_mirror_moon</small> | 報酬・レア | スキル | 2 | 味方単体にブロック11、喪失 | 11.8 / 17.5 | -32% ▲ | 自身に反射3 | ×1.30 |
+| 月の水切り <br><small>guardian_sylvie_skipping_stone</small> | 報酬・レア（guardian_sylvie専用） | アタック | 2 | 単体2×4、味方単体にブロック1、軽業 | 18.2 / 17.5 | +4% |  | ×1.20 |
+| 月光の綱渡り <br><small>guardian_sylvie_moon_walk</small> | 報酬・エピック（guardian_sylvie専用） | スキル | 0 | ブロック1、軽業 | 6.2 / 6 | +3% |  | ×1.19 |
 | 城塞砕き <br><small>guardian_epic_fortress_breaker</small> | 報酬・エピック | アタック | 1 | 単体9、条件付き 手薄2 | 13 / 10.5 | +24% △ |  | ×1.23 |
 | 守護圏 <br><small>guardian_epic_guarding_zone</small> | 報酬・エピック | スキル | 1 | 味方単体にブロック6、条件付き エナジー+1 | 14 / 10.5 | +33% ▲ |  | ×1.17 |
 | 月の跳躍 <br><small>guardian_sylvie_ext_lunar_leap</small> | 報酬・エピック | スキル | 1 | 味方単体にブロック4、1枚引く | 7.7 / 10.5 | -27% ▲ | ゲージ+2 | ×1.30 |
-| 月光の綱渡り <br><small>guardian_sylvie_moon_walk</small> | 報酬・エピック（guardian_sylvie専用） | スキル | 1 | ブロック2、1枚引く、エナジー+1、喪失 | 11.3 / 10.5 | +8% |  | ×1.31 |
 | 猛牛の突進 <br><small>guardian_baldo_bull_charge</small> | 報酬・エピック（guardian_baldo専用） | アタック | 2 | 単体11 | 11 / 21 | -48% ▲ | 単体（自身の失ったHP×0.3） | ×1.18※ |
 | 雷つかみ <br><small>guardian_baldo_catch_lightning</small> | 報酬・エピック（guardian_baldo専用） | スキル | 2 | 自身に攻勢1、味方単体にブロック6、喪失 | 16 / 21 | -24% △ | 自身に反射3 | ×1.29 |
 | 紅蓮の帯 <br><small>guardian_baldo_ext_crimson_sash</small> | 報酬・エピック | スキル | 2 | 自身に再生3、自身に攻勢1、喪失 | 21 / 21 | +0% |  | ×1.19 |
@@ -192,14 +192,14 @@
 | 不落 <br><small>guardian_epic_unfallen</small> | 報酬・エピック（guardian_mireille専用） | スキル | 2 | ブロック6、自身に堅持1 | 10 / 21 | -52% ▲ | ブロック（自身のブロック×0.5） | ×1.23※ |
 | 青天の翼 <br><small>guardian_mireille_ext_azure_wings</small> | 報酬・エピック | スキル | 2 | 味方全体にブロック12、味方全体に耐性1 | 20 / 21 | -5% |  | ×1.18 |
 | 雷光の剣 <br><small>guardian_mireille_ext_lightning_sword</small> | 報酬・エピック | アタック | 2 | 味方単体にブロック7 | 8.2 / 21 | -61% ▲ | 全体（自身のブロック×0.5） | ×1.29※ |
-| 白銀の旋風 <br><small>guardian_sylvie_ext_silver_gale</small> | 報酬・エピック | アタック | 2 | 全体10、味方単体にブロック6 | 20.3 / 21 | -3% |  | ×1.20 |
-| 千の切っ先 <br><small>guardian_sylvie_thousand_points</small> | 報酬・エピック（guardian_sylvie専用） | アタック | 2 | 単体3×6 | 22.5 / 21 | +7% |  | ×1.17 |
 | 金角の轟き <br><small>guardian_baldo_ext_golden_horns</small> | 報酬・エピック | アタック | 3 | 全体15、敵全体に萎縮2 | 28 / 31.5 | -11% △ |  | ×1.19 |
 | 絶壁の都 <br><small>guardian_epic_cliff_city</small> | 報酬・エピック | スキル | 3 | 味方全体にブロック15、自身に護衛2 | 21.5 / 31.5 | -32% ▲ | ゲージ+3 | ×1.22 |
 | 海割り <br><small>guardian_epic_split_sea</small> | 報酬・エピック | アタック | 3 | 全体15、味方単体にブロック9 | 30.5 / 31.5 | -3% |  | ×1.17 |
 | 不動の峰 <br><small>guardian_epic_still_peak</small> | 報酬・エピック | アーツ | 3 | 自身に守勢1 | 10 / 31.5 | （アーツ） | [OnTurnStart] ブロック4 | ×1.00※ |
 | 風の城塞 <br><small>guardian_mireille_ext_wind_citadel</small> | 報酬・エピック | アーツ | 3 | 自身に守勢1、自身に堅持3 | 19 / 31.5 | （アーツ） | [OnTurnStart] 単体（自身のブロック×0.8） | ×1.00※ |
 | 星降る城門 <br><small>guardian_mireille_star_gate</small> | 報酬・エピック（guardian_mireille専用） | アタック | 3 | 味方単体にブロック14、自身に堅持1 | 19.3 / 31.5 | -39% ▲ | 単体（自身のブロック×0.6） | ×1.18※ |
+| 白銀の旋風 <br><small>guardian_sylvie_ext_silver_gale</small> | 報酬・エピック | アタック | 3 | 全体10、味方単体にブロック6、軽業 | 27.3 / 31.5 | -13% △ |  | ×1.15 |
+| 千の切っ先 <br><small>guardian_sylvie_thousand_points</small> | 報酬・エピック（guardian_sylvie専用） | アタック | 3 | 単体3×6、軽業 | 29.5 / 31.5 | -6% |  | ×1.13 |
 | 不落の城塞 <br><small>guardian_legend_bastion</small> | 報酬・レジェンダリー | スキル | 2 | 味方単体にブロック30、自身に堅牢15、自身に耐性1、待機 | 58.5 / 24.5 | +139% ▲ |  | ×1.30 |
 | 月下の返し <br><small>guardian_sylvie_legend_moon_counter</small> | 報酬・レジェンダリー（guardian_sylvie専用） | アタック | 2 | 単体12×2、味方単体にブロック10 | 38.3 / 24.5 | +56% ▲ | ゲージ+3 | ×1.35 |
 | 山砕き <br><small>guardian_baldo_legend_mountain_breaker</small> | 報酬・レジェンダリー（guardian_baldo専用） | アタック | 3 | 全体18、HP12回復 | 36 / 36.8 | -2% | 単体（自身の失ったHP×0.7） | ×1.22※ |
@@ -484,7 +484,7 @@
 | 怨念の鎖 | ストライカー | レア | 1 | カース「断絶」2枚を手札へ、喪失 | 1 / 8.8 | -89% |
 | 流転の構え | ストライカー | コモン | 0 | 位相を反転 | 0 / 4 | -100% |
 
-### 要判断の効果あり（73 枚・参考）
+### 要判断の効果あり（72 枚・参考）
 
 点数に入っていない効果があるので、ずれは「数えられた分だけ」の値。マイナスは、要判断の効果がその分の値を持つ、という読み方をする。
 
@@ -518,7 +518,6 @@
 | 泡の色 | タクティシャン | コモン | 0 | ブロック2 | ゲージ+1 | 2.3 / 4 | -42% |
 | 命の水 | エンハンサー | レア | 2 | HP7回復、味方単体に再生1、喪失 | 調合 resistance_potion×1 | 10 / 17.5 | -43% |
 | 大喝 | ガーディアン | コモン | 1 | 萎縮1、ワイルド | ゲージ+1 | 4 / 7 | -43% |
-| 弾む小盾 | ガーディアン | コモン | 1 | 単体4 | 次のアタックへの備え3 | 4 / 7 | -43% |
 | 贄斬り | ストライカー | レア | 2 | 単体12、代償1 | 単体（exhaustPileCount 参照） | 10 / 17.5 | -43% |
 | 鉱石粉砕 | タクティシャン | コモン | 1 | 単体4 | 条件付き 調合 arle_spark×1 | 4 / 7 | -43% |
 | 時を束ねる | タクティシャン | エピック | 2 | 自身に連環2、2枚引く、喪失 | 自身に継続2、ゲージ+2 | 12 / 21 | -43% |
@@ -573,7 +572,7 @@
 | クラス | 0 コスト | 1 コスト | 2 コスト | 3 コスト | 4 以上 |
 |---|---|---|---|---|---|
 | ストライカー | 4 | 17 | 16 | 12 | 0 |
-| ガーディアン | 0 | 14 | 12 | 6 | 0 |
+| ガーディアン | 0 | 12 | 12 | 8 | 0 |
 | タクティシャン | 2 | 14 | 17 | 6 | 0 |
 | エンハンサー | 2 | 9 | 8 | 6 | 0 |
 | ユニバーサル | 1 | 4 | 5 | 2 | 0 |
@@ -583,7 +582,7 @@
 | クラス | 0 コスト | 1 コスト | 2 コスト | 3 コスト | 4 以上 |
 |---|---|---|---|---|---|
 | ストライカー | 1 | 17 | 4 | 1 | 0 |
-| ガーディアン | 9 | 27 | 23 | 5 | 0 |
+| ガーディアン | 9 | 26 | 23 | 6 | 0 |
 | タクティシャン | 3 | 16 | 11 | 2 | 0 |
 | エンハンサー | 3 | 13 | 6 | 1 | 0 |
 | ユニバーサル | 2 | 8 | 2 | 2 | 0 |

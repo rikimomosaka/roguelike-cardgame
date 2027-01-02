@@ -700,7 +700,7 @@ const pilesByAction: Record<string, readonly string[]> = {
  * 乗勢は効果ごとの条件、終撃・再演・伏策はカードの固有能力（abilities）なので、キーワードとしては刻めない。
  * 召喚・刻印・固着・登場時行動は説明文用の語なので刻んでも働かない。
  */
-const ENGRAVABLE_KEYWORDS = new Set(['wild', 'superwild', 'wait', 'exhaust', 'bipolar', 'invert'])
+const ENGRAVABLE_KEYWORDS = new Set(['wild', 'superwild', 'wait', 'exhaust', 'bipolar', 'keigyo', 'invert'])
 
 /**
  * 刻印の設定欄: 何を刻むか（キーワード / 効果）の切り替えと、刻む効果に付ける乗勢の条件。

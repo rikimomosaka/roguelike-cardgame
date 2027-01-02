@@ -191,7 +191,9 @@ public partial class CpuAlchemyTests
         Assert.False(CanBrew(s.Backpack));
         var auto = Auto(s);
         var fill = Assert.Single(auto.CpuActionsBeforeResolution, a => a.SkillId == "ultimate");
-        Assert.Equal(s.Backpack.Get(6), Assert.Single(fill.StateBefore!.Backpack.Items));
+        // 還元は1回。守勢を補う試薬を残しても、空けた縦枠を全て補充し、持込品は守る。
+        Assert.Equal(s.Backpack.Get(6), Assert.Single(fill.StateBefore!.Backpack.Items, i => !i.Brewed));
+        Assert.InRange(fill.StateBefore.Backpack.Items.Count(i => i.Brewed), 0, 1);
         Assert.Equal(5, fill.StateAfter!.Backpack.Items.Count(i => i.Brewed));
         Assert.Equal(s.Backpack.Get(6), auto.State.Backpack.Get(6));
         Assert.Equal(s.Allies[0].CurrentHp, auto.State.Allies[0].CurrentHp);

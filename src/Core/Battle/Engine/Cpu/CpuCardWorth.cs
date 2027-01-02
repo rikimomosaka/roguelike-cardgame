@@ -209,6 +209,8 @@ internal static class CpuCardWorth
         foreach (var augmented in card.AugmentedEffects())
             worth += EffectWorth(augmented, owner, catalog, depth) * 0.7;
         worth += 3 * card.KeywordCount(CardKeywords.Bipolar);
+        if (card.HasKeyword(definition, CardKeywords.Keigyo)) worth += DrawPoints(1);
+        worth += KeigyoCostWorth(card, definition, owner);
 
         if (keywords is not null)
         {
@@ -242,6 +244,15 @@ internal static class CpuCardWorth
         if (definition.CardType is CardType.Curse or CardType.Status)
             return Math.Clamp(worth, 0, PerEnergy * 0.5) - DeadCardPenalty + heldPenalty;
         return worth + heldPenalty;
+    }
+
+    // 次に使う時まで残る分だけを見る。混乱・一時変更・コンボは実際の支払判定に任せる。
+    internal static double KeigyoCostWorth(BattleCardInstance card, CardDefinition definition, CombatActor? owner)
+    {
+        if (card.KeigyoUses == 0 && owner is not { JustGuardCount: > 0 }) return 0;
+        if (BattleCardCostCalculator.GetOriginalCost(card, definition) is not int original) return 0;
+        int delta = BattleCardCostCalculator.KeigyoDelta(card, definition, owner);
+        return Math.Min(original, -delta) * PerEnergy;
     }
 
     /// <summary>効果の並び（戦技・奥義など）のおおよその価値。</summary>

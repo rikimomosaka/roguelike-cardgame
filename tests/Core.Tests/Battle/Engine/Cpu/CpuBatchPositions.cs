@@ -261,7 +261,7 @@ public partial class CpuAlchemyTests
             { AttackSingle = AttackPool.Empty.Add(4).Add(4).Retarget(two.Enemies[0].InstanceId) }] };
         var boards = new Dictionary<string, BattleState>
         {
-            // 戦技2回のゲージ4のうち、1は途中の攻撃で得る。
+            // Aは最初の調合品で1枚だけ使える。8点には届かず、防御なら無傷。
             ["A"] = Position("incoming", 8, 0, 3, ["guard", Attack, Attack, Attack]),
             ["A2"] = Position("incoming", 4, 0, 2, ["guard", Attack, Attack, Attack]),
             ["B"] = Position(null, 5, 0, 0, [Attack], Spark),
@@ -283,8 +283,8 @@ public partial class CpuAlchemyTests
             var hp = s.Allies[0].CurrentHp;
             var goal = id switch
             {
-                "D" => Goal.Safe,
-                "A" or "B" or "B5" or "A2" or "two" => Goal.Safe | Goal.Win,
+                "A" or "D" => Goal.Safe,
+                "B" or "B5" or "A2" or "two" => Goal.Safe | Goal.Win,
                 _ => (Goal?)null,
             };
             if (goal != null) Assert.Equal(goal, Solve(s, hp));

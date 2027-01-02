@@ -32,6 +32,45 @@ public class BattleStateDtoMapperTests : IClassFixture<TempDataFactory>
     public BattleStateDtoMapperTests(TempDataFactory factory) => _factory = factory;
 
     [Fact]
+    public async Task Keigyo_projects_the_same_owner_count_in_each_zone()
+    {
+        var (client, accountId) = await BattleControllerFixtures.SetupRunWithActiveBattleAsync(
+            _factory, accountId: "dto-keigyo");
+        using (client)
+        {
+            await client.PostAsync("/api/v1/runs/current/battle/start", null);
+            var store = _factory.Services.GetRequiredService<BattleSessionStore>();
+            var catalog = _factory.Services.GetRequiredService<DataCatalog>();
+            Assert.True(store.TryGet(accountId, out var session));
+            var s = session.State;
+            var owner = BattleParticipantAccess.GetPrimary(s);
+            var hero = s.Allies.Single(a => a.InstanceId == owner.ActorInstanceId);
+            s = s with { Allies = s.Allies.Replace(hero, hero with { JustGuardCount = 2 }) };
+            BattleCardInstance Card(string id) => new(id, "guardian_common_parry", false, null);
+            s = BattleParticipantAccess.Replace(s, owner with
+            {
+                Hand = [Card("hand")], DrawPile = [Card("draw")], DiscardPile = [Card("discard") with { KeigyoUses = 2 }],
+                ExhaustPile = [Card("exhaust")], LastPlayedOrigCost = null,
+            });
+            var dto = BattleStateDtoMapper.ToDto(s, catalog);
+            Assert.Equal(2, dto.Allies.Single(a => a.InstanceId == hero.InstanceId).JustGuardCount);
+            Assert.All(new[] { dto.Hand, dto.DrawPile, dto.ExhaustPile, dto.Participants!.Single().DrawPile }, pile =>
+            {
+                var card = Assert.Single(pile);
+                Assert.True(card.Keigyo);
+                Assert.Equal(0, card.CurrentCost);
+                Assert.Equal(2, card.OriginalCost);
+                Assert.Equal("軽業", Assert.Single(card.CostChanges!).SourceName);
+            });
+            var used = Assert.Single(dto.DiscardPile);
+            Assert.Equal(2, used.CurrentCost);
+            Assert.Equal(new[] { "軽業", "軽業使用" }, used.CostChanges!.Select(c => c.SourceName));
+            Assert.Contains("このターン初めて、自身が「[K:brewed]」", CharacterAbilityTextFormatter.FormatTrait(
+                catalog.Characters["tactician_arle"].Trait));
+        }
+    }
+
+    [Fact]
     public async Task Finisher_record_projects_snapshot_faces_and_afterimage_intent()
     {
         var (client, accountId) = await BattleControllerFixtures.SetupRunWithActiveBattleAsync(

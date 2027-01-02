@@ -37,6 +37,9 @@ public sealed record BattleCardInstance(
     /// <summary>生成時から持つ喪失。刻印の消費・捨札への移動では消えない。</summary>
     public bool IntrinsicExhaust { get; init; }
 
+    /// <summary>軽業を持って使用した回数。刻印の消費・混乱・領域移動後も戦闘中は残る。</summary>
+    public int KeigyoUses { get; init; }
+
     public bool HasKeyword(CardDefinition definition, string id) =>
         (id == "exhaust" && IntrinsicExhaust) ||
         KeywordCountWithDefinition(id, definition.EffectiveKeywords(IsUpgraded)) > 0;
@@ -198,6 +201,7 @@ public sealed record BattleCardInstance(
         other is not null
         && InstanceId == other.InstanceId
         && CardDefinitionId == other.CardDefinitionId
+        && KeigyoUses == other.KeigyoUses
         && IntrinsicExhaust == other.IntrinsicExhaust
         && Consumable == other.Consumable
         && IsUpgraded == other.IsUpgraded
@@ -213,6 +217,7 @@ public sealed record BattleCardInstance(
         hash.Add(CardDefinitionId, StringComparer.Ordinal);
         hash.Add(Consumable);
         hash.Add(IntrinsicExhaust);
+        hash.Add(KeigyoUses);
         hash.Add(IsUpgraded);
         hash.Add(CostOverride);
         hash.Add(PoolClassOverride);

@@ -1108,6 +1108,7 @@ describe('StructuredJsonEditor', () => {
       ...meta,
       keywords: [
         { id: 'bipolar', name: '双究', description: '' },
+        { id: 'keigyo', name: '軽業', description: '' },
         { id: 'exhaust', name: '喪失', description: '' },
         { id: 'momentum', name: '乗勢', description: '' },
         { id: 'reprise', name: '再演', description: '' },
@@ -1123,6 +1124,7 @@ describe('StructuredJsonEditor', () => {
       const keyword = view.getByLabelText('刻むキーワード')
       expect(within(keyword).getByRole('option', { name: '喪失（exhaust）' })).toBeTruthy()
       expect(within(keyword).getByRole('option', { name: '双究（bipolar）' })).toBeTruthy()
+      expect(within(keyword).getByRole('option', { name: '軽業（keigyo）' })).toBeTruthy()
       // 乗勢・再演・伏策はカードの固有能力なので、キーワードとしては刻めない。
       expect(within(keyword).queryByRole('option', { name: '乗勢（momentum）' })).toBeNull()
       expect(within(keyword).queryByRole('option', { name: '再演（reprise）' })).toBeNull()

@@ -315,6 +315,7 @@ html[data-compact] .kv-status.kv-status--more::before { content: ''; position: a
 
 .kv-gauge { position: absolute; left: 92px; top: 86px; width: 164px; height: 44px; cursor: help; }
 .kv-gauge__head { position: absolute; left: 4px; right: 4px; top: 0; display: flex; align-items: center; justify-content: space-between; height: 20px; font-size: 14px; line-height: 1; color: var(--kv-text-soft); text-shadow: var(--kv-outline); }
+.kv-gauge__keigyo { margin: 0 auto; color: var(--kv-text); white-space: nowrap; }
 .kv-gauge__head .kv-digits { position: relative; z-index: 2; top: -2px; pointer-events: none; animation: kv-stamp 200ms steps(4) both; }
 /* 筒もマスも、右上へ傾いている。マスは 14 px おき（絵は 18 px で、上が隣の列へかかる）。 */
 .kv-gauge__bar { position: absolute; left: 0; bottom: 0; display: flex; width: 164px; height: 26px; padding: 6px 0 0 10px; background: var(--kv-gauge) 0 0 / 164px 26px no-repeat; image-rendering: pixelated; }

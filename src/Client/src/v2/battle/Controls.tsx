@@ -98,7 +98,12 @@ export function PowerConsole({ state, skills, stage, theme, onSkill, onTrace, ow
   const { energy, energyPerTurn, comboGauge } = state
   // 二色の玉の器（シオン）は、位相がある間、その色のオーラをまとう（静 = 青、動 = 赤。battle.css の .kv-energy__aura）。器の絵そのものは、位相で変えない。
   // 行動確認でほかの人の画面を見ている間は、見ている人（owner）の位相と、その人の器で決まる。
-  const phase = theme.kit.vessel === 'orb' ? (owner ?? heroOf(state))?.phase : undefined
+  const actor = owner ?? heroOf(state)
+  const phase = theme.kit.vessel === 'orb' ? actor?.phase : undefined
+  const guards = actor?.justGuardCount ?? 0
+  const keigyo = [state.hand, state.drawPile, state.discardPile, state.exhaustPile, state.summonHeld, state.powerCards]
+    .some(pile => pile?.some(card => card.keigyo))
+    || Object.values(state.backpack.cards ?? {}).some(card => card.keigyo)
   const aura = phase === 'calm' || phase === 'motion' ? phase : undefined
   const energyTip = useTooltipTarget(useMemo<TooltipContent>(() => ({
     name: 'エナジー', statusLine: formatEnergyTooltipStatusLine(energy, energyPerTurn), desc: ENERGY_CARRYOVER_DESCRIPTION,
@@ -110,8 +115,8 @@ export function PowerConsole({ state, skills, stage, theme, onSkill, onTrace, ow
   const spend = gaugeSpend(comboGauge, aim)
   const gaugeTip = useTooltipTarget(useMemo<TooltipContent>(() => ({
     name: 'ゲージ', statusLine: `(現在${comboGauge}/${COMBO_GAUGE_MAX})`,
-    desc: `戦技と奥義に使う。${COMBO_GAUGE_DESCRIPTION}${traced ? '\n押すと、前のターンに何で増えたか・減ったかをたどれる。' : ''}`,
-  }), [comboGauge, traced]))
+    desc: `${keigyo ? `[K:keigyo]：この戦闘中のジャストガードは[N:${guards}]回。\n` : ''}戦技と奥義に使う。${COMBO_GAUGE_DESCRIPTION}${traced ? '\n押すと、前のターンに何で増えたか・減ったかをたどれる。' : ''}`,
+  }), [comboGauge, traced, keigyo, guards]))
   return (
     <div className="kv-power" style={at(fieldLayout(stage).left)}>
       {/* 揺れは、器の絵ではなく、数字も入ったこの親に付ける。 */}
@@ -126,12 +131,13 @@ export function PowerConsole({ state, skills, stage, theme, onSkill, onTrace, ow
       </div>
       {onLog !== undefined && <LogButton onLog={onLog} />}
       <div className="kv-skills" role="group" aria-label="戦技と奥義" data-kv-sound="off">
-        {skills.map(skill => <SkillButton key={skill.id} skill={skill} charge={(owner ?? heroOf(state))?.charge ?? null} onUse={onSkill} onAim={setAimed} hotkey={owner ? undefined : skill.id === 'tactical' ? 'q' : 'w'} />)}
+        {skills.map(skill => <SkillButton key={skill.id} skill={skill} charge={actor?.charge ?? null} onUse={onSkill} onAim={setAimed} hotkey={owner ? undefined : skill.id === 'tactical' ? 'q' : 'w'} />)}
       </div>
       {!noGauge && <div className="kv-gauge" {...gaugeTip} role="meter" aria-label="ゲージ" aria-valuemin={0} aria-valuemax={COMBO_GAUGE_MAX} aria-valuenow={comboGauge}
         data-spend={spend > 0 ? spend : undefined} aria-valuetext={spend > 0 ? `${comboGauge}（使うと${comboGauge - spend}）` : undefined}>
         <span className="kv-gauge__head" aria-hidden="true">
           ゲージ
+          {keigyo && <span className="kv-gauge__keigyo">軽業 <b className="kv-num">{guards}</b></span>}
           {spend > 0 && <b className="kv-gauge__spend">-{spend}</b>}
           <PixelNumber key={comboGauge} value={comboGauge} tone="gold" />
         </span>

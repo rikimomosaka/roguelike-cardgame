@@ -155,6 +155,9 @@ describe('手札とコンボ', () => {
 })
 
 it('コストの訳は、数が変わった時だけ書く（0 の札を軽くしても、0 のまま）', () => {
+  const offset = [-2, 2].map(value => ({ kind: 'modifier' as const, value, sourceId: 'keigyo', sourceName: null }))
+  expect(costMoved({ cost: 2, costOriginal: 2, costChanges: offset })).toBe(true)
+  expect(offset.map(costChangeLine)).toEqual(['軽業 −2', '軽業使用 ＋2'])
   const costChanges = [{ kind: 'status' as const, value: -1, sourceId: 'handCostReduction', sourceName: '節制' }]
   expect(costMoved({ cost: 1, costOriginal: 2, costChanges })).toBe(true)
   expect(costMoved({ cost: 0, costOriginal: 0, costChanges })).toBe(false)
