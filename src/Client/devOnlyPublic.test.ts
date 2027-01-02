@@ -39,9 +39,8 @@ describe('開発版だけの物', () => {
     expect(isDevOnly('art/audio/tutorial/001.png')).toBe(false)
   })
 
-  it('このリポジトリの声のファイルは、全部「開発版だけの物」の下にある（public のほかの場所に、録った音は無い）', () => {
+  it('手元の声の有無にかかわらず、public の開発版専用の場所以外に録った音は無い', () => {
     const recorded = recordedAudioIn(path.join(here, 'public'))
-    expect(recorded.length).toBeGreaterThan(0)
     expect(recorded.filter(file => !isDevOnly(file))).toEqual([])
   })
 
@@ -55,6 +54,14 @@ describe('開発版だけの物', () => {
 })
 
 describe('本番ビルド', () => {
+  it('声のファイルが無い環境でも、配る音は合成用のコードだけ', async () => {
+    const root = project({ 'public/audio/crystal-b.js': 'song' })
+    await produce(root)
+    const out = path.join(root, 'dist')
+    expect(list(path.join(out, 'audio'))).toEqual(['crystal-b.js'])
+    expect(recordedAudioIn(out)).toEqual([])
+  })
+
   it('public のほかの物は今までどおり入り、声のファイルは入らない', async () => {
     const root = project({
       'public/audio/tutorial/001.mp3': 'voice', 'public/audio/tutorial/078.mp3': 'voice',
