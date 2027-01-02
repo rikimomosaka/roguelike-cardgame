@@ -11,6 +11,7 @@ import {
 } from '../../screens/battleScreen/attackAnimation'
 import { statusAudioCue } from '../../screens/battleScreen/battleAudioCues'
 import { chargeEventsBetween, isLightning } from '../../screens/battleScreen/chargeEvents'
+import { findCaster, isHeroActor, skillKindOf, skillNameOf, type SkillKind } from '../../screens/battleScreen/skillCaster'
 import { resolveFeedbackStatusId } from '../../screens/battleScreen/statusFeedback'
 import { parseAddCardNote, type CardSpawnPile } from '../../screens/battleScreen/cardSpawnPlan'
 import { STATUS_DEFS } from '../../components/CardDesc'
@@ -237,7 +238,7 @@ export type Beat = {
   drain?: string[]
   /** 発動した伏策（仕掛けてあった、どの札か）。 */
   sprung?: string
-  /** 使った人の頭の上に出す字（ルームのほかの人の、技の名前）。 */
+  /** 使った人の頭の上に出す字（敵・呼んだ仲間・ルームのほかの人の、技の名前）。 */
   say?: string
   /** 蓄電で、縁に稲妻が走る札（手札の個体の番号）。 */
   sparks?: string
@@ -250,6 +251,8 @@ export const ASIDE_SKILL_MS = 620
 const MS = {
   attack: 460, multi: 270, heavy: 560, effect: 240, quick: 150, poison: 420, enemyCard: 560, showCard: 980, spawn: 620,
   tactical: 880, ultimate: 2300, banner: 780, legend: 1080, summon: 420, fail: 460, echo: 760, echoLast: 250, echoAttack: 380, potion: 480, potionFly: 320,
+  /** 名乗りを出さない技（敵・呼んだ仲間・ルームのほかの人）の名前を、頭の上に出しておく長さ。 */
+  quietSkill: 620,
   /** レリックの光が、上の帯から相手へ着くまでと、次のレリックが動き出すまで（いくつも続く時に、間延びさせない）。 */
   relicFly: 190, relicStep: 280,
   /** 主人公ごとの反応がある特性と、吸い取った光が飛び始めるまで・着くまで。 */
@@ -309,11 +312,17 @@ const CONTINGENCY_END: Readonly<Record<string, string>> = { exhaust: '除外へ'
 const blank = (kind: Beat['kind'], ms: number, contactMs = 0): Beat =>
   ({ kind, ms, contactMs, hits: [], changes: [], floats: [], startCues: [], cues: [] })
 
+/** 戦技・奥義の拍を、画面いっぱいの名乗りの代わりに、使った人の頭の上へ名前を出すだけの拍にする。 */
+export const quietSkill = (beat: Beat, say: string | undefined): Beat =>
+  ({ ...beat, kind: 'effect', skill: undefined, ms: MS.quietSkill, contactMs: 0, motion: 'cast', startCues: ['skill'], say })
+
 export type BeatContext = {
   before: BattleStateDto
   after: BattleStateDto
   /** カードの種類（小文字）と、レジェンダリーか。使った時の動きに使う。 */
   cardInfo?: (cardId: string) => { type: string; legendary: boolean } | undefined
+  /** 呼んだ仲間の戦技・奥義の名前（出来事には ID しか無いので、図鑑から引く）。 */
+  skillName?: (definitionId: string, skill: SkillKind) => string | undefined
   /** 前の返事で、残光の途中（カードを選ぶ所）で止まっていた人。 */
   echoing?: string
 }
@@ -349,7 +358,7 @@ function echoAims(steps: readonly BattleEventStepDto[], from: number, casterId: 
 }
 
 export function buildBeats(steps: readonly BattleEventStepDto[], context: BeatContext): Beat[] {
-  const { before, after, cardInfo } = context
+  const { before, after, cardInfo, skillName } = context
   // 帯電の増減は出来事では届かず、状態の chargeEvents に溜まる。前の状態との差分から表示だけの出来事を作って差し込む
   // （chargeEvents.ts。既に出来事で入っている時は、二重にしない）。置く場所は近似: ターンの解決ではターン開始の直後、
   // 自分の行動では札を使った直後、それ以外は最後。敵の放電・刻印は予約時に払い済みなので、ターン開始で見せるのが実態に合う。
@@ -597,15 +606,13 @@ export function buildBeats(steps: readonly BattleEventStepDto[], context: BeatCo
         push({ ...blank('quiet', MS.quick), casterId: event.casterInstanceId ?? undefined, motion: 'cast', startCues: ['seal'] })
         break
       case 'UseCharacterSkill': {
-        const casterId = event.casterInstanceId
-        const skill = event.note?.toLowerCase()
-        // 旧記録は種別なし。所有者ではなく、実際に技を使った個体を照合する。
-        if (!casterId || (skill !== 'ultimate' && skill !== 'tactical')) break
-        if (casterId !== mine || (event.skillCasterKind && event.skillCasterKind !== 'Hero')) {
-          push({ ...blank('effect', ASIDE_SKILL_MS), casterId, motion: 'cast', startCues: ['skill'], say: event.skillName ?? undefined })
-          break
-        }
-        push({ ...blank('skill', MS[skill]), skill, casterId, startCues: skill === 'ultimate' ? ['ultimate'] : ['cutin', 'skill'] })
+        const skill = skillKindOf(event)
+        const caster = findCaster(event.casterInstanceId, before, after)
+        const named: Beat = { ...blank('skill', MS[skill]), skill, casterId: event.casterInstanceId ?? undefined, startCues: skill === 'ultimate' ? ['ultimate'] : ['cutin', 'skill'] }
+        // 画面いっぱいの名乗りは主人公の技だけ。敵・呼んだ仲間・味方にした敵の技は、本人の頭の上に名前を出す。
+        // 旧記録は種別なし。操作中の主人公本人で、敵・召喚の種別が付いていない時だけ名乗りを出す。
+        const ownHero = event.casterInstanceId === mine && event.skillCasterKind !== 'Enemy' && event.skillCasterKind !== 'Summon'
+        push(isHeroActor(caster) || ownHero ? named : quietSkill(named, skillNameOf(event, caster, caster && skillName?.(caster.definitionId, skill))))
         break
       }
       case 'UsePotion':

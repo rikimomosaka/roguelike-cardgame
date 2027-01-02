@@ -12,6 +12,7 @@ import { CardDesc, cardDescPlainText, type CardDescCardRef, type CardDescTerm } 
 import { reagentPopup } from '../components/ReagentWord'
 import { DeckListModal } from '../components/DeckListModal'
 import { cardDisplay } from '../components/cardDisplay'
+import { orderStarterDeck } from '../components/starterDeck'
 import {
   bestiaryCardEntries, cardCodeOwners, isBasicCard, isInCharacterPool, isUnpooledCard, SHARED_BASIC_ART_HERO, singlePoolClass,
 } from './bestiaryCardList'
@@ -620,7 +621,7 @@ function CollectionTab({ cardIds }: { cardIds: string[] }) {
   )
 }
 
-function CharactersTab({ players }: {
+function CharactersTab({ players: met }: {
   players: BestiaryCharacterDto[]
 }) {
   const [filtersOpen, toggleFilters] = useFiltersOpen()
@@ -629,6 +630,11 @@ function CharactersTab({ players }: {
   const [discoveryFilter, setDiscoveryFilter] = useState<DiscoveryFilter>('all')
   const { names: cardNames, catalog: cardCatalog } = useCardCatalog()
   const [deckPreview, setDeckPreview] = useState<BestiaryCharacterDto | null>(null)
+  // 初期デッキは、キャラクター選択と同じ並び順で見せる（枠の中の一覧も、押して開く窓も）。
+  const players = useMemo(
+    () => met.map(character => ({ ...character, deck: character.deck && orderStarterDeck(character.deck, cardCatalog) })),
+    [met, cardCatalog],
+  )
   const classFiltered = classFilter !== 'all'
     ? players.filter(character => character.characterClass === classFilter)
     : players

@@ -166,6 +166,8 @@ import {
   type ActorPhaseDemo,
 } from './battleScreen/PhaseMarks'
 import { characterSkillCutinDurationMs } from './battleScreen/characterSkillCutinPresentation'
+import { findCaster, isHeroActor, skillKindOf, skillNameOf } from './battleScreen/skillCaster'
+import { SHOW_SKIP_BUTTON } from './battleScreen/skipButton'
 import { LegendaryCardCutin, type LegendaryCardBurst } from './battleScreen/LegendaryCardCutin'
 import { legendaryCardCutinDurationMs, shouldShowLegendaryCutin } from './battleScreen/legendaryCardCutinPresentation'
 import { cardDisplay } from '../components/cardDisplay'
@@ -3931,16 +3933,25 @@ function BattleScreenInner({
             const participant = baselineState?.participants?.find(candidate =>
               candidate.actorInstanceId === ev.casterInstanceId)
             const characterId = participant?.characterId ?? snapshot.run.characterId
+            const kind = skillKindOf(ev)
+            // 敵・呼んだ仲間・味方にした敵の技に、操作しているキャラのカットインを出さない（本人の頭上に名前だけを出す）。
+            const casterActor = findCaster(ev.casterInstanceId, baselineState, step.snapshotAfter)
+            const byHero = isHeroActor(casterActor)
             const characterClass = toCharacterSoundClass(
-              characterCatalog?.[characterId]?.characterClass,
+              byHero ? characterCatalog?.[characterId]?.characterClass : undefined,
             )
-            const kind = ev.note?.toLowerCase() === 'ultimate' ? 'ultimate' : 'tactical'
-            const skillName = (
-              characterCatalog?.[characterId]?.skills?.find(skill => skill.id === kind)?.name
-            ) ?? (kind === 'ultimate' ? '奥義' : '戦技')
+            const catalogSkills = byHero
+              ? characterCatalog?.[characterId]?.skills
+              : unitCatalog?.[casterActor?.definitionId ?? '']?.skills
+            const catalogName = catalogSkills?.find(skill => skill.id === kind)?.name
+            const skillName = byHero
+              ? catalogName ?? (kind === 'ultimate' ? '奥義' : '戦技')
+              : skillNameOf(ev, casterActor, catalogName)
             // ルームの戦闘で、ほかの人が使った分は小さな知らせだけにする（全面のカットインは自分が使った時だけ）。
-            const quiet = roomRun && !!participant && participant.participantId !== roomSelfId
-            if (quiet) {
+            const quiet = !byHero || (roomRun && !!participant && participant.participantId !== roomSelfId)
+            if (!byHero) {
+              if (ev.casterInstanceId) showActionLabel(ev.casterInstanceId, skillName, 1400)
+            } else if (quiet && participant) {
               const head = actorHeadPoint(ev.casterInstanceId)
               showSkillNotice({
                 kind, characterId, name: skillName, seat: seatName(runForSeatsRef.current, participant.participantId),
@@ -3958,7 +3969,7 @@ function BattleScreenInner({
                 effectiveMotionLevel !== 'off',
               )
             playLayers(selectCharacterSkillSound(kind, characterClass, seed, {
-              pan: -0.28,
+              pan: casterActor?.side === 'Enemy' ? 0.28 : -0.28,
             }))
             // The cut-in is an inserted activation beat, not a decorative
             // overlay. Finish its equally timed entrance/exit before the
@@ -7586,7 +7597,7 @@ function BattleScreenInner({
                 : autoReplay ? 'AUTO REPLAY' : autoPlaying ? 'THINKING…' : 'AUTO'}
             </button>
           )}
-          {autoReplay ? (
+          {autoReplay && SHOW_SKIP_BUTTON ? (
             <button
               type="button"
               className="battle-auto battle-auto--skip"

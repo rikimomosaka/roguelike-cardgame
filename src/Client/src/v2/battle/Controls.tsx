@@ -171,7 +171,8 @@ type ReadyProps = {
   warning?: string | null
   onReady: () => void
   onAuto?: () => void
-  onSkip: () => void
+  /** 「演出を省略」。渡した時だけ、流している間にボタンを出す（今は渡さない。screens/battleScreen/skipButton.ts）。 */
+  onSkip?: () => void
 }
 
 const ADVANCE_TIP: TooltipContent = { name: '進める', desc: '主人公は全員 CPU が操作している。このターンを進める。' }
@@ -186,7 +187,7 @@ export function TurnControls({ stage, ready, playing, disabled, calling, autoRes
   const advanceTip = usePressQuietTip(ADVANCE_TIP)
   return (
     <div className="kv-turnbox" style={at(fieldLayout(stage).right)} data-kv-sound="off">
-      {playing && <button type="button" className="kv-btn kv-btn--small kv-turnbox__skip" onClick={onSkip}>演出を省略</button>}
+      {playing && onSkip && <button type="button" className="kv-btn kv-btn--small kv-turnbox__skip" onClick={onSkip}>演出を省略</button>}
       {calling && <i className="kv-spear kv-turnbox__call" aria-hidden="true" />}
       {warning && !playing && <p className="kv-turnbox__warn kv-thin" role="alert"><i className="kv-bolt" aria-hidden="true" />{warning}</p>}
 

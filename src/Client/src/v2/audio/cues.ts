@@ -162,19 +162,21 @@ export function playCue(synth: Synth, out: AudioNode, t: number, cue: KvCue, lif
       synth.drum(out, 'wood', t + 0.115, 0.06, 0.85)
       synth.chip(out, t + 0.115, { wave: 'triangle', from: 250, to: 150, dur: 0.06, vel: 0.1 })
       return
-    // 札の縁に指が触れて、はじく（手札の上をなぞると、続けて鳴る。lift で、札の場所ごとに高さを変える）。
+    // 札の面を指が擦る（手札の上をなぞると、続けて鳴る。lift で、札の場所ごとに高さを変える）。
+    // 触れた瞬間の軽い当たり → 擦る（シャ）→ 返す（カ）。紙の雑音だけで作り、音程の付く物（木の芯・矩形波・狭い帯）は使わない。
     case 'cardTouch': {
       const up = 2 ** (lift / 12)
-      synth.noise(out, t, { from: 3400 * up, to: 2300 * up, q: 1.6, dur: 0.03, vel: 0.3, rise: 0.002 })
-      synth.drum(out, 'wood', t, 0.05, 1.5 * up)
+      synth.noise(out, t, { type: 'highpass', from: 3200 * up, dur: 0.012, vel: 0.08, rise: 0.001 })
+      synth.noise(out, t, { from: 900 * up, q: 0.8, dur: 0.02, vel: 0.06, rise: 0.002 })
+      synth.noise(out, t, { grain: 'paper', from: 3800 * up, to: 5600 * up, q: 0.6, dur: 0.05, vel: 0.12, rise: 0.012 })
+      synth.noise(out, t + 0.038, { grain: 'paper', from: 5200 * up, to: 3400 * up, q: 0.7, dur: 0.042, vel: 0.08, rise: 0.006 })
       return
     }
-    // 札を持ち上げる: 紙が擦れて上がり（スッ）、指から縁が離れる（パ）。
+    // 札を持ち上げる: 紙が長めに擦れて上がり（シャッ）、指から縁が離れる（カ）。触れる音と同じ紙の雑音で作る。
     case 'cardPick': {
       const up = 2 ** (lift / 12)
-      synth.noise(out, t, { from: 1500 * up, to: 4800 * up, q: 1.1, dur: 0.07, vel: 0.26, rise: 0.035 })
-      synth.noise(out, t + 0.055, { grain: 'crunch', type: 'highpass', from: 3200, dur: 0.022, vel: 0.2, rise: 0.002 })
-      synth.drum(out, 'wood', t + 0.055, 0.1, 1.25 * up)
+      synth.noise(out, t, { grain: 'paper', from: 1900 * up, to: 5200 * up, q: 0.7, dur: 0.085, vel: 0.25, rise: 0.035 })
+      synth.noise(out, t + 0.06, { grain: 'paper', from: 4200 * up, to: 3000 * up, q: 0.7, dur: 0.035, vel: 0.16, rise: 0.002 })
       return
     }
     // 札を手札へ戻して置く: 低く短い、紙の当たり（トン）。

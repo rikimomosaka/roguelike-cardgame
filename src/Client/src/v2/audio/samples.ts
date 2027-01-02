@@ -287,9 +287,34 @@ export function chipCycle(wave: Wave, top: number): Sample {
   return { data: level(data, 0.35), midi: 69 + 12 * Math.log2(RATE / size / 440), loop: true }
 }
 
-export type Grain = 'air' | 'crunch'
-/** 雑音。crunch は同じ値を何度か続けた粗い雑音（昔のゲーム機の爆発の音）。 */
+export type Grain = 'air' | 'crunch' | 'paper'
+
+/**
+ * 紙が擦れる雑音。紙の繊維が 1 本ずつ引っ掛かって離れる、ごく短い雑音（1 粒 1〜2 ミリ秒）を、ふぞろいな間隔（1.5〜8 ミリ秒）と強さで並べる。
+ * 間隔をそろえると、その速さが音程に聞こえるので、そろえない。全体の大きさは、ふつうの雑音（air）と同じ。
+ */
+function paperGrain(): Float32Array<ArrayBuffer> {
+  const data = new Float32Array(Math.floor(RATE * 1.5))
+  const random = seededRandom(23)
+  let next = 0
+  let strength = 0
+  let fade = 1
+  for (let i = 0; i < data.length; i++) {
+    if (i >= next) {
+      strength = 0.35 + 0.65 * random()
+      fade = Math.exp(-1 / (RATE * (0.001 + 0.001 * random())))
+      next = i + Math.round(RATE * (0.0015 + 0.0065 * random()))
+    }
+    // 粒の間にも、紙が滑る薄い音を残す（途切れて、ぷつぷつと聞こえないように）。
+    data[i] = (random() * 2 - 1) * (0.14 + strength)
+    strength *= fade
+  }
+  return level(data, Math.sqrt(1 / 3))
+}
+
+/** 雑音。crunch は同じ値を何度か続けた粗い雑音（昔のゲーム機の爆発の音）。paper は紙が擦れる雑音。 */
 export function grainSample(kind: Grain): Sample {
+  if (kind === 'paper') return { data: paperGrain(), midi: 60, loop: true }
   const data = new Float32Array(Math.floor(RATE * 1.5))
   const random = seededRandom(kind === 'air' ? 7 : 11)
   const keep = kind === 'air' ? 1 : 7

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>手札カード接触音の聴き比べ（2027-01-02）</title>
+<style>
+  body { font: 16px/1.7 system-ui, sans-serif; max-width: 760px; margin: 32px auto; padding: 0 16px; background: #14182b; color: #eef1ff; }
+  section { border: 1px solid #47507f; border-radius: 8px; padding: 12px 16px; margin: 16px 0; }
+  h2 { font-size: 18px; margin: 0 0 8px; }
+  button { font: inherit; padding: 8px 14px; margin: 4px 8px 4px 0; border-radius: 6px; border: 1px solid #8b97d8; background: #2a3260; color: inherit; cursor: pointer; }
+  #hand { display: flex; gap: 6px; margin-top: 10px; }
+  #hand div { flex: 1; height: 120px; border-radius: 6px; background: #f2ead6; color: #4a4130; display: grid; place-items: center; }
+  #hand div:hover { background: #fff8e4; }
+  small { color: #b9c1ea; }
+</style>
+<h1>手札カード接触音の聴き比べ</h1>
+<p>ブラウザーで直接開いて、ボタンを押すと鳴る（通信なし・録音なし）。数値は <code>src/Client/src/v2/audio/cues.ts</code>・<code>samples.ts</code>・<code>cardFeel.ts</code> から手で写した物。
+ゲーム本体の仕上げの処理（圧縮・設定の音量）は通らないので、ゲームの中での大きさとは少し違う。</p>
+
+<section><h2>触れる音（cardTouch）</h2>
+  <button data-play="touch:old">変更前</button><button data-play="touch:new">変更後</button>
+  <button data-sweep="old">変更前で 5 枚なぞる（60 ms 間隔）</button><button data-sweep="new">変更後で 5 枚なぞる（90 ms 間隔）</button>
+</section>
+<section><h2>持ち上げる音（cardPick）</h2>
+  <button data-play="pick:old">変更前</button><button data-play="pick:new">変更後</button>
+</section>
+<section><h2>手札をなぞる（変更後の間引きつき）</h2>
+  <label><input type="checkbox" id="old"> 変更前の音と間隔にする</label>
+  <div id="hand"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div></div>
+  <small>先にどれかのボタンを押して、音を出せる状態にしてから、札の上でカーソルを動かす。</small>
+</section>
+
+<script>
+const RATE = 32000
+const LEVEL = 10 ** (14 / 20) // CUE_LEVEL の cardTouch・cardPick（14 dB。変更なし）
+const MASTER = 0.35           // このページだけの、聴きやすくするための全体の音量
+let ctx, out
+const buffers = {}
+
+// tones.ts の seededRandom と同じ
+function seededRandom(seed) {
+  let a = seed >>> 0
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0
+    let t = a
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+function grain(kind) {
+  const data = new Float32Array(Math.floor(RATE * 1.5))
+  if (kind === 'paper') {
+    const random = seededRandom(23)
+    let next = 0, strength = 0, fade = 1, sum = 0
+    for (let i = 0; i < data.length; i++) {
+      if (i >= next) {
+        strength = 0.35 + 0.65 * random()
+        fade = Math.exp(-1 / (RATE * (0.001 + 0.001 * random())))
+        next = i + Math.round(RATE * (0.0015 + 0.0065 * random()))
+      }
+      data[i] = (random() * 2 - 1) * (0.14 + strength)
+      strength *= fade
+      sum += data[i] ** 2
+    }
+    const scale = Math.sqrt(1 / 3) / Math.sqrt(sum / data.length)
+    return data.map(value => value * scale)
+  }
+  const random = seededRandom(kind === 'air' ? 7 : 11)
+  const keep = kind === 'air' ? 1 : 7
+  for (let i = 0; i < data.length; i += keep) {
+    const value = random() * 2 - 1
+    for (let k = 0; k < keep && i + k < data.length; k++) data[i + k] = value
+  }
+  return data
+}
+function wood() {
+  const data = new Float32Array(Math.floor(RATE * 0.12))
+  for (let i = 0; i < data.length; i++) {
+    const at = i / RATE
+    data[i] = (Math.sin(2 * Math.PI * 1080 * at) + 0.5 * Math.sin(2 * Math.PI * 2710 * at)) * Math.exp(-at / 0.018)
+  }
+  // samples.ts の drumSample と同じく、いちばん大きい所を 1 にそろえる
+  const peak = data.reduce((most, value) => Math.max(most, Math.abs(value)), 0)
+  return data.map(value => value / peak)
+}
+function buffer(name) {
+  if (!buffers[name]) {
+    const data = name === 'wood' ? wood() : grain(name)
+    buffers[name] = ctx.createBuffer(1, data.length, RATE)
+    buffers[name].copyToChannel(data, 0)
+  }
+  return buffers[name]
+}
+function noise(to, t, { grain = 'air', type = 'bandpass', from, to: end = from, q = 0.9, dur, vel, rise = 0.004 }) {
+  const source = ctx.createBufferSource()
+  source.buffer = buffer(grain)
+  source.loop = true
+  const band = ctx.createBiquadFilter()
+  band.type = type
+  band.Q.value = q
+  band.frequency.setValueAtTime(from, t)
+  if (end !== from) band.frequency.exponentialRampToValueAtTime(end, t + dur)
+  const env = ctx.createGain()
+  env.gain.value = 0
+  env.gain.setValueAtTime(0.0001, t)
+  env.gain.exponentialRampToValueAtTime(vel, t + Math.min(rise, dur * 0.7))
+  env.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+  source.connect(band).connect(env).connect(to)
+  source.start(t, Math.random())
+  source.stop(t + dur + 0.03)
+}
+function drum(to, t, vel, pitch) {
+  const source = ctx.createBufferSource()
+  source.buffer = buffer('wood')
+  source.playbackRate.value = pitch
+  const gain = ctx.createGain()
+  gain.gain.value = vel
+  source.connect(gain).connect(to)
+  source.start(t)
+}
+const SOUNDS = {
+  'touch:old': (to, t, up) => {
+    noise(to, t, { from: 3400 * up, to: 2300 * up, q: 1.6, dur: 0.03, vel: 0.3, rise: 0.002 })
+    drum(to, t, 0.05, 1.5 * up)
+  },
+  'touch:new': (to, t, up) => {
+    noise(to, t, { type: 'highpass', from: 3200 * up, dur: 0.012, vel: 0.08, rise: 0.001 })
+    noise(to, t, { from: 900 * up, q: 0.8, dur: 0.02, vel: 0.06, rise: 0.002 })
+    noise(to, t, { grain: 'paper', from: 3800 * up, to: 5600 * up, q: 0.6, dur: 0.05, vel: 0.12, rise: 0.012 })
+    noise(to, t + 0.038, { grain: 'paper', from: 5200 * up, to: 3400 * up, q: 0.7, dur: 0.042, vel: 0.08, rise: 0.006 })
+  },
+  'pick:old': (to, t, up) => {
+    noise(to, t, { from: 1500 * up, to: 4800 * up, q: 1.1, dur: 0.07, vel: 0.26, rise: 0.035 })
+    noise(to, t + 0.055, { grain: 'crunch', type: 'highpass', from: 3200, dur: 0.022, vel: 0.2, rise: 0.002 })
+    drum(to, t + 0.055, 0.1, 1.25 * up)
+  },
+  'pick:new': (to, t, up) => {
+    noise(to, t, { grain: 'paper', from: 1900 * up, to: 5200 * up, q: 0.7, dur: 0.085, vel: 0.25, rise: 0.035 })
+    noise(to, t + 0.06, { grain: 'paper', from: 4200 * up, to: 3000 * up, q: 0.7, dur: 0.035, vel: 0.16, rise: 0.002 })
+  },
+}
+function play(name, { lift = 0, volume = 1, pan = 0, delay = 0 } = {}) {
+  const gain = ctx.createGain()
+  gain.gain.value = LEVEL * MASTER * volume
+  const side = ctx.createStereoPanner()
+  side.pan.value = pan
+  gain.connect(side).connect(out)
+  SOUNDS[name](gain, ctx.currentTime + 0.02 + delay, 2 ** (lift / 12))
+}
+async function unlock() {
+  ctx ??= new AudioContext()
+  out ??= ctx.destination
+  await ctx.resume()
+}
+document.querySelectorAll('[data-play]').forEach(button => button.addEventListener('click', async () => { await unlock(); play(button.dataset.play) }))
+document.querySelectorAll('[data-sweep]').forEach(button => button.addEventListener('click', async () => {
+  await unlock()
+  const gap = button.dataset.sweep === 'old' ? 0.06 : 0.09
+  for (let i = 0; i < 5; i++) play(`touch:${button.dataset.sweep}`, { lift: i * 1.5 - 3, pan: i * 0.15 - 0.3, volume: i ? 0.55 : 1, delay: i * gap })
+}))
+let touched = -Infinity
+document.querySelectorAll('#hand div').forEach((card, i) => card.addEventListener('pointerenter', () => {
+  if (!ctx || ctx.state !== 'running') return
+  const before = document.getElementById('old').checked
+  const least = before ? 60 : 90
+  const gap = performance.now() - touched
+  if (gap < least) return
+  touched = performance.now()
+  play(before ? 'touch:old' : 'touch:new', { lift: i * 1.5 - 3, pan: i * 0.15 - 0.3, volume: 0.55 + 0.45 * Math.min(1, (gap - least) / (240 - least)) })
+}))
+</script>
+</html>

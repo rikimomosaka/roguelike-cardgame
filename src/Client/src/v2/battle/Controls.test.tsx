@@ -367,6 +367,12 @@ describe('READY と AUTO の並び', () => {
     expect(boxes[2].querySelector('.kv-ready')).toHaveTextContent('進める')
   })
 
+  it('「演出を省略」は、働きを渡した時だけ出る。渡さなくても、AUTO と READY の並びは同じ', () => {
+    const buttons = (box: HTMLElement) => [...box.querySelectorAll('.kv-turnbox > button')].map(button => button.className)
+    expect(buttons(turn(true, { playing: true, onSkip: undefined }))).toEqual(['kv-auto', 'kv-ready'])
+    expect(turn(true, { playing: true }).querySelector('.kv-turnbox__skip')).toHaveTextContent('演出を省略')
+  })
+
   it('READY を促す槍と「演出を省略」は、下の段の READY の高さにそろえる', () => {
     const box = turn(true, { calling: true, playing: true })
     withCss(false, () => {
