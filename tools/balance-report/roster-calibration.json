@@ -1,795 +1,1071 @@
 {
  "schema": 1,
  "characters": {
-  "enhancer_ceres": {
+  "default": {
+   "version": 3,
    "seed": 7919,
-   "policyId": "ceres-standard/1",
-   "characterFingerprint": "c51a1980dfebc408a1b5994764cf914e9aba9d33f164ba108145a8b5bc07f6c6",
-   "basis": "076203b78429a726287730ead0a67346d633d78612c6c5c3a8da5466052cd16b",
+   "policyId": "sera-standard/2",
+   "characterFingerprint": "28c97cf6cac1cbe02d0ae9f3486caae4340d904a4a754fcd92f11fe1fa194e4c",
+   "basis": "9037b06eb6e5f1ea10c92906acb280481b26d5c7784f03ac8d564ee68ec4927e",
    "acts": [
     {
-     "workStart": 41.9715,
-     "workEnd": 65.0462,
-     "earlyLoss": 0.0005,
-     "lateLoss": 0.009,
-     "eliteLoss": 0.1202,
-     "bossLoss": 0.3711,
-     "fightRisk": 0.001,
-     "eliteRisk": 0.2192,
-     "bossRisk": 0.1495
-    },
-    {
-     "workStart": 67.893,
-     "workEnd": 82.8354,
-     "earlyLoss": 0.0045,
-     "lateLoss": 0.0099,
-     "eliteLoss": 0.2489,
-     "bossLoss": 0.3362,
-     "fightRisk": 0.0018,
-     "eliteRisk": 0.0727,
-     "bossRisk": 0.2554
-    },
-    {
-     "workStart": 83.5365,
-     "workEnd": 95.6074,
-     "earlyLoss": 0.0009,
-     "lateLoss": 0.0095,
-     "eliteLoss": 0.393,
-     "bossLoss": 0.6519,
+     "workStart": 39.6745,
+     "workEnd": 60.0996,
+     "earlyLoss": 0.0875,
+     "lateLoss": 0.0826,
+     "eliteLoss": 0.301,
+     "bossLoss": 0.958,
      "fightRisk": 0,
-     "eliteRisk": 0.2759,
-     "bossRisk": 0.881
+     "eliteRisk": 0.0023,
+     "bossRisk": 0
+    },
+    {
+     "workStart": 65.368,
+     "workEnd": 88.2411,
+     "earlyLoss": 0.056,
+     "lateLoss": 0.0578,
+     "eliteLoss": 0.3318,
+     "bossLoss": 0.4926,
+     "fightRisk": 0,
+     "eliteRisk": 0.0093,
+     "bossRisk": 0.0751
+    },
+    {
+     "workStart": 88.743,
+     "workEnd": 98.7462,
+     "earlyLoss": 0.0669,
+     "lateLoss": 0.1137,
+     "eliteLoss": 0.6388,
+     "bossLoss": 1.0559,
+     "fightRisk": 0.001,
+     "eliteRisk": 0.0024,
+     "bossRisk": 0.0937
     }
    ],
+   "source": {
+    "commit": "c599cd22c9095401aa47f313ef67a989ce66be81",
+    "cpu": {
+     "beamWidth": 4,
+     "maxDepth": 12,
+     "maxNodesPerPlan": 600,
+     "maxNodesPerTurn": 2400,
+     "maxMillisecondsPerCall": 0,
+     "randomSampleCount": 4,
+     "maxTargetVariants": 24,
+     "throwOnSearchError": true,
+     "nextTurnLookahead": false,
+     "enemyUsesHeroWeights": false,
+     "searchEnabled": true
+    }
+   },
    "runs": 200,
    "unmatched": 0,
    "counts": [
     {
      "start": 200,
-     "end": 119,
-     "early": 333,
-     "late": 690,
-     "elite": 365,
-     "boss": 119,
-     "capped": 3
-    },
-    {
-     "start": 101,
-     "end": 86,
-     "early": 155,
-     "late": 377,
-     "elite": 186,
-     "boss": 86,
+     "end": 173,
+     "early": 329,
+     "late": 842,
+     "elite": 388,
+     "boss": 173,
      "capped": 0
     },
     {
-     "start": 64,
-     "end": 51,
-     "early": 99,
-     "late": 278,
-     "elite": 47,
-     "boss": 51,
+     "start": 120,
+     "end": 108,
+     "early": 192,
+     "late": 445,
+     "elite": 216,
+     "boss": 108,
+     "capped": 0
+    },
+    {
+     "start": 91,
+     "end": 79,
+     "early": 147,
+     "late": 431,
+     "elite": 65,
+     "boss": 79,
      "capped": 0
     }
    ]
   },
-  "enhancer_lilith": {
+  "enhancer_ceres": {
+   "version": 3,
    "seed": 7919,
-   "policyId": "lilith-standard/1",
-   "characterFingerprint": "aa5b0a9851bc74f10710f3a99f44c6fe88fd4e889d67d2dbc034880f33a57436",
-   "basis": "076203b78429a726287730ead0a67346d633d78612c6c5c3a8da5466052cd16b",
+   "policyId": "ceres-standard/1.1",
+   "characterFingerprint": "4e5f0ce1e4fa50ff55082380deb051c2109dd93c97e65c6ef8bf04fb9225f99f",
+   "basis": "9037b06eb6e5f1ea10c92906acb280481b26d5c7784f03ac8d564ee68ec4927e",
    "acts": [
     {
-     "workStart": 38.7155,
-     "workEnd": 63.8211,
-     "earlyLoss": 0.0114,
-     "lateLoss": 0.0063,
-     "eliteLoss": 0.1121,
-     "bossLoss": 0.4294,
+     "workStart": 43.6145,
+     "workEnd": 68.8476,
+     "earlyLoss": 0.0035,
+     "lateLoss": 0.0147,
+     "eliteLoss": 0.105,
+     "bossLoss": 0.3146,
      "fightRisk": 0,
      "eliteRisk": 0,
-     "bossRisk": 0.1854
+     "bossRisk": 0.0147
     },
     {
-     "workStart": 67.768,
-     "workEnd": 82.9035,
-     "earlyLoss": 0.0128,
-     "lateLoss": 0.007,
-     "eliteLoss": 0.1962,
-     "bossLoss": 0.3097,
+     "workStart": 70.592,
+     "workEnd": 86.352,
+     "earlyLoss": 0.0146,
+     "lateLoss": 0.0329,
+     "eliteLoss": 0.2214,
+     "bossLoss": 0.3563,
      "fightRisk": 0,
-     "eliteRisk": 0.0058,
-     "bossRisk": 0.1748
+     "eliteRisk": 0.0151,
+     "bossRisk": 0.1824
     },
     {
-     "workStart": 83.6315,
-     "workEnd": 94.4982,
-     "earlyLoss": 0.0139,
-     "lateLoss": 0.0088,
-     "eliteLoss": 0.4397,
-     "bossLoss": 0.512,
-     "fightRisk": 0,
-     "eliteRisk": 0.2384,
-     "bossRisk": 0.4006
+     "workStart": 86.526,
+     "workEnd": 95.9703,
+     "earlyLoss": 0.0178,
+     "lateLoss": 0.0333,
+     "eliteLoss": 0.4246,
+     "bossLoss": 0.4425,
+     "fightRisk": 0.001,
+     "eliteRisk": 0.1177,
+     "bossRisk": 0.2657
     }
    ],
+   "source": {
+    "commit": "c599cd22c9095401aa47f313ef67a989ce66be81",
+    "cpu": {
+     "beamWidth": 4,
+     "maxDepth": 12,
+     "maxNodesPerPlan": 600,
+     "maxNodesPerTurn": 2400,
+     "maxMillisecondsPerCall": 0,
+     "randomSampleCount": 4,
+     "maxTargetVariants": 24,
+     "throwOnSearchError": true,
+     "nextTurnLookahead": false,
+     "enemyUsesHeroWeights": false,
+     "searchEnabled": true
+    }
+   },
    "runs": 200,
    "unmatched": 0,
    "counts": [
     {
      "start": 200,
      "end": 200,
-     "early": 330,
-     "late": 915,
-     "elite": 470,
+     "early": 333,
+     "late": 908,
+     "elite": 465,
      "boss": 200,
-     "capped": 3
-    },
-    {
-     "start": 162,
-     "end": 160,
-     "early": 254,
-     "late": 623,
-     "elite": 335,
-     "boss": 160,
      "capped": 0
     },
     {
-     "start": 132,
-     "end": 102,
-     "early": 213,
-     "late": 543,
-     "elite": 124,
-     "boss": 102,
+     "start": 197,
+     "end": 191,
+     "early": 307,
+     "late": 765,
+     "elite": 391,
+     "boss": 191,
+     "capped": 0
+    },
+    {
+     "start": 156,
+     "end": 139,
+     "early": 257,
+     "late": 715,
+     "elite": 131,
+     "boss": 139,
+     "capped": 0
+    }
+   ]
+  },
+  "enhancer_lilith": {
+   "version": 3,
+   "seed": 7919,
+   "policyId": "lilith-standard/1.1",
+   "characterFingerprint": "aa5b0a9851bc74f10710f3a99f44c6fe88fd4e889d67d2dbc034880f33a57436",
+   "basis": "9037b06eb6e5f1ea10c92906acb280481b26d5c7784f03ac8d564ee68ec4927e",
+   "acts": [
+    {
+     "workStart": 42.2605,
+     "workEnd": 68.3912,
+     "earlyLoss": 0.0094,
+     "lateLoss": 0.0064,
+     "eliteLoss": 0.1012,
+     "bossLoss": 0.4073,
+     "fightRisk": 0,
+     "eliteRisk": 0,
+     "bossRisk": 0.0565
+    },
+    {
+     "workStart": 70.7685,
+     "workEnd": 86.6474,
+     "earlyLoss": 0.0084,
+     "lateLoss": 0.0101,
+     "eliteLoss": 0.189,
+     "bossLoss": 0.3451,
+     "fightRisk": 0,
+     "eliteRisk": 0.0049,
+     "bossRisk": 0.1447
+    },
+    {
+     "workStart": 87.119,
+     "workEnd": 96.4118,
+     "earlyLoss": 0.0154,
+     "lateLoss": 0.0107,
+     "eliteLoss": 0.581,
+     "bossLoss": 0.4949,
+     "fightRisk": 0,
+     "eliteRisk": 0.145,
+     "bossRisk": 0.418
+    }
+   ],
+   "source": {
+    "commit": "c599cd22c9095401aa47f313ef67a989ce66be81",
+    "cpu": {
+     "beamWidth": 4,
+     "maxDepth": 12,
+     "maxNodesPerPlan": 600,
+     "maxNodesPerTurn": 2400,
+     "maxMillisecondsPerCall": 0,
+     "randomSampleCount": 4,
+     "maxTargetVariants": 24,
+     "throwOnSearchError": true,
+     "nextTurnLookahead": false,
+     "enemyUsesHeroWeights": false,
+     "searchEnabled": true
+    }
+   },
+   "runs": 200,
+   "unmatched": 0,
+   "counts": [
+    {
+     "start": 200,
+     "end": 200,
+     "early": 329,
+     "late": 912,
+     "elite": 472,
+     "boss": 200,
+     "capped": 0
+    },
+    {
+     "start": 188,
+     "end": 186,
+     "early": 291,
+     "late": 740,
+     "elite": 385,
+     "boss": 186,
+     "capped": 0
+    },
+    {
+     "start": 159,
+     "end": 136,
+     "early": 258,
+     "late": 694,
+     "elite": 147,
+     "boss": 136,
      "capped": 0
     }
    ]
   },
   "enhancer_lyra": {
+   "version": 3,
    "seed": 7919,
-   "policyId": "lyra-standard/1",
+   "policyId": "lyra-standard/1.1",
    "characterFingerprint": "1135e1606b9a581d551b76e1b21cf4b89a64289c80f846fd20937241ede6f9b0",
-   "basis": "076203b78429a726287730ead0a67346d633d78612c6c5c3a8da5466052cd16b",
+   "basis": "9037b06eb6e5f1ea10c92906acb280481b26d5c7784f03ac8d564ee68ec4927e",
    "acts": [
     {
-     "workStart": 40.534,
-     "workEnd": 63.446,
-     "earlyLoss": 0.0175,
-     "lateLoss": 0.0282,
-     "eliteLoss": 0.0954,
-     "bossLoss": 0.2875,
-     "fightRisk": 0.0008,
-     "eliteRisk": 0.0118,
-     "bossRisk": 0.1294
+     "workStart": 44.461,
+     "workEnd": 67.8125,
+     "earlyLoss": 0.0101,
+     "lateLoss": 0.0294,
+     "eliteLoss": 0.0395,
+     "bossLoss": 0.3138,
+     "fightRisk": 0,
+     "eliteRisk": 0.0059,
+     "bossRisk": 0.0403
     },
     {
-     "workStart": 66.3215,
-     "workEnd": 81.8388,
-     "earlyLoss": 0.007,
-     "lateLoss": 0.006,
-     "eliteLoss": 0.1591,
-     "bossLoss": 0.2418,
-     "fightRisk": 0,
-     "eliteRisk": 0.0086,
-     "bossRisk": 0.2969
+     "workStart": 71.832,
+     "workEnd": 86.5344,
+     "earlyLoss": 0.0097,
+     "lateLoss": 0.0116,
+     "eliteLoss": 0.1449,
+     "bossLoss": 0.2718,
+     "fightRisk": 0.001,
+     "eliteRisk": 0.0148,
+     "bossRisk": 0.2414
     },
     {
-     "workStart": 83.746,
-     "workEnd": 92.7924,
-     "earlyLoss": 0.0044,
-     "lateLoss": 0.0041,
-     "eliteLoss": 0.1264,
-     "bossLoss": 0.1451,
+     "workStart": 86.732,
+     "workEnd": 98.6824,
+     "earlyLoss": 0.0088,
+     "lateLoss": 0.0119,
+     "eliteLoss": 0.215,
+     "bossLoss": 0.2831,
      "fightRisk": 0,
-     "eliteRisk": 0.0522,
-     "bossRisk": 0.8257
+     "eliteRisk": 0.0497,
+     "bossRisk": 0.6462
     }
    ],
+   "source": {
+    "commit": "c599cd22c9095401aa47f313ef67a989ce66be81",
+    "cpu": {
+     "beamWidth": 4,
+     "maxDepth": 12,
+     "maxNodesPerPlan": 600,
+     "maxNodesPerTurn": 2400,
+     "maxMillisecondsPerCall": 0,
+     "randomSampleCount": 4,
+     "maxTargetVariants": 24,
+     "throwOnSearchError": true,
+     "nextTurnLookahead": false,
+     "enemyUsesHeroWeights": false,
+     "searchEnabled": true
+    }
+   },
+   "runs": 200,
+   "unmatched": 0,
+   "counts": [
+    {
+     "start": 200,
+     "end": 197,
+     "early": 329,
+     "late": 896,
+     "elite": 509,
+     "boss": 197,
+     "capped": 0
+    },
+    {
+     "start": 189,
+     "end": 182,
+     "early": 295,
+     "late": 736,
+     "elite": 392,
+     "boss": 182,
+     "capped": 0
+    },
+    {
+     "start": 138,
+     "end": 130,
+     "early": 222,
+     "late": 597,
+     "elite": 161,
+     "boss": 130,
+     "capped": 0
+    }
+   ]
+  },
+  "guardian_baldo": {
+   "version": 3,
+   "seed": 7919,
+   "policyId": "baldo-standard/1.1",
+   "characterFingerprint": "e3961119d808f79bdea9bda7e27186243f632b85bc97eda96d2d6e8deb888721",
+   "basis": "9037b06eb6e5f1ea10c92906acb280481b26d5c7784f03ac8d564ee68ec4927e",
+   "acts": [
+    {
+     "workStart": 31.959,
+     "workEnd": 50.103,
+     "earlyLoss": 0.0843,
+     "lateLoss": 0.0711,
+     "eliteLoss": 0.1875,
+     "bossLoss": 0.6128,
+     "fightRisk": 0,
+     "eliteRisk": 0.0029,
+     "bossRisk": 0.0344
+    },
+    {
+     "workStart": 53.772,
+     "workEnd": 68.4365,
+     "earlyLoss": 0.0446,
+     "lateLoss": 0.0318,
+     "eliteLoss": 0.3001,
+     "bossLoss": 0.7013,
+     "fightRisk": 0,
+     "eliteRisk": 0,
+     "bossRisk": 0
+    },
+    {
+     "workStart": 69.34,
+     "workEnd": 80.004,
+     "earlyLoss": 0.0521,
+     "lateLoss": 0.0691,
+     "eliteLoss": 0.9099,
+     "bossLoss": 1.143,
+     "fightRisk": 0.0028,
+     "eliteRisk": 0,
+     "bossRisk": 0
+    }
+   ],
+   "source": {
+    "commit": "c599cd22c9095401aa47f313ef67a989ce66be81",
+    "cpu": {
+     "beamWidth": 4,
+     "maxDepth": 12,
+     "maxNodesPerPlan": 600,
+     "maxNodesPerTurn": 2400,
+     "maxMillisecondsPerCall": 0,
+     "randomSampleCount": 4,
+     "maxTargetVariants": 24,
+     "throwOnSearchError": true,
+     "nextTurnLookahead": false,
+     "enemyUsesHeroWeights": false,
+     "searchEnabled": true
+    }
+   },
+   "runs": 200,
+   "unmatched": 0,
+   "counts": [
+    {
+     "start": 200,
+     "end": 192,
+     "early": 331,
+     "late": 876,
+     "elite": 501,
+     "boss": 192,
+     "capped": 0
+    },
+    {
+     "start": 150,
+     "end": 144,
+     "early": 233,
+     "late": 558,
+     "elite": 301,
+     "boss": 144,
+     "capped": 0
+    },
+    {
+     "start": 106,
+     "end": 78,
+     "early": 167,
+     "late": 416,
+     "elite": 114,
+     "boss": 78,
+     "capped": 0
+    }
+   ]
+  },
+  "guardian_mireille": {
+   "version": 3,
+   "seed": 7919,
+   "policyId": "mireille-standard/1.1",
+   "characterFingerprint": "2fec1b67ba3a4444d77587a51b2e682a4e9111159cc297dbcf65da888afa88ad",
+   "basis": "9037b06eb6e5f1ea10c92906acb280481b26d5c7784f03ac8d564ee68ec4927e",
+   "acts": [
+    {
+     "workStart": 37.734,
+     "workEnd": 60.9084,
+     "earlyLoss": 0.0216,
+     "lateLoss": 0.0209,
+     "eliteLoss": 0.0887,
+     "bossLoss": 0.3324,
+     "fightRisk": 0,
+     "eliteRisk": 0.0115,
+     "bossRisk": 0.0397
+    },
+    {
+     "workStart": 65.48,
+     "workEnd": 91.32,
+     "earlyLoss": 0.0032,
+     "lateLoss": 0.0072,
+     "eliteLoss": 0.1652,
+     "bossLoss": 0.3308,
+     "fightRisk": 0,
+     "eliteRisk": 0.0075,
+     "bossRisk": 0.0705
+    },
+    {
+     "workStart": 94.936,
+     "workEnd": 113.656,
+     "earlyLoss": 0.0101,
+     "lateLoss": 0.0287,
+     "eliteLoss": 0.4483,
+     "bossLoss": 0.3892,
+     "fightRisk": 0,
+     "eliteRisk": 0.1408,
+     "bossRisk": 0.4119
+    }
+   ],
+   "source": {
+    "commit": "c599cd22c9095401aa47f313ef67a989ce66be81",
+    "cpu": {
+     "beamWidth": 4,
+     "maxDepth": 12,
+     "maxNodesPerPlan": 600,
+     "maxNodesPerTurn": 2400,
+     "maxMillisecondsPerCall": 0,
+     "randomSampleCount": 4,
+     "maxTargetVariants": 24,
+     "throwOnSearchError": true,
+     "nextTurnLookahead": false,
+     "enemyUsesHeroWeights": false,
+     "searchEnabled": true
+    }
+   },
+   "runs": 200,
+   "unmatched": 0,
+   "counts": [
+    {
+     "start": 200,
+     "end": 195,
+     "early": 335,
+     "late": 886,
+     "elite": 436,
+     "boss": 195,
+     "capped": 0
+    },
+    {
+     "start": 187,
+     "end": 184,
+     "early": 293,
+     "late": 741,
+     "elite": 366,
+     "boss": 184,
+     "capped": 0
+    },
+    {
+     "start": 170,
+     "end": 149,
+     "early": 277,
+     "late": 798,
+     "elite": 125,
+     "boss": 149,
+     "capped": 0
+    }
+   ]
+  },
+  "guardian_sylvie": {
+   "version": 3,
+   "seed": 7919,
+   "policyId": "sylvie-standard/1.1",
+   "characterFingerprint": "b20fb66361141fd0b3a99c265831953282c560f1b02acaa28b03e56d6299c7a9",
+   "basis": "9037b06eb6e5f1ea10c92906acb280481b26d5c7784f03ac8d564ee68ec4927e",
+   "acts": [
+    {
+     "workStart": 36.3335,
+     "workEnd": 54.6711,
+     "earlyLoss": 0.0433,
+     "lateLoss": 0.0251,
+     "eliteLoss": 0.1135,
+     "bossLoss": 0.4673,
+     "fightRisk": 0,
+     "eliteRisk": 0.0215,
+     "bossRisk": 0.0226
+    },
+    {
+     "workStart": 59.078,
+     "workEnd": 74.2439,
+     "earlyLoss": 0.0151,
+     "lateLoss": 0.018,
+     "eliteLoss": 0.1246,
+     "bossLoss": 0.4535,
+     "fightRisk": 0.0005,
+     "eliteRisk": 0.0027,
+     "bossRisk": 0.153
+    },
+    {
+     "workStart": 76.2155,
+     "workEnd": 90.4448,
+     "earlyLoss": 0.0359,
+     "lateLoss": 0.0523,
+     "eliteLoss": 0.426,
+     "bossLoss": 0.3423,
+     "fightRisk": 0.0026,
+     "eliteRisk": 0.3542,
+     "bossRisk": 0.5218
+    }
+   ],
+   "source": {
+    "commit": "c599cd22c9095401aa47f313ef67a989ce66be81",
+    "cpu": {
+     "beamWidth": 4,
+     "maxDepth": 12,
+     "maxNodesPerPlan": 600,
+     "maxNodesPerTurn": 2400,
+     "maxMillisecondsPerCall": 0,
+     "randomSampleCount": 4,
+     "maxTargetVariants": 24,
+     "throwOnSearchError": true,
+     "nextTurnLookahead": false,
+     "enemyUsesHeroWeights": false,
+     "searchEnabled": true
+    }
+   },
+   "runs": 200,
+   "unmatched": 0,
+   "counts": [
+    {
+     "start": 200,
+     "end": 189,
+     "early": 329,
+     "late": 867,
+     "elite": 502,
+     "boss": 189,
+     "capped": 0
+    },
+    {
+     "start": 177,
+     "end": 175,
+     "early": 279,
+     "late": 678,
+     "elite": 375,
+     "boss": 175,
+     "capped": 0
+    },
+    {
+     "start": 142,
+     "end": 90,
+     "early": 229,
+     "late": 508,
+     "elite": 133,
+     "boss": 90,
+     "capped": 0
+    }
+   ]
+  },
+  "striker_cain": {
+   "version": 3,
+   "seed": 7919,
+   "policyId": "cain-standard/1",
+   "characterFingerprint": "979e8f4c12bd98e96de16a73e811778214adc6ca9d345d652d096d2bfc785667",
+   "basis": "9037b06eb6e5f1ea10c92906acb280481b26d5c7784f03ac8d564ee68ec4927e",
+   "acts": [
+    {
+     "workStart": 43.737,
+     "workEnd": 67.0741,
+     "earlyLoss": 0.116,
+     "lateLoss": 0.1009,
+     "eliteLoss": 0.3663,
+     "bossLoss": 0.9847,
+     "fightRisk": 0.0008,
+     "eliteRisk": 0,
+     "bossRisk": 0
+    },
+    {
+     "workStart": 70.3725,
+     "workEnd": 92.7922,
+     "earlyLoss": 0.0802,
+     "lateLoss": 0.0859,
+     "eliteLoss": 0.3587,
+     "bossLoss": 0.6568,
+     "fightRisk": 0.0017,
+     "eliteRisk": 0,
+     "bossRisk": 0
+    },
+    {
+     "workStart": 93.366,
+     "workEnd": 106.4364,
+     "earlyLoss": 0.0973,
+     "lateLoss": 0.1604,
+     "eliteLoss": 0.7168,
+     "bossLoss": 1.8059,
+     "fightRisk": 0.0049,
+     "eliteRisk": 0.0369,
+     "bossRisk": 0
+    }
+   ],
+   "source": {
+    "commit": "c599cd22c9095401aa47f313ef67a989ce66be81",
+    "cpu": {
+     "beamWidth": 4,
+     "maxDepth": 12,
+     "maxNodesPerPlan": 600,
+     "maxNodesPerTurn": 2400,
+     "maxMillisecondsPerCall": 0,
+     "randomSampleCount": 4,
+     "maxTargetVariants": 24,
+     "throwOnSearchError": true,
+     "nextTurnLookahead": false,
+     "enemyUsesHeroWeights": false,
+     "searchEnabled": true
+    }
+   },
+   "runs": 200,
+   "unmatched": 0,
+   "counts": [
+    {
+     "start": 200,
+     "end": 148,
+     "early": 333,
+     "late": 793,
+     "elite": 362,
+     "boss": 148,
+     "capped": 0
+    },
+    {
+     "start": 94,
+     "end": 77,
+     "early": 149,
+     "late": 358,
+     "elite": 164,
+     "boss": 77,
+     "capped": 0
+    },
+    {
+     "start": 61,
+     "end": 44,
+     "early": 99,
+     "late": 255,
+     "elite": 51,
+     "boss": 44,
+     "capped": 0
+    }
+   ]
+  },
+  "striker_shion": {
+   "version": 3,
+   "seed": 7919,
+   "policyId": "shion-standard/1",
+   "characterFingerprint": "52b408c8ab0bcfdff9c1f5bed00c4ce368ab389f9500b2475dfbeeafb57cf87a",
+   "basis": "9037b06eb6e5f1ea10c92906acb280481b26d5c7784f03ac8d564ee68ec4927e",
+   "acts": [
+    {
+     "workStart": 50.069,
+     "workEnd": 74.0637,
+     "earlyLoss": 0.1294,
+     "lateLoss": 0.1181,
+     "eliteLoss": 0.2761,
+     "bossLoss": 0.7297,
+     "fightRisk": 0,
+     "eliteRisk": 0,
+     "bossRisk": 0
+    },
+    {
+     "workStart": 80.2125,
+     "workEnd": 103.2658,
+     "earlyLoss": 0.1035,
+     "lateLoss": 0.0922,
+     "eliteLoss": 0.3664,
+     "bossLoss": 0.5761,
+     "fightRisk": 0.0003,
+     "eliteRisk": 0,
+     "bossRisk": 0
+    },
+    {
+     "workStart": 103.926,
+     "workEnd": 114.4785,
+     "earlyLoss": 0.1089,
+     "lateLoss": 0.178,
+     "eliteLoss": 0.9443,
+     "bossLoss": 1.4059,
+     "fightRisk": 0,
+     "eliteRisk": 0,
+     "bossRisk": 0
+    }
+   ],
+   "source": {
+    "commit": "c599cd22c9095401aa47f313ef67a989ce66be81",
+    "cpu": {
+     "beamWidth": 4,
+     "maxDepth": 12,
+     "maxNodesPerPlan": 600,
+     "maxNodesPerTurn": 2400,
+     "maxMillisecondsPerCall": 0,
+     "randomSampleCount": 4,
+     "maxTargetVariants": 24,
+     "throwOnSearchError": true,
+     "nextTurnLookahead": false,
+     "enemyUsesHeroWeights": false,
+     "searchEnabled": true
+    }
+   },
+   "runs": 200,
+   "unmatched": 0,
+   "counts": [
+    {
+     "start": 200,
+     "end": 171,
+     "early": 336,
+     "late": 861,
+     "elite": 350,
+     "boss": 171,
+     "capped": 0
+    },
+    {
+     "start": 138,
+     "end": 110,
+     "early": 214,
+     "late": 524,
+     "elite": 236,
+     "boss": 110,
+     "capped": 0
+    },
+    {
+     "start": 95,
+     "end": 68,
+     "early": 156,
+     "late": 402,
+     "elite": 59,
+     "boss": 68,
+     "capped": 0
+    }
+   ]
+  },
+  "tactician_arle": {
+   "version": 3,
+   "seed": 7919,
+   "policyId": "arle-standard/1.1",
+   "characterFingerprint": "44cdd1baa45d9b1aa5b687f2007ec003de33da94bfe41019ce6582d665253bbf",
+   "basis": "9037b06eb6e5f1ea10c92906acb280481b26d5c7784f03ac8d564ee68ec4927e",
+   "acts": [
+    {
+     "workStart": 42.3625,
+     "workEnd": 70.9252,
+     "earlyLoss": 0.05,
+     "lateLoss": 0.0375,
+     "eliteLoss": 0.1544,
+     "bossLoss": 0.4057,
+     "fightRisk": 0.0022,
+     "eliteRisk": 0.0078,
+     "bossRisk": 0.1548
+    },
+    {
+     "workStart": 73.7345,
+     "workEnd": 89.4054,
+     "earlyLoss": 0.022,
+     "lateLoss": 0.0282,
+     "eliteLoss": 0.2447,
+     "bossLoss": 0.2894,
+     "fightRisk": 0,
+     "eliteRisk": 0.0172,
+     "bossRisk": 0.0721
+    },
+    {
+     "workStart": 89.826,
+     "workEnd": 98.9225,
+     "earlyLoss": 0.0401,
+     "lateLoss": 0.0604,
+     "eliteLoss": 0.6021,
+     "bossLoss": 0.6759,
+     "fightRisk": 0.0046,
+     "eliteRisk": 0.061,
+     "bossRisk": 0.1814
+    }
+   ],
+   "source": {
+    "commit": "c599cd22c9095401aa47f313ef67a989ce66be81",
+    "cpu": {
+     "beamWidth": 4,
+     "maxDepth": 12,
+     "maxNodesPerPlan": 600,
+     "maxNodesPerTurn": 2400,
+     "maxMillisecondsPerCall": 0,
+     "randomSampleCount": 4,
+     "maxTargetVariants": 24,
+     "throwOnSearchError": true,
+     "nextTurnLookahead": false,
+     "enemyUsesHeroWeights": false,
+     "searchEnabled": true
+    }
+   },
    "runs": 200,
    "unmatched": 0,
    "counts": [
     {
      "start": 200,
      "end": 193,
-     "early": 329,
-     "late": 880,
-     "elite": 508,
+     "early": 325,
+     "late": 881,
+     "elite": 498,
      "boss": 193,
-     "capped": 3
-    },
-    {
-     "start": 168,
-     "end": 165,
-     "early": 266,
-     "late": 655,
-     "elite": 350,
-     "boss": 165,
-     "capped": 0
-    },
-    {
-     "start": 116,
-     "end": 109,
-     "early": 187,
-     "late": 504,
-     "elite": 134,
-     "boss": 109,
-     "capped": 0
-    }
-   ]
-  },
-  "guardian_baldo": {
-   "seed": 7919,
-   "policyId": "baldo-standard/1",
-   "characterFingerprint": "e3961119d808f79bdea9bda7e27186243f632b85bc97eda96d2d6e8deb888721",
-   "basis": "076203b78429a726287730ead0a67346d633d78612c6c5c3a8da5466052cd16b",
-   "acts": [
-    {
-     "workStart": 32.058,
-     "workEnd": 55.3668,
-     "earlyLoss": 0.0361,
-     "lateLoss": 0.0088,
-     "eliteLoss": 0.0835,
-     "bossLoss": 0.4258,
-     "fightRisk": 0,
-     "eliteRisk": 0.0019,
-     "bossRisk": 0.1208
-    },
-    {
-     "workStart": 57.301,
-     "workEnd": 73.6893,
-     "earlyLoss": 0.0113,
-     "lateLoss": 0.0105,
-     "eliteLoss": 0.1549,
-     "bossLoss": 0.2868,
-     "fightRisk": 0,
-     "eliteRisk": 0.0055,
-     "bossRisk": 0.1387
-    },
-    {
-     "workStart": 75.153,
-     "workEnd": 85.8773,
-     "earlyLoss": 0.0201,
-     "lateLoss": 0.0308,
-     "eliteLoss": 0.6149,
-     "bossLoss": 0.4859,
-     "fightRisk": 0.0027,
-     "eliteRisk": 0.0624,
-     "bossRisk": 0.5127
-    }
-   ],
-   "runs": 200,
-   "unmatched": 0,
-   "counts": [
-    {
-     "start": 200,
-     "end": 199,
-     "early": 331,
-     "late": 892,
-     "elite": 513,
-     "boss": 199,
-     "capped": 2
-    },
-    {
-     "start": 173,
-     "end": 171,
-     "early": 273,
-     "late": 657,
-     "elite": 354,
-     "boss": 171,
      "capped": 1
     },
     {
-     "start": 147,
-     "end": 119,
-     "early": 230,
-     "late": 598,
-     "elite": 162,
-     "boss": 119,
-     "capped": 0
-    }
-   ]
-  },
-  "guardian_mireille": {
-   "seed": 7919,
-   "policyId": "mireille-standard/1",
-   "characterFingerprint": "2fec1b67ba3a4444d77587a51b2e682a4e9111159cc297dbcf65da888afa88ad",
-   "basis": "076203b78429a726287730ead0a67346d633d78612c6c5c3a8da5466052cd16b",
-   "acts": [
-    {
-     "workStart": 35.276,
-     "workEnd": 58.4077,
-     "earlyLoss": 0.0258,
-     "lateLoss": 0.0239,
-     "eliteLoss": 0.1118,
-     "bossLoss": 0.3494,
-     "fightRisk": 0,
-     "eliteRisk": 0.0208,
-     "bossRisk": 0.0018
-    },
-    {
-     "workStart": 62.533,
-     "workEnd": 83.1399,
-     "earlyLoss": 0.007,
-     "lateLoss": 0.0067,
-     "eliteLoss": 0.1609,
-     "bossLoss": 0.2578,
-     "fightRisk": 0,
-     "eliteRisk": 0.0236,
-     "bossRisk": 0.0484
-    },
-    {
-     "workStart": 86.898,
-     "workEnd": 105.6772,
-     "earlyLoss": 0.0087,
-     "lateLoss": 0.0157,
-     "eliteLoss": 0.4176,
-     "bossLoss": 0.4223,
-     "fightRisk": 0.0002,
-     "eliteRisk": 0.147,
-     "bossRisk": 0.2623
-    }
-   ],
-   "runs": 200,
-   "unmatched": 0,
-   "counts": [
-    {
-     "start": 200,
-     "end": 191,
-     "early": 334,
-     "late": 874,
-     "elite": 425,
-     "boss": 191,
+     "start": 160,
+     "end": 152,
+     "early": 255,
+     "late": 594,
+     "elite": 323,
+     "boss": 152,
      "capped": 0
     },
     {
-     "start": 190,
-     "end": 181,
-     "early": 297,
-     "late": 734,
-     "elite": 368,
-     "boss": 181,
-     "capped": 0
-    },
-    {
-     "start": 172,
-     "end": 154,
-     "early": 285,
-     "late": 808,
-     "elite": 111,
-     "boss": 154,
-     "capped": 0
-    }
-   ]
-  },
-  "guardian_sylvie": {
-   "seed": 7919,
-   "policyId": "sylvie-standard/1",
-   "characterFingerprint": "b20fb66361141fd0b3a99c265831953282c560f1b02acaa28b03e56d6299c7a9",
-   "basis": "076203b78429a726287730ead0a67346d633d78612c6c5c3a8da5466052cd16b",
-   "acts": [
-    {
-     "workStart": 35.256,
-     "workEnd": 54.3227,
-     "earlyLoss": 0.0491,
-     "lateLoss": 0.028,
-     "eliteLoss": 0.1165,
-     "bossLoss": 0.457,
-     "fightRisk": 0,
-     "eliteRisk": 0.0168,
-     "bossRisk": 0.0678
-    },
-    {
-     "workStart": 58.915,
-     "workEnd": 73.6825,
-     "earlyLoss": 0.0121,
-     "lateLoss": 0.012,
-     "eliteLoss": 0.1195,
-     "bossLoss": 0.513,
-     "fightRisk": 0.0006,
-     "eliteRisk": 0.0018,
-     "bossRisk": 0.0459
-    },
-    {
-     "workStart": 74.8505,
-     "workEnd": 85.6382,
-     "earlyLoss": 0.023,
-     "lateLoss": 0.0326,
-     "eliteLoss": 0.4186,
-     "bossLoss": 0.3834,
-     "fightRisk": 0.0024,
-     "eliteRisk": 0.2876,
-     "bossRisk": 0.6851
-    }
-   ],
-   "runs": 200,
-   "unmatched": 0,
-   "counts": [
-    {
-     "start": 200,
-     "end": 191,
-     "early": 328,
-     "late": 876,
-     "elite": 502,
-     "boss": 191,
-     "capped": 0
-    },
-    {
-     "start": 170,
-     "end": 168,
-     "early": 266,
-     "late": 652,
-     "elite": 353,
-     "boss": 168,
-     "capped": 0
-    },
-    {
-     "start": 152,
-     "end": 105,
-     "early": 245,
-     "late": 563,
-     "elite": 147,
-     "boss": 105,
-     "capped": 0
-    }
-   ]
-  },
-  "striker_cain": {
-   "seed": 7919,
-   "policyId": "cain-standard/1",
-   "characterFingerprint": "979e8f4c12bd98e96de16a73e811778214adc6ca9d345d652d096d2bfc785667",
-   "basis": "076203b78429a726287730ead0a67346d633d78612c6c5c3a8da5466052cd16b",
-   "acts": [
-    {
-     "workStart": 45.142,
-     "workEnd": 68.8252,
-     "earlyLoss": 0.0798,
-     "lateLoss": 0.0818,
-     "eliteLoss": 0.2925,
-     "bossLoss": 0.8314,
-     "fightRisk": 0.0001,
-     "eliteRisk": 0,
-     "bossRisk": 0
-    },
-    {
-     "workStart": 73.044,
-     "workEnd": 95.3501,
-     "earlyLoss": 0.0599,
-     "lateLoss": 0.0583,
-     "eliteLoss": 0.3326,
-     "bossLoss": 0.6238,
-     "fightRisk": 0,
-     "eliteRisk": 0.0222,
-     "bossRisk": 0.0134
-    },
-    {
-     "workStart": 95.489,
-     "workEnd": 108.2095,
-     "earlyLoss": 0.0841,
-     "lateLoss": 0.1667,
-     "eliteLoss": 0.5907,
-     "bossLoss": 1.5085,
-     "fightRisk": 0,
-     "eliteRisk": 0.1719,
-     "bossRisk": 0
-    }
-   ],
-   "runs": 200,
-   "unmatched": 0,
-   "counts": [
-    {
-     "start": 200,
-     "end": 183,
-     "early": 331,
-     "late": 881,
-     "elite": 396,
-     "boss": 183,
-     "capped": 0
-    },
-    {
-     "start": 129,
-     "end": 113,
-     "early": 198,
-     "late": 491,
-     "elite": 237,
-     "boss": 113,
-     "capped": 0
-    },
-    {
-     "start": 94,
-     "end": 68,
-     "early": 149,
-     "late": 390,
-     "elite": 76,
-     "boss": 68,
-     "capped": 0
-    }
-   ]
-  },
-  "striker_shion": {
-   "seed": 7919,
-   "policyId": "shion-standard/1",
-   "characterFingerprint": "52b408c8ab0bcfdff9c1f5bed00c4ce368ab389f9500b2475dfbeeafb57cf87a",
-   "basis": "076203b78429a726287730ead0a67346d633d78612c6c5c3a8da5466052cd16b",
-   "acts": [
-    {
-     "workStart": 50.069,
-     "workEnd": 73.7314,
-     "earlyLoss": 0.1283,
-     "lateLoss": 0.1197,
-     "eliteLoss": 0.2789,
-     "bossLoss": 0.7047,
-     "fightRisk": 0,
-     "eliteRisk": 0,
-     "bossRisk": 0
-    },
-    {
-     "workStart": 80.01,
-     "workEnd": 103.2463,
-     "earlyLoss": 0.1012,
-     "lateLoss": 0.09,
-     "eliteLoss": 0.3605,
-     "bossLoss": 0.5399,
-     "fightRisk": 0,
-     "eliteRisk": 0,
-     "bossRisk": 0
-    },
-    {
-     "workStart": 103.62,
-     "workEnd": 114.4029,
-     "earlyLoss": 0.0974,
-     "lateLoss": 0.1575,
-     "eliteLoss": 0.7622,
-     "bossLoss": 0.993,
-     "fightRisk": 0.0017,
-     "eliteRisk": 0.021,
-     "bossRisk": 0.0893
-    }
-   ],
-   "runs": 200,
-   "unmatched": 0,
-   "counts": [
-    {
-     "start": 200,
-     "end": 172,
-     "early": 336,
-     "late": 861,
-     "elite": 349,
-     "boss": 172,
-     "capped": 0
-    },
-    {
-     "start": 137,
-     "end": 108,
-     "early": 213,
-     "late": 515,
-     "elite": 231,
-     "boss": 108,
-     "capped": 0
-    },
-    {
-     "start": 93,
-     "end": 73,
-     "early": 156,
-     "late": 414,
-     "elite": 56,
-     "boss": 73,
-     "capped": 0
-    }
-   ]
-  },
-  "tactician_arle": {
-   "seed": 7919,
-   "policyId": "arle-standard/1",
-   "characterFingerprint": "44cdd1baa45d9b1aa5b687f2007ec003de33da94bfe41019ce6582d665253bbf",
-   "basis": "076203b78429a726287730ead0a67346d633d78612c6c5c3a8da5466052cd16b",
-   "acts": [
-    {
-     "workStart": 45.1655,
-     "workEnd": 76.2514,
-     "earlyLoss": 0.0582,
-     "lateLoss": 0.058,
-     "eliteLoss": 0.1791,
-     "bossLoss": 0.4417,
-     "fightRisk": 0.0036,
-     "eliteRisk": 0.0128,
-     "bossRisk": 0.03
-    },
-    {
-     "workStart": 78.458,
-     "workEnd": 94.722,
-     "earlyLoss": 0.025,
-     "lateLoss": 0.0454,
-     "eliteLoss": 0.2259,
-     "bossLoss": 0.2942,
-     "fightRisk": 0.0007,
-     "eliteRisk": 0.0107,
-     "bossRisk": 0.0668
-    },
-    {
-     "workStart": 94.822,
-     "workEnd": 104.3463,
-     "earlyLoss": 0.0375,
-     "lateLoss": 0.0741,
-     "eliteLoss": 0.4535,
-     "bossLoss": 0.5985,
-     "fightRisk": 0.0045,
-     "eliteRisk": 0.0543,
-     "bossRisk": 0.1475
-    }
-   ],
-   "runs": 200,
-   "unmatched": 0,
-   "counts": [
-    {
-     "start": 200,
-     "end": 178,
-     "early": 324,
-     "late": 873,
-     "elite": 484,
-     "boss": 178,
-     "capped": 0
-    },
-    {
-     "start": 165,
-     "end": 158,
-     "early": 262,
-     "late": 611,
-     "elite": 330,
-     "boss": 158,
-     "capped": 0
-    },
-    {
-     "start": 146,
-     "end": 129,
-     "early": 228,
-     "late": 633,
-     "elite": 154,
-     "boss": 129,
+     "start": 140,
+     "end": 116,
+     "early": 221,
+     "late": 601,
+     "elite": 150,
+     "boss": 116,
      "capped": 0
     }
    ]
   },
   "tactician_theo": {
+   "version": 3,
    "seed": 7919,
-   "policyId": "theo-standard/1",
+   "policyId": "theo-standard/1.1",
    "characterFingerprint": "2260a11ec39622dc07ab0d08a45e55bf68fec99645088198fbb2f076185fa3f8",
-   "basis": "076203b78429a726287730ead0a67346d633d78612c6c5c3a8da5466052cd16b",
+   "basis": "9037b06eb6e5f1ea10c92906acb280481b26d5c7784f03ac8d564ee68ec4927e",
    "acts": [
     {
-     "workStart": 55.6745,
-     "workEnd": 83.5961,
-     "earlyLoss": 0.0575,
-     "lateLoss": 0.0604,
-     "eliteLoss": 0.2212,
-     "bossLoss": 0.6712,
-     "fightRisk": 0.0031,
-     "eliteRisk": 0.0103,
+     "workStart": 54.1635,
+     "workEnd": 80.1096,
+     "earlyLoss": 0.0634,
+     "lateLoss": 0.0583,
+     "eliteLoss": 0.2251,
+     "bossLoss": 0.6986,
+     "fightRisk": 0.0041,
+     "eliteRisk": 0.0176,
      "bossRisk": 0
     },
     {
-     "workStart": 86.4845,
-     "workEnd": 103.765,
-     "earlyLoss": 0.0347,
-     "lateLoss": 0.0388,
-     "eliteLoss": 0.3311,
-     "bossLoss": 0.4218,
-     "fightRisk": 0,
-     "eliteRisk": 0.0267,
-     "bossRisk": 0.1771
+     "workStart": 83.822,
+     "workEnd": 100.0108,
+     "earlyLoss": 0.0342,
+     "lateLoss": 0.0316,
+     "eliteLoss": 0.2915,
+     "bossLoss": 0.4174,
+     "fightRisk": 0.0023,
+     "eliteRisk": 0.0505,
+     "bossRisk": 0.2113
     },
     {
-     "workStart": 104.374,
-     "workEnd": 110.7153,
-     "earlyLoss": 0.0606,
-     "lateLoss": 0.1081,
-     "eliteLoss": 0.8315,
-     "bossLoss": 2.5177,
-     "fightRisk": 0.0015,
-     "eliteRisk": 0.2985,
+     "workStart": 100.276,
+     "workEnd": 108.3496,
+     "earlyLoss": 0.0814,
+     "lateLoss": 0.1,
+     "eliteLoss": 0.6457,
+     "bossLoss": 2.3753,
+     "fightRisk": 0.0133,
+     "eliteRisk": 0.329,
      "bossRisk": 0
     }
    ],
+   "source": {
+    "commit": "c599cd22c9095401aa47f313ef67a989ce66be81",
+    "cpu": {
+     "beamWidth": 4,
+     "maxDepth": 12,
+     "maxNodesPerPlan": 600,
+     "maxNodesPerTurn": 2400,
+     "maxMillisecondsPerCall": 0,
+     "randomSampleCount": 4,
+     "maxTargetVariants": 24,
+     "throwOnSearchError": true,
+     "nextTurnLookahead": false,
+     "enemyUsesHeroWeights": false,
+     "searchEnabled": true
+    }
+   },
    "runs": 200,
    "unmatched": 0,
    "counts": [
     {
      "start": 200,
-     "end": 181,
+     "end": 177,
      "early": 323,
-     "late": 862,
-     "elite": 464,
-     "boss": 181,
+     "late": 840,
+     "elite": 446,
+     "boss": 177,
      "capped": 0
     },
     {
-     "start": 146,
-     "end": 126,
-     "early": 237,
-     "late": 549,
-     "elite": 285,
-     "boss": 126,
+     "start": 142,
+     "end": 121,
+     "early": 226,
+     "late": 544,
+     "elite": 283,
+     "boss": 121,
      "capped": 0
     },
     {
-     "start": 96,
-     "end": 59,
-     "early": 152,
-     "late": 350,
-     "elite": 80,
-     "boss": 59,
+     "start": 89,
+     "end": 51,
+     "early": 142,
+     "late": 319,
+     "elite": 78,
+     "boss": 51,
      "capped": 0
     }
    ]
   },
   "tactician_yuno": {
+   "version": 3,
    "seed": 7919,
-   "policyId": "yuno-standard/1",
+   "policyId": "yuno-standard/1.1",
    "characterFingerprint": "86a8e6a469e658fcf6518d216b2d76622b48856fb2906852452e4eae0af4c7f5",
-   "basis": "076203b78429a726287730ead0a67346d633d78612c6c5c3a8da5466052cd16b",
+   "basis": "9037b06eb6e5f1ea10c92906acb280481b26d5c7784f03ac8d564ee68ec4927e",
    "acts": [
     {
-     "workStart": 44.046,
-     "workEnd": 72.6689,
-     "earlyLoss": 0.0983,
-     "lateLoss": 0.0994,
-     "eliteLoss": 0.301,
-     "bossLoss": 0.7209,
-     "fightRisk": 0.0103,
+     "workStart": 45.451,
+     "workEnd": 71.5305,
+     "earlyLoss": 0.0772,
+     "lateLoss": 0.091,
+     "eliteLoss": 0.2608,
+     "bossLoss": 0.6462,
+     "fightRisk": 0,
      "eliteRisk": 0,
-     "bossRisk": 0
+     "bossRisk": 0.204
     },
     {
-     "workStart": 74.8925,
-     "workEnd": 91.8936,
-     "earlyLoss": 0.0578,
-     "lateLoss": 0.0725,
-     "eliteLoss": 0.4253,
-     "bossLoss": 0.4729,
-     "fightRisk": 0.0057,
-     "eliteRisk": 0.005,
-     "bossRisk": 0.2554
+     "workStart": 74.247,
+     "workEnd": 88.4193,
+     "earlyLoss": 0.0522,
+     "lateLoss": 0.0696,
+     "eliteLoss": 0.3824,
+     "bossLoss": 0.5415,
+     "fightRisk": 0,
+     "eliteRisk": 0.0391,
+     "bossRisk": 0.1129
     },
     {
-     "workStart": 91.475,
-     "workEnd": 99.0878,
-     "earlyLoss": 0.0729,
-     "lateLoss": 0.1439,
-     "eliteLoss": 0.5911,
-     "bossLoss": 2.373,
-     "fightRisk": 0.0158,
-     "eliteRisk": 0.1386,
-     "bossRisk": 0
+     "workStart": 89.902,
+     "workEnd": 99.4892,
+     "earlyLoss": 0.0843,
+     "lateLoss": 0.1454,
+     "eliteLoss": 1.1985,
+     "bossLoss": 3,
+     "fightRisk": 0.0053,
+     "eliteRisk": 0,
+     "bossRisk": 0.1253
     }
    ],
+   "source": {
+    "commit": "c599cd22c9095401aa47f313ef67a989ce66be81",
+    "cpu": {
+     "beamWidth": 4,
+     "maxDepth": 12,
+     "maxNodesPerPlan": 600,
+     "maxNodesPerTurn": 2400,
+     "maxMillisecondsPerCall": 0,
+     "randomSampleCount": 4,
+     "maxTargetVariants": 24,
+     "throwOnSearchError": true,
+     "nextTurnLookahead": false,
+     "enemyUsesHeroWeights": false,
+     "searchEnabled": true
+    }
+   },
    "runs": 200,
    "unmatched": 0,
    "counts": [
     {
      "start": 200,
-     "end": 144,
-     "early": 332,
-     "late": 810,
-     "elite": 395,
-     "boss": 144,
+     "end": 182,
+     "early": 329,
+     "late": 860,
+     "elite": 428,
+     "boss": 182,
      "capped": 0
     },
     {
-     "start": 112,
-     "end": 80,
-     "early": 169,
-     "late": 396,
-     "elite": 208,
-     "boss": 80,
+     "start": 118,
+     "end": 94,
+     "early": 185,
+     "late": 424,
+     "elite": 216,
+     "boss": 94,
      "capped": 0
     },
     {
-     "start": 53,
-     "end": 39,
-     "early": 92,
-     "late": 196,
-     "elite": 46,
-     "boss": 39,
-     "capped": 3
+     "start": 70,
+     "end": 47,
+     "early": 109,
+     "late": 279,
+     "elite": 50,
+     "boss": 47,
+     "capped": 0
     }
    ]
   }
