@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "guardian_sylvie"
   ],
-  "activeVersion": "v3",
+  "activeVersion": "v4",
   "versions": [
     {
       "version": "v1",
@@ -129,6 +129,42 @@
             "side": "enemy",
             "name": "vulnerable"
           }
+        ]
+      }
+    },
+    {
+      "version": "v4",
+      "createdAt": "2027-01-02T11:00:00Z",
+      "label": "シルヴィ初期デッキ調整",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Attack",
+        "cost": 2,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 0,
+            "side": "enemy",
+            "amountSource": "selfAttack",
+            "amountScalePercent": 200
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 0,
+            "side": "enemy",
+            "amountSource": "selfAttack",
+            "amountScalePercent": 250
+          }
+        ],
+        "keywords": [
+          "keigyo"
+        ],
+        "upgradedKeywords": [
+          "keigyo"
         ]
       }
     }

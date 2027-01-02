@@ -51,6 +51,10 @@ public sealed record CardEffect(
     string? CardTypeFilter = null,
     CardEffect? AugmentEffect = null)
 {
+    // 予約済みの効果や旧版を読み込んだ時点で、通常のバフ付与に統一する。
+    public string Action { get; init; } = Action is "nextAttackBlock" or "blockReserve" ? "buff" : Action;
+    public string? Name { get; init; } = Action is "nextAttackBlock" or "blockReserve" ? "mikiri" : Name;
+
     private static readonly IReadOnlyList<StatusChange> EmptyStatusChanges = Array.Empty<StatusChange>();
 
     /// <summary>効果の条件（2026-12-08〜）。満たした時だけ実行する。null は条件なし。JSON の "condition"。</summary>

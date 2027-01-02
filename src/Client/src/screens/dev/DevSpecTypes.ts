@@ -448,8 +448,6 @@ const CARD_EFFECT_CONDITIONS: (keyof CardEffect)[] = [
 export const EFFECT_ACTION_FIELDS: Record<string, (keyof CardEffect)[]> = {
   attack: ['scope', 'side', 'amount', 'amountSource', ...CARD_EFFECT_CONDITIONS],
   temporaryBlock: ['amount', 'amountSource', ...CARD_EFFECT_CONDITIONS],
-  nextAttackBlock: ['amount', ...CARD_EFFECT_CONDITIONS],
-  blockReserve: ['amount', ...CARD_EFFECT_CONDITIONS],
   preserveBlock: [...CARD_EFFECT_CONDITIONS],
   searchContingency: [...CARD_EFFECT_CONDITIONS],
   copyContingencies: [...CARD_EFFECT_CONDITIONS],

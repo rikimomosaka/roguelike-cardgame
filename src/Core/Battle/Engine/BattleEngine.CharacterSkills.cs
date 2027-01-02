@@ -349,18 +349,20 @@ public static partial class BattleEngine
             DefinitionId: skillId,
             Scope: "self");
 
+    internal static BattleEvent SkillActivation(CombatActor caster, string id, string? name, int cost,
+        CombatSource source, int order = 0) =>
+        new(BattleEventKind.UseCharacterSkill, order, caster.InstanceId, Amount: cost, Note: id, Source: source)
+        {
+            SkillName = name,
+            SkillCasterKind = caster.Side == ActorSide.Enemy ? "Enemy" : caster.DefinitionId == "hero" ? "Hero" : "Summon",
+        };
+
     private static IReadOnlyList<BattleEvent> CharacterSkillEvents(
         CombatActor hero, string skillId, int cost, int remainingGauge,
-        CombatSource source) =>
+        CombatSource source, string? skillName = null) =>
         new BattleEvent[]
         {
-            new(
-                BattleEventKind.UseCharacterSkill,
-                Order: 0,
-                CasterInstanceId: hero.InstanceId,
-                Amount: cost,
-                Note: skillId,
-                Source: source),
+            SkillActivation(hero, skillId, skillName, cost, source),
             new(
                 BattleEventKind.ComboGaugeChanged,
                 Order: 1,

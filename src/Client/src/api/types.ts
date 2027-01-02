@@ -481,9 +481,7 @@ export type CombatActorDto = {
   blockBase?: number
   /** 確定したブロック（攻撃を受けた後の残り・持ち越し。守勢も位相の倍率も掛からない）。旧サーバーでは省略。 */
   blockFixed?: number
-  nextAttackBlockLimit?: number
   justGuardCount?: number
-  blockReserve?: number
   preserveBlockThisTurn?: boolean
   attackSingleDisplay: number
   attackRandomDisplay: number
@@ -646,6 +644,8 @@ export type BlockImpactDto = {
 
 export type BattleEventDto = {
   kind: BattleEventKind
+  skillName?: string | null
+  skillCasterKind?: 'Hero' | 'Enemy' | 'Summon' | null
   order: number
   casterInstanceId: string | null
   targetInstanceId: string | null

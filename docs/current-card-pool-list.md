@@ -249,7 +249,7 @@
 | 管理番号 | 名前 | コスト | 内部の ID |
 |---|---|---|---|
 | `G2DCA01` | 刃合わせ | 3 | `guardian_basic_blade_bind` |
-| `G2DCA02` | 針の一突き | 1 | `guardian_basic_needle_point` |
+| `G2DCA02` | 針の一突き | 2 | `guardian_basic_needle_point` |
 | `G2DCA03` | 足払い | 2 | `guardian_basic_leg_sweep` |
 | `G2DCS01` | すり抜け | 0 | `guardian_basic_slip_past` |
 | `G2DCS02` | 身軽な一歩 | 1 | `guardian_basic_light_step` |

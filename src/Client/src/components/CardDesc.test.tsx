@@ -273,7 +273,8 @@ describe('CardDesc', () => {
   })
 
   it('defines every expanded status with the canonical Japanese wording', () => {
-    expect(Object.keys(STATUS_DEFS)).toHaveLength(50)
+    expect(Object.keys(STATUS_DEFS)).toHaveLength(51)
+    expect(STATUS_DEFS.mikiri).toEqual({ name: '見切', desc: 'アタックによってHPにダメージを受ける時、最大[N:X]まで不足しているブロックを補い、見切が全て消滅する。' })
     expect(cardDescPlainText('[S:healingLight]')).toBe('癒光')
     expect(cardDescPlainText(STATUS_DEFS.healingLight.desc)).toContain('攻勢・守勢・元気・耐性')
     expect(STATUS_DEFS.marked.name).toBe('標的')

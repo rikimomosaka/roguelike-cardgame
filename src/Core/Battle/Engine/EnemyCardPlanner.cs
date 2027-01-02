@@ -263,8 +263,7 @@ internal static class EnemyCardPlanner
             actor = actor with { PlannedEffects = planned.ToImmutable() };
             state = ReplaceEnemy(state, enemyId, _ => actor);
 
-            var use = new BattleEvent(BattleEventKind.UseCharacterSkill, 0, enemyId,
-                Amount: cost, Note: id, Source: source) { SkillName = skill.Name };
+            var use = BattleEngine.SkillActivation(actor, id, skill.Name, cost, source);
             ImmutableArray<BattleEvent> skillEvents = cost == 0 ? [use] :
                 [use, new BattleEvent(BattleEventKind.ComboGaugeChanged, 1, enemyId,
                     Amount: -cost, Note: $"remaining={participant.ComboGauge}", Source: source)];

@@ -224,6 +224,7 @@ export function readAttackAnimationHit(
       // 次に行動する敵のカード名演出。ここで区切らないと次の敵の行動が
       // 前の攻撃ヒットに吸収され、カード名もバフ演出も出なくなる。
       || event.kind === 'EnemyCardAction'
+      || event.kind === 'UseCharacterSkill'
       // 攻撃の後に続く特性の発動・カードへの刻印・位相の変化は、それぞれ自分の演出（光る等）を持つ。
       // ここで区切らないと攻撃のヒットに吸収され、ターン終了時の刻印が光らずに最終状態で急に付く。
       // 同じ着弾に紐づくジャストガード特性は全体攻撃を分割しない。
@@ -288,7 +289,7 @@ export function readAttackAnimationHit(
 
     // 本人と肩代わりの補充を区別し、該当する着弾の直前にだけ加える。
     if (event.kind === 'GainBlock' && event.targetInstanceId
-        && (event.note === 'nextAttackBlock' || event.note === 'blockReserve')) {
+        && (event.note === 'mikiri' || event.note === 'nextAttackBlock' || event.note === 'blockReserve')) {
       const id = event.targetInstanceId
       supplements.set(id, (supplements.get(id) ?? 0) + (event.amount ?? 0))
       index++

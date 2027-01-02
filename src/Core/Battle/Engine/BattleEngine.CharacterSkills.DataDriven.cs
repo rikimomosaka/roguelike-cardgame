@@ -151,7 +151,7 @@ public static partial class BattleEngine
             CharacterSkillUsesThisTurn = useState.Counts,
         };
         var events = CharacterSkillEvents(
-            hero, skill.Id, skill.Cost.ComboGauge, remainingGauge, source).ToList();
+            hero, skill.Id, skill.Cost.ComboGauge, remainingGauge, source, skill.Name).ToList();
 
         int order = events.Count;
         foreach (var effect in skillEffects)

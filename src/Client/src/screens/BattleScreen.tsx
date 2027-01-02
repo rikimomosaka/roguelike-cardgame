@@ -3923,7 +3923,11 @@ function BattleScreenInner({
           const duckPreset = bgmDuckPresetForEvent(ev)
           if (duckPreset) duckBgm(BGM_DUCK_PRESETS[duckPreset])
 
-          if (ev.kind === 'UseCharacterSkill') {
+          if (ev.kind === 'UseCharacterSkill' && (ev.skillCasterKind
+            ? ev.skillCasterKind !== 'Hero'
+            : !ev.casterInstanceId || baselineActor(ev.casterInstanceId)?.definitionId !== 'hero')) {
+            if (ev.casterInstanceId && ev.skillName) showActionLabel(ev.casterInstanceId, ev.skillName, 1400)
+          } else if (ev.kind === 'UseCharacterSkill') {
             const participant = baselineState?.participants?.find(candidate =>
               candidate.actorInstanceId === ev.casterInstanceId)
             const characterId = participant?.characterId ?? snapshot.run.characterId

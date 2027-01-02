@@ -1,5 +1,7 @@
 using System.Collections.Immutable;
+using System.Text.Json.Serialization;
 using RoguelikeCardGame.Core.Battle.Events;
+using RoguelikeCardGame.Core.Battle.Statuses;
 
 namespace RoguelikeCardGame.Core.Battle.State;
 
@@ -51,13 +53,17 @@ public sealed record CombatActor(
     /// <summary>通常の味方選択から決まるかばう先。READYから敵アタック終了まで個体IDで固定。</summary>
     public string? GuardTargetInstanceId { get; init; }
 
-    /// <summary>このターンの次の正の被アタックに限り、ブロックの不足を補う上限。バフではない。</summary>
-    public int NextAttackBlockLimit { get; init; }
+    // 旧戦闘の二つの補充枠は読み込み時に合算し、次回からは Statuses だけに保存する。
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int NextAttackBlockLimit { get => 0; init => Statuses = MergeLegacyMikiri(value); }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int BlockReserve { get => 0; init => Statuses = MergeLegacyMikiri(value); }
+
+    private ImmutableDictionary<string, int> MergeLegacyMikiri(int value) => value <= 0 ? Statuses :
+        Statuses.SetItem(BattleStatusIds.Mikiri, (int)Math.Min(int.MaxValue, (long)GetStatus(BattleStatusIds.Mikiri) + value));
 
     /// <summary>本人がこの戦闘で成立させた回数。ゲージ獲得の可否とは独立。</summary>
     public int JustGuardCount { get; init; }
-    /// <summary>このターンに不足分の補充へ使える残量。肩代わりも同じ枠を使う。</summary>
-    public int BlockReserve { get; init; }
     public bool PreserveBlockThisTurn { get; init; }
 
     /// <summary>

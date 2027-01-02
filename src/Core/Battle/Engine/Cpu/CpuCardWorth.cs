@@ -28,6 +28,7 @@ internal static class CpuStatusValues
         [BattleStatusIds.Pursuit] = 3,
         [BattleStatusIds.HealingLight] = 17, // 4種の平均6.75点 × 実回復2.5回
         [BattleStatusIds.Regeneration] = 4,
+        [BattleStatusIds.Mikiri] = 7.0 / 6.0,
         [BattleStatusIds.Fortify] = 7.0 / 6.0,
         [BattleStatusIds.DebuffWard] = 4,
         [BattleStatusIds.Resistance] = 3,
@@ -112,8 +113,7 @@ internal static class CpuStatusValues
 
     private static double Total(CombatActor actor, bool opponent)
     {
-        // 解決前の一撃分だけ。補充済み・ターン終了後は枠が消え、結果のHPとブロックだけを数える。
-        double total = CpuCardWorth.NextAttackBlockWorth(actor.NextAttackBlockLimit);
+        double total = 0;
         foreach (var status in actor.Statuses)
         {
             if (status.Value <= 0) continue;
@@ -158,8 +158,6 @@ internal static class CpuCardWorth
 {
     /// <summary>1 エナジー分の標準の価値（固定アタック 7）。デッキの質を測る基準にも使う。</summary>
     public const double PerEnergy = 7.0;
-
-    internal static double NextAttackBlockWorth(int limit) => 0.75 * limit;
 
     /// <summary>使えないカード（コストなし）が手札・山札にある損。</summary>
     public const double DeadCardPenalty = 3.0;
@@ -327,9 +325,6 @@ internal static class CpuCardWorth
             // 連撃が有効な時の攻勢を4と仮定。実際に使った手は現在の攻勢・実ヒット数で評価する。
             "attackPerStrength" => StrengthAttackWorth(effect, owner) * scopeRate,
             "electricalDamage" => effect.Amount * scopeRate,
-            // 予備は不足分だけを補ってジャストガードを成立させるため、通常のブロックより高く見る。
-            "blockReserve" => effect.Amount * 2.2,
-            "nextAttackBlock" => NextAttackBlockWorth(effect.Amount),
             "preserveBlock" => 4,
             "clearBlock" or "spendAllBlock" => -2,
             "block" or "temporaryBlock" => Math.Max(0, Amount(effect, owner, fallback: 5)

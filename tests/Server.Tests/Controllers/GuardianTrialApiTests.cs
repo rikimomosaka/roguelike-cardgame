@@ -48,7 +48,7 @@ public class GuardianTrialApiTests(TempDataFactory factory) : IClassFixture<Temp
             actions.EnumerateArray().Select(e => e.GetProperty("kind").GetString()));
         foreach (var index in new[] { 1, 2 })
             Assert.Equal("tactical", actions[index].GetProperty("ability").GetProperty("definitionId").GetString());
-        Assert.Equal(4, actions[2].GetProperty("stateAfter").GetProperty("comboGauge").GetInt32());
+        Assert.Equal(8, actions[2].GetProperty("stateAfter").GetProperty("comboGauge").GetInt32());
         Assert.Equal(2, result.GetProperty("steps").EnumerateArray().Count(step =>
             step.GetProperty("event").TryGetProperty("blockImpact", out var impact)
             && impact.ValueKind == JsonValueKind.Object && impact.GetProperty("kind").GetString() == "JustGuard"));
@@ -72,14 +72,14 @@ public class GuardianTrialApiTests(TempDataFactory factory) : IClassFixture<Temp
         Assert.Equal(10, entry.GetProperty("deck").GetArrayLength());
         var skills = entry.GetProperty("skills");
         Assert.False(skills[0].GetProperty("requiresBlock").GetBoolean());
-        Assert.Contains(baldo ? "自身の攻勢の数" : "合計[N:6]", skills[1].GetProperty("description").GetString());
+        Assert.Contains(baldo ? "自身の攻勢の数" : "自身に[S:mikiri][N:6]を付与。", skills[1].GetProperty("description").GetString());
 
         if (!baldo)
         {
             Assert.Contains("消費しない", entry.GetProperty("traitEffects").GetString());
-            Assert.Equal(3, skills[0].GetProperty("comboGaugeCost").GetInt32());
+            Assert.Equal(1, skills[0].GetProperty("comboGaugeCost").GetInt32());
             Assert.Equal(0, skills[0].GetProperty("usesPerTurn").GetInt32());
-            Assert.Equal(9, skills[1].GetProperty("comboGaugeCost").GetInt32());
+            Assert.Equal(6, skills[1].GetProperty("comboGaugeCost").GetInt32());
             Assert.Equal(1, skills[1].GetProperty("usesPerTurn").GetInt32());
         }
 

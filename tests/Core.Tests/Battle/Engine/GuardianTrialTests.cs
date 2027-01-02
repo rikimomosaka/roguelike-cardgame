@@ -1,3 +1,4 @@
+using System.Text.Json;
 using RoguelikeCardGame.Core.Battle.Engine;
 using RoguelikeCardGame.Core.Battle.Events;
 using RoguelikeCardGame.Core.Battle.State;
@@ -44,15 +45,15 @@ public class GuardianTrialTests
         });
 
     [Fact]
-    public void Next_attack_supplements_stack_for_one_hit_only_and_expire()
+    public void Mikiri_stacks_across_cards_survives_turn_end_and_is_spent_on_one_hit()
     {
         var s = Start("guardian_mireille");
         foreach (var id in new[] { "guardian_sylvie_turning_moon", "guardian_sylvie_ext_light_steps" })
             s = BattleEngine.PlayCard(WithCard(s, 0, id), 0, null, null, Rng(), Catalog).Item1;
-        Assert.Equal(9, s.Allies[0].NextAttackBlockLimit);
-        Assert.Equal(0, TurnEndProcessor.Process(s, Rng(), Catalog).Item1.Allies[0].NextAttackBlockLimit);
+        Assert.Equal(9, s.Allies[0].GetStatus("mikiri"));
+        Assert.Equal(9, TurnEndProcessor.Process(s, Rng(), Catalog).Item1.Allies[0].GetStatus("mikiri"));
         var after = Hit(s, 7, 3).Allies[0];
-        Assert.Equal(0, after.NextAttackBlockLimit);
+        Assert.Equal(0, after.GetStatus("mikiri"));
         Assert.Equal(s.Allies[0].CurrentHp - 3, after.CurrentHp);
     }
 
@@ -243,8 +244,9 @@ public class GuardianTrialTests
     public void Keigyo_is_on_seven_guardian_rewards_in_both_forms_without_a_turn_cap()
     {
         var cards = Catalog.Cards.Values.Where(c => c.Keywords?.Contains(CardKeywords.Keigyo) == true).ToArray();
-        Assert.Equal(7, cards.Length);
-        Assert.Equal("guardian_sylvie_moon_walk", Assert.Single(cards, c => c.Cost == 0).Id);
+        Assert.Equal(10, cards.Length);
+        Assert.Equal(7, cards.Count(c => !c.Id.StartsWith("guardian_basic_")));
+        Assert.Equal("guardian_sylvie_moon_walk", Assert.Single(cards, c => c.Cost == 0 && !c.Id.StartsWith("guardian_basic_")).Id);
         Assert.All(cards, def =>
         {
             Assert.Equal(CardPoolClass.Guardian, def.PoolClass);
@@ -386,47 +388,187 @@ public class GuardianTrialTests
         Assert.Equal(s.ComboGauge, next.ComboGauge);
     }
 
+    [Theory]
+    [InlineData("tactical", "半歩の間合い", 1)]
+    [InlineData("ultimate", "月輪の受け流し", 6)]
+    public void Hero_skill_event_identifies_caster_and_cost(string id, string name, int cost)
+    {
+        var s = Start(Sylvie);
+        var (after, events) = BattleEngine.UseCharacterSkill(s, id, Catalog, Rng());
+        var use = Assert.Single(events, e => e.Kind == BattleEventKind.UseCharacterSkill);
+        Assert.Equal((s.Allies[0].InstanceId, "Hero", id, name),
+            (use.CasterInstanceId, use.SkillCasterKind, use.Note, use.SkillName));
+        Assert.Equal(10 - cost, after.ComboGauge);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Sylvie_starters_and_skill_text(bool upgraded)
+    {
+        var hero = Catalog.Characters[Sylvie];
+        var expected = new[] { "universal_basic_attack", "universal_basic_attack",
+            "universal_basic_defense", "universal_basic_defense", "guardian_basic_slip_past",
+            "guardian_basic_light_step", "guardian_basic_blade_bind", "guardian_basic_needle_point",
+            "guardian_basic_leg_sweep", "guardian_basic_leg_sweep" };
+        Assert.Equal(expected.Order(), hero.Deck.Order());
+        void Check(string id, int cost, string keyword, params string[] lines)
+        {
+            var card = Catalog.Cards["guardian_basic_" + id];
+            Assert.Equal(cost, upgraded ? card.UpgradedCost ?? card.Cost : card.Cost);
+            var text = CardTextFormatter.Format(card, upgraded);
+            Assert.Contains($"[K:{keyword}]", text);
+            foreach (var line in lines) Assert.Contains(line, text);
+            Assert.Equal(lines.Length, (upgraded ? card.UpgradedEffects! : card.Effects).Count);
+        }
+        Check("blade_bind", 3, "keigyo", upgraded ? "敵単体に[N:14]アタック。" : "敵単体に[N:10]アタック。",
+            "自身に[S:mikiri][N:3]を付与。");
+        Check("slip_past", 0, "keigyo", upgraded ? "ゲージ+[N:2]。" : "ゲージ+[N:1]。");
+        Check("light_step", 1, upgraded ? "superwild" : "wild",
+            upgraded ? "自身に[S:mikiri][N:3]を付与。" : "自身に[S:mikiri][N:2]を付与。");
+        Check("needle_point", 2, "keigyo", upgraded ? "[V:A250|自身のA×2.5]" : "[V:A200|自身のA×2]");
+        var ultimate = hero.EffectiveSkills.Single(skill => skill.Id == "ultimate");
+        Assert.Equal("ターン中1度だけ使用可能(0/1)。\n自身に[S:mikiri][N:6]を付与。",
+            CharacterAbilityTextFormatter.FormatSkillWithUsage(ultimate, CardActorContext.Empty));
+    }
+
+    [Fact]
+    public void Active_content_has_no_legacy_supplements_even_before_normalization()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root != null && !File.Exists(Path.Combine(root.FullName, "RoguelikeCardGame.slnx")))
+            root = root.Parent;
+        Assert.NotNull(root);
+        var data = Path.Combine(root.FullName, "src", "Core", "Data");
+        var grants = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(data, "*.json", SearchOption.AllDirectories))
+        {
+            var json = File.ReadAllText(file);
+            if (!json.Contains("nextAttackBlock") && !json.Contains("blockReserve") && !json.Contains("mikiri")) continue;
+            using var doc = JsonDocument.Parse(json);
+            var active = doc.RootElement;
+            if (active.TryGetProperty("activeVersion", out var version))
+                active = active.GetProperty("versions").EnumerateArray()
+                    .Single(v => v.GetProperty("version").GetString() == version.GetString());
+            var text = active.GetRawText();
+            Assert.DoesNotContain("nextAttackBlock", text);
+            Assert.DoesNotContain("blockReserve", text);
+            if (text.Contains("mikiri")) grants.Add(Path.GetFileNameWithoutExtension(file));
+        }
+        Assert.Equal(["guardian_basic_blade_bind", "guardian_basic_light_step", Sylvie,
+            "guardian_sylvie_ext_bouncing_buckler", "guardian_sylvie_ext_light_steps",
+            "guardian_sylvie_turning_moon"], grants.Order(StringComparer.Ordinal));
+        foreach (var id in grants.Where(id => id != Sylvie))
+        {
+            var card = Catalog.Cards[id];
+            foreach (var effects in new[] { card.Effects, card.UpgradedEffects! })
+                Assert.Single(effects, e => e is { Action: "buff", Name: "mikiri" });
+        }
+    }
+
+    [Fact]
+    public void Old_save_merges_both_counters_once_and_old_effects_become_buffs()
+    {
+        var saved = JsonSerializer.SerializeToNode(Start(Sylvie).Allies[0])!;
+        saved["BlockReserve"] = 4;
+        saved["NextAttackBlockLimit"] = 3;
+        var restored = saved.Deserialize<CombatActor>()!;
+        Assert.Equal(7, restored.GetStatus("mikiri"));
+        var json = JsonSerializer.Serialize(restored);
+        Assert.DoesNotContain("BlockReserve", json);
+        Assert.DoesNotContain("NextAttackBlockLimit", json);
+        Assert.Equal(7, JsonSerializer.Deserialize<CombatActor>(json)!.GetStatus("mikiri"));
+        foreach (var id in new[] { "blockReserve", "nextAttackBlock" })
+        {
+            var effect = new CardEffect(id, EffectScope.Self, null, 3);
+            Assert.Equal(("buff", "mikiri"), (effect.Action, effect.Name));
+        }
+    }
+
+    [Fact]
+    public void Ally_and_enemy_can_use_mikiri_up_to_the_limit()
+    {
+        var s = Start("default", "striker_shion");
+        s = BattleEngine.SetTarget(s, s.Participants[0].ParticipantId, ActorSide.Ally, 1);
+        var grant = new CardEffect("buff", EffectScope.Single, EffectSide.Ally, 3, "mikiri");
+        Assert.Equal("味方単体に[S:mikiri][N:3]を付与。", CardTextFormatter.FormatEffects([grant]));
+        (s, _) = EffectApplier.Apply(s, s.Allies[0], grant, Rng(), Catalog);
+        Assert.Equal(0, s.Allies[0].GetStatus("mikiri"));
+        var ally = s.Allies[1];
+        Assert.Equal(3, ally.GetStatus("mikiri"));
+        var hit = GuardianCombatRules.ApplyEnemyAttack(WithBlock(s, 2, 1), s.Enemies[0], ally.InstanceId,
+            8, "single", 0, Catalog, Rng());
+        Assert.Equal(ally.CurrentHp - 3, hit.State.Allies[1].CurrentHp);
+        Assert.Equal(0, hit.State.Allies[1].GetStatus("mikiri"));
+        Assert.Equal(3, Assert.Single(hit.Events, e => e.Kind == BattleEventKind.GainBlock).Amount);
+        var foe = BattleStatusRules.AddSaturating(s.Enemies[0], "mikiri", 3);
+        var (after, events, _) = DealDamageHelper.Apply(s.Allies[0], foe, 4, "single", 0);
+        Assert.Equal(foe.CurrentHp - 1, after.CurrentHp);
+        Assert.Equal(0, after.GetStatus("mikiri"));
+        Assert.Equal(["mikiri", "mikiri"], events.Where(e => e.Kind is BattleEventKind.GainBlock
+            or BattleEventKind.RemoveStatus).Select(e => e.Note));
+    }
+
+    [Fact]
+    public void Ultimate_and_card_share_one_stack_and_cover_can_save_it()
+    {
+        var s = Skill(Start(Sylvie), "ultimate");
+        s = BattleEngine.PlayCard(WithCard(s, 0, "guardian_sylvie_ext_light_steps"), 0, null, null, Rng(), Catalog).Item1;
+        Assert.Equal(9, s.Allies[0].GetStatus("mikiri"));
+        Assert.Equal(0, Hit(s, 1).Allies[0].GetStatus("mikiri"));
+
+        s = WithBlock(Start(Sylvie, "guardian_mireille"), 5, 1);
+        var hero = BattleStatusRules.AddSaturating(s.Allies[0], "mikiri", 3);
+        var guard = BattleStatusRules.AddSaturating(s.Allies[1], "cover", 1);
+        var result = GuardianCombatRules.ApplyEnemyAttack(s with { Allies = [hero, guard] },
+            s.Enemies[0], hero.InstanceId, 4, "single", 0, Catalog, Rng());
+        Assert.Equal(3, result.UpdatedTarget.GetStatus("mikiri"));
+        Assert.Equal(1, result.State.Allies[1].EffectiveBlock());
+    }
+
     [Fact]
     public void Tactical_is_repeatable_and_ultimate_is_once_even_with_enough_gauge()
     {
         var s = Skill(Skill(Start(Sylvie), "tactical"), "tactical");
-        Assert.Equal(4, s.ComboGauge);
+        Assert.Equal(8, s.ComboGauge);
         Assert.Equal(2, s.Allies[0].EffectiveBlock());
-        Assert.Throws<InvalidOperationException>(() => Skill(s, "ultimate"));
-        s = Skill(WithGauge(s, 10), "ultimate");
-        Assert.Equal(1, s.ComboGauge);
+        Assert.Throws<InvalidOperationException>(() => Skill(WithGauge(s, 5), "ultimate"));
+        s = Skill(s, "ultimate");
+        Assert.Equal(2, s.ComboGauge);
+        Assert.Equal(6, s.Allies[0].GetStatus("mikiri"));
         Assert.Equal(0, s.Allies[0].AttackSingle.Sum);
         Assert.Throws<InvalidOperationException>(() => Skill(WithGauge(s, 10), "ultimate"));
         var (next, _) = BattleEngine.EndTurn(Plan(s, 8, 4, 9), Rng(), Catalog);
         Assert.Equal(s.Allies[0].CurrentHp - 1, next.Allies[0].CurrentHp);
-        Assert.Equal(0, next.Allies[0].BlockReserve);
+        Assert.Equal(0, next.Allies[0].GetStatus("mikiri"));
         Assert.False(next.Allies[0].PreserveBlockThisTurn);
     }
 
     [Fact]
-    public void Reserve_only_fills_actual_shortfalls_up_to_six_total_without_phase_scaling()
+    public void Mikiri_only_fills_the_first_shortfall_without_phase_scaling()
     {
         var s = WithBlock(Skill(Start(Sylvie), "ultimate"), 8);
         var hero = s.Allies[0] with { Phase = ActorPhase.Motion };
         s = Hit(s with { Allies = [hero] }, 0, 3, 9);
         Assert.Equal(9, s.Allies[0].EffectiveBlock());
-        Assert.Equal(2, s.Allies[0].BlockReserve);
+        Assert.Equal(0, s.Allies[0].GetStatus("mikiri"));
         s = Hit(s, 11, 16);
-        Assert.Equal(11, s.Allies[0].EffectiveBlock());
-        Assert.Equal(0, s.Allies[0].BlockReserve);
-        Assert.Equal(hero.CurrentHp - 5, s.Allies[0].CurrentHp);
-        Assert.Equal(2, s.Allies[0].GetStatus("strength"));
+        Assert.Equal(9, s.Allies[0].EffectiveBlock());
+        Assert.Equal(0, s.Allies[0].GetStatus("mikiri"));
+        Assert.Equal(hero.CurrentHp - 9, s.Allies[0].CurrentHp);
+        Assert.Equal(1, s.Allies[0].GetStatus("strength"));
     }
 
     [Fact]
-    public void Reserve_works_from_zero_for_cover_and_expires_despite_afterglow()
+    public void Mikiri_resonates_and_is_used_only_by_the_guardian_taking_the_hit()
     {
         var s = Start(Sylvie, "default");
         var hero = s.Allies[0];
         var statuses = hero.Statuses.Add("resonance", 1).Add("afterglow", 1);
         s = Skill(s with { Allies = s.Allies.SetItem(0, hero with { Statuses = statuses }) }, "ultimate");
-        Assert.Equal(0, s.Allies[1].BlockReserve);
-        Assert.Equal(1, s.Allies[0].GetStatus("resonance"));
+        Assert.Equal(6, s.Allies[1].GetStatus("mikiri"));
+        Assert.Equal(12, s.Allies[0].GetStatus("mikiri"));
+        Assert.Equal(0, s.Allies[0].GetStatus("resonance"));
         s = BattleEngine.SetTarget(s, s.Participants[0].ParticipantId, ActorSide.Ally, 1);
         var cover = GuardianCombatRules.ApplyEnemyAttack(
             s, s.Enemies[0], s.Allies[1].InstanceId, 2, "single", 0, Catalog, Rng(), 0);
@@ -436,10 +578,10 @@ public class GuardianTrialTests
         Assert.Equal(hero.InstanceId, gain.TargetInstanceId);
         Assert.True(gain.Order < payment.Order);
         Assert.Equal(new BlockImpact(2, 2, 0), payment.BlockImpact);
-        Assert.Equal(4, s.Allies[0].BlockReserve);
+        Assert.Equal(0, s.Allies[0].GetStatus("mikiri"));
         Assert.Equal(2, s.Allies[0].EffectiveBlock());
         Assert.Equal(s.Allies[1].MaxHp, s.Allies[1].CurrentHp);
-        Assert.Equal(0, TurnEndProcessor.Process(s, Rng(), Catalog).Item1.Allies[0].BlockReserve);
+        Assert.Equal(6, TurnEndProcessor.Process(s, Rng(), Catalog).Item1.Allies[1].GetStatus("mikiri"));
     }
 
     [Fact]
@@ -491,13 +633,16 @@ public class GuardianTrialTests
     [Fact]
     public void Zero_barrier_and_non_attack_damage_cannot_trigger_just_guard()
     {
-        var s = WithGauge(Start(Sylvie), 0);
+        var s = WithGauge(Skill(Start(Sylvie), "ultimate"), 0);
+        Assert.Equal(6, Hit(s, 0).Allies[0].GetStatus("mikiri"));
+        Assert.Equal(6, Hit(WithBlock(s, 4), 3).Allies[0].GetStatus("mikiri"));
         Assert.Equal(0, Hit(s, 0).ComboGauge);
         s = WithBlock(s, 3);
         var hero = s.Allies[0];
         var barrier = Hit(s with { Allies = [hero with { Statuses = hero.Statuses.Add("barrier", 1) }] }, 4);
         Assert.Equal(hero.CurrentHp, barrier.Allies[0].CurrentHp);
         Assert.Equal(0, barrier.ComboGauge);
+        Assert.Equal(6, barrier.Allies[0].GetStatus("mikiri"));
         Assert.False(barrier.Allies[0].PreserveBlockThisTurn);
         var self = EffectApplier.Apply(s, hero, new CardEffect("selfDamage", EffectScope.Self, null, 3), Rng(), Catalog);
         var reflect = PlayerAttackingResolver.Resolve(s with
@@ -515,6 +660,7 @@ public class GuardianTrialTests
             Assert.Equal(hero.CurrentHp - hpLoss, next.Allies[0].CurrentHp);
             Assert.Equal(0, next.ComboGauge);
             Assert.Equal(remainingBlock, next.Allies[0].EffectiveBlock());
+            Assert.Equal(6, next.Allies[0].GetStatus("mikiri"));
             Assert.False(next.Allies[0].PreserveBlockThisTurn);
             Assert.DoesNotContain(events, e => e.BlockImpact?.Kind != null);
         }

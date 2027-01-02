@@ -286,6 +286,22 @@ describe('buildBeats: 召喚・技', () => {
     expect(shown.allies.map(a => a.instanceId)).toEqual(['hero', 'wisp'])
   })
 
+  it.each(['tactical', 'ultimate'])('%s は操作中の主人公だけがカットインする', note => {
+    const board = state({ allies: [actor('hero'), actor('pet', { definitionId: 'wisp' })] })
+    const { beats } = play(board, board, [
+      step('AttackFire', { casterInstanceId: 'e1', targetInstanceId: 'hero', amount: 1, hitIndex: 0 }),
+      step('DealDamage', { casterInstanceId: 'e1', targetInstanceId: 'hero', amount: 1, hitIndex: 0 }),
+      step('UseCharacterSkill', { casterInstanceId: 'e1', skillCasterKind: 'Enemy', skillName: '一閃', note }),
+      step('UseCharacterSkill', { casterInstanceId: 'pet', skillCasterKind: 'Summon', skillName: '火勢', note }),
+      step('UseCharacterSkill', { casterInstanceId: 'hero', skillCasterKind: 'Hero', note }),
+      step('UseCharacterSkill', { casterInstanceId: 'e1', note }),
+    ])
+    expect(beats.map(b => b.skill)).toEqual([undefined, undefined, undefined, note, undefined])
+    expect(beats.slice(1, 3).map(b => [b.casterId, b.say, b.startCues])).toEqual([
+      ['e1', '一閃', ['skill']], ['pet', '火勢', ['skill']],
+    ])
+  })
+
   it('奥義は長い拍、戦技は短い拍', () => {
     const { beats } = play(state(), state(), [
       step('UseCharacterSkill', { casterInstanceId: 'hero', note: 'tactical' }),

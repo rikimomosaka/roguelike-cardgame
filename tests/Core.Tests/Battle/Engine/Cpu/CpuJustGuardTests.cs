@@ -58,19 +58,20 @@ public class CpuJustGuardTests
     [Fact]
     public void Prefers_no_damage_over_partial_just_guard_then_partial_over_plain_block()
     {
-        // 7なら初撃だけジャスト。守勢で1回につき6増え、19なら全て防ぐがジャストなし。
+        // 守勢込みの戦技1回で初撃をジャスト。温存した見切で次もジャスト。
         var s = Board(1, 9, [7, 8]);
         s = s with { Allies = [s.Allies[0] with { Statuses = s.Allies[0].Statuses.Add("dexterity", 5) }] };
-        Assert.Equal(3, Auto(s).Length);
-        // 3なら2撃目に5受ける。盾の札を使って8まで積めば3受けるが、ジャストは一度もない。
-        Assert.Equal(["tactical"], Auto(Board(2, 5, [3, 8], "shield4")));
-        Assert.Equal(["tactical", "tactical"], Auto(Board(0, 6, [5])));
+        Assert.Equal(["tactical", "ultimate"], Auto(s).Order());
+        // ジャストできるのは戦技1回のみ。盾と戦技2回では被害は減るがジャストはない。
+        Assert.Equal(["tactical"], Auto(Board(2, 2, [3, 8], "shield4")));
+        Assert.Equal(["tactical", "tactical"], Auto(Board(0, 2, [5])));
     }
 
     [Fact]
-    public void Prefers_one_reserve_to_repeated_casts_for_the_same_cost_and_result()
+    public void Prefers_cheaper_tactics_then_one_ultimate_for_equal_cost()
     {
-        Assert.Equal(["ultimate"], Auto(Board(0, 10, [3, 3])));
+        Assert.Equal(["tactical", "tactical", "tactical"], Auto(Board(0, 10, [3, 3])));
+        Assert.Equal(["ultimate"], Auto(Board(0, 10, [6, 6])));
         Assert.Equal(2, Auto(Board(0, 10, [2, 2])).Length);
     }
 

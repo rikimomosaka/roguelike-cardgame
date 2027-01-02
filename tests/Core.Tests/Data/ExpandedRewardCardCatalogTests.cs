@@ -562,10 +562,10 @@ public sealed class ExpandedRewardCardCatalogTests
     }
 
     [Theory]
-    [InlineData("guardian_basic_needle_point", "attack", 3, 5)]
-    [InlineData("guardian_basic_light_step", "block", 2, 5)]
-    [InlineData("guardian_basic_blade_bind", "attack", 11, 14)]
-    [InlineData("guardian_basic_blade_bind", "nextAttackBlock", 3, 4)]
+    [InlineData("guardian_basic_slip_past", "gainComboGauge", 1, 2)]
+    [InlineData("guardian_basic_light_step", "buff", 2, 3)]
+    [InlineData("guardian_basic_blade_bind", "attack", 10, 14)]
+    [InlineData("guardian_basic_blade_bind", "buff", 3, 3)]
     [InlineData("guardian_basic_leg_sweep", "attack", 7, 10)]
     [InlineData("guardian_basic_shoulder_ram", "attack", 3, 5)]
     [InlineData("guardian_basic_shoulder_ram", "block", 1, 1)]

@@ -73,7 +73,8 @@ public static class CpuCardPlayPolicy
     internal static bool FinishesWithGuard(string characterId, DataCatalog catalog) =>
         catalog.TryGetCharacter(characterId, out var hero)
         && hero.Trait?.HasTrigger(CharacterTraitTrigger.OnJustGuard) == true
-        && hero.EffectiveSkills.All(skill => skill.Effects.All(e => e.Action is "block" or "blockReserve"));
+        && hero.EffectiveSkills.All(skill => skill.Effects.All(e => e.Action == "block"
+            || e is { Action: "buff", Name: "mikiri" }));
 
     /// <summary>
     /// CPU が次に使う戦技・奥義（2026-12-08〜）。使える条件（ゲージ・エナジー・回数・位相・封印）を満たす技があれば、その ID。

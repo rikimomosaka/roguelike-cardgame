@@ -32,8 +32,6 @@ internal static class GuardianTurnEndRules
         return actor with
         {
             Block = BlockPool.Settled(totalCarry),
-            NextAttackBlockLimit = 0,
-            BlockReserve = 0,
             PreserveBlockThisTurn = false,
         };
     }

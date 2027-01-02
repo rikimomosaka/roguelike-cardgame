@@ -410,7 +410,7 @@ describe('BattleScreen character skill integration', () => {
     await waitFor(() => expect(skill).toBeEnabled())
   })
 
-  async function activateTactical(characterId: string, classTraitNotice?: string) {
+  async function activateTactical(characterId: string, classTraitNotice?: string, enemySkill?: string) {
     const initial = battleState({ participants: [participant({ characterId, comboGauge: 10 })] })
     fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
       const url = String(input)
@@ -420,8 +420,9 @@ describe('BattleScreen character skill integration', () => {
           state: initial,
           steps: [{
             event: {
-              kind: 'UseCharacterSkill', order: 0, casterInstanceId: 'hero-1', targetInstanceId: null,
-              amount: 2, cardId: null, note: 'tactical', blockedAmount: null, hitIndex: null,
+              kind: 'UseCharacterSkill', order: 0, casterInstanceId: enemySkill ? 'enemy-1' : 'hero-1', targetInstanceId: null,
+              skillName: enemySkill ? '敵の技' : undefined,
+              amount: 2, cardId: null, note: enemySkill ?? 'tactical', blockedAmount: null, hitIndex: null,
             },
             snapshotAfter: initial,
           }, ...(classTraitNotice ? [{
@@ -439,6 +440,12 @@ describe('BattleScreen character skill integration', () => {
     fireEvent.click(await screen.findByRole('button', { name: /^戦技/ }))
     return container
   }
+
+  it.each(['tactical', 'ultimate'])('旧記録でも敵の%sで主人公のカットインを出さない', async skill => {
+    const container = await activateTactical('default', undefined, skill)
+    await waitFor(() => expect(container.querySelector('.slot-action-label')).toHaveTextContent('敵の技'))
+    expect(container.querySelector('.character-skill-burst')).toBeNull()
+  })
 
   it('戦技の後に号令の名前と一言を発動者の頭上に出す', async () => {
     const container = await activateTactical('tactician_yuno', '号令\n味方に洞察1')

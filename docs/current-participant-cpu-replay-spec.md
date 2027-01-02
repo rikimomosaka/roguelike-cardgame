@@ -107,6 +107,8 @@
 
 ## 5. 行動決定と最終解決
 
+`UseCharacterSkill` は `casterInstanceId` に技を使った本人の個体ID、`skillCasterKind` に Hero・Enemy・Summon の区分、`note` に技ID、`skillName` に発動時の技名を渡す。召喚者のIDは発動者の判定には使わない。旧記録は発動者の個体IDと戦場の配置から区別する。
+
 敵の戦技・奥義は[敵の計画の再生](current-enemy-card-ai-spec.md#11-敵の行動再生開発確認用)に含む。行動種別は味方と同じ `useCharacterSkill`。カードは null、`ability.displayName` が技名、`intents` がその技で加わった予定。敵の手札を含む前後状態はその敵の再生用に限る。
 
 戦闘情報を次の3層へ分離する。

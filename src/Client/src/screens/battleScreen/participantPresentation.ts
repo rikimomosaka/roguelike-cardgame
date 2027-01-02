@@ -62,7 +62,11 @@ export function replayEntryToActionResponse(
           ?? effect.card?.definitionId
           ?? entry.card?.definitionId
           ?? null,
-        note: effect.description,
+        // 技の記録では description は発動時の日本語名。種別は技IDから復元する。
+        note: effect.kind === 'UseCharacterSkill'
+          ? effect.source?.definitionId ?? effect.cardDefinitionId ?? entry.ability?.definitionId ?? effect.description
+          : effect.description,
+        skillName: effect.kind === 'UseCharacterSkill' ? entry.ability?.displayName ?? effect.description : undefined,
         classTraitNotice: effect.classTraitNotice,
         blockImpact: effect.blockImpact,
         blockedAmount: effect.blockedAmount ?? null,

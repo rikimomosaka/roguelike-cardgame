@@ -31,6 +31,22 @@ public class BattleStateDtoMapperTests : IClassFixture<TempDataFactory>
 
     public BattleStateDtoMapperTests(TempDataFactory factory) => _factory = factory;
 
+    [Theory]
+    [InlineData("Enemy", "goblin", "tactical")]
+    [InlineData("Enemy", "goblin", "ultimate")]
+    [InlineData("Summon", "wisp", "tactical")]
+    [InlineData("Summon", "wisp", "ultimate")]
+    [InlineData("Hero", "hero", "tactical")]
+    [InlineData("Hero", "hero", "ultimate")]
+    public void Skill_event_keeps_caster_separate_from_owner(string kind, string caster, string id)
+    {
+        var source = new CombatSource(CombatSourceKind.CharacterSkill, 0,
+            kind == "Summon" ? "hero" : caster, caster, id);
+        var dto = BattleStateDtoMapper.ToEventDto(new BattleEvent(BattleEventKind.UseCharacterSkill,
+            0, caster, Note: id, Source: source) { SkillName = "技名", SkillCasterKind = kind });
+        Assert.Equal((caster, kind, id, "技名"), (dto.CasterInstanceId, dto.SkillCasterKind, dto.Note, dto.SkillName));
+    }
+
     [Fact]
     public async Task Keigyo_projects_the_same_owner_count_in_each_zone()
     {

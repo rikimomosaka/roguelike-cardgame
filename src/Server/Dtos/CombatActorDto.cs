@@ -31,8 +31,6 @@ public sealed record CombatActorDto(
     int BlockBase = 0,
     /// <summary>確定したブロック（攻撃を受けた後の残り・持ち越し。守勢も位相の倍率も掛からない）。</summary>
     int BlockFixed = 0,
-    int NextAttackBlockLimit = 0,
-    int BlockReserve = 0,
     bool PreserveBlockThisTurn = false,
     int JustGuardCount = 0)
 {

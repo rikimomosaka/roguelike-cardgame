@@ -24,8 +24,6 @@ import { echoStep, type EchoStep } from './keeps'
 export type Change =
   | { kind: 'hp'; actorId: string; delta: number }
   | { kind: 'gainBlock'; actorId: string; amount: number; settled?: boolean }
-  | { kind: 'nextAttackUsed'; actorId: string }
-  | { kind: 'reserveUsed'; actorId:string; amount:number }
   | { kind: 'preserveBlock'; actorId:string }
   | { kind: 'spendBlock'; actorId: string; amount: number }
   | { kind: 'status'; actorId: string; statusId: string; delta: number; removed: boolean }
@@ -83,10 +81,6 @@ function changeActor(actor: CombatActorDto, change: Change, final: BattleStateDt
       return { ...actor, currentHp: Math.max(0, Math.min(actor.maxHp, actor.currentHp + change.delta)) }
     case 'gainBlock':
       return withBlock(actor, gainAnimatedBlock(blockStateOf(actor), change.amount, change.settled))
-    case 'nextAttackUsed':
-      return { ...actor, nextAttackBlockLimit: 0 }
-    case 'reserveUsed':
-      return { ...actor, blockReserve: Math.max(0,(actor.blockReserve??0)-change.amount) }
     case 'preserveBlock':
       return { ...actor, preserveBlockThisTurn:true }
     case 'spendBlock':
@@ -160,8 +154,7 @@ export function applyChange(state: BattleStateDto, change: Change, final: Battle
         return next ? {
           ...actor, intent: next.intent, blockDisplay: next.blockDisplay, blockBase: next.blockBase, blockFixed: next.blockFixed,
           blockAddCount: next.blockAddCount, blockRawSum: next.blockRawSum,
-          justGuardCount: next.justGuardCount, blockReserve:next.blockReserve, preserveBlockThisTurn:next.preserveBlockThisTurn,
-          nextAttackBlockLimit: next.nextAttackBlockLimit,
+          justGuardCount: next.justGuardCount, preserveBlockThisTurn:next.preserveBlockThisTurn,
         } : actor
       }
       return { ...final, allies: state.allies.map(settle), enemies: state.enemies.map(settle) }
@@ -252,6 +245,8 @@ export type Beat = {
   thunder?: 'Ally' | 'Enemy'
 }
 
+/** ほかの人の技名を頭上に出しておく長さ。 */
+export const ASIDE_SKILL_MS = 620
 const MS = {
   attack: 460, multi: 270, heavy: 560, effect: 240, quick: 150, poison: 420, enemyCard: 560, showCard: 980, spawn: 620,
   tactical: 880, ultimate: 2300, banner: 780, legend: 1080, summon: 420, fail: 460, echo: 760, echoLast: 250, echoAttack: 380, potion: 480, potionFly: 320,
@@ -528,14 +523,7 @@ export function buildBeats(steps: readonly BattleEventStepDto[], context: BeatCo
         }
       }
       for (const other of steps.slice(i, hit.nextStepIndex)) {
-        const {kind,note,casterInstanceId,targetInstanceId,amount}=other.event
-        // 補充が不要でも、本人への最初の正のアタックで枠を使い切る。
-        if (kind === 'AttackFire' && (amount ?? 0) > 0 && targetInstanceId
-          && (other.event.damageType == null || other.event.damageType === 'Attack')
-          && findActor(before, targetInstanceId)?.nextAttackBlockLimit)
-          beat.changes.push({ kind: 'nextAttackUsed', actorId: targetInstanceId })
-        if(kind==='GainBlock' && note==='blockReserve' && targetInstanceId)
-          beat.changes.push({kind:'reserveUsed',actorId:targetInstanceId,amount:amount??0})
+        const { kind, note, casterInstanceId } = other.event
         if(kind==='CharacterTraitTriggered' && note==='return_stance' && casterInstanceId)
           beat.changes.push({kind:'preserveBlock',actorId:casterInstanceId})
         const relic = relicOf(other.event)
@@ -609,8 +597,15 @@ export function buildBeats(steps: readonly BattleEventStepDto[], context: BeatCo
         push({ ...blank('quiet', MS.quick), casterId: event.casterInstanceId ?? undefined, motion: 'cast', startCues: ['seal'] })
         break
       case 'UseCharacterSkill': {
-        const skill = event.note?.toLowerCase() === 'ultimate' ? 'ultimate' : 'tactical'
-        push({ ...blank('skill', MS[skill]), skill, casterId: event.casterInstanceId ?? undefined, startCues: skill === 'ultimate' ? ['ultimate'] : ['cutin', 'skill'] })
+        const casterId = event.casterInstanceId
+        const skill = event.note?.toLowerCase()
+        // 旧記録は種別なし。所有者ではなく、実際に技を使った個体を照合する。
+        if (!casterId || (skill !== 'ultimate' && skill !== 'tactical')) break
+        if (casterId !== mine || (event.skillCasterKind && event.skillCasterKind !== 'Hero')) {
+          push({ ...blank('effect', ASIDE_SKILL_MS), casterId, motion: 'cast', startCues: ['skill'], say: event.skillName ?? undefined })
+          break
+        }
+        push({ ...blank('skill', MS[skill]), skill, casterId, startCues: skill === 'ultimate' ? ['ultimate'] : ['cutin', 'skill'] })
         break
       }
       case 'UsePotion':

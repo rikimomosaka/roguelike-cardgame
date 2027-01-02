@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "guardian_sylvie"
   ],
-  "activeVersion": "v5",
+  "activeVersion": "v6",
   "versions": [
     {
       "version": "v1",
@@ -193,6 +193,50 @@
             "scope": "self",
             "amount": 4
           }
+        ]
+      }
+    },
+    {
+      "version": "v6",
+      "createdAt": "2027-01-02T11:00:00Z",
+      "label": "シルヴィ初期デッキ調整",
+      "spec": {
+        "rarity": 1,
+        "cardType": "Attack",
+        "cost": 3,
+        "effects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 10,
+            "side": "enemy"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 3,
+            "name": "mikiri"
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "attack",
+            "scope": "single",
+            "amount": 14,
+            "side": "enemy"
+          },
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 3,
+            "name": "mikiri"
+          }
+        ],
+        "keywords": [
+          "keigyo"
+        ],
+        "upgradedKeywords": [
+          "keigyo"
         ]
       }
     }

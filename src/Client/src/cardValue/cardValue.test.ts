@@ -18,6 +18,14 @@ function embeddedSpec(cardId: string): CardValueSpec {
 
 const noCards: CardValueLookup = { isCurse: () => false, cardName: id => id }
 
+it('見切は通常・強化とも固定ブロックと同じ基準で査定する', () => {
+  for (const upgraded of [false, true]) {
+    const value = valueCard(embeddedSpec('guardian_sylvie_ext_light_steps'), upgraded, noCards)
+    expect(value.points).toBeCloseTo((upgraded ? 4 : 3) * 7 / 6)
+    expect(value.parts[0].text).toContain('自身に見切')
+  }
+})
+
 it('軽業は通常・強化ともドロー込み。0コストでブロック1ならエピック相当', () => {
   for (const upgraded of [false, true]) {
     expect(valueCard(embeddedSpec('guardian_common_parry'), upgraded, noCards).parts)

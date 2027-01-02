@@ -48,7 +48,7 @@
 
 1. 発射元・所有者・対象が有効か確認する。
 2. StrengthとWeakをそのヒットへ適用する。
-3. 本人、護衛の順で、不足分の補充を適用し、各人に届いた正のAttackと実効BlockからGuard・JustGuardを判定する。
+3. HPに届く場合だけ本人の[見切](current-battle-status-spec.md#見切)を適用し、本人、護衛の順で、各人に届いた正のAttackと実効BlockからGuard・JustGuardを判定する。
 4. JustGuardなら本人のゲージ獲得と特性発動を処理し、吸収分のうち実際に消費する分だけBlockを減らす。
 5. Block通過後にVulnerableを適用し、HPダメージが残っていればBarrierを確認する。敵のアタックでまだ残りがあれば、[かばう](current-battle-status-spec.md#クラス特性)の対象を確認し、引き受ける1人についても補充・防御判定・消費・Barrierを処理する。Vulnerableは二重に掛けない。
 6. HPを0未満にせず減らし、実HP減少量とOverkill量を記録する。

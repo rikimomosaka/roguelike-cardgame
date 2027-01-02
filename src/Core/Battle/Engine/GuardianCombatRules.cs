@@ -93,22 +93,12 @@ internal static class GuardianCombatRules
         int reactionOrder = 0;
 
         // 本人と肩代わりで同じ処理。補充 → 判定 → 特性 → 実消費の順で、次の対象にも即座に反映する。
-        BlockImpact BlockHit(CombatActor actor, int incoming)
+        BlockImpact BlockHit(CombatActor actor, int incoming, bool canLoseHp)
         {
             bool direct = actor.InstanceId == targetInstanceId;
             if (context.DamageType == DamageType.Attack && incoming > 0)
             {
-                // 既存の単発補充は本人のみ。ターン中の補充枠はかばう・護衛にも使う。
-                if (direct && actor.NextAttackBlockLimit > 0)
-                {
-                    int gain = System.Math.Clamp(incoming - actor.EffectiveBlock(), 0, actor.NextAttackBlockLimit);
-                    actor = Supplement(actor with { NextAttackBlockLimit = 0 }, gain, "nextAttackBlock");
-                }
-                if (actor.BlockReserve > 0)
-                {
-                    int gain = System.Math.Clamp(incoming - actor.EffectiveBlock(), 0, actor.BlockReserve);
-                    actor = Supplement(actor with { BlockReserve = actor.BlockReserve - gain }, gain, "blockReserve");
-                }
+                if (canLoseHp) actor = DealDamageHelper.ApplyMikiri(actor, incoming, hitIndex, blockEvents);
                 (rng as AttackPreview)?.Meet(actor, incoming);
             }
 
@@ -123,27 +113,31 @@ internal static class GuardianCombatRules
                 actor = s.Allies[FindAllyIndex(s, actor.InstanceId)];
                 if (actor.PreserveBlockThisTurn) impact = impact with { Consumed = 0 };
             }
-            if (direct || impact.Absorbed > 0)
+            if (direct || canLoseHp || impact.Absorbed > 0)
                 s = s with { Allies = s.Allies.SetItem(FindAllyIndex(s, actor.InstanceId),
                     DealDamageHelper.ConsumeBlock(actor, impact)) };
             return impact;
         }
 
-        CombatActor Supplement(CombatActor actor, int gain, string note)
+        bool CanProtect(CombatActor ally) => ally.IsAlive && ally.GuardTargetInstanceId == targetInstanceId
+            && ClassTraitRuntime.HasTrigger(ally, ClassTraitTrigger.OnAllyAttacked);
+
+        // 護衛はブロックのみを提供し、かばう時は引き受けた側のHPが危険になる。
+        bool ThreatensTargetHp()
         {
-            gain = CombatActor.Cracked(gain, actor.GetStatus("crack"));
-            if (gain == 0) return actor;
-            blockEvents.Add(new BattleEvent(BattleEventKind.GainBlock, Order: 0,
-                CasterInstanceId: actor.InstanceId, TargetInstanceId: actor.InstanceId,
-                Amount: gain, Note: note, HitIndex: hitIndex,
-                Source: note == "blockReserve"
-                    ? BattleEngine.CharacterSkillSource(actor, BattleEngine.UltimateSkillId)
-                    : new CombatSource(CombatSourceKind.CardEffect, actor.OwnerPlayerSlot ?? actor.SlotIndex,
-                        actor.OwnerActorInstanceId ?? actor.InstanceId, actor.InstanceId)));
-            return actor with { Block = actor.Block with { Fixed = actor.Block.Fixed + gain } };
+            if (originalTarget.GetStatus(BattleStatusIds.Mikiri) <= 0) return false;
+            int gap = totalAttack - originalTarget.EffectiveBlock();
+            foreach (var ally in s.Allies)
+            {
+                if (!ally.IsAlive || ally.InstanceId == targetInstanceId) continue;
+                if (originalTarget.CharacterClass != CharacterClass.Guardian && CanProtect(ally)) return false;
+                if (ally.GetStatus(BattleStatusIds.Cover) > 0) gap -= ally.EffectiveBlock();
+                if (gap <= 0) return false;
+            }
+            return gap > 0;
         }
 
-        var targetBlock = BlockHit(originalTarget, totalAttack);
+        var targetBlock = BlockHit(originalTarget, totalAttack, ThreatensTargetHp());
         int remaining = targetBlock.Remaining;
         string? fullyBlockingActorId = targetBlock.Kind.HasValue ? originalTarget.InstanceId : null;
 
@@ -168,7 +162,7 @@ internal static class GuardianCombatRules
             var guard = s.Allies[guardIndex];
             if (!guard.IsAlive || guard.GetStatus(BattleStatusIds.Cover) <= 0) continue;
 
-            var guarded = BlockHit(guard, remaining);
+            var guarded = BlockHit(guard, remaining, canLoseHp: false);
             if (guarded.Absorbed <= 0) continue;
             (rng as AttackPreview)?.Hit(guardId, guarded.Absorbed);
 
@@ -197,8 +191,7 @@ internal static class GuardianCombatRules
         // 本人の手薄・バリアまで解決した後、HPに届く分だけを一人へ移す。
         var protector = context.DamageType == DamageType.Attack && remaining > 0 &&
             targetAfterAllBlock.CharacterClass != CharacterClass.Guardian && targetAfterAllBlock.GetStatus("barrier") <= 0
-            ? s.Allies.Where(a => a.IsAlive && a.GuardTargetInstanceId == targetInstanceId &&
-                ClassTraitRuntime.HasTrigger(a, ClassTraitTrigger.OnAllyAttacked)).MaxBy(a => a.SlotIndex)
+            ? s.Allies.Where(CanProtect).MaxBy(a => a.SlotIndex)
             : null;
         // 本人に残るのは、自分の防御分と、ほかの人へ渡さなかった分。
         (rng as AttackPreview)?.Hit(targetInstanceId, targetBlock.Absorbed + (protector is null ? remaining : 0));
@@ -218,7 +211,7 @@ internal static class GuardianCombatRules
             int incoming = DealDamageHelper.AfterVulnerable(targetAfterAllBlock, remaining);
             (rng as AttackPreview)?.Hit(protector.InstanceId, incoming);
             blockEvents.Add(ClassTraitRuntime.Activation(protector, 0, incoming, targetInstanceId, hitIndex));
-            var paid = BlockHit(protector, incoming);
+            var paid = BlockHit(protector, incoming, canLoseHp: true);
             if (paid.Absorbed > 0)
                 blockEvents.Add(new BattleEvent(BattleEventKind.CoverBlockSpent, Order: 0,
                     CasterInstanceId: attacker.InstanceId, TargetInstanceId: protector.InstanceId,

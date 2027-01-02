@@ -10,7 +10,7 @@
   "eligibleCharacterIds": [
     "guardian_sylvie"
   ],
-  "activeVersion": "v2",
+  "activeVersion": "v3",
   "versions": [
     {
       "version": "v1",
@@ -85,6 +85,44 @@
             "action": "nextAttackBlock",
             "scope": "self",
             "amount": 8
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "usesPerTurn": 1,
+        "upgradedUsesPerTurn": 1
+      }
+    },
+    {
+      "version": "v3",
+      "createdAt": "2027-01-02T11:00:00Z",
+      "label": "見切への統一",
+      "spec": {
+        "rarity": 2,
+        "cardType": "Skill",
+        "cost": 1,
+        "effects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 6,
+            "name": "mikiri"
+          },
+          {
+            "action": "draw",
+            "scope": "self",
+            "amount": 1
+          }
+        ],
+        "upgradedEffects": [
+          {
+            "action": "buff",
+            "scope": "self",
+            "amount": 8,
+            "name": "mikiri"
           },
           {
             "action": "draw",

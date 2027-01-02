@@ -21,7 +21,8 @@ public sealed record BattleEventDto(
     BattlePileSnapshotDto? Piles = null,
     string? ClassTraitNotice = null,
     BlockImpactDto? BlockImpact = null,
-    string? SkillName = null);
+    string? SkillName = null,
+    string? SkillCasterKind = null);
 
 public sealed record BlockImpactDto(string? Kind, int Damage, int Block, int Consumed);
 

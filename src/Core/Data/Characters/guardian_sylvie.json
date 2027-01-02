@@ -35,7 +35,7 @@
     {
       "id": "tactical",
       "name": "半歩の間合い",
-      "comboGaugeCost": 3,
+      "comboGaugeCost": 1,
       "oncePerTurn": false,
       "usesPerTurn": 0,
       "effects": [
@@ -49,14 +49,15 @@
     {
       "id": "ultimate",
       "name": "月輪の受け流し",
-      "comboGaugeCost": 9,
+      "comboGaugeCost": 6,
       "oncePerTurn": true,
       "usesPerTurn": 1,
       "effects": [
         {
-          "action": "blockReserve",
+          "action": "buff",
           "scope": "self",
-          "amount": 6
+          "amount": 6,
+          "name": "mikiri"
         }
       ]
     }
@@ -71,6 +72,6 @@
     "guardian_basic_leg_sweep",
     "guardian_basic_light_step",
     "guardian_basic_blade_bind",
-    "guardian_basic_needle_point"
+    "guardian_basic_leg_sweep"
   ]
 }

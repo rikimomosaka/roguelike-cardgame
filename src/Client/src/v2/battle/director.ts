@@ -35,7 +35,7 @@ import { armedTraps, trapsDuring, type EchoStep, type Trap } from './keeps'
 import { CARD, centerPose, fanLayout, metricsOf, pilePose, type PileId, type Point, type Pose } from './layout'
 import { packItemOf, packPose } from './packRow'
 import {
-  LEGEND_HOLD_MS, applyChanges, buildBeats, commandBaseline, findActor, type Beat, type BeatContext, type FloatSpec,
+  ASIDE_SKILL_MS, LEGEND_HOLD_MS, applyChanges, buildBeats, commandBaseline, findActor, type Beat, type BeatContext, type FloatSpec,
 } from './playback'
 
 // ---------------------------------------------------------------- 画面に出す物
@@ -217,9 +217,8 @@ const PACK_ERROR = '整理できません。最新の状態で再度お試しく
 const READY_ERROR = 'READY にできませんでした。もう一度お試しください。'
 /** 操作する人を替えた時に、その人の手札が上がって来る所（舞台の下端より下）。 */
 const HAND_BELOW = 140
-/** ほかの人が使った札の大きさと、技の名前を頭の上に出しておく長さ。 */
+/** ほかの人が使った札の大きさ。 */
 const ASIDE_SCALE = 0.62
-const ASIDE_SKILL_MS = 620
 /** 作った品が出て来る、体の真ん中から見た手元（主人公は右を向いている）と、出て来た時・列に着いた時の大きさ（列の絵は 32px、飛ぶ絵は 48px）。 */
 const HANDS = { x: 26, y: -6 } as const
 const STOW_FROM = 0.85

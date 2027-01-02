@@ -212,11 +212,11 @@ public class AdminInventoryTests
             results.Add(await Post(client,trial));
         }
         Assert.Equal(0,State(results[1]).GetProperty("allies")[0].GetProperty("blockDisplay").GetInt32());
-        Assert.Equal(6,State(results[1]).GetProperty("allies")[0].GetProperty("blockReserve").GetInt32());
+        Assert.Equal(6,State(results[1]).GetProperty("allies")[0].GetProperty("statuses").GetProperty("mikiri").GetInt32());
         var events = results[2].GetProperty("battle").GetProperty("steps").EnumerateArray().Select(s=>s.GetProperty("event")).ToList();
         Assert.Contains(events,e=>e.TryGetProperty("blockImpact",out var hit)&&hit.ValueKind==JsonValueKind.Object
             &&hit.GetProperty("kind").GetString()=="JustGuard"&&hit.GetProperty("consumed").GetInt32()==0);
-        Assert.Equal(1,State(results[2]).GetProperty("comboGauge").GetInt32());
+        Assert.Equal(4,State(results[2]).GetProperty("comboGauge").GetInt32());
         Assert.Contains(results[2].GetProperty("timeline").EnumerateArray(),e=>e.GetProperty("label").GetString()=="返しの構え");
     }
 

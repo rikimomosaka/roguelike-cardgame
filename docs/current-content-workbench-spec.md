@@ -315,7 +315,7 @@ URL の `?dev=` と同じく開発用のビルドの時だけ効く（本番の�
   満たした時だけ実行し、文にも条件が出る。位相ごとの効果にも付く。「使っているカード自身」は無いので、手札の枚数を見る条件は手札の全部を数える。
 - セレスの奥義は味方全体への `buff`（`healingLight` 1）、`heal` 9、`buff`（`regeneration` 3）の順。回復の前に付けることで、奥義自身の回復から[癒光](current-battle-status-spec.md#セレスの癒光)が働く。
 - アルルの特性は戦闘開始時に `expandBattleBackpackUp`（戦闘中だけ上に1行拡張）、そのターン最初の調合品の使用時に `gainEnergy` を自身に適用する。追加条件 `OnBrewedItemUsed` にだけ `usesPerTurn: 1` を設定する。戦技は `brewReagent`（試薬1本）、奥義は `fillReagents`（入るだけ）。専用薬は通常のポーションの登録一覧に含めない。
-- シルヴィは `OnJustGuard` で攻勢1（`buff`）と `preserveBlock`（その一撃からターン終了までダメージでブロックを消費しない）を適用する。戦技は `block` 1、`oncePerTurn: false`、`usesPerTurn: 0`。奥義は `blockReserve` で `amount` が補充量の累計上限。どちらの新効果も `scope: "self"`。管理画面の候補・自動説明・試遊で同じ定義を使う。
+- シルヴィは `OnJustGuard` で攻勢1（`buff`）と `preserveBlock`（その一撃からターン終了までダメージでブロックを消費しない）を適用する。戦技はゲージ1で `block` 1、回数制限なし。奥義はゲージ6でターン1回。見切はカードと共通の `buff` を選び、`name: "mikiri"`、`scope: "self"`、`amount: 6` とする。
 - バルドは `OnEnemyAttackHpLoss` で攻勢を得る。戦技の `spendAllBlock` はブロック1以上が必要で、奥義は回復より前に `selfHpLost` を参照する。
 - ユノは `searchContingency` で山札から伏策を探し、`copyContingencies` で待機札をコピーする。テオは `drawWithWild` で引いた札だけを刻印し、奥義は `comboCount` の300%のアタックの後に `resetCombo`。リリスの `healAttackDamagePercent` は `OnAttackHpLossDealt` で減らしたHPの割合（amount は50、対象は味方全体）。`stealBuff` は敵単体が対象。
 - 特性で選べる発動タイミングは 22 種。特性だけのもの 16 種（ブロック持ち越し前のターン終了時 `BeforeBlockReset`・ジャストガード時 `OnJustGuard`・ワイルド系が有効な時 `OnWildActivated`・自身のアタックで敵のHPを減らした時 `OnAttackHpLossDealt`・完全防御時・敵のアタックによるHP減少時・本人が「調合品」を持つ消耗品を使用した時 `OnBrewedItemUsed`・ターン開始時・最大コンボ達成時・伏策の発動時・共鳴の発動時・静でターン終了時・動になった時・終撃使用時・カードが除外された時・カースが除外された時 `OnCurseExiled`（2026-12-12 追加。種類がカースのカードの除外だけを数える））と、

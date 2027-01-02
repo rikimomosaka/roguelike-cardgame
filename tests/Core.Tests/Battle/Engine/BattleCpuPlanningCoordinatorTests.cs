@@ -3,6 +3,7 @@ using System.Collections.Immutable;
 using System.Linq;
 using RoguelikeCardGame.Core.Battle.Definitions;
 using RoguelikeCardGame.Core.Battle.Engine;
+using RoguelikeCardGame.Core.Battle.Events;
 using RoguelikeCardGame.Core.Battle.State;
 using RoguelikeCardGame.Core.Battle.Statuses;
 using RoguelikeCardGame.Core.Cards;
@@ -92,12 +93,14 @@ public sealed class BattleCpuPlanningCoordinatorTests
         Assert.Empty(openingCard.EffectiveCostModifiers);
     }
 
-    [Fact]
-    public void EnsureParticipants_copies_unit_loadout_and_shared_skill_and_potion_commands_use_it()
+    [Theory]
+    [InlineData("tactical")]
+    [InlineData("ultimate")]
+    public void EnsureParticipants_copies_unit_loadout_and_shared_skill_and_potion_commands_use_it(string skillId)
     {
         var filler = Card("loadout-filler", CardType.Skill, cost: 9);
         var skill = new CharacterSkillDefinition(
-            "kindle", "火勢", new ResourceCost(Energy: 0, ComboGauge: 0),
+            skillId, "火勢", new ResourceCost(Energy: 0, ComboGauge: 0),
             OncePerTurn: false,
             Effects: [new CardEffect("gainEnergy", EffectScope.Self, null, 2)],
             Keywords: ["wild"],
@@ -130,8 +133,11 @@ public sealed class BattleCpuPlanningCoordinatorTests
         Assert.Equal(relic.Id, Assert.Single(participant.OwnedRelicIds));
         Assert.Equal(potion.Id, Assert.Single(participant.Backpack.Items).DefinitionId);
 
-        var (afterSkill, _) = BattleEngine.UseCharacterSkill(
+        var (afterSkill, events) = BattleEngine.UseCharacterSkill(
             initialized, participant.ParticipantId, skill.Id, catalog, new MinimumRng());
+        var use = Assert.Single(events, e => e.Kind == BattleEventKind.UseCharacterSkill);
+        Assert.Equal((actor.InstanceId, "Summon", skillId, skill.Name),
+            (use.CasterInstanceId, use.SkillCasterKind, use.Note, use.SkillName));
         var skillOwner = afterSkill.Participants.Single(candidate =>
             candidate.ParticipantId == participant.ParticipantId);
         Assert.Equal(2, skillOwner.Energy);

@@ -59,7 +59,7 @@ internal static class RunCardTags
                     break;
             }
         }
-        if (Effects(card, upgraded).Any(e => e.Action is "block" or "nextAttackBlock")) Add("block:cards", 1);
+        if (Effects(card, upgraded).Any(e => e.Action == "block" || e is { Action: "buff", Name: "mikiri" })) Add("block:cards", 1);
         foreach (string keyword in card.EffectiveKeywords(upgraded) ?? [])
         {
             Add("keyword:" + keyword, 1);

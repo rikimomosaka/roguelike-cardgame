@@ -480,8 +480,6 @@ internal static class BattleStateDtoMapper
             DefensePower: actor.DefensePower,
             BlockBase: actor.BlockWithoutPhase(),
             BlockFixed: actor.Block.Fixed,
-            NextAttackBlockLimit: actor.NextAttackBlockLimit,
-            BlockReserve: actor.BlockReserve,
             PreserveBlockThisTurn: actor.PreserveBlockThisTurn,
             JustGuardCount: actor.JustGuardCount)
         {
@@ -779,6 +777,7 @@ internal static class BattleStateDtoMapper
             CardId: battleEvent.CardId,
             Note: battleEvent.Note,
             SkillName: battleEvent.SkillName,
+            SkillCasterKind: battleEvent.SkillCasterKind,
             BlockedAmount: battleEvent.BlockedAmount,
             BlockImpact: ToBlockImpactDto(battleEvent.BlockImpact),
             HitIndex: battleEvent.HitIndex,

@@ -141,11 +141,11 @@ public class AdminActorsTests
         var preview = await Post(client, "preview", new EditBatch("", [hero]));
         var entry = preview.GetProperty("catalogs").GetProperty("characters").GetProperty(hero.Id);
         Assert.Contains("ジャストガード", entry.GetProperty("traitEffects").GetString());
-        Assert.Contains("合計[N:6]", entry.GetProperty("skills")[1].GetProperty("description").GetString());
+        Assert.Contains("自身に[S:mikiri][N:6]を付与。", entry.GetProperty("skills")[1].GetProperty("description").GetString());
 
-        // 試遊用に開始ゲージだけを追加。奥義の後、試作獣の6アタックを予備でちょうど受ける。
+        // 試遊用に開始ゲージだけを追加。奥義の後、試作獣の6アタックを見切でちょうど受ける。
         hero.Document["trait"]!["clauses"] = JsonNode.Parse("""
-            [{"trigger":"OnBattleStart","effects":[{"action":"gainComboGauge","scope":"self","amount":9}]}]
+            [{"trigger":"OnBattleStart","effects":[{"action":"gainComboGauge","scope":"self","amount":6}]}]
             """);
         var foe = Foe();
         foe.Document["attack"] = 6;
@@ -155,7 +155,7 @@ public class AdminActorsTests
         var start = Battle(await Post(client, "trial", trial));
         Assert.Equal(0, start.GetProperty("comboGauge").GetInt32());
         Assert.Equal(0, start.GetProperty("allies")[0].GetProperty("blockDisplay").GetInt32());
-        Assert.Equal(6, start.GetProperty("allies")[0].GetProperty("blockReserve").GetInt32());
+        Assert.Equal(6, start.GetProperty("allies")[0].GetProperty("statuses").GetProperty("mikiri").GetInt32());
         var result = await Post(client, "trial", trial with { Steps = [..trial.Steps, new("end-turn")] });
         var after = Battle(result);
         Assert.Equal(1, after.GetProperty("comboGauge").GetInt32());

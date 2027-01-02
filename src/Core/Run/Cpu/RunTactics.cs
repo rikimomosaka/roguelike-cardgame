@@ -65,7 +65,7 @@ public sealed record RunTactics(string CharacterId, string PolicyId)
     /// 調合 1 つ = 3 は戦闘 CPU の試薬の点と同じ。復活は量（復活する HP）に掛ける。
     /// </summary>
     public static ImmutableDictionary<string, double> Common { get; } = Map(
-        ("action:nextAttackBlock", 1), ("action:searchContingency", 5), ("action:brewItem", 3), ("action:dispelDebuff", 3), ("action:gatherMarks", 1),
+        ("buff:mikiri", 7.0 / 6.0), ("action:searchContingency", 5), ("action:brewItem", 3), ("action:dispelDebuff", 3), ("action:gatherMarks", 1),
         ("buff:defensiveStance", 2.5), ("buff:haste", 6), ("buff:growth", 30), ("buff:revive", 1.5), ("buff:reflect", 2),
         ("buff:continuity", 2), ("buff:handCostReduction", 5), ("buff:execution", 8));
 

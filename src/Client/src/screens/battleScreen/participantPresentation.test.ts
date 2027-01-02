@@ -257,6 +257,19 @@ describe('participantPresentation', () => {
     expect(response.steps[0].event).toMatchObject({ source: null, causeChain: [] })
   })
 
+  it('技の再生では共通IDと技名を分け、召喚者のIDに置き換えない', () => {
+    const owner = participant({ participantId: 'cpu-1', actorInstanceId: 'wisp-1' })
+    const replayState = replayBattleState(owner, replayActor(null, null))
+    const { steps } = replayEntryToActionResponse(replayEntry({
+      actorInstanceId: 'hero-1',
+      effects: [{
+        kind: 'UseCharacterSkill', sourceActorInstanceId: 'wisp-1', targetParticipantId: null,
+        targetActorInstanceId: null, amount: 6, statusId: null, description: '火勢', cardDefinitionId: 'ultimate',
+      }],
+    }), replayState, replayState)
+    expect(steps[0].event).toMatchObject({ casterInstanceId: 'wisp-1', note: 'ultimate', skillName: '火勢' })
+  })
+
   it('記録の中の落雷は、落雷のまま流す（場が出したダメージ・由来の種類のどちらでも見分ける）。攻撃には種類を足さない', () => {
     const owner = participant({ participantId: 'cpu-1', actorInstanceId: 'wisp-1' })
     const replayState = replayBattleState(owner, replayActor(null, null))

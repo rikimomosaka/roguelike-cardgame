@@ -91,7 +91,7 @@ hpDamage =
 
 - Strength、Weak、Block、Dexterity、Vulnerable はヒットごとに評価する。
 - Weak と Vulnerable の端数切り捨てもヒットごとに行う。
-- 実効ブロックは `EffectiveBlock()` で確定分・位相も反映する。本人、護衛、かばうの順に各自に届いた正のアタックを補充後の実効値と比較する。一致ならジャストガード、ブロックが多ければ通常防御。消費後の残量は `Fixed` に確定する。シルヴィの特性が発動した一撃以降はターン終了まで吸収しても消費しない。[判定順](current-battle-status-spec.md#ジャストガード2026-12-26)を参照。
+- 実効ブロックは `EffectiveBlock()` で確定分・位相も反映する。本人、護衛、かばうの順に各自に届いた正のアタックを実効値と比較する。HPに届く側は[見切](current-battle-status-spec.md#見切)の補充後の値を使う。一致ならジャストガード、ブロックが多ければ通常防御。消費後の残量は `Fixed` に確定する。シルヴィの特性が発動した一撃以降はターン終了まで吸収しても消費しない。[判定順](current-battle-status-spec.md#ジャストガード2026-12-26)を参照。
 - 通常の味方選択からREADYで確定した[かばう](current-battle-status-spec.md#クラス特性)では、攻撃先の手薄・バリアを経た後の値に対して肩代わり側が防御する。AttackFire は1回。元の対象の DealDamage はHP減少0、肩代わり側の消費は CoverBlockSpent、不足時の DealDamage は肩代わり側に記録する。
 - 完全 Block でも命中ヒットとして扱うが、ダメージヒットには数えない。
 - Poison は攻撃ヒットではなく、ターン開始時の Block 無視 HP ダメージとして別処理する。

@@ -390,24 +390,10 @@ export function toBuffs(actor: CombatActorDto): BuffDemo[] {
       desc: formatStatusDescription(statusId, amount, meta.desc),
     })
   }
-  const reserve = actor.blockReserve ?? 0
-  if (reserve > 0) {
-    buffs.push({
-      kind: 'buff', icon: statusIcon('defensive_stance'), num: reserve, name: '月輪の受け流し',
-      desc: `このターン、アタックを受けるたびに不足分だけブロックを得る。かばう・護衛も含め、あと[N:${reserve}]まで。`,
-    })
-  }
   if (actor.preserveBlockThisTurn) {
     buffs.push({
       kind: 'buff', icon: statusIcon('defensive_stance'), num: 1, name: '返しの構え',
       desc: 'ターン終了まで、かばう・護衛を含め、ダメージでブロックを消費しない。',
-    })
-  }
-  const limit = actor.nextAttackBlockLimit ?? 0
-  if (limit > 0) {
-    buffs.push({
-      kind: 'buff', icon: statusIcon('defensive_stance'), num: limit, name: '次のアタックへの備え',
-      desc: `このターン、次に自身が受けるアタックの直前に、不足分だけ自身に最大[N:${limit}]ブロック。重ねると上限が増え、一撃で消える。かばう・護衛の肩代わりでは消費しない。`,
     })
   }
   return buffs
@@ -585,6 +571,8 @@ function statusMeta(id: string, amount: number): {
     case 'cover':
       return { kind: 'buff', icon: statusIcon('cover'), name: '護衛',
                desc: STATUS_DEFS.cover.desc }
+    case 'mikiri':
+      return { kind: 'buff', icon: statusIcon('mikiri'), ...STATUS_DEFS.mikiri }
     case 'defensiveStance':
       return { kind: 'buff', icon: statusIcon('defensive_stance'), name: '堅陣',
                desc: STATUS_DEFS.defensiveStance.desc }

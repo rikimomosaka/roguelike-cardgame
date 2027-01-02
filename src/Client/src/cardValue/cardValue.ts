@@ -101,7 +101,7 @@ const POINTS = {
   ability: { finisher: 0, contingency: 0, reprise: 5 } as Record<string, number>,
   // 自身・味方に付けるバフ（1 つあたり）。堅牢は 6 で 7 点。
   buff: {
-    strength: 10, dexterity: 10, vigor: 4, steadfast: 3, fortify: 7 / 6,
+    strength: 10, dexterity: 10, vigor: 4, steadfast: 3, fortify: 7 / 6, mikiri: 7 / 6,
     afterimage: 8, afterglow: 3, resonance: 4, insight: 2, cover: 2, resistance: 3, barrier: 5,
     comboCarryover: 3, regeneration: 4, healingLight: 17,
   } as Record<string, number>,
@@ -133,7 +133,7 @@ export const CLASS_NAME: Record<string, string> = {
 export const TYPE_NAME: Record<string, string> = { Attack: 'アタック', Skill: 'スキル', Power: 'アーツ' }
 const STATUS_NAME: Record<string, string> = {
   strength: '攻勢', dexterity: '守勢', vigor: '元気', afterimage: '残光', marked: '標的', vulnerable: '手薄', weak: '萎縮',
-  poison: '毒', virulentPoison: '猛毒', barrier: 'バリア', regeneration: '再生', healingLight: '癒光', thorns: '棘', fortify: '堅牢',
+  poison: '毒', virulentPoison: '猛毒', barrier: 'バリア', regeneration: '再生', healingLight: '癒光', thorns: '棘', fortify: '堅牢', mikiri: '見切',
   cover: '護衛', steadfast: '堅持', defensiveStance: '堅陣', omnistrike: '拡散', lifesteal: '吸血', reflect: '反射',
   afterglow: '余韻', resonance: '共鳴', insight: '洞察', resistance: '耐性', buffLock: '強化封じ', debuffWard: '弱体無効', comboCarryover: '連環',
   growth: '成長', haste: '加速', disruption: '攪乱', revive: '復活', execution: '執行', handCostReduction: '節制', continuity: '継続',
@@ -390,7 +390,6 @@ function attackPart(e: CardValueEffect, n: number): CardValuePart {
 
 function describeOther(e: CardValueEffect): string {
   switch (e.action) {
-    case 'nextAttackBlock': return '次のアタックへの備え' + e.amount
     case 'brewItem': return '調合 ' + e.cardRefId + '×' + e.amount
     case 'searchContingency': return '山札から伏策を1枚手札へ'
     case 'dispelDebuff': return 'デバフ全解除'

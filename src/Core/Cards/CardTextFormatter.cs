@@ -512,8 +512,6 @@ public static class CardTextFormatter
         "block" => DescribeBlock(e, context),
         "temporaryBlock" => $"{DescribeBlock(e, context)}。この分はターン終了時に失う",
         "preserveBlock" => "その一撃からターン終了まで、自身はダメージでブロックを消費しない",
-        "blockReserve" => $"このターン、自身がアタックを受けるたび、かばう・護衛の時も含め、不足分だけブロックを得る（合計{AmountToken(e, context)}まで）",
-        "nextAttackBlock" => $"このターン、次に自身が受けるアタックの直前に、不足分だけ自身に最大{AmountToken(e, context)}ブロック",
         "searchContingency" => "山札からランダムな[K:contingency]を[N:1]枚手札に加える",
         "copyContingencies" => "自身の発動待ちの[K:contingency]を仕込んだ順に手札の空きまで各[N:1]枚コピーする。コピーは[K:exhaust]を持つ",
         "drawWithWild" => "自分の山札の[N:1]番上のカードに[K:wild]を刻印する。[N:1]枚引く",

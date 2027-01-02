@@ -51,7 +51,7 @@ internal static class EmbeddedDataCatalogValidator
         "drawCards",
         "discard",
         "searchContingency", "copyContingencies", "drawWithWild", "stealBuff", "dispelBuff", "dispelDebuff", "gatherMarks", "inscribeCharge", "clearCharge", "gainCharge", "electricalDamage",
-        "temporaryBlock", "nextAttackBlock", "blockReserve", "preserveBlock", "spendAllBlock", "clearBlock", "attackPerStrength",
+        "temporaryBlock", "preserveBlock", "spendAllBlock", "clearBlock", "attackPerStrength",
         "expandBattleBackpackUp", "brewReagent", "fillReagents", "brewItem",
         "gainEnergy",
         "gainComboGauge",
@@ -293,8 +293,6 @@ internal static class EmbeddedDataCatalogValidator
                 break;
 
             case "temporaryBlock":
-            case "nextAttackBlock":
-            case "blockReserve":
             case "preserveBlock":
             case "searchContingency":
             case "copyContingencies":

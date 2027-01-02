@@ -11,7 +11,7 @@ describe('用語の一覧', () => {
     expect(groups.map(group => group.label)).toEqual(['キーワード', '位相', '状態', '場'])
     expect(termCount(groups)).toBe(Object.keys(KEYWORD_DEFS).length + Object.keys(PHASE_DEFS).length + Object.keys(STATUS_DEFS).length + Object.keys(FIELD_DEFS).length)
     const names = groups.flatMap(group => group.terms.map(term => term.name))
-    for (const name of ['薬の本数', '占有マス数', '空きマス数', '次のアタックへの備え', '帯電', '蓄電', '放電', '条件', '標的', '亀裂', '全解除', '雷雨', 'サーチライト']) expect(names, name).toContain(name)
+    for (const name of ['薬の本数', '占有マス数', '空きマス数', '見切', '帯電', '蓄電', '放電', '条件', '標的', '亀裂', '全解除', '雷雨', 'サーチライト']) expect(names, name).toContain(name)
     // 帯電は、バフでもデバフでもない（状態の表に入れない）。
     expect(Object.values(STATUS_DEFS).map(def => def.name)).not.toContain('帯電')
     const [keywords, phases, statuses] = groups

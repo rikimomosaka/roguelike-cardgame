@@ -40,9 +40,10 @@ public sealed record BattleEvent(
     /// </summary>
     public BattlePileSnapshot? Piles { get; init; }
 
-    /// <summary>敵の戦技・奥義の使用時点の名前。Note は味方と同じ技 ID。</summary>
     // 比較計測用。防御や手薄を適用する前の標的による加算分。
     internal int MarkBonus { get; init; }
+    /// <summary>技IDは全員共通なので、発動時の名前と使用者の区分も再生用に残す。</summary>
+    public string? SkillCasterKind { get; init; }
     public string? SkillName { get; init; }
 }
 

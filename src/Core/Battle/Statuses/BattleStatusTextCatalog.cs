@@ -46,6 +46,7 @@ public static class BattleStatusTextCatalog
             [BattleStatusIds.Afterimage] = new("残光", "自身の攻撃後、このターン最後のアタックカードを[N:X]回再実行し、[S:afterimage]が消滅する。"),
             [BattleStatusIds.Steadfast] = new("堅持", "ターン終了時に消滅するブロックの[N:50]%を次のターンに持ち越す。ターン終了時に[S:steadfast]が1減少する。"),
             [BattleStatusIds.Cover] = new("護衛", "アタックによって味方が受けるダメージを、自身のブロックで可能な限り防ぐ。ターン終了時に[S:cover]が1減少する。"),
+            [BattleStatusIds.Mikiri] = new("見切", "アタックによってHPにダメージを受ける時、最大[N:X]まで不足しているブロックを補い、見切が全て消滅する。"),
             [BattleStatusIds.DefensiveStance] = new("堅陣", "自身のブロックを使って敵のアタックを完全に防いだ時、ゲージを[N:1]得る。ターン終了時に[S:defensiveStance]が1減少する。"),
             [BattleStatusIds.ComboCarryover] = new("連環", "ターン終了時、現在コンボを次のターンへ持ち越し、[S:comboCarryover]が1減少する。次のターンに最初に使用するカードは条件を問わずコンボを継続するが、コンボによるコスト軽減を受けない。"),
             [BattleStatusIds.Afterglow] = new("余韻", "ターン終了時に減少または消滅する自身の他のバフが[N:1]つ以上ある時、それらを全て維持し、[S:afterglow]が消滅する。"),

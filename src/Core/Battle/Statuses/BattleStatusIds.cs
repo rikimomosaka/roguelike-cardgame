@@ -41,6 +41,7 @@ public static class BattleStatusIds
     public const string Afterimage = "afterimage";
     public const string Steadfast = "steadfast";
     public const string Cover = "cover";
+    public const string Mikiri = "mikiri";
     public const string DefensiveStance = "defensiveStance";
     public const string ComboCarryover = "comboCarryover";
     public const string Afterglow = "afterglow";

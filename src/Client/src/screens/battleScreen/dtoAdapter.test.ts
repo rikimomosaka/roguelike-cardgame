@@ -197,13 +197,14 @@ describe('toCharacterDemo', () => {
 })
 
 describe('toBuffs', () => {
-  it('月輪の受け流しの残量と特性の発動を別々に表示する', () => {
-    expect(toBuffs({ ...heroActor(), blockReserve: 6, preserveBlockThisTurn: true }))
+  it('見切の合計と特性の発動を別々に表示する', () => {
+    expect(toBuffs({ ...heroActor(), statuses: { mikiri: 6 }, preserveBlockThisTurn: true }))
       .toEqual([
-        expect.objectContaining({ name: '月輪の受け流し', num: 6, desc: expect.stringContaining('かばう') }),
+        expect.objectContaining({ name: '見切', num: 6, icon: expect.stringContaining('defensive_stance.png'),
+          desc: expect.stringContaining('最大[N:6]まで不足しているブロックを補い、見切が全て消滅する。') }),
         expect.objectContaining({ name: '返しの構え', desc: expect.stringContaining('消費しない') }),
       ])
-    expect(toBuffs({ ...heroActor(), blockReserve: 0 })).toEqual([])
+    expect(toBuffs({ ...heroActor(), statuses: { mikiri: 0 } })).toEqual([])
   })
 
   it('maps the per-hit defensive and retaliation statuses to their PNG icons', () => {

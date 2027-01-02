@@ -189,11 +189,18 @@ public class EnemyCardPlannerTests
         var ultimate = Hit(6) with { Name = "気合", Effects = Rage.Effects };
         if (cycle) ultimate = ultimate with { PeriodTurns = 3, GaugeCost = null };
         var catalog = Catalog(CardGoblin() with { TacticalSkill = Hit(3), UltimateSkill = ultimate });
-        var (plan, _) = EnemyCardPlanner.StartTurnAndPlan(WithGauge(gauge) with { Turn = 3 }, Rng(), catalog);
+        var (plan, planned) = EnemyCardPlanner.StartTurnAndPlan(WithGauge(gauge) with { Turn = 3 }, Rng(), catalog);
         Assert.Equal(expected, string.Join(",", plan.Enemies[0].PlannedEffects.Select(p => p.Source.DefinitionId)));
         Assert.Equal(remaining, Participant(plan).ComboGauge);
         var intent = CombatIntentProjector.Project(plan, plan.Enemies[0], catalog)!;
-        var (after, _) = EnemyAttackingResolver.Resolve(plan with { Phase = BattlePhase.EnemyAttacking }, Rng(), catalog);
+        var (after, resolved) = EnemyAttackingResolver.Resolve(plan with { Phase = BattlePhase.EnemyAttacking }, Rng(), catalog);
+        foreach (var events in new[] { planned, resolved })
+        {
+            var uses = events.Where(e => e.Kind == BattleEventKind.UseCharacterSkill).ToArray();
+            Assert.Equal(expected.Split(',').Order(), uses.Select(e => e.Note).Order());
+            Assert.All(uses, e => Assert.Equal((plan.Enemies[0].InstanceId, "Enemy", e.Note == "tactical" ? "一閃" : "気合"),
+                (e.CasterInstanceId, e.SkillCasterKind, e.SkillName)));
+        }
         Assert.Equal(70 - (intent.AttackSingle ?? 0), after.Allies[0].CurrentHp);
         if (expected.Contains(',')) Assert.Equal(60, after.Allies[0].CurrentHp);
     }

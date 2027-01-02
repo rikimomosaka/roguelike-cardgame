@@ -8,7 +8,9 @@ public class StatusDefinitionTests
 {
     [Fact] public void All_contains_supported_statuses()
     {
-        Assert.Equal(50, StatusDefinition.All.Count);
+        Assert.Equal(51, StatusDefinition.All.Count);
+        Assert.Equal(StatusKind.Buff, StatusDefinition.Get(BattleStatusIds.Mikiri).Kind);
+        Assert.True(StatusDefinition.Get(BattleStatusIds.Mikiri).IsPermanent);
         Assert.True(StatusDefinition.Get("healingLight").IsPermanent);
         Assert.Contains(BattleStatusIds.Execution, StatusDefinition.All.Select(s => s.Id));
         Assert.Contains(BattleStatusIds.Sleep, StatusDefinition.All.Select(s => s.Id));

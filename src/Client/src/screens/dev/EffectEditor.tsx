@@ -608,8 +608,6 @@ function actionJp(a: string): string {
     case 'attack':            return `アタック (${a})`
     case 'temporaryBlock':    return `ターン終了までブロック (${a})`
     case 'preserveBlock':     return 'その一撃からターン終了までブロックを消費しない'
-    case 'blockReserve':      return `このターン、被アタック時に不足分を補充 (合計${a}まで)`
-    case 'nextAttackBlock':   return `次の被アタック時にブロック補充 (${a})`
     case 'searchContingency': return '山札から伏策を手札に加える'
     case 'copyContingencies': return '発動待ちの伏策をコピー'
     case 'drawWithWild': return '山札の先頭にワイルドを刻印して引く'

@@ -70,12 +70,6 @@ internal static class CpuStateFingerprint
         Add(ref hash, actor.Block.Sum);
         Add(ref hash, actor.Block.AddCount);
         Add(ref hash, actor.Block.Fixed);
-        if (actor.NextAttackBlockLimit > 0)
-        {
-            Add(ref hash, "nextAttackBlock");
-            Add(ref hash, actor.NextAttackBlockLimit);
-        }
-        if (actor.BlockReserve > 0) Add(ref hash, actor.BlockReserve);
         if (actor.PreserveBlockThisTurn) Add(ref hash, "preserveBlock");
         AddPool(ref hash, actor.AttackSingle);
         AddPool(ref hash, actor.AttackRandom);

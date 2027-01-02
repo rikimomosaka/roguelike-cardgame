@@ -228,8 +228,8 @@ internal static class EnemyAttackingResolver
                     if ((announcedSkills ??= new()).Add(skillId))
                     {
                         var skill = skillId == BattleEngine.TacticalSkillId ? def.TacticalSkill : def.UltimateSkill;
-                        events.Add(new BattleEvent(BattleEventKind.UseCharacterSkill, order++, enemyId,
-                            Amount: skill?.GaugeCost ?? 0, Note: skillId, Source: skillSource) { SkillName = skill?.Name });
+                        events.Add(BattleEngine.SkillActivation(currentEnemyState, skillId, skill?.Name,
+                            skill?.GaugeCost ?? 0, skillSource, order++));
                     }
                 }
                 else if (reservation is not null)

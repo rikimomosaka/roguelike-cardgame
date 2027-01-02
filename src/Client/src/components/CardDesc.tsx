@@ -19,7 +19,6 @@ export const KEYWORD_DEFS: Record<string, { name: string; desc: string }> = {
   backpackPotionCount: { name: '薬の本数', desc: '自分のバックパックに置いた薬の数。持ち込んだ薬と調合品を数え、収納カード・1マス品・廃棄欄の品は数えない。' },
   backpackOccupiedCells: { name: '占有マス数', desc: '自分のバックパックで品が覆うマスの合計。薬以外の品も数える。' },
   backpackFreeCells: { name: '空きマス数', desc: '自分のバックパックの全マスから占有マス数を引いた数。拡張した分も含む。' },
-  nextAttackBlock: { name: '次のアタックへの備え', desc: 'このターン、次に直接受けるアタックに足りない分だけブロックを補う。上限は加算し、一撃で消える。かばう・護衛では使わない。' },
   consumable: { name: '消耗', desc: 'バトル終了時に消滅する。' },
   bipolar: {
     name: '双究',
@@ -194,6 +193,7 @@ export const STATUS_DEFS: Record<string, { name: string; desc: string }> = {
   afterimage: { name: '残光', desc: '自身の攻撃後、このターン最後のアタックカードを[N:X]回再実行し、[S:afterimage]が消滅する。' },
   steadfast: { name: '堅持', desc: 'ターン終了時に消滅するブロックの[N:50]%を次のターンに持ち越す。ターン終了時に[S:steadfast]が1減少する。' },
   cover: { name: '護衛', desc: 'アタックによって味方が受けるダメージを、自身のブロックで可能な限り防ぐ。ターン終了時に[S:cover]が1減少する。' },
+  mikiri: { name: '見切', desc: 'アタックによってHPにダメージを受ける時、最大[N:X]まで不足しているブロックを補い、見切が全て消滅する。' },
   defensiveStance: { name: '堅陣', desc: '自身のブロックを使って敵のアタックを完全に防いだ時、ゲージを[N:1]得る。ターン終了時に[S:defensiveStance]が1減少する。' },
   comboCarryover: { name: '連環', desc: 'ターン終了時、現在コンボを次のターンへ持ち越し、[S:comboCarryover]が1減少する。次のターンに最初に使用するカードは条件を問わずコンボを継続するが、コンボによるコスト軽減を受けない。' },
   afterglow: { name: '余韻', desc: 'ターン終了時に減少または消滅する自身の他のバフが[N:1]つ以上ある時、それらを全て維持し、[S:afterglow]が消滅する。' },

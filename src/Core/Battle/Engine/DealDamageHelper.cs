@@ -30,6 +30,12 @@ internal static class DealDamageHelper
         int power = CalculateTotalAttack(attacker, baseAmount);
         int totalAttack = reflected ? baseAmount : MarkedPower(target, power);
         if (!reflected && totalAttack > power) target = target with { MarkTriggered = true };
+        List<BattleEvent>? supplements = null;
+        if (context.DamageType == DamageType.Attack && target.GetStatus(BattleStatusIds.Mikiri) > 0)
+        {
+            supplements = new();
+            target = ApplyMikiri(target, totalAttack, hitIndex, supplements);
+        }
         var block = MeasureBlock(target, totalAttack);
         if (reflected) block = block with { Kind = null };
         return ApplyAfterBlock(
@@ -41,7 +47,7 @@ internal static class DealDamageHelper
             scopeNote,
             orderBase,
             hitIndex,
-            context, markBonus: reflected ? 0 : totalAttack - power);
+            context, markBonus: reflected ? 0 : totalAttack - power, supplements: supplements);
     }
 
     /// <summary>
@@ -68,6 +74,25 @@ internal static class DealDamageHelper
 
     internal static int AfterVulnerable(CombatActor target, int damage) =>
         target.GetStatus("vulnerable") > 0 ? damage * 3 / 2 : damage;
+
+    // HPに届くアタックだけが対象。守勢・位相を二重に掛けず、補充が少量でも全て消費する。
+    internal static CombatActor ApplyMikiri(CombatActor actor, int incoming, int? hitIndex, List<BattleEvent> events)
+    {
+        int limit = actor.GetStatus(BattleStatusIds.Mikiri);
+        if (limit <= 0 || !actor.IsAlive || actor.GetStatus(BattleStatusIds.Barrier) > 0) return actor;
+        int missing = incoming - actor.EffectiveBlock();
+        if (missing <= 0) return actor;
+        int gain = CombatActor.Cracked(Math.Min(missing, limit), actor.GetStatus("crack"));
+        var source = new CombatSource(CombatSourceKind.Status, actor.OwnerPlayerSlot,
+            actor.OwnerActorInstanceId ?? actor.InstanceId, actor.InstanceId, BattleStatusIds.Mikiri);
+        if (gain > 0)
+            events.Add(new BattleEvent(BattleEventKind.GainBlock, 0, actor.InstanceId, actor.InstanceId,
+                Amount: gain, Note: BattleStatusIds.Mikiri, HitIndex: hitIndex, Source: source));
+        events.Add(new BattleEvent(BattleEventKind.RemoveStatus, 0, actor.InstanceId, actor.InstanceId,
+            Note: BattleStatusIds.Mikiri, HitIndex: hitIndex, Source: source));
+        return BattleStatusRules.Clear(actor, BattleStatusIds.Mikiri) with
+            { Block = actor.Block with { Fixed = actor.Block.Fixed + gain } };
+    }
 
     // かばうの支払者も、対象本人と同じく守勢・位相込みの値で比較する。
     internal static BlockImpact MeasureBlock(CombatActor actor, int attack)
@@ -101,7 +126,8 @@ internal static class DealDamageHelper
             int orderBase,
             int? hitIndex,
             HitContext context,
-            bool redirected = false, int markBonus = 0)
+            bool redirected = false, int markBonus = 0,
+            IReadOnlyList<BattleEvent>? supplements = null)
     {
         var target = targetAfterBlock;
         int rawDamage = System.Math.Max(0, remainingAttack);
@@ -154,6 +180,8 @@ internal static class DealDamageHelper
                 HitIndex: hitIndex, DamageType: context.DamageType, Source: context.Source,
                 CauseChain: context.CauseChain, HitLanded: hitLanded) { MarkBonus = markBonus });
         }
+        if (supplements != null)
+            foreach (var entry in supplements) events.Add(entry with { Order = orderBase + events.Count });
         events.Add(new BattleEvent(BattleEventKind.DealDamage, Order: orderBase + events.Count,
             CasterInstanceId: attacker.InstanceId, TargetInstanceId: target.InstanceId,
             Amount: damage, Note: note, BlockedAmount: impact.Absorbed, HitIndex: hitIndex,
