@@ -34,3 +34,8 @@
 6. 管理画面のカード絞り込み大画面（絞り込み・並び替え・選択して編集）と「空から作る」開閉。
 7. 「演出を省略」ボタンが出ていないこと。
 8. 公開版でストライカー3人のみ選択可、第2層以降は帰還のみ、通常アカウントでAUTO非表示、声MP3なし、既存セーブ継続。
+
+## 公開版・4173更新（2027-01-02 23:12）
+
+- スマホ版4173: 版印 `01-02 33fbc51`、声MP3 78件、層スキップあり、HTTP 200。開発版5173・バックエンド5114も新版で再起動済み。
+- 公開版: https://substantial-jonathan-channels-understanding.trycloudflare.com （版印 `01-02 33fbc51da`）。旧URLは終了。旧ビルド控えは `C:\Users\Metaverse\rcg-share-old-build-20270102-bd3a2f98`、セーブ控えは `C:\Users\Metaverse\rcg-share-data.backups\rcg-20270102-231221-4455747-3f9187163a034fb89dd05daa79964c71\data`。セーブ検査は accounts 9・saves 4・bestiary 6・history 10・tutorial 9 など全て failed 0 で継続確認。公開ビルドの声MP3は0件、管理APIは404、選択可能キャラ検査（ストライカー3人）を通過して起動。
