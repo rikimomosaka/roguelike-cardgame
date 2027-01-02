@@ -11,7 +11,8 @@ import type { HeroTheme } from '../ui/heroThemes'
 import { usePressQuietTip } from '../ui/kvHooks'
 import { PixelNumber } from '../ui/PixelNumber'
 import type { CardConditionView } from '../../components/cardLines'
-import { gaugeSpend, gaugeTicks, heroOf, type SkillView } from './battleModel'
+import { gaugeSlots, gaugeSpend, gaugeTicks, heroOf, type SkillView } from './battleModel'
+import { Chains } from './Chains'
 import { fieldLayout, type PileId, type Size } from './layout'
 
 const at = (point: { x: number; y: number }): CSSProperties => ({ left: point.x, top: point.y })
@@ -54,9 +55,11 @@ function SkillButton({ skill, charge, onUse, onAim, hotkey }: SkillProps) {
     onPointerLeave: (event: PointerEvent) => { if (event.pointerType !== 'mouse') onAim(null) },
   }
   return (
-    <button type="button" className="kv-skill" {...tip} {...aim} data-skill={skill.id} data-usable={hotkey && reason === null ? 'true' : undefined} data-due={skill.note && reason === null ? 'true' : undefined}
+    <button type="button" className="kv-skill" {...tip} {...aim} data-skill={skill.id} data-usable={hotkey && reason === null ? 'true' : undefined} data-due={skill.note && reason === null ? 'true' : undefined} data-sealed={skill.sealed ? 'true' : undefined}
       aria-disabled={!hotkey || reason !== null ? true : undefined} aria-label={`${skill.kind}「${skill.name}」 ゲージ${skill.gaugeCost}${reason ? ` ${reason}` : skill.note ? ` ${skill.note}` : ''}`}
       aria-keyshortcuts={hotkey} onClick={() => onUse(skill.id)}>
+      {/* 封印されている間は、板に鎖が絡む（字と数は、鎖より手前）。 */}
+      {skill.sealed && <Chains shape="skill" />}
       {/* 左の座に、要るゲージの数。 */}
       <span className="kv-skill__cost" aria-hidden="true"><PixelNumber value={skill.gaugeCost} /></span>
       <span className="kv-skill__text">
@@ -113,10 +116,14 @@ export function PowerConsole({ state, skills, stage, theme, onSkill, onTrace, ow
   const [aimed, setAimed] = useState<SkillView['id'] | null>(null)
   const aim = skills.find(skill => skill.id === aimed) ?? null
   const spend = gaugeSpend(comboGauge, aim)
+  // 停滞の間は増えないので、枠を今のゲージと同じ数に縮める（解けると 10 に戻る）。
+  const slots = gaugeSlots(comboGauge, actor)
+  const stopped = (actor?.statuses.stagnation ?? 0) > 0
   const gaugeTip = useTooltipTarget(useMemo<TooltipContent>(() => ({
-    name: 'ゲージ', statusLine: `(現在${comboGauge}/${COMBO_GAUGE_MAX})`,
-    desc: `${keigyo ? `[K:keigyo]：この戦闘中のジャストガードは[N:${guards}]回。\n` : ''}戦技と奥義に使う。${COMBO_GAUGE_DESCRIPTION}${traced ? '\n押すと、前のターンに何で増えたか・減ったかをたどれる。' : ''}`,
-  }), [comboGauge, traced, keigyo, guards]))
+    name: 'ゲージ', statusLine: `(現在${comboGauge}/${COMBO_GAUGE_MAX}${stopped ? '・停滞中' : ''})`,
+    desc: `${keigyo ? `[K:keigyo]：この戦闘中のジャストガードは[N:${guards}]回。\n` : ''}戦技と奥義に使う。${COMBO_GAUGE_DESCRIPTION}${stopped ? '\n[S:stagnation]の間は増えないので、枠は今のゲージの数だけになる。' : ''}${traced ? '\n押すと、前のターンに何で増えたか・減ったかをたどれる。' : ''}`,
+  }), [comboGauge, traced, keigyo, guards, stopped]))
+  const gaugeText = [stopped ? '停滞中' : '', spend > 0 ? `使うと${comboGauge - spend}` : ''].filter(Boolean).join('・')
   return (
     <div className="kv-power" style={at(fieldLayout(stage).left)}>
       {/* 揺れは、器の絵ではなく、数字も入ったこの親に付ける。 */}
@@ -134,15 +141,15 @@ export function PowerConsole({ state, skills, stage, theme, onSkill, onTrace, ow
         {skills.map(skill => <SkillButton key={skill.id} skill={skill} charge={actor?.charge ?? null} onUse={onSkill} onAim={setAimed} hotkey={owner ? undefined : skill.id === 'tactical' ? 'q' : 'w'} />)}
       </div>
       {!noGauge && <div className="kv-gauge" {...gaugeTip} role="meter" aria-label="ゲージ" aria-valuemin={0} aria-valuemax={COMBO_GAUGE_MAX} aria-valuenow={comboGauge}
-        data-spend={spend > 0 ? spend : undefined} aria-valuetext={spend > 0 ? `${comboGauge}（使うと${comboGauge - spend}）` : undefined}>
+        data-spend={spend > 0 ? spend : undefined} data-stopped={stopped ? 'true' : undefined} aria-valuetext={gaugeText ? `${comboGauge}（${gaugeText}）` : undefined}>
         <span className="kv-gauge__head" aria-hidden="true">
           ゲージ
-          {keigyo && <span className="kv-gauge__keigyo">軽業 <b className="kv-num">{guards}</b></span>}
+          {stopped && <em className="kv-gauge__stop">停滞</em>}
           {spend > 0 && <b className="kv-gauge__spend">-{spend}</b>}
           <PixelNumber key={comboGauge} value={comboGauge} tone="gold" />
         </span>
-        <span className="kv-gauge__bar" aria-hidden="true">
-          {gaugeTicks(comboGauge, skills, aim).map((tick, index) => (
+        <span className="kv-gauge__bar" aria-hidden="true" style={stopped ? { '--kv-slots': slots } as CSSProperties : undefined}>
+          {gaugeTicks(comboGauge, skills, aim, slots).map((tick, index) => (
             <i key={index} data-on={tick.filled ? 'true' : undefined} data-mark={tick.mark ?? undefined} data-spend={tick.spend ? 'true' : undefined} style={{ transitionDelay: `${index * 24}ms` }} />
           ))}
         </span>

@@ -15,7 +15,8 @@ import { CardFeel, type CardFeelSound, type CardRelease, type CardSeat } from '.
 import { useKvSound } from '../ui/kvHooks'
 import { AimLine } from './AimLine'
 import { BattleCard } from './BattleCard'
-import { counterpart } from './battleModel'
+import { chainedCard, counterpart } from './battleModel'
+import { Chains } from './Chains'
 import type { Arrival } from './director'
 import { HeldNote } from './HeldNote'
 import { dockSide, type DockSide } from './dock'
@@ -69,13 +70,15 @@ type SlotProps = {
   charge: number | null
   /** 蓄電 1 回ごとに変わる番号（縁の稲妻を、その度に最初から走らせる）。 */
   spark: number | undefined
+  /** 束縛・沈黙で、この種類の札が使えない（絵の所に鎖を掛ける）。 */
+  chained: boolean
   onEnter: (id: string) => void
   onLeave: (id: string) => void
   onPress: (event: ReactPointerEvent, id: string) => void
   onClick: (id: string) => void
 }
 
-const Slot = memo(function Slot({ id, demo, rest, pose, order, raised, dragging, locked, arrival, charge, spark, onEnter, onLeave, onPress, onClick }: SlotProps) {
+const Slot = memo(function Slot({ id, demo, rest, pose, order, raised, dragging, locked, arrival, charge, spark, chained, onEnter, onLeave, onPress, onClick }: SlotProps) {
   // 山から来た時の動きは、手札に加わった時の 1 度だけ。
   const [born] = useState(arrival)
   const face = useMemo(() => (
@@ -85,6 +88,7 @@ const Slot = memo(function Slot({ id, demo, rest, pose, order, raised, dragging,
   return (
     <div className="kv-hand__slot" data-card-id={demo.cardId} data-instance-id={id} data-raised={raised ? 'true' : undefined}
       data-dim={!demo.playable && !locked ? 'true' : undefined} data-dragging={dragging ? 'true' : undefined}
+      data-chained={chained ? 'true' : undefined}
       data-combo={demo.playable && !locked && demo.comboContinues ? 'true' : undefined}
       style={{ zIndex: raised || dragging ? 60 : order + 1 }}
       onPointerEnter={(event) => { if (event.pointerType === 'mouse') onEnter(id) }}
@@ -100,6 +104,7 @@ const Slot = memo(function Slot({ id, demo, rest, pose, order, raised, dragging,
           ...(born ? { '--kv-from': poseTransform(born.from), animationDelay: `${Math.round(born.delay)}ms` } : {}),
         } as CSSProperties}>
         {face}
+        {chained && <Chains shape="card" />}
         {spark !== undefined && <i key={spark} className="kv-hand__spark" aria-hidden="true" />}
       </div>
     </div>
@@ -300,7 +305,7 @@ export function Hand({ cards, guest, energy, charge = null, sparks = NO_SPARKS, 
         const pose = dragging ? (dragAttack ? hoverPose(rests[index], stage, true) : { ...drag.at, r: 0, s: DRAG_SCALE }) : up ? standPose(index) : spread[index]
         return (
           <Slot key={id} id={id} demo={demos[index]} rest={rests[index]} pose={pose} order={index} raised={up} dragging={dragging}
-            locked={locked} arrival={arrivals[id]} charge={charge} spark={sparks[id]} onEnter={enter} onLeave={leave} onPress={press} onClick={click} />
+            locked={locked} arrival={arrivals[id]} charge={charge} spark={sparks[id]} chained={chainedCard(card)} onEnter={enter} onLeave={leave} onPress={press} onClick={click} />
         )
       })}
       {guest && <span className="kv-hand__seat" data-on={guest === 'over' ? 'true' : undefined} style={{ transform: poseTransform(rests[cards.length]) }} aria-hidden="true" />}

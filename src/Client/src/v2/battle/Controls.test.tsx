@@ -269,6 +269,55 @@ describe('戦技・奥義を見ている間の、ゲージの予告', () => {
   })
 })
 
+describe('停滞の時のゲージと、封印の時の戦技・奥義', () => {
+  const view = (id: SkillView['id'], over: Partial<SkillView> = {}): SkillView => ({
+    id, kind: id === 'tactical' ? '戦技' : '奥義', name: id, description: '', gaugeCost: id === 'tactical' ? 2 : 6, energyCost: 0, filled: 1, reason: null, ...over,
+  })
+  const desk = (comboGauge: number, statuses: Record<string, number>, skills: readonly SkillView[] = [view('tactical'), view('ultimate')]) => (
+    <TooltipHost>
+      <div className="kv-stage"><div className="kv-battle">
+        <PowerConsole state={state({ comboGauge, allies: [actor('hero', { definitionId: 'hero', statuses })] })} skills={skills} stage={{ width: 1280, height: 720 }}
+          theme={themeOf('default')} onSkill={vi.fn()} onTrace={null} />
+      </div></div>
+    </TooltipHost>
+  )
+  const read = (container: HTMLElement) => {
+    const gauge = container.querySelector<HTMLElement>('.kv-gauge')!
+    const ticks = [...gauge.querySelectorAll('.kv-gauge__bar i')]
+    return { slots: ticks.length, lit: ticks.filter(tick => tick.hasAttribute('data-on')).length, stopped: gauge.dataset.stopped, word: gauge.querySelector('.kv-gauge__stop')?.textContent, spoken: gauge.getAttribute('aria-valuetext') }
+  }
+
+  it('枠の数は、停滞の間だけ今のゲージと同じ。使うと減り、解けると 10 に戻る', () => {
+    const { container, rerender } = render(desk(4, { stagnation: 2 }))
+    expect(read(container)).toEqual({ slots: 4, lit: 4, stopped: 'true', word: '停滞', spoken: '4（停滞中）' })
+    rerender(desk(2, { stagnation: 2 }))
+    expect(read(container)).toMatchObject({ slots: 2, lit: 2 })
+    rerender(desk(0, { stagnation: 1 }))
+    expect(read(container)).toMatchObject({ slots: 0, lit: 0, stopped: 'true' })
+    // 停滞の間に増えても、枠が足りなくならない。
+    rerender(desk(3, { stagnation: 1 }))
+    expect(read(container)).toMatchObject({ slots: 3, lit: 3 })
+    rerender(desk(3, {}))
+    expect(read(container)).toEqual({ slots: 10, lit: 3, stopped: undefined, word: undefined, spoken: null })
+  })
+
+  it('封印された技のボタンにだけ、鎖が掛かる。字と数は残り、解けると外れる', () => {
+    const chained = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>('.kv-skill')].map(button => button.querySelector('.kv-chains') !== null)
+    const sealed = { sealed: true, reason: '戦技・奥義が封印中' }
+    const { container, rerender } = render(desk(8, { seal: 1 }, [view('tactical', sealed), view('ultimate', sealed)]))
+    expect(chained(container)).toEqual([true, true])
+    const button = container.querySelector<HTMLElement>('.kv-skill')!
+    expect(button.getAttribute('aria-disabled')).toBe('true')
+    expect(button.querySelector('.kv-skill__name')?.textContent).toBe('tactical')
+    rerender(desk(8, {}, [view('tactical'), view('ultimate', sealed)]))
+    expect(chained(container)).toEqual([false, true])
+    rerender(desk(8, {}))
+    expect(chained(container)).toEqual([false, false])
+    // 鎖は、押す操作を受けない。
+    expect(css).toMatch(/\.kv-chains \{[^}]*pointer-events: none/)
+  })
+})
+
 describe('エナジーと山札の間の「LOG」', () => {
   const console = (onLog?: (() => void) | null) => render(
     <TooltipHost>

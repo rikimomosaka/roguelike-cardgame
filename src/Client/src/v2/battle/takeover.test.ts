@@ -59,6 +59,12 @@ describe('見ている敵の戦技・奥義の札（左下）', () => {
     expect(views.map(view => [view.reason, view.unmet ?? false, view.note])).toEqual([['エナジーがあと1足りない', true, undefined], ['封印中', false, '封印中']])
   })
 
+  it('封印された敵の札にも、鎖の印が付く。封印でなければ付かない', () => {
+    const sealed = skill({ gaugeCost: 2, unavailableReason: '封印中' })
+    const marks = (over: Partial<CombatActorDto>) => watchedSkills(desk, foe({ tacticalSkill: sealed, ultimateSkill: skill({ gaugeCost: 7 }), ...over }), null).map(view => view.sealed ?? false)
+    expect(marks({ statuses: { seal: 2 } } as Partial<CombatActorDto>)).toEqual([true, false])
+  })
+
   it('このターンに使う周期型は「このターン」。周期型だけの敵は、ゲージを出さない', () => {
     const due = watchedSkills({ turn: 3 } as BattleStateDto, foe({ ultimateSkill: skill({ name: '大津波', triggerKind: 'turnCycle', periodTurns: 3, nextTurn: 3, turnsRemaining: 0, planned: true }) }), null)
     expect(due.map(view => [view.gaugeCost, view.reason, view.note, view.filled])).toEqual([[0, null, 'このターン', 1]])

@@ -501,9 +501,9 @@ export function buildBeats(steps: readonly BattleEventStepDto[], context: BeatCo
         }
       }
       if (total > 0) addCue(beat, heavy ? 'hitHeavy' : 'hit')
-      if (blocked) addCue(beat, 'blocked')
-      // ジャストガード: 防いだ音に、ゲージが増える音を重ねる（ゲージが満タンで増えなかった時も、ジャストガードの合図として鳴らす）。
-      if (beat.hits.some(target => target.just)) addCue(beat, 'energy')
+      // ジャストガードは、専用の澄んだ音だけを鳴らす（ふつうに防いだ音・ゲージの音を重ねると、聞き分けられない）。味方でも敵でも、かばった人でも同じ。
+      if (beat.hits.some(target => target.just)) addCue(beat, 'justGuard')
+      else if (blocked) addCue(beat, 'blocked')
       for (const notice of hit.classTraits) {
         beat.floats.push({ actorId: notice.actorId, tone: 'trait', text: notice.text.split('\n')[0] })
       }

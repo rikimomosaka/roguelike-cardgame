@@ -71,15 +71,29 @@ function guard(fx: PixelFx, beat: LiveBeat, hit: BeatHit, place: Place, center: 
   world.flash(shield, LIGHTS.crystal, { power: 0.7, life: 300, r: 130 })
 }
 
-/** ジャストガード: 金の結界が張られ、光の輪が 2 つ広がって、火花が攻めて来た側へ散る（画面は揺らさない）。 */
+/**
+ * ジャストガード: 金の結界が張られ、刃を弾いた所から十字の光と火花が散り、立った光の輪が体のまわりへ広がる。
+ * ふつうに防いだ時（青い結界だけ）と、色・大きさ・輪の向きで見分ける。味方でも敵でも同じ。画面は揺らさない。
+ * 閃光を止めている時は、網目の光（bloom）が出ず、輪と火花だけになる（fx/pixelFx.ts の bright）。
+ */
 function justGuard(fx: PixelFx, shield: Point, facing: number, heavy: boolean) {
+  fx.bloom(shield, { tone: 'gold', radius: heavy ? 150 : 128, life: 260 })
   fx.shield(shield, { tone: 'gold', radius: heavy ? 104 : 90 })
-  fx.hit(shield, { tone: 'gold', size: 96, arms: 8, life: 300 })
-  fx.ring(shield, { tone: 'gold', from: 24, radius: 150, thick: 5, life: 360 })
-  fx.ring(shield, { tone: 'silver', from: 16, radius: 210, thick: 3, life: 460, delay: 70 })
-  fx.sparks(shield, { tone: 'gold', count: 22, angle: facing > 0 ? Math.PI : 0, spread: 2.4, speed: 380, size: 3, life: 620 })
+  fx.hit(shield, { tone: 'silver', size: heavy ? 150 : 128, arms: 4, life: 220 })
+  fx.hit(shield, { tone: 'gold', size: 96, arms: 8, life: 320 })
+  fx.ring(shield, { tone: 'silver', from: 18, radius: 104, flat: 1, thick: 5, life: 300 })
+  fx.ring(shield, { tone: 'gold', from: 14, radius: 156, flat: 1, thick: 4, life: 440, delay: 60 })
+  fx.sparks(shield, { tone: 'gold', count: 26, angle: facing > 0 ? Math.PI : 0, spread: 2.4, speed: 420, size: 3, life: 620 })
   fx.shards(shield, { tone: 'crystal', count: 8, size: 4, speed: 260 })
-  world.flash(shield, LIGHTS.gold, { power: 1.6, life: 520, r: 240 })
+  world.flash(shield, LIGHTS.gold, { power: 1.8, life: 520, r: 260 })
+}
+
+/** ジャストガードした人の足元: 金と銀の輪と、体の後ろから舞う光の粒（顔と体力は隠さない）。だれが決めたかが分かる。 */
+function justGuardFeet(fx: PixelFx, place: Place) {
+  const wide = Math.max(96, place.bodyWidth)
+  fx.ring(feetOf(place), { tone: 'gold', from: 30, radius: wide * 1.3, thick: 5, life: 520 })
+  fx.ring(feetOf(place), { tone: 'silver', from: 20, radius: wide * 0.95, thick: 3, life: 560, delay: 90 })
+  fx.marks(bodyOf(place), { mark: 'twinkle', tone: 'gold', count: 10, spreadX: wide * 0.8, spreadY: 56, travel: -64, life: 720, scale: 2 })
 }
 
 /**
@@ -285,7 +299,11 @@ export function createStageFx({ layers: getLayers, placeOf, motion, shake, theme
         const touched = new Set([...beat.hits.map(hit => hit.actorId), ...beat.floats.map(float => float.actorId)])
         for (const id of touched) {
           const place = placeOf(id)
-          if (place) behind.ring(feetOf(place), { tone: beat.kind === 'attack' ? 'ruby' : 'gold', from: 60, radius: 76, life: 420 })
+          if (!place) continue
+          // ジャストガードは、ふつうの当たり（赤い輪）と見分けられるよう、金と銀の二重の輪にする。
+          const just = beat.hits.some(hit => hit.actorId === id && hit.just)
+          behind.ring(feetOf(place), { tone: beat.kind === 'attack' && !just ? 'ruby' : 'gold', from: 60, radius: 76, life: 420 })
+          if (just) behind.ring(feetOf(place), { tone: 'silver', from: 84, radius: 104, life: 420 })
         }
         return
       }
@@ -304,6 +322,7 @@ export function createStageFx({ layers: getLayers, placeOf, motion, shake, theme
         for (const hit of beat.hits) {
           const place = placeOf(hit.actorId)
           if (!place) continue
+          if (hit.just) justGuardFeet(behind, place)
           if (cloned) cloneStrike(fx, beat, hit, place)
           else if (beat.echo) echoStrike(fx, beat, hit, place, caster)
           else strike(fx, beat, hit, place, caster, tone)

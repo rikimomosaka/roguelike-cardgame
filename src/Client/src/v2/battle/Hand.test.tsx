@@ -77,6 +77,18 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+it('束縛・沈黙で使えない種類の札にだけ、鎖を掛ける', () => {
+  const stopped = { cardPlayRestricted: true }
+  open({ cards: [
+    card('c1', { ...stopped, cardPlayRestrictionReason: 'bind' }), card('c2', { cardDefinitionId: 'guard' }),
+    card('c3', { ...stopped, cardPlayRestrictionReason: 'sleep' }), card('c4', { cardDefinitionId: 'guard', ...stopped, cardPlayRestrictionReason: 'silence' }),
+  ] })
+  expect(['c1', 'c2', 'c3', 'c4'].map(id => slot(id).querySelector('.kv-chains') !== null)).toEqual([true, false, false, true])
+  expect(['c1', 'c2', 'c3', 'c4'].map(id => slot(id).dataset.chained)).toEqual(['true', undefined, undefined, 'true'])
+  // 掛かる相手は絵の所だけで、読む・つかむ操作は札に届く。
+  expect(slot('c1').querySelector<HTMLElement>('.kv-chains')!.dataset.shape).toBe('card')
+})
+
 describe('手札を使う', () => {
   it('マウスは 1 度押せば使う。指は、1 度目で立てて、同じ札の 2 度目で使う', () => {
     const { onPlay } = open()

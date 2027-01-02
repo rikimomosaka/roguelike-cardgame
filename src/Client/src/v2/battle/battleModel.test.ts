@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { BattleStateDto, CharacterSkillCatalogEntryDto, PendingChoiceDto } from '../../api/types'
 import type { HandCardDemo } from '../../screens/BattleScreen'
 import {
-  choiceCards, choiceTitle, choiceWord, comboView, costChangeLine, costMoved, counterpart, encounterLine, foeBands, gaugeSpend, gaugeTicks, hasPlayableCard, skillViews, statusRef, toggleChoice,
+  chainedCard, choiceCards, choiceTitle, choiceWord, comboView, costChangeLine, costMoved, counterpart, encounterLine, foeBands, gaugeSlots, gaugeSpend, gaugeTicks, hasPlayableCard, skillViews, statusRef, toggleChoice,
   ultimateNews, type SkillView,
 } from './battleModel'
 import { actor, card, participant, state } from './testBattle'
@@ -67,6 +67,32 @@ describe('skillViews', () => {
     const asleep = [actor('hero', { definitionId: 'hero', statuses: { sleep: 1 } })]
     expect(reasons({ comboGauge: 10, characterSkillsRestricted: true })[0]).toBe('戦技・奥義が封印中')
     expect(reasons({ comboGauge: 10, characterSkillsRestricted: true, allies: asleep })[0]).toBe('休眠中のため使用できません')
+  })
+
+  it('封印の間だけ、鎖の印（sealed）が付く。休眠だけ・ゲージ不足では付かない。解決を流している間・READY の後も消えない', () => {
+    const marks = (over: Partial<BattleStateDto>, lock = free) => skillViews(state({ comboGauge: 10, ...over }), both, lock).map(view => view.sealed ?? false)
+    const withStatus = (statuses: Record<string, number>) => [actor('hero', { definitionId: 'hero', statuses })]
+    expect(marks({})).toEqual([false, false])
+    expect(marks({ comboGauge: 0 })).toEqual([false, false])
+    expect(marks({ characterSkillsRestricted: true, allies: withStatus({ seal: 2 }) })).toEqual([true, true])
+    expect(marks({ characterSkillsRestricted: true, allies: withStatus({ sleep: 1 }) })).toEqual([false, false])
+    expect(marks({ characterSkillsRestricted: true, allies: withStatus({ sleep: 1, seal: 1 }) })).toEqual([true, true])
+    for (const lock of [{ busy: true, ready: false }, { busy: false, ready: true }]) expect(marks({ characterSkillsRestricted: true, allies: withStatus({ seal: 1 }) }, lock)).toEqual([true, true])
+    // 片方だけを封じる理由が届いた時は、その技だけ。
+    expect(marks({ skillRestrictions: { ultimate: '封印中' } })).toEqual([false, true])
+  })
+
+  it('停滞の間は、枠が今のゲージと同じ数まで縮む。使えば減り、増えれば広がる（0 から 10 まで）。解けたら 10', () => {
+    const stuck = actor('hero', { statuses: { stagnation: 2 } })
+    expect([4, 1, 0, 6, 10, 12, -1].map(gauge => gaugeSlots(gauge, stuck))).toEqual([4, 1, 0, 6, 10, 10, 0])
+    for (const free of [actor('hero'), actor('hero', { statuses: { stagnation: 0 } }), undefined]) expect(gaugeSlots(4, free)).toBe(10)
+    const views = skillViews(state({ comboGauge: 4 }), both, free)
+    const ticks = gaugeTicks(4, views, views[0], 4)
+    expect(ticks.map(tick => tick.filled)).toEqual([true, true, true, true])
+    // 枠の外になった奥義（7）の印は出ない。減る予告は、残った枠の中に付く。
+    expect(ticks.flatMap(tick => tick.mark ?? [])).toEqual(['tactical'])
+    expect(ticks.map(tick => tick.spend)).toEqual([false, true, true, true])
+    expect(gaugeTicks(0, views, null, 0)).toEqual([])
   })
 
   it('ゲージの目盛りは、技の必要量の所に印を持つ', () => {
@@ -139,6 +165,12 @@ describe('手札とコンボ', () => {
   it('使える札が残っているか', () => {
     expect(hasPlayableCard(state({ hand: [card('a')] }))).toBe(true)
     expect(hasPlayableCard(state({ hand: [card('a', { currentCost: 4 }), card('b', { currentCost: null }), card('c', { cardPlayRestricted: true })] }))).toBe(false)
+  })
+
+  it('鎖を掛けるのは、種類のせいで使えない札だけ（束縛・沈黙）。休眠・カース・その札だけの条件には掛けない', () => {
+    const chained = (why: string | null | undefined) => chainedCard(card('a', { cardPlayRestricted: !!why, cardPlayRestrictionReason: why }))
+    expect(['bind', 'silence'].map(chained)).toEqual([true, true])
+    expect(['sleep', 'curse', 'あと2ターン', '現在コンボが3以上', null, undefined].map(chained)).toEqual([false, false, false, false, false, false])
   })
 
   it('次につながるコストを出す', () => {

@@ -35,6 +35,23 @@ test('旧入口を拒否し、登録本人だけが設定からカードを作�
   await button('試遊を開始').click()
   await playFromHand()
 
+  await test.step('カードを大きく見て探し、選ぶと編集欄で開く', async () => {
+    const finder = admin.getByRole('dialog', { name: 'カードを探す' })
+    await button('カードを大きく見て探す').click()
+    await expect(finder.locator('.finder-card')).toHaveCount(48)
+    await finder.getByLabel('クラス', { exact: true }).selectOption('Universal')
+    await finder.getByLabel('名前・ID・番号').fill('攻撃の基本')
+    await finder.getByRole('button', { name: /^攻撃の基本（.+）を編集$/ }).click()
+    await expect(finder).toHaveCount(0)
+    await expect(editor.locator('h2')).toContainText('攻撃の基本')
+    // 続きから開く。下書きの札へ戻す。
+    await button('カードを大きく見て探す').click()
+    await expect(finder.getByLabel('名前・ID・番号')).toHaveValue('攻撃の基本')
+    await finder.getByLabel('名前・ID・番号').fill('試作剣')
+    await finder.getByRole('button', { name: /^試作剣（.+）を編集$/ }).click()
+    await expect(editor.locator('h2')).toContainText('試作剣')
+  })
+
   // イベントを空から作り、支払って札を受け取り、次の戦闘でその札を使う。
   await button('イベントを空から作る').click()
   await editor.getByLabel('名前', { exact: true }).fill('贈り物')
