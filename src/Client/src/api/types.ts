@@ -676,8 +676,6 @@ export type BattleEventDto = {
   blockImpact?: BlockImpactDto | null
   /** Exact effect-only card face for Reprise/Afterimage presentation. */
   card?: BattleReplayCardDto | null
-  /** UseCharacterSkill: 敵の戦技・奥義の名前（主人公と呼んだ仲間の技では付かない）。 */
-  skillName?: string | null
 }
 
 export type CardCostChangeDto = {

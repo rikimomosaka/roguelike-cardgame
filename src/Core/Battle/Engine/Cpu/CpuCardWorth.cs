@@ -28,7 +28,7 @@ internal static class CpuStatusValues
         [BattleStatusIds.Pursuit] = 3,
         [BattleStatusIds.HealingLight] = 17, // 4種の平均6.75点 × 実回復2.5回
         [BattleStatusIds.Regeneration] = 4,
-        [BattleStatusIds.Mikiri] = 7.0 / 6.0,
+        [BattleStatusIds.Mikiri] = 1.5, // 不足分だけ補い一致でジャストガードにもなるため固定ブロックより高め（暫定）
         [BattleStatusIds.Fortify] = 7.0 / 6.0,
         [BattleStatusIds.DebuffWard] = 4,
         [BattleStatusIds.Resistance] = 3,

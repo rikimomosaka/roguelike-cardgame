@@ -101,7 +101,7 @@ const POINTS = {
   ability: { finisher: 0, contingency: 0, reprise: 5 } as Record<string, number>,
   // 自身・味方に付けるバフ（1 つあたり）。堅牢は 6 で 7 点。
   buff: {
-    strength: 10, dexterity: 10, vigor: 4, steadfast: 3, fortify: 7 / 6, mikiri: 7 / 6,
+    strength: 10, dexterity: 10, vigor: 4, steadfast: 3, fortify: 7 / 6, mikiri: 1.5,
     afterimage: 8, afterglow: 3, resonance: 4, insight: 2, cover: 2, resistance: 3, barrier: 5,
     comboCarryover: 3, regeneration: 4, healingLight: 17,
   } as Record<string, number>,
