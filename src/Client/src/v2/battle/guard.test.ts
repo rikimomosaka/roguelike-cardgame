@@ -82,7 +82,7 @@ describe('buildBeats: エンジンの判定（blockImpact.kind）のとおりに
     expect(beats.map(candidate => candidate.kind)).toEqual(['attack'])
     expect(beat.hits[0]).toMatchObject({ actorId: 'hero', damage: 0, blocked: 15, just: true })
     expect(textsOf(beat)).toEqual(['盾 −15', 'ゲージ +1', JUST_GUARD_WORD])
-    expect(beat.cues).toEqual(['blocked', 'energy'])
+    expect(beat.cues).toEqual(['justGuard'])
     const shown = applyChanges(before, beat.changes, after)
     expect(shown.comboGauge).toBe(3)
     expect(findActor(shown, 'hero')).toMatchObject({ currentHp: 40, blockDisplay: 0 })
@@ -128,7 +128,7 @@ describe('buildBeats: エンジンの判定（blockImpact.kind）のとおりに
     expect(just.hits).toEqual([{ actorId: 'hero', damage: 0, blocked: 15, just: true }])
     expect(textsOf(just)).toEqual(['ゲージ +1', JUST_GUARD_WORD])
     expect(just.changes.some(change => change.kind === 'spendBlock')).toBe(false)
-    expect(just.cues).toEqual(['blocked', 'energy'])
+    expect(just.cues).toEqual(['justGuard'])
     expect(guard.hits).toEqual([{ actorId: 'hero', damage: 0, blocked: 6 }])
     expect(textsOf(guard)).toEqual([GUARD_WORD])
     expect(guard.cues).toEqual(['blocked'])
@@ -142,7 +142,7 @@ describe('buildBeats: エンジンの判定（blockImpact.kind）のとおりに
     const [beat] = attacks(before, judged(0, 15, 15), guarding(0, { comboGauge: 10 }))
     expect(beat.hits[0].just).toBe(true)
     expect(textsOf(beat)).toEqual(['盾 −15', JUST_GUARD_WORD])
-    expect(beat.cues).toEqual(['blocked', 'energy'])
+    expect(beat.cues).toEqual(['justGuard'])
     expect(beat.changes.some(change => change.kind === 'gauge')).toBe(false)
     expect(applyChanges(before, beat.changes, before).comboGauge).toBe(10)
   })
@@ -161,6 +161,17 @@ describe('buildBeats: エンジンの判定（blockImpact.kind）のとおりに
     const [beat] = attacks(before, [...judged(0, 6, 9), gauge(0, 'Status')])
     expect(textsOf(beat)).toEqual(['盾 −6', GUARD_WORD])
     expect(applyChanges(before, beat.changes, before).comboGauge).toBe(2)
+  })
+
+  it('敵のジャストガードも、同じ印・同じ字・同じ音。ふつうに防いだ音とゲージの音は重ねない', () => {
+    const before = state({ enemies: [actor('e1', { side: 'Enemy', blockDisplay: 8, blockFixed: 8 })] })
+    const [beat] = attacks(before, [
+      step('AttackFire', { casterInstanceId: 'hero', targetInstanceId: 'e1', amount: 8, hitIndex: 0 }),
+      step('DealDamage', { casterInstanceId: 'hero', targetInstanceId: 'e1', amount: 0, actualHpLoss: 0, blockedAmount: 8, hitIndex: 0, damageType: 'Attack', blockImpact: impact(8, 8) }),
+    ])
+    expect(beat.hits).toEqual([{ actorId: 'e1', damage: 0, blocked: 8, just: true }])
+    expect(textsOf(beat, 'e1')).toEqual(['盾 −8', JUST_GUARD_WORD])
+    expect(beat.cues).toEqual(['justGuard'])
   })
 
   const party = (heroBlock: number, allyBlock: number) => state({
@@ -187,7 +198,7 @@ describe('buildBeats: エンジンの判定（blockImpact.kind）のとおりに
     ])
     expect(textsOf(beat, 'ally')).toEqual(['盾 −12', 'ゲージ +1', JUST_GUARD_WORD])
     expect(textsOf(beat)).toEqual(['盾 −3'])
-    expect(beat.cues).toEqual(['blocked', 'energy'])
+    expect(beat.cues).toEqual(['justGuard'])
     // 画面のゲージは操作している主人公の物なので、かばった人のゲージは足さない。
     expect(applyChanges(party(3, 12), beat.changes, party(3, 12)).comboGauge).toBe(0)
   })

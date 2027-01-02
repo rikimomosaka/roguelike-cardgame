@@ -8,7 +8,7 @@ import type {
 import { emptyPack } from '../../components/packLayout'
 import { findParticipantForActor, projectParticipantForDisplay } from '../../screens/battleScreen/participantPresentation'
 import { BASE, FOE, themeOf, type HeroTheme } from '../ui/heroThemes'
-import { skillViews, type SkillView } from './battleModel'
+import { sealedBy, skillViews, type SkillView } from './battleModel'
 import { foeSkillsOf, foeSkillState, foeSkillText } from './foeSkills'
 
 /** 見ている相手。fallback = 状態にその席が載っていない時（敵の、行動の前後でない状態）に使う席。 */
@@ -141,7 +141,8 @@ export function watchedSkills(
     // 使えない理由は、右下の一覧と同じ物（封印中・あとNターン・条件に足りない理由）。
     const now = foeSkillState(skill)
     const due = now?.tone === 'now'
-    const base = { id: skill.id, kind: skill.kind, name: skill.name, description: foeSkillText(skill), energyCost: 0, ...(skill.unmet ? { unmet: true } : {}) }
+    const sealed = now?.tone === 'sealed' && sealedBy(actor, true)
+    const base = { id: skill.id, kind: skill.kind, name: skill.name, description: foeSkillText(skill), energyCost: 0, ...(skill.unmet ? { unmet: true } : {}), ...(sealed ? { sealed } : {}) }
     if (meter.mode === 'cycle') return [{ ...base, gaugeCost: 0, filled: due ? 1 : 0, reason: due ? null : now?.text ?? null, note: now?.tone === 'unmet' ? undefined : now?.text }]
     const short = now?.tone === 'wait'
     return [{ ...base, gaugeCost: meter.max, filled: meter.filled, reason: due ? null : short ? `ゲージ不足 ${meter.now}/${meter.max}` : now?.text ?? null }]

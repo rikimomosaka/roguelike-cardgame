@@ -8,7 +8,7 @@ import { midiToFreq } from './tones'
 /** v2 の効果音の名前。 */
 export type KvCue =
   | 'tap' | 'confirm' | 'back' | 'error' | 'open' | 'close' | 'letter' | 'wipe'
-  | 'cardPlay' | 'cardTouch' | 'cardPick' | 'cardDown' | 'draw' | 'shuffle' | 'hit' | 'hitHeavy' | 'block' | 'blocked'
+  | 'cardPlay' | 'cardTouch' | 'cardPick' | 'cardDown' | 'draw' | 'shuffle' | 'hit' | 'hitHeavy' | 'block' | 'blocked' | 'justGuard'
   | 'heal' | 'buff' | 'debuff' | 'poison' | 'death' | 'energy' | 'turn' | 'ready'
   | 'victory' | 'defeat' | 'gold' | 'reward' | 'relic' | 'purchase' | 'move' | 'seal'
   | 'upgrade' | 'skill' | 'ultimate' | 'summon' | 'gather' | 'reveal0' | 'reveal1' | 'reveal2' | 'reveal3'
@@ -56,7 +56,7 @@ export function kvCue(id: KvCue, options: Partial<Omit<AudioCue, 'id' | 'src'>> 
 export const CUE_LEVEL: Readonly<Record<KvCue, number>> = {
   tap: 13, confirm: 0, back: 5, error: 5, open: 7, close: 8, letter: 20, wipe: 5, cardPlay: 15, draw: 18, shuffle: 13, target: 16,
   cardTouch: 14, cardPick: 14, cardDown: 6,
-  swing: 16, hit: 0, hitHeavy: -2, block: 4, blocked: 13, heal: -5, buff: 2, debuff: 8, poison: 12, death: 0,
+  swing: 16, hit: 0, hitHeavy: -2, block: 4, blocked: 13, justGuard: 9, heal: -5, buff: 2, debuff: 8, poison: 12, death: 0,
   energy: 1, turn: -3, ready: 5, skill: -3, ultimate: -5, summon: 0, gather: 8, victory: -5, defeat: 1,
   gold: 9, reward: -2, relic: 0, purchase: 6, move: -1, seal: -1, upgrade: 0, remove: 10,
   reveal0: 5, reveal1: 2, reveal2: 0, reveal3: -1,
@@ -215,6 +215,15 @@ export function playCue(synth: Synth, out: AudioNode, t: number, cue: KvCue, lif
       synth.chip(out, t, { wave: 'sine', from: 2793, dur: 0.24, vel: 0.16 })
       synth.chip(out, t, { wave: 'sine', from: 4186, dur: 0.16, vel: 0.1 })
       synth.noise(out, t, { grain: 'crunch', type: 'highpass', from: 3000, dur: 0.05, vel: 0.2 })
+      return
+    // ジャストガード: 刃を弾く、短く澄んだ金属の音（キン）。当たりの一瞬の雑音の後に、整数倍からずらした高い正弦波が 3 つ、上の音ほど早く消える。
+    // 防いだ音（blocked）より高く、粗い雑音と低い音を混ぜない。0.4 秒までに鳴り終わる。
+    case 'justGuard':
+      synth.noise(out, t, { type: 'highpass', from: 6800, dur: 0.018, vel: 0.2, rise: 0.001 })
+      synth.chip(out, t, { wave: 'triangle', from: 3729, to: 3520, dur: 0.03, vel: 0.16 })
+      synth.chip(out, t, { wave: 'sine', from: 3520, dur: 0.38, vel: 0.22, hold: 0.02 })
+      synth.chip(out, t, { wave: 'sine', from: 5274, dur: 0.26, vel: 0.14, hold: 0.01 })
+      synth.chip(out, t, { wave: 'sine', from: 7459, dur: 0.14, vel: 0.09 })
       return
     case 'heal': run('celesta', 0, 0.055, [84, 88, 91, 96], 0.42, 0.5); run('harp', 0, 0.055, [72, 76, 79, 84], 0.3, 0.5); return
     case 'buff': [69, 73, 76, 81].forEach((midi, i) => beep(i * 0.045, midi, i === 3 ? 0.2 : 0.06, 0.18, i === 3 ? 0.08 : 0.03)); synth.note(out, 'celesta', t + 0.135, 0.4, 93, 0.24); return

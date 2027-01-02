@@ -32,6 +32,8 @@ export type SkillView = {
   reason: string | null
   /** 「条件：〇〇。」を満たしていない（説明の、その行だけを赤くする）。 */
   unmet?: boolean
+  /** 封印で使えない（ボタンに鎖を掛ける）。解決を流している間・READY 中で、別の理由が先に出ている時も付く。休眠だけの時は付かない。 */
+  sealed?: boolean
   /** 種類の横に添える短い一言（行動確認で見ている敵の、決まったターンごとに使う技の「あと2ターン」「このターン」）。 */
   note?: string
 }
@@ -49,6 +51,10 @@ export function heroOf(state: BattleStateDto): CombatActorDto | undefined {
   const seat = findPrimaryParticipant(state)
   return heroes.find(actor => actor.instanceId === seat?.actorInstanceId) ?? heroes[0]
 }
+
+/** 技が使えない訳が、封印か（休眠だけなら違う）。サーバーは「使えない」を 1 つの印で届けるので、状態で見分ける。 */
+export const sealedBy = (actor: CombatActorDto | undefined, restricted: boolean): boolean =>
+  (actor?.statuses?.seal ?? 0) > 0 || (restricted && (actor?.statuses?.sleep ?? 0) <= 0)
 
 /**
  * 戦技・奥義を、今使えるか。判定の順と理由の文は v1 の戦闘画面と同じ。
@@ -83,6 +89,9 @@ export function skillViews(
               ? (hero?.statuses.sleep ?? 0) > 0 ? '休眠中のため使用できません' : '戦技・奥義が封印中'
               : null
   const phase = hero?.phase ?? 'none'
+  // 今の封印は、戦技と奥義の両方に掛かる。片方だけを封じる理由が届いた時は、その技だけに掛ける。
+  const sealed = sealedBy(hero, state.characterSkillsRestricted === true)
+  const sealedOnly = (id: SkillId) => /封印/.test(state.skillRestrictions?.[id] ?? '')
   const wait = (id: SkillId) => Number(/^あと(\d+)ターン$/.exec(state.skillRestrictions?.[id] ?? '')?.[1] ?? 0)
   const reasonOf = (id: SkillId, skill: CharacterSkillCatalogEntryDto, gaugeCost: number): string | null => {
     if (shared) return shared
@@ -103,6 +112,7 @@ export function skillViews(
       id, kind: KIND[id], name: skill.name, description: skillText(skill, used(id), wait(id)), gaugeCost, energyCost: skill.energyCost ?? 0,
       filled: gaugeCost > 0 ? Math.max(0, Math.min(1, state.comboGauge / gaugeCost)) : 1,
       reason: reasonOf(id, skill, gaugeCost), ...(state.skillRestrictions?.[id] && wait(id) === 0 ? { unmet: true } : {}),
+      ...(sealed || sealedOnly(id) ? { sealed: true } : {}),
     }]
   })
 }
@@ -127,12 +137,19 @@ export function gaugeSpend(gauge: number, aim: SkillView | null | undefined): nu
 }
 
 /**
- * ゲージの目盛り（1 から 10）。使える技の必要量には印を付ける。
+ * ゲージの枠の数。ふだんは 10。停滞の間は増えないので、今のゲージと同じ数まで縮む（使えば枠も減り、0 まで）。
+ * 停滞の間に増える効果があっても、枠は今の数に合わせて広がる（10 まで）。
+ */
+export const gaugeSlots = (gauge: number, actor: Pick<CombatActorDto, 'statuses'> | undefined): number =>
+  (actor?.statuses.stagnation ?? 0) > 0 ? Math.max(0, Math.min(COMBO_GAUGE_MAX, gauge)) : COMBO_GAUGE_MAX
+
+/**
+ * ゲージの目盛り（slots 個。省くと 10）。使える技の必要量には印を付ける（枠の外になった印は出ない）。
  * aim = 見ている技。使える技なら、使うと減る分（貯まっている目盛りの上から、必要な数だけ）に spend を付ける。
  */
-export function gaugeTicks(gauge: number, skills: readonly SkillView[], aim?: SkillView | null) {
+export function gaugeTicks(gauge: number, skills: readonly SkillView[], aim?: SkillView | null, slots = COMBO_GAUGE_MAX) {
   const spend = gaugeSpend(gauge, aim)
-  return Array.from({ length: COMBO_GAUGE_MAX }, (_, index) => ({
+  return Array.from({ length: slots }, (_, index) => ({
     filled: index < gauge,
     mark: skills.find(skill => skill.gaugeCost === index + 1)?.id ?? null,
     spend: index < gauge && index >= gauge - spend,
@@ -155,6 +172,13 @@ export function hasPlayableCard(state: BattleStateDto): boolean {
   return state.hand.some(card => card.currentCost !== null && card.currentCost <= state.energy
     && !card.cardUsageLimitReached && !card.cardPlayRestricted && !((card.turnsRemaining ?? 0) > 0))
 }
+
+/**
+ * カードの種類のせいで使えない札か（束縛 = アタック、沈黙 = アタック以外）。その札だけに鎖を掛ける。
+ * 全部の札が止まる時（休眠・カース）と、その札だけの条件（あとNターンなど）には掛けない。どの札が止まるかは、サーバーの判定のまま。
+ */
+export const chainedCard = ({ cardPlayRestrictionReason: why }: Pick<BattleCardInstanceDto, 'cardPlayRestrictionReason'>): boolean =>
+  why === 'bind' || why === 'silence'
 
 /** 戦いの始まりの一言。同じ相手が並ぶ時は数で、3 種類以上は「たち」でまとめる。 */
 export function encounterLine(names: readonly string[]): string {

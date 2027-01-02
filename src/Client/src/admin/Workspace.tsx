@@ -6,6 +6,8 @@ import { Fields, Pick as Selector, Placement } from './Fields'
 import { refreshCardCatalog, resetActorCatalogCaches, type PotionCatalog } from '../api/catalog'
 import { Trial, type Screen } from './Trial'
 import { Rows, ViewSwitch } from './Listing'
+import { CardFinder } from './CardFinder'
+import { NO_FINDER } from './finderModel'
 import './workspace.css'
 
 const prefix = { cards:'card',events:'event',assets:'art',presets:'trial',characters:'hero',enemies:'foe',encounters:'enc',units:'unit',
@@ -47,10 +49,14 @@ function Editor({session,close,loaded}:{loaded:Loaded}&Props) {
   const [conflict,setConflict]=useState<Work>()
   const [restore,setRestore]=useState<number|null>(null)
   const [busy,setBusy]=useState(false)
-  // 画面の見せ方（文書を切り替えても変えない）: 狭い窓で見ている枠・編集欄の区分・一覧を出すか・試遊条件・画面寸法。
+  // 画面の見せ方（文書を切り替えても変えない）: 狭い窓で見ている枠・編集欄の区分・一覧を出すか・「空から作る」を開いているか・
+  // カードを探す窓（開いているか・絞り込みの続き）・試遊条件・画面寸法。
   const [tab,setTab]=useState<Tab>('list')
   const [section,setSection]=useState<typeof sections[number][0]>('content')
   const [listOpen,setListOpen]=useState(true)
+  const [createOpen,setCreateOpen]=useState(false)
+  const [finding,setFinding]=useState(false)
+  const [finder,setFinder]=useState(NO_FINDER)
   const [historyOpen,setHistoryOpen]=useState(false)
   const [shared,share]=useState<Setup>(defaults)
   const [screen,show]=useState<Screen>({size:0,v1:false})
@@ -221,12 +227,15 @@ function Editor({session,close,loaded}:{loaded:Loaded}&Props) {
       <button aria-pressed={tab==='edit'} onClick={()=>setTab('edit')}>編集{item?'：'+title(item,docs):''}</button>
       <button aria-pressed={tab==='preview'} onClick={()=>setTab('preview')}>プレビュー</button>
     </nav>
-    <fieldset ref={columns} disabled={busy || !!review || !!conflict || historyOpen} className="columns" data-tab={tab} data-list={listOpen?'on':'off'}
+    <fieldset ref={columns} disabled={busy || !!review || !!conflict || historyOpen || finding} className="columns" data-tab={tab} data-list={listOpen?'on':'off'}
       data-split={wide?'on':undefined} style={wide?{'--preview':wide+'px'} as CSSProperties:undefined}>
       <aside className="pane list">
         <div className="fixed">
-          <h2>空から作る</h2>
-          <div className="create">
+          {/* 15 個のボタンは場所を取るので、ふだんは畳む。 */}
+          <div className="list-head"><h2>空から作る</h2>
+            <button className="fold" aria-expanded={createOpen} aria-controls="admin-create" aria-label={'作る物の一覧を'+(createOpen?'閉じる':'開く')}
+              onClick={()=>setCreateOpen(!createOpen)}>{createOpen?'▴ 閉じる':'▾ 開く'}</button></div>
+          <div className="create" id="admin-create" hidden={!createOpen}>
             {(['cards','events','assets','presets','enemyCard','characters','enemies','encounters','units','relics','potions','medicines','recipes','backpacks'] as const).map(k=>
               k==='enemyCard' ? <button key={k} aria-label="敵札を空から作る" onClick={()=>add('cards',undefined,true)}>敵札</button>
               : <button key={k} aria-label={kinds[k]+'を空から作る'} onClick={()=>add(k)}>{kinds[k]}</button>)}
@@ -247,12 +256,13 @@ function Editor({session,close,loaded}:{loaded:Loaded}&Props) {
             </select>
             <input type="search" aria-label="検索" placeholder="検索" title="名前・ID・効果の文字で、全分類から探します" value={query} onChange={e=>search(e.target.value)}/>
           </div>
+          <button title="カードを大きな画像で並べ、絞り込み・並び替えて選びます" onClick={()=>setFinding(true)}>カードを大きく見て探す</button>
         </div>
         <Rows items={results} selected={selected} docs={docs} mixed={!!query} open={open}
           sub={i=>String((i.kind==='cards' && preview?.cards[i.id]?.code) || i.document.code || i.id)}/>
       </aside>
       <section className="pane edit" key={selected}>
-        {!item ? <p className="empty">「空から作る」か一覧から選ぶと、ここで編集できます。</p> : <>
+        {!item ? <p className="empty">「空から作る」を開いて作るか、一覧から選ぶと、ここで編集できます。</p> : <>
           <div className="fixed">
             <div className="heading">
               <button disabled={!backTo} title="前に開いていた文書へ戻る" aria-label="前の文書へ戻る" onClick={()=>{setTrail(trail.slice(0,trail.lastIndexOf(backTo!)));select(backTo!)}}>←</button>
@@ -352,6 +362,10 @@ function Editor({session,close,loaded}:{loaded:Loaded}&Props) {
               : 'この文書は、いまの候補に入っていないため表示できません。'}</p></>}
       </section>
     </fieldset>
+    {finding && <CardFinder docs={docs} cards={preview?.cards} drafts={items} selected={selected} start={finder} leave={(next,picked)=>{
+      setFinder(next);setFinding(false)
+      if(picked){open(picked,'edit');setKind('cards');search('')}
+    }}/>}
     {historyOpen && <div className="dialog" role="dialog" aria-modal="true" aria-label="反映履歴" onKeyDown={e=>{if(e.key==='Escape')setHistoryOpen(false)}}><div>
       <h2>反映履歴</h2>
       <div className="body">

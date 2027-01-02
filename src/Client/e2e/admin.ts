@@ -39,5 +39,10 @@ export async function openAdmin(page: Page): Promise<Locator> {
   await page.getByText('管理を開く').click()
   const admin = page.locator('.admin')
   await expect(admin).toBeVisible()
+  // 「空から作る」は、ふだん畳んである。中のボタンを使う手順のために、開いてから返す。
+  const create = admin.getByRole('button', { name: 'カードを空から作る', exact: true })
+  await expect(create).toHaveCount(0)
+  await admin.getByRole('button', { name: '作る物の一覧を開く' }).click()
+  await expect(create).toBeVisible()
   return admin
 }

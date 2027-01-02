@@ -288,6 +288,8 @@ C12 誘頭蛾は両前翅に眼状紋と鱗粉の帯を持ち、マネキンの�
 - 状態アイコンは状態の ID（`strength`, `weak` など）。行動予測は `attack`, `attack_all`, `attack_random`, `block`, `buff`, `debuff`, `heal` など。
 - 状態49点は `art/source/icons/status/` に30×30・二値透過の完成版を置く（2026-12-31）。攻勢減少・守勢減少は攻勢・守勢と同じ形の色違い。
   `node tools/art-pipeline/build-assets.mjs icons/status` は `native` で検査し、余白を切らず、縮小・減色も行わない。旧版は [原本と表示用の控え](../art/source/_archive/2026-12-31-icons-status/) に保存。
+  見切（`mikiri`）だけは、30×30 のドット単位で描いた SVG（2027-01-02）。`build-assets` は通らないので、`art/source/icons/status/mikiri.svg` を直したら `src/Client/public/assets/icons/status/` へ同じ物を置く。
+  PNG に替える時は、原本を `mikiri.png` にして上の手順で作り、`presentation/assets.ts` の `svgStatusIcons` から外す。
   `block`・`on_hit`・`status_unknown` だけは規格の `files` と各JSONで従来の16×16・16色・`pixelize` を維持する。
   戦闘の状態は30px（v2では32px枠の中央）、予告に状態の絵が入るときは32pxに拡大する。両方とも `image-rendering: pixelated`。
 - [選定表](agent-log/icon-remake-20261231/manifest.md)の01〜13・15〜22・24〜27・32〜34・36・38・43を採用。

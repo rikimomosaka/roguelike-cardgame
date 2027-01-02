@@ -58,6 +58,38 @@ describe('演出の置き場所', () => {
     expect(names('front')).toEqual([])
   })
 
+  describe('ジャストガード', () => {
+    const blow = (actorId: string, just: boolean) => beat([], { kind: 'attack', casterId: actorId === 'hero' ? 'e1' : 'hero', hits: [{ actorId, damage: 0, blocked: 8, ...(just ? { just } : {}) }] })
+    const shown = (motion: 'full' | 'reduced' | 'off', actorId: string, just: boolean) => {
+      const made = stage(motion)
+      made.fx.beat(blow(actorId, just), 'contact', state())
+      return made
+    }
+    const toneOf = (call: Call) => (call.args[1] as { tone?: string } | undefined)?.tone
+
+    it.each(['hero', 'e1'])('%s が決めると、金の結界・立った光の輪・足元の輪が出る。ふつうに防いだ時は、青い結界だけ', actorId => {
+      const just = shown('full', actorId, true)
+      expect(just.calls.filter(call => call.name === 'shield').map(toneOf)).toEqual(['gold'])
+      const upright = just.calls.filter(call => call.layer === 'near' && call.name === 'ring')
+      expect(upright.map(call => (call.args[1] as { flat: number }).flat)).toEqual([1, 1])
+      // 足元の輪は、体の後ろ。決めた人の所に出る。
+      const feet = just.calls.filter(call => call.layer === 'behind' && call.name === 'ring')
+      expect(feet.length).toBeGreaterThan(0)
+      expect(feet.every(call => (call.args[0] as { x: number }).x === (actorId === 'hero' ? hero : foe).bodyX)).toBe(true)
+      expect(just.names('front')).toEqual([])
+
+      const plain = shown('full', actorId, false)
+      expect(plain.calls.filter(call => call.name === 'shield').map(toneOf)).toEqual(['crystal'])
+      expect(plain.calls.some(call => call.name === 'ring')).toBe(false)
+    })
+
+    it('動きを控えめにしている時は、金と銀の二重の輪（ふつうの当たりは、赤い輪 1 つ）。なしの時は、何も出さない', () => {
+      expect(shown('reduced', 'hero', true).calls.map(call => [call.layer, call.name, toneOf(call)])).toEqual([['behind', 'ring', 'gold'], ['behind', 'ring', 'silver']])
+      expect(shown('reduced', 'hero', false).calls.map(call => [call.layer, call.name, toneOf(call)])).toEqual([['behind', 'ring', 'ruby']])
+      expect(shown('off', 'hero', true).calls).toEqual([])
+    })
+  })
+
   it('レリックの光は、顔も体力も通らずに頭の上へ着く。いちばん手前の canvas は使わない', () => {
     const { fx, calls, names } = stage()
     fx.relics!(['lantern'], beat([tone('buff')], { relics: ['lantern'] }))
