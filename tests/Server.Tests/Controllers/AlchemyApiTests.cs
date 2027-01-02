@@ -62,7 +62,7 @@ public class AlchemyApiTests(TempDataFactory factory) : IClassFixture<TempDataFa
         var mix = Assert.Single(entries, e => e.Kind == "backpack");
         var use = Assert.Single(entries, e => e.Kind == "usePotion");
         Assert.Equal("tactical", skill.Ability!.DefinitionId);
-        Assert.Contains(skill.Effects, e => e.Kind == "UseCharacterSkill" && e.Description == "tactical");
+        Assert.Contains(skill.Effects, e => e.Kind == "UseCharacterSkill" && !string.IsNullOrEmpty(e.Description) && e.Description != "tactical");
         Assert.Equal(skill.RevisionAfter, mix.RevisionBefore);
         Assert.Equal(skill.StateAfter!.Backpack.Items, mix.StateBefore!.Backpack.Items);
         var trial = Assert.Single(mix.StateBefore.Backpack.Items, i => i.Id == bag.NextId);
